@@ -48,7 +48,8 @@ const samples = [page.sample, page.testLog].filter((x) => x !== undefined);
 // SEO audit Phase 3 (14 Nov 2026): the industry pages that need this service, its guides (once published) and
 // the Scarborough page (once published) are linked from here.
 const industries = industryPages.filter((ip) => (ip.services as readonly string[]).includes(page.slug));
-const guides = (await visibleGuides()).filter((g) => g.data.service === `/services/${page.slug}/`);
+// SEO audit, 1 Dec 2026: plus any guide the page lists in `moreGuides`.
+const guides = (await visibleGuides()).filter((g) => g.data.service === `/services/${page.slug}/` || page.moreGuides?.includes(g.id));
 const scarborough = areaHref('scarborough');
 const path = `/services/${page.slug}/`;
 const url = absoluteUrl(path);

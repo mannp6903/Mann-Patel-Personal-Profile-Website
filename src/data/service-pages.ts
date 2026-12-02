@@ -87,6 +87,11 @@ export interface ServicePage {
   faqs: Faq[];
   /** Official sources the page relies on (shown as links). */
   sources?: { label: string; url: string }[];
+  /**
+   * Guides that lead to another service but answer this page's questions too (file names; SEO audit, 1 Dec 2026). Listed
+   * with the page's own guides, only while published.
+   */
+  moreGuides?: string[];
 }
 
 export const servicePages: ServicePage[] = [
@@ -322,6 +327,8 @@ export const servicePages: ServicePage[] = [
       { label: 'Google: guidelines for representing your business', url: 'https://support.google.com/business/answer/3038177?hl=en' },
       { label: 'Google: AI features and your website', url: 'https://developers.google.com/search/docs/appearance/ai-features' },
     ],
+    // The AI search check is part of this set-up, so its guide is listed here too.
+    moreGuides: ['how-to-get-recommended-by-chatgpt'],
   },
   {
     slug: 'enquiry-follow-up',
