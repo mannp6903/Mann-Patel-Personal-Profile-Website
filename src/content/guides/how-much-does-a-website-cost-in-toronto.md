@@ -1,10 +1,10 @@
 ---
-title: How much does a website cost in Toronto?
-seoTitle: How Much Does a Website Cost in Toronto?
+title: How much does a website cost in Toronto in 2026?
+seoTitle: How Much Does a Website Cost in Toronto? (2026)
 description: 'What a small business website costs in Toronto, using my published prices: what each price covers, what you pay other providers, and what changes a quote.'
 draft: false
 published: 2026-11-14
-updated: 2026-11-15
+updated: 2026-12-02
 service: /services/web-design/
 related:
   - google-business-profile-without-a-storefront

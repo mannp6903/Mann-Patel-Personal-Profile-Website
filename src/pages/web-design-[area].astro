@@ -160,7 +160,9 @@ const crumbs = breadcrumbJsonLd([
   <section class="section section--alt" data-neighbourhoods aria-labelledby="ar-areas-title">
     <div class="container ar__split">
       <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="ar-areas-title" class="ar__h2">Neighbourhoods <span class="accent">I serve.</span></h2>
+        <h2 id="ar-areas-title" class="ar__h2">
+          {area.placeName ? <>Neighbourhoods I serve <span class="accent">in {area.placeName}.</span></> : <>Neighbourhoods <span class="accent">I serve.</span></>}
+        </h2>
       </div>
       <div class="stack" style="--stack: var(--s-4)">
         {

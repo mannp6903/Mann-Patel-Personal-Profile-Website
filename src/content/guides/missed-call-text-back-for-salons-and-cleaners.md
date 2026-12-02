@@ -1,6 +1,6 @@
 ---
 title: Missed-call text-back for salons and cleaning companies
-seoTitle: Missed-Call Text-Back for Salons and Cleaners
+seoTitle: Salon & Cleaner Missed-Call Text-Back (Canada)
 description: 'How missed-call text-back works for salons and cleaning companies, what it costs to run, and what to set up so callers don’t move on.'
 draft: false
 published: 2026-11-14

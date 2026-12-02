@@ -189,8 +189,9 @@ test.describe('pages', () => {
     ['/websites-for-salons-and-spas/', 'Salon & Spa Website Design in Toronto | Mann Patel', 'Salon and spa website design in Toronto', 'Salon and spa websites in Toronto: a menu clients can scan, your real hours and online booking. See the Samp Hair & Spa preview. From $1,950 CAD.'],
     // SEO audit Phase 4 (14 Nov 2026): plan C15, C16.
     ['/services/website-care/', 'Small Business Website Maintenance in Toronto | Mann Patel', 'Website maintenance for Toronto small businesses', 'Website Care, $149 a month: a monthly test enquiry through your form, your booking link checked, up to 30 minutes of edits and a note. Stop any month.'],
-    ['/services/ai-search-optimization/', 'AI Search Optimization (AEO & GEO) in Toronto | Mann Patel', 'AI search optimization for Toronto businesses', 'See what ChatGPT, Gemini and Perplexity say about your business, then fix the public facts they draw on. Part of Google Listing Setup, $650 CAD.'],
-    ['/web-design-scarborough/', 'Web Design in Scarborough, Ontario | Mann Patel', 'Web design in Scarborough, Ontario', 'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.'],
+    // SEO audit, 1 Dec 2026: "ChatGPT" in the title and the H1; "Toronto" in the Scarborough title.
+    ['/services/ai-search-optimization/', 'ChatGPT & AI Search Optimization in Toronto | Mann Patel', 'ChatGPT and AI search optimization for Toronto businesses', 'See what ChatGPT, Gemini and Perplexity say about your business, then fix the public facts they draw on. Part of Google Listing Setup, $650 CAD.'],
+    ['/web-design-scarborough/', 'Web Design in Scarborough, Toronto, Ontario | Mann Patel', 'Web design in Scarborough, Ontario', 'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.'],
   ];
   test('search copy: titles, H1s and descriptions name the service and the place', async ({ page }) => {
     for (const [path, title, h1, description] of COPY) {

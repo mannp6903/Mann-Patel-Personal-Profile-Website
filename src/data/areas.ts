@@ -35,6 +35,11 @@ export interface Area {
   /** The line above the neighbourhood list. Default: "Every neighbourhood in <name>, including:". */
   neighbourhoodsLead?: string;
   /**
+   * The place written out in full for the neighbourhoods heading, "Neighbourhoods I serve in <placeName>." (SEO audit,
+   * 1 Dec 2026: "Scarborough" alone also brings up the UK). Left out = the heading stays "Neighbourhoods I serve."
+   */
+  placeName?: string;
+  /**
    * One or two sentences on a real project in this area, exactly as Mann words it (Nov 2026 audit fixes), shown under
    * "Local work" with the projects whose location names the area. Leave it out where those projects say enough (the
    * Scarborough page). null = needed but not supplied: the page stays a draft, and previews show a "To confirm" note.
@@ -58,12 +63,14 @@ export const areas: Area[] = [
   {
     slug: 'scarborough',
     name: 'Scarborough',
-    title: 'Web Design in Scarborough, Ontario',
+    // SEO audit, 1 Dec 2026: "Toronto" as well as "Ontario", since "Scarborough" alone also brings up the UK, Maine and Australia.
+    title: 'Web Design in Scarborough, Toronto, Ontario',
     description:
       'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.',
     eyebrow: 'Based in Scarborough',
     h1: 'Web design in Scarborough, Ontario',
     lines: ['Web design in', 'Scarborough, Ontario'],
+    placeName: 'Scarborough, Toronto',
     lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published.',
     // Mann serves every neighbourhood in Scarborough (15 Nov 2026). Names as Toronto uses them, checked against
     // Wikipedia's neighbourhood articles; Centennial (= Port Union) and Scarborough Junction (= Kennedy Park) are

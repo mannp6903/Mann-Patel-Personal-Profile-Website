@@ -541,12 +541,13 @@ export const moreServicePages: ServicePage[] = [
     short: 'AI search',
     name: 'AI search optimization (AEO and GEO)',
     card: 'What ChatGPT, Gemini and Perplexity say about your business, checked on a dated sheet, and the public facts they draw on fixed.',
-    title: 'AI Search Optimization (AEO & GEO) in Toronto',
+    // SEO audit, 1 Dec 2026: "ChatGPT" leads the title and the H1 (the page ranked 41.5 for "chatgpt optimization toronto").
+    title: 'ChatGPT & AI Search Optimization in Toronto',
     description:
       'See what ChatGPT, Gemini and Perplexity say about your business, then fix the public facts they draw on. Part of Google Listing Setup, $650 CAD.',
     eyebrow: 'AI search visibility',
-    h1: 'AI search optimization for Toronto businesses',
-    lines: ['AI search optimization', 'for Toronto businesses'],
+    h1: 'ChatGPT and AI search optimization for Toronto businesses',
+    lines: ['ChatGPT and AI search optimization', 'for Toronto businesses'],
     lead: 'People now ask ChatGPT, Gemini and Perplexity to recommend a local business. I check what each one says about yours, record it on a dated sheet, and fix the public facts they draw on in your Google Business Profile and listings. It is part of Google Listing Setup, because the fixes are ordinary local SEO done carefully; website fixes are listed in priority order and quoted separately.',
     packages: ['local-visibility'],
     forWho: [
