@@ -92,6 +92,9 @@ const exists = async (p) => stat(p).then(() => true, () => false);
 // Allowed only while the page is left out of the sitemap and no other page links to it.
 const sitemapXml = await readFile(join(root, 'sitemap-0.xml'), 'utf8').catch(() => '');
 const unpublished = new Set(['/pricing/', '/free-check/'].filter((path) => !sitemapXml.includes(`${site}${path}<`)));
+// Noindex pages that other pages link to on purpose: /terms/ (SEO audit, 1 Dec 2026; the footer and /privacy/ link
+// to it). Allowed only while the page is left out of the sitemap.
+const noindexLinked = new Set(['/terms/'].filter((path) => !sitemapXml.includes(`${site}${path}<`)));
 const linkedUnpublished = new Set();
 const brokenLinks = new Set();
 const brokenAssets = new Set();
@@ -105,7 +108,7 @@ for (const f of files) {
   }
   if (!rel.startsWith('/404') && !rel.startsWith('/contact/received')) {
     if (!html.includes(`<link rel="canonical" href="${site}${rel}"`)) errors.push(`${rel}: canonical URL missing or not ${site}${rel}`);
-    if (env.SITE_INDEXING === 'true' && !html.includes('content="index, follow, max-image-preview:large"') && !unpublished.has(rel))
+    if (env.SITE_INDEXING === 'true' && !html.includes('content="index, follow, max-image-preview:large"') && !unpublished.has(rel) && !noindexLinked.has(rel))
       errors.push(`${rel}: robots meta is not "index, follow, max-image-preview:large"`);
   }
   for (const path of unpublished) if (rel !== path && html.includes(`href="${path}"`)) linkedUnpublished.add(`${rel} → ${path}`);
