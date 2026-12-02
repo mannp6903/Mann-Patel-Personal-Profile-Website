@@ -78,10 +78,12 @@ export default defineConfig({
         ogImages,
         sitemap({
           // /free-check/ is a noindex campaign landing page (reached from social links only).
+          // /terms/ is noindex too (SEO audit, 1 Dec 2026), though the footer and /privacy/ still link to it.
           filter: (page) =>
             !page.includes('/api/') &&
             !page.includes('/contact/received/') &&
             !page.endsWith('/free-check/') &&
+            !page.endsWith('/terms/') &&
             (pricesPublished || !page.endsWith('/pricing/')),
           // <lastmod> per URL: a guide's front-matter date, else the last commit to that page's source files
           // (scripts/sitemap-lastmod.mjs). Left out when no true date can be read (Website Playbook, 16 Nov 2026).

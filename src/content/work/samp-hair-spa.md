@@ -62,7 +62,7 @@ Samp Hair & Spa is a salon and spa on Painted Post Drive in Scarborough, offerin
 
 1. **Open now, in Toronto time.** A live badge shows whether the salon is open and until when, worked out from its real hours.
 2. **A menu you can scan.** Services are grouped into seven categories with starting prices, and a note that prices are confirmed when booking.
-3. **Requests, not fake bookings.** The three-step form prepares an email to the salon. It never claims an appointment is confirmed, and calling is always one tap away.
+3. **Requests, not fake bookings.** The three-step form prepares an email to the salon. It never claims an appointment is confirmed, and calling is always one tap away. A call only works when someone can pick up: see [why salons lose callers after hours](/guides/missed-call-text-back-for-salons-and-cleaners/).
 4. **Photography labelled.** The preview uses stock photos, marked "Illustrative photography", so nothing implies they show the actual premises.
 
 ## Status

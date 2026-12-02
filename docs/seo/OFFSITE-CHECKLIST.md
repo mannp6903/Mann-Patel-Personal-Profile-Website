@@ -145,3 +145,38 @@ Most of that gap is closed off the site, by you.
   - [ ] Guest posts on small-business blogs, written from your own experience (for example, what you learned setting up Nest & Rest's website and Business Profile).
   - [ ] The directories above (Clutch, DesignRush, Yelp.ca) also count once your profile links to the site.
   - Log each one here: date, site, the page that links to you. ______
+
+## 12. From the SEO and AI search audit (added 2 Dec 2026)
+
+From the audit of 1 Dec 2026 (Search Console, 9 to 29 Nov 2026: nearly all clicks were for "mann patel"); what changed
+on the site: [`docs/32-seo-audit-dec-2026.md`](../32-seo-audit-dec-2026.md). Bing and the directories bring the
+listings that AI answers and local search read; reviews are the biggest gap left.
+
+- [ ] **(2 Dec 2026) Bing Webmaster Tools** (section 2, if not done yet):
+  - [ ] Sign in at bing.com/webmasters and choose **Import from Google Search Console**.
+  - [ ] Sitemaps: submit `https://mannpatel.me/sitemap.xml` if the import didn't bring it, and check it reads as
+        processed. Note the date: ______
+- [ ] **(2 Dec 2026) Directory profiles.** Copy the name, phone, website, email and area from the table at the top of
+      this file, character for character, on each one. No street address anywhere: where a site insists on one, choose
+      its service-area or "hide address" option, or skip that site and note why. A free profile is all this item asks
+      for; decide on any paid upgrade separately. Where a site asks for languages: English, Gujarati and Hindi.
+  - [ ] Clutch
+  - [ ] DesignRush
+  - [ ] Bark
+  - [ ] BBB (Better Business Bureau)
+  - [ ] TechBehemoths
+  - [ ] Yelp (Yelp.ca)
+  - [ ] For each one, log the profile URL and the date: ______ (and add it to the list in section 5).
+- [ ] **(2 Dec 2026) Review routine, until the profile has 10 Google reviews** (the rules are in the site's own guide,
+      `src/content/guides/how-to-get-more-google-reviews.md`):
+  - [ ] Every finished project: send the review link from your Business Profile (**Ask for reviews**) the same day,
+        to every client, not only the happy ones. Ask once, and follow up once at most.
+  - [ ] Never offer anything in return, and never review yourself or ask family or friends who weren't clients.
+  - [ ] Every week: reply to any new review, good or bad.
+  - [ ] Once there is a first review, send me the review link: it turns on "Clients: leave a Google review" in the
+        footer (`gbp.reviewUrl` in `src/data/site.ts`).
+  - [ ] Keep count here: date, review number (1 to 10). Starting count: ______
+
+| Date | Reviews on the profile |
+| --- | --- |
+| | |

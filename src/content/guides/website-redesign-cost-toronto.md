@@ -1,9 +1,10 @@
 ---
-title: How much does a website redesign cost in Toronto?
-seoTitle: Website Redesign Cost in Toronto
+title: How much does a website redesign cost in Toronto in 2026?
+seoTitle: Website Redesign Cost in Toronto (2026)
 description: 'A redesign of up to five pages costs $1,950 CAD with me; fixing one problem costs $450–$850. What each covers, what others bill you, and which you need.'
 draft: false
 published: 2026-11-16
+updated: 2026-12-02
 service: /services/website-redesign/
 related:
   - how-much-does-a-website-cost-in-toronto

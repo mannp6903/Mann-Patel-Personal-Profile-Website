@@ -3,9 +3,11 @@
 > **Home headline typesetting (26 Nov 2026).** Same words, face, weight, colours, tracking and leading. Before, the
 > H1 wrapped wherever the column ran out: "small" sat alone on a line at 1024, 1280 and 1920, and 768 took six lines
 > ("Websites / and Google / listings …"). Now:
-> - **It breaks only between phrases** (`.hero__phrase`, `white-space: nowrap`): "Websites and / Google listings /
+> - **It breaks only between phrases** (`.hero__phrase`, `white-space: nowrap`): "Web design and / Google listings /
 >   for Toronto / small businesses." at every size from 360px, two lines on a phone held sideways. Below 360px
->   "small businesses." can't fit at the smallest hero size, so the phrases wrap there (as before).
+>   "small businesses." can't fit at the smallest hero size, nor "Web design and" (7.05em: 293px in a 288px column at
+>   320), so the phrases wrap there, in six lines at 320. *2 Dec 2026 (SEO audit, `docs/32`): the first phrase was
+>   "Websites and"; "small businesses." is still the longest line.*
 > - **Word space 0.16em** (`word-spacing: -0.04em`): Geist's 0.2em space opened holes in the tracked-in display lines.
 > - **It fits its column** (`--fs-hero-fit`: `--fs-hero`, or 12.7cqi of the hero's text column if smaller, so the
 >   longest line, 7.84em, always fits). It is `--fs-hero` from about 1100px (87.8px at 1280, 96px from 1440, as
@@ -73,7 +75,8 @@
 >   (`scripts/fx/pointer.ts`) are gone. Prices are plain text; buttons stay where you aim.
 > - **Labels:** `.eyebrow` is the body face at `--fs-sm`, sentence case, untracked, `--text-2`, with no Λ before it (the Λ
 >   stays in the wordmark, favicon and footer name). Home's numbered eyebrows ("01 / Work in the wild" …) are removed.
-> - **Home:** hero copy Option A ("Websites and Google listings for Toronto small businesses."), no graph caption (the
+> - **Home:** hero copy Option A ("Web design and Google listings for Toronto small businesses."; "Websites and…" until
+>   the 2 Dec 2026 SEO audit), no graph caption (the
 >   pause control is a 44px icon button), the greeting on the H1's edge; Samp Hair & Spa leads the work; the "at a
 >   glance" summary is gone and three questions show. The services phone's website screen has its sections as rows in
 >   place of an empty grey "photo".

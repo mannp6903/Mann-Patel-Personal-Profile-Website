@@ -128,6 +128,21 @@ Record: [`docs/25-seo-report-followup.md`](25-seo-report-followup.md). Built and
    `src/content/guides/how-scarborough-businesses-answer-after-hours.md`, then publish it, and add `localFindings` to
    the Scarborough (and North York) entries in `src/data/areas.ts` for the "What I found" block.
 
+## From the SEO and AI search audit (1 Dec 2026)
+
+Record: [`docs/32-seo-audit-dec-2026.md`](32-seo-audit-dec-2026.md). Off-site steps (Bing, directory profiles, the review
+routine): [`docs/seo/OFFSITE-CHECKLIST.md`](seo/OFFSITE-CHECKLIST.md), section 12.
+
+1. **Samp Hair & Spa Google Maps link for `clientListingUrl`** → add it to the front matter of
+   `src/content/work/samp-hair-spa.md` (`clientListingUrl: https://...`). The case study then opens with a "Looking for
+   Samp Hair & Spa?" box that sends people who want the salon itself to its Google Maps listing. Nothing shows until
+   then.
+2. **Make the 30 after-hours calls** so the drafted study can be published:
+   `src/content/guides/how-scarborough-businesses-answer-after-hours.md` (`draft: true`, `outline: true`). Its "The
+   method" section lists what to write down first (the search, how the 30 were picked) and what to log on each call.
+   Then fill in the results table with totals only, write each section from those totals, and set `outline: false`,
+   `draft: false` and a `published` date. It stays a draft until then; nothing in it is guessed.
+
 ## Accounts and live actions (only Mann can do these)
 
 | Action | Why | Where it's explained |

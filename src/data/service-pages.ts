@@ -87,6 +87,11 @@ export interface ServicePage {
   faqs: Faq[];
   /** Official sources the page relies on (shown as links). */
   sources?: { label: string; url: string }[];
+  /**
+   * Guides that lead to another service but answer this page's questions too (file names; SEO audit, 1 Dec 2026). Listed
+   * with the page's own guides, only while published.
+   */
+  moreGuides?: string[];
 }
 
 export const servicePages: ServicePage[] = [
@@ -322,6 +327,8 @@ export const servicePages: ServicePage[] = [
       { label: 'Google: guidelines for representing your business', url: 'https://support.google.com/business/answer/3038177?hl=en' },
       { label: 'Google: AI features and your website', url: 'https://developers.google.com/search/docs/appearance/ai-features' },
     ],
+    // The AI search check is part of this set-up, so its guide is listed here too.
+    moreGuides: ['how-to-get-recommended-by-chatgpt'],
   },
   {
     slug: 'enquiry-follow-up',
@@ -541,12 +548,13 @@ export const moreServicePages: ServicePage[] = [
     short: 'AI search',
     name: 'AI search optimization (AEO and GEO)',
     card: 'What ChatGPT, Gemini and Perplexity say about your business, checked on a dated sheet, and the public facts they draw on fixed.',
-    title: 'AI Search Optimization (AEO & GEO) in Toronto',
+    // SEO audit, 1 Dec 2026: "ChatGPT" leads the title and the H1 (the page ranked 41.5 for "chatgpt optimization toronto").
+    title: 'ChatGPT & AI Search Optimization in Toronto',
     description:
       'See what ChatGPT, Gemini and Perplexity say about your business, then fix the public facts they draw on. Part of Google Listing Setup, $650 CAD.',
     eyebrow: 'AI search visibility',
-    h1: 'AI search optimization for Toronto businesses',
-    lines: ['AI search optimization', 'for Toronto businesses'],
+    h1: 'ChatGPT and AI search optimization for Toronto businesses',
+    lines: ['ChatGPT and AI search optimization', 'for Toronto businesses'],
     lead: 'People now ask ChatGPT, Gemini and Perplexity to recommend a local business. I check what each one says about yours, record it on a dated sheet, and fix the public facts they draw on in your Google Business Profile and listings. It is part of Google Listing Setup, because the fixes are ordinary local SEO done carefully; website fixes are listed in priority order and quoted separately.',
     packages: ['local-visibility'],
     forWho: [

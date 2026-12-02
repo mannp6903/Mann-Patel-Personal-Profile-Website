@@ -23,7 +23,7 @@ import { packageById, priceLabel, type Package } from '../data/packages';
 import { absoluteUrl } from '../lib/mode';
 import { breadcrumbJsonLd, businessRef, packageOffer } from '../lib/seo';
 import { projectSite } from '../lib/work';
-import { areaHref } from '../lib/published';
+import { areaHref, visibleGuides } from '../lib/published';
 
 interface Props {
   page: IndustryPage;
@@ -39,6 +39,12 @@ const w = work.data;
 const site = projectSite(w);
 const services = page.services.map((slug) => servicePageBySlug(slug)).filter(Boolean) as ServicePage[];
 const others = industryPages.filter((p) => p.slug !== page.slug);
+// Guides for this trade (SEO audit, 1 Dec 2026), only while published.
+const published = await visibleGuides();
+const guides = (page.guides ?? []).flatMap((g) => {
+  const entry = published.find((e) => e.id === g.id);
+  return entry ? [{ ...g, title: entry.data.seoTitle }] : [];
+});
 const scarborough = areaHref('scarborough');
 const lines = page.lines.map((l, i) => (i === page.lines.length - 1 ? accentLine(l) : l));
 
@@ -175,6 +181,17 @@ const crumbs = breadcrumbJsonLd([
               <a class="ip__more-link" href={`/services/${s.slug}/`}>
                 <span>{s.short}</span>
                 <span class="muted small">{s.title}</span>
+                <Icon name="arrow" />
+              </a>
+            </li>
+          ))
+        }
+        {
+          guides.map((g) => (
+            <li>
+              <a class="ip__more-link" href={`/guides/${g.id}/`}>
+                <span>{g.label}</span>
+                <span class="muted small">{g.title}</span>
                 <Icon name="arrow" />
               </a>
             </li>

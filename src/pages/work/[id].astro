@@ -11,7 +11,8 @@ import Confirm from '../../components/Confirm.astro';
 import { serviceById } from '../../data/services';
 import { captures } from '../../data/captures';
 import { servicePageForGroup, serviceHref, type ServicePage } from '../../data/service-pages';
-import { breadcrumbJsonLd } from '../../lib/seo';
+import { breadcrumbJsonLd, personRef } from '../../lib/seo';
+import { absoluteUrl } from '../../lib/mode';
 import { projectSite } from '../../lib/work';
 import { industryPageForWork } from '../../data/industry-pages';
 
@@ -52,18 +53,44 @@ const site = projectSite(d);
 const servicePagesShown = [...new Set(services.map((s) => servicePageForGroup(s.group)).filter(Boolean))] as ServicePage[];
 // The industry page this project leads (SEO audit Phase 3, 14 Nov 2026).
 const industry = industryPageForWork(entry.id);
+// SEO audit, 1 Dec 2026: the project as a CreativeWork, beside the breadcrumbs, built from the front matter. The live
+// website is its workExample only when it is public and reachable (`liveUrl`, else a launched, unpaused project's
+// link), never a preview. The Offer catalog stays on the home page, unchanged.
+const liveUrl = d.liveUrl ?? (site.live ? site.links[0]?.url : undefined);
+const pageUrl = absoluteUrl(`/work/${entry.id}/`);
+const workLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.title,
+  author: personRef(),
+  about: d.kind,
+  ...(pageUrl ? { url: pageUrl } : {}),
+  dateModified: d.checked,
+  creativeWorkStatus: { launched: 'Launched', 'in-progress': 'In progress', prototype: 'Prototype' }[d.status],
+  ...(liveUrl ? { workExample: { '@type': 'WebSite', name: d.title, url: liveUrl } } : {}),
+};
 ---
 
 <BaseLayout
   title={d.seoTitle}
   description={d.description}
-  jsonLd={crumbs ?? undefined}
+  jsonLd={[workLd, ...(crumbs ? [crumbs] : [])]}
   ogImage={`/og/work-${entry.id}.jpg`}
   ogAlt={`Case study: ${d.title}. ${[d.relationship, site.websiteStatus, d.businessStatus].filter(Boolean).join(', ')}.`}
 >
   <article>
     <header class="cs-head">
       <div class="container cs-head__inner">
+        {
+          /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself.
+             Only when `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
+          d.clientListingUrl && (
+            <p class="notice cs-visitor">
+              <strong>Looking for {d.title}?</strong> This page is about the website I’m building for the salon. To book or
+              call, find the salon on <a href={d.clientListingUrl} rel="noopener">Google Maps</a>.
+            </p>
+          )
+        }
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol role="list">
             <li><a href="/work/">Work</a></li>
@@ -375,6 +402,9 @@ const industry = industryPageForWork(entry.id);
     display: grid;
     gap: var(--s-5);
     justify-items: start;
+  }
+  .cs-visitor {
+    max-width: 62ch;
   }
   .cs-paused {
     max-width: 62ch;

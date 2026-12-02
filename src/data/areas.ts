@@ -35,6 +35,17 @@ export interface Area {
   /** The line above the neighbourhood list. Default: "Every neighbourhood in <name>, including:". */
   neighbourhoodsLead?: string;
   /**
+   * The place written out in full for the neighbourhoods heading, "Neighbourhoods I serve in <placeName>." (SEO audit,
+   * 1 Dec 2026: "Scarborough" alone also brings up the UK). Left out = the heading stays "Neighbourhoods I serve."
+   */
+  placeName?: string;
+  /**
+   * Guides listed with the services under "What I do" (SEO audit, 1 Dec 2026): the guide's id (its file name) and the
+   * link text. Each shows only while its guide is published (src/lib/published.ts). The key is `id`, not `slug`:
+   * scripts/seo-check.mjs reads every `slug: '…'` in this file as an area page.
+   */
+  guides?: { id: string; label: string }[];
+  /**
    * One or two sentences on a real project in this area, exactly as Mann words it (Nov 2026 audit fixes), shown under
    * "Local work" with the projects whose location names the area. Leave it out where those projects say enough (the
    * Scarborough page). null = needed but not supplied: the page stays a draft, and previews show a "To confirm" note.
@@ -58,13 +69,16 @@ export const areas: Area[] = [
   {
     slug: 'scarborough',
     name: 'Scarborough',
-    title: 'Web Design in Scarborough, Ontario',
+    // SEO audit, 1 Dec 2026: "Toronto" as well as "Ontario", since "Scarborough" alone also brings up the UK, Maine and Australia.
+    title: 'Web Design in Scarborough, Toronto, Ontario',
     description:
       'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.',
     eyebrow: 'Based in Scarborough',
     h1: 'Web design in Scarborough, Ontario',
     lines: ['Web design in', 'Scarborough, Ontario'],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published.',
+    placeName: 'Scarborough, Toronto',
+    guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
+    lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published. I work in English, Gujarati and Hindi.',
     // Mann serves every neighbourhood in Scarborough (15 Nov 2026). Names as Toronto uses them, checked against
     // Wikipedia's neighbourhood articles; Centennial (= Port Union) and Scarborough Junction (= Kennedy Park) are
     // left out as second names for the same places. 16 Nov 2026: Cedarbrae, Glen Andrew and Golfdale added from the
@@ -137,6 +151,7 @@ export const areas: Area[] = [
     eyebrow: 'North York, Toronto',
     h1: 'A web designer for North York small businesses',
     lines: ['A web designer for', 'North York small businesses'],
+    guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
     lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in North York and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
     // Mann serves every neighbourhood in North York (15 Nov 2026: "include all"). Names of the former City of North
     // York's neighbourhoods as Toronto uses them. 16 Nov 2026: checked against the City's official neighbourhood list

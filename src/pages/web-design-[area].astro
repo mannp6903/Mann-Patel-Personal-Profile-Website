@@ -26,7 +26,7 @@ import { industryPages } from '../data/industry-pages';
 import { packages, priceLabel } from '../data/packages';
 import { breadcrumbJsonLd, businessJsonLd } from '../lib/seo';
 import { projectSite } from '../lib/work';
-import { visibleAreas } from '../lib/published';
+import { visibleAreas, visibleGuides } from '../lib/published';
 
 export function getStaticPaths() {
   return visibleAreas().map((area) => ({ params: { area: area.slug }, props: { area } }));
@@ -43,6 +43,12 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
 const lines = area.lines.map((l, i) => (i === area.lines.length - 1 ? accentLine(l) : l));
 // "What I found in <area>" (SEO report follow-up, 19 Nov 2026): shown only once Mann fills it in.
 const findings = area.localFindings?.points.length ? area.localFindings : null;
+// Guides listed with the services (SEO audit, 1 Dec 2026), only while published.
+const published = await visibleGuides();
+const guides = (area.guides ?? []).flatMap((g) => {
+  const entry = published.find((e) => e.id === g.id);
+  return entry ? [{ ...g, description: entry.data.description }] : [];
+});
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -160,7 +166,9 @@ const crumbs = breadcrumbJsonLd([
   <section class="section section--alt" data-neighbourhoods aria-labelledby="ar-areas-title">
     <div class="container ar__split">
       <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="ar-areas-title" class="ar__h2">Neighbourhoods <span class="accent">I serve.</span></h2>
+        <h2 id="ar-areas-title" class="ar__h2">
+          {area.placeName ? <>Neighbourhoods I serve <span class="accent">in {area.placeName}.</span></> : <>Neighbourhoods <span class="accent">I serve.</span></>}
+        </h2>
       </div>
       <div class="stack" style="--stack: var(--s-4)">
         {
@@ -218,6 +226,17 @@ const crumbs = breadcrumbJsonLd([
               <a class="ar__more-link" href={`/${p.slug}/`}>
                 <span>{p.linkLabel}</span>
                 <span class="muted small">{p.title}</span>
+                <Icon name="arrow" />
+              </a>
+            </li>
+          ))
+        }
+        {
+          guides.map((g) => (
+            <li>
+              <a class="ar__more-link" href={`/guides/${g.id}/`}>
+                <span>{g.label}</span>
+                <span class="muted small">{g.description}</span>
                 <Icon name="arrow" />
               </a>
             </li>

@@ -36,6 +36,11 @@ export interface IndustryPage {
   faqs: Faq[];
   /** The service pages this trade needs most (linked from here, and they link back). */
   services: ('web-design' | 'local-visibility' | 'enquiry-follow-up')[];
+  /**
+   * Guides listed under "Related" (SEO audit, 1 Dec 2026): the guide's file name and the link text for this trade.
+   * Each shows only while its guide is published (src/lib/published.ts).
+   */
+  guides?: { id: string; label: string }[];
 }
 
 const price = (id: PackageId) => priceLabel(packageById(id)!).text;
@@ -98,6 +103,7 @@ export const industryPages: IndustryPage[] = [
       },
     ],
     services: ['web-design', 'local-visibility'],
+    guides: [{ id: 'missed-call-text-back-for-salons-and-cleaners', label: 'Missed-call text-back for cleaning companies' }],
   },
   {
     slug: 'websites-for-salons-and-spas',
@@ -156,6 +162,7 @@ export const industryPages: IndustryPage[] = [
       },
     ],
     services: ['web-design', 'enquiry-follow-up'],
+    guides: [{ id: 'missed-call-text-back-for-salons-and-cleaners', label: 'How missed-call text-back works for salons' }],
   },
 ];
 

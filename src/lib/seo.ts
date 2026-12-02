@@ -157,7 +157,7 @@ export function personJsonLd() {
             email: profile.contact.email,
             ...(contact.phone ? { telephone: contact.phone.schema } : {}),
             areaServed: ['Toronto', 'Greater Toronto Area'],
-            availableLanguage: 'English',
+            availableLanguage: ['English', 'Gujarati', 'Hindi'],
           },
         }
       : {}),
