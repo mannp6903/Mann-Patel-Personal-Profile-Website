@@ -807,7 +807,9 @@ test.describe('phones: short pages', () => {
     // + the five-step process with your part and mine, moved from the old /services/ (SEO audit Phase 2).
     // 16 Nov 2026 (competitor gap work): + "Find me elsewhere", the profiles that are set.
     '/about/': 9.5,
-    '/contact/': 3.75,
+    // 2 Dec 2026 (SEO audit, Mann's call): 3.98 screens before this round (already over 3.75 in CI), 4.00 with the
+    // "I work in English, Gujarati and Hindi." line in the "Prefer to talk?" card. Was 3.75.
+    '/contact/': 4.25,
     '/services/web-design/': 15, // plus the Website Fix package, the redesign section and its services
     // 16 Nov 2026 (Website Playbook): footer links at least 44 × 44px make the phone footer about 70px taller.
     '/services/local-visibility/': 12.5,
