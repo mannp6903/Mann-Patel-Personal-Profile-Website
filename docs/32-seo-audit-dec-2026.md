@@ -27,13 +27,16 @@ Off-site steps (Bing, directory profiles, the review routine) are in
 
 ## Decisions along the way
 
-- **Approved by Mann (2 Dec 2026).** Three changes went beyond the brief's list, so I asked first:
+- **Approved by Mann (2 Dec 2026).** These changes went beyond the brief's list, so I asked first:
   - the sitemap filter in `astro.config.mjs` (build config), because `noindex` alone left /terms/ in the sitemap;
   - an allowance in `scripts/prelaunch-check.mjs`, because /terms/ is linked from the footer and /privacy/, and the
     check failed any linked noindex page;
   - the two type fixes;
   - the /contact/ phone-length budget in `tests/e2e/site.spec.ts`, from 3.75 to 4.25 screens (it already failed at
-    3.98 before this round).
+    3.98 before this round);
+  - a youtube.com skip in the CI link check (`.github/workflows/ci.yml`), beside LinkedIn and Instagram: on both
+    CI runs for this pull request, every link check error was the footer's YouTube link, "HTTP/2 protocol error".
+    The link itself is unchanged.
 - **The FAQ answer is a question heading.** Guides have no FAQ field or FAQPage markup. The answer sits under an H3
   question, the way the Business Profile guide asks its questions, so no template changed. FAQPage markup for guides
   could come later.
