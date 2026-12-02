@@ -78,7 +78,7 @@ export const areas: Area[] = [
     lines: ['Web design in', 'Scarborough, Ontario'],
     placeName: 'Scarborough, Toronto',
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published.',
+    lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published. I work in English, Gujarati and Hindi.',
     // Mann serves every neighbourhood in Scarborough (15 Nov 2026). Names as Toronto uses them, checked against
     // Wikipedia's neighbourhood articles; Centennial (= Port Union) and Scarborough Junction (= Kennedy Park) are
     // left out as second names for the same places. 16 Nov 2026: Cedarbrae, Glen Andrew and Golfdale added from the
