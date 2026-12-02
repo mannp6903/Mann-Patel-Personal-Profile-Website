@@ -46,7 +46,8 @@ const phone = contact.phone;
     let foot = false;
     let on = false;
     const update = () => {
-      const show = phone.matches && past && !foot && (!consent || consent.hidden);
+      // Boolean(): `hidden` is typed boolean | 'until-found'; this site only ever sets true or false.
+      const show = Boolean(phone.matches && past && !foot && (!consent || consent.hidden));
       if (show === on) return;
       on = show;
       bar.classList.toggle('is-on', on);
