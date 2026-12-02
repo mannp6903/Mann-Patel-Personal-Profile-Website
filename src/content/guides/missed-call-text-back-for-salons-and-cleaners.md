@@ -4,6 +4,7 @@ seoTitle: Salon & Cleaner Missed-Call Text-Back (Canada)
 description: 'How missed-call text-back works for salons and cleaning companies, what it costs to run, and what to set up so callers don’t move on.'
 draft: false
 published: 2026-11-14
+updated: 2026-12-02
 service: /services/enquiry-follow-up/
 related:
   - how-much-does-a-website-cost-in-toronto
@@ -39,6 +40,24 @@ A sample for a fictional salon. Yours uses your name, your hours and your link:
 > Hi, this is [your salon]. Sorry we missed your call: this is an automatic text. We're with a client and will call you back today during opening hours. To book now: [your booking link]
 
 Short, plain and true. Don't promise a call-back time you can't keep.
+
+## Missed-call text-back for cleaning companies
+
+Cleaning companies miss calls for a simple reason: you're on a job, often without a free hand, and the caller may try the next cleaner on the list. People choosing a cleaner want the price, the area and who is coming before they get in touch, so the text can point them there while you work.
+
+For a cleaning company, the text should:
+
+- **Say when you'll call back,** and only a time you can keep.
+- **Link your price or quote page,** so the caller can see what a clean costs, or ask for a quote, before you call.
+- **Stay a reply to the call.** No offers unless the person has agreed to receive them.
+
+A sample for a fictional cleaning company:
+
+> Hi, this is [your cleaning company]. Sorry we missed your call: this is an automatic text. We're on a job and will call you back today. To see prices or ask for a quote: [your quote page link]
+
+### Does missed-call text-back work for a one-person cleaning business?
+
+Yes. It's built for the times nobody can pick up, and on a cleaning job that's often. The caller gets a text from your business number, marked as automatic, with when you'll call back or a link to your price or quote page. It doesn't replace the call back: you see the missed call and any reply in one place, and call back when the job is done. Your phone provider bills the number and the texts directly, at its own rates.
 
 ## What it costs
 
