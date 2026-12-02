@@ -59,6 +59,11 @@ const work = defineCollection({
     liveUrl: z.url().optional(),
     /** A public link to the client's review of the work (for example their Google review). */
     reviewUrl: z.url().optional(),
+    /**
+     * SEO audit, 1 Dec 2026: the client's own Google Maps listing. When set, the case study opens with a box that
+     * sends people looking for the business itself (to book or call) there. Empty until Mann supplies the link.
+     */
+    clientListingUrl: z.url().optional(),
     /** The client's words about the work, exactly as written, with their permission. */
     quote: z.string().optional(),
     /** Who said `quote`: their full name, as they agreed to show it. */

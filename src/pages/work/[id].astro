@@ -64,6 +64,16 @@ const industry = industryPageForWork(entry.id);
   <article>
     <header class="cs-head">
       <div class="container cs-head__inner">
+        {
+          /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself.
+             Only when `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
+          d.clientListingUrl && (
+            <p class="notice cs-visitor">
+              <strong>Looking for {d.title}?</strong> This page is about the website I’m building for the salon. To book or
+              call, find the salon on <a href={d.clientListingUrl} rel="noopener">Google Maps</a>.
+            </p>
+          )
+        }
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol role="list">
             <li><a href="/work/">Work</a></li>
@@ -375,6 +385,9 @@ const industry = industryPageForWork(entry.id);
     display: grid;
     gap: var(--s-5);
     justify-items: start;
+  }
+  .cs-visitor {
+    max-width: 62ch;
   }
   .cs-paused {
     max-width: 62ch;
