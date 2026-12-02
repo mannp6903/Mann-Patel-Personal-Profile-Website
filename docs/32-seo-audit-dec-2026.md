@@ -54,7 +54,7 @@ Off-site steps (Bing, directory profiles, the review routine) are in
 | `PUBLIC_SITE_URL=https://mannpatel.me SITE_INDEXING=true SITE_MODE=production npm run build` | Passed |
 | `npm run check:seo` (on that build) | 0 errors, 2 warnings: the /privacy/ description is 158 characters, and /services/ has 857 words |
 | `npm run build:cloudflare` (CI's build, with the pre-launch check) | Pre-launch check 0 errors. The 2 warnings are Worker secrets a local build can't see. |
-| `npx playwright test --trace off` (preview build, as in CI) | Running when this report was first committed (29 of 254 passed, none failed, at that point); the final result follows in the next commit. |
+| `npx playwright test --trace off` (preview build, as in CI) | 253 of 254 passed. The one failure, "/contact/ stays under 3.75 phone screens", already failed on the base branch in CI (3.98 screens, Actions run 46529565372). The language line on /contact/ adds 22 px, so it now measures 4.00. Not changed here: the fix is a new budget in the test, which needs Mann's decision. |
 | Built titles | The five new titles appear exactly. Longest of the 32 pages: 60 characters (the cost guide). |
 | Home H1 | "Web design and Google listings for Toronto small businesses." |
 | Internal links | No broken links between pages. Missed-call guide: linked from 5 pages (/guides/, enquiry follow-up, both industry pages, the Samp case study). ChatGPT guide: 4 (/, /guides/, AI search optimization, Google Listing Setup). Cost guide: 8, both area pages included. |
@@ -65,6 +65,7 @@ Off-site steps (Bing, directory profiles, the review routine) are in
 
 ## Follow-ups (not done here)
 
+- The /contact/ phone-length budget in `tests/e2e/site.spec.ts` (3.75 screens) fails, as it did before this round (see Checks run). It needs a new budget, or a shorter page.
 - `DESIGN.md` still quotes the old headline ("Websites and…") in two notes.
 - `public/llms.txt` lists the guides by their older names, still accurate. They could take the new titles.
 - FAQPage markup for guides, if guides get an FAQ field.
