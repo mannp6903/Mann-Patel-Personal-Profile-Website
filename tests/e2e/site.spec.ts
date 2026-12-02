@@ -176,7 +176,7 @@ test.describe('pages', () => {
   // The copy map from the growth report (10 Nov 2026), updated by the SEO audit (14 Nov 2026,
   // docs/seo/PLAN.md): each page names its service and the place.
   const COPY: [string, string, string, string][] = [
-    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'Websites and Google listings for Toronto small businesses.', 'Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from $1,950 CAD. Free website check.'],
+    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'Web design and Google listings for Toronto small businesses.', 'Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from $1,950 CAD. Free website check.'],
     ['/services/', 'Website, Local SEO & Booking Services | Mann Patel', 'Website, local SEO and enquiry services', 'Compare web design, local SEO, Google Business Profile setup and enquiry automation for Toronto service businesses. See packages and request a quote.'],
     ['/services/web-design/', 'Toronto Small Business Web Design | Mann Patel', 'Web design for Toronto small businesses', 'Get a mobile-friendly website or redesign with clear service pages, a tested enquiry path and a written handover. See projects and ask for a quote.'],
     ['/services/local-visibility/', 'Local SEO & Google Business Profile Toronto | Mann Patel', 'Local SEO and Google Business Profile setup in Toronto', 'Improve your Google presence with eligible profile setup, listing updates and a review workflow. Ask about SEO foundations and an AI search check.'],
@@ -332,7 +332,8 @@ test.describe('layout', () => {
       // The H1 names the service and the place (growth report, 10 Nov 2026); the slogan moved to the process strip.
       const h1 = page.locator('h1');
       // 22 Nov 2026 (upgrade report §6, Option A): "Google listings", the owner's word; the title keeps "Local SEO".
-      expect((await h1.innerText()).replace(/\s+/g, ' ').trim()).toBe('Websites and Google listings for Toronto small businesses.');
+      // 2 Dec 2026 (SEO audit of 1 Dec): "Web design and", the title's main term.
+      expect((await h1.innerText()).replace(/\s+/g, ' ').trim()).toBe('Web design and Google listings for Toronto small businesses.');
       await expect(h1).toBeInViewport();
       const hero = page.locator('.hero');
       // 14 Nov 2026: who you're dealing with comes first (round 3: no small face; the photo is the graph's core).
@@ -2016,7 +2017,7 @@ test.describe('audit of 11 Nov 2026', () => {
   test('the headline keeps its service and place words', async ({ page }) => {
     await page.goto('/');
     const lines = page.locator('#hero-title .hero__line');
-    await expect(lines.nth(0)).toHaveText('Websites and Google listings');
+    await expect(lines.nth(0)).toHaveText('Web design and Google listings');
     await expect(lines.nth(1)).toHaveText('for Toronto small businesses.');
     // 14 Nov 2026 (founder profile): the outcome line sits under the H1 instead of inside it.
     // 22 Nov 2026 (upgrade report §6, Option A): what he does in an owner's words, and the fixed-price promise.

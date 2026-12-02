@@ -37,7 +37,8 @@ const EXACT = {
     description:
       'Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from $1,950 CAD. Free website check.',
     // 22 Nov 2026 (upgrade report §6, Option A): "Google listings", the owner's word; the title keeps "Local SEO".
-    h1: 'Websites and Google listings for Toronto small businesses.',
+    // 2 Dec 2026 (SEO audit of 1 Dec): "Web design and", the title's main term.
+    h1: 'Web design and Google listings for Toronto small businesses.',
   },
   '/pricing/': {
     title: 'Web Design & Local SEO Pricing in Toronto | Mann Patel',

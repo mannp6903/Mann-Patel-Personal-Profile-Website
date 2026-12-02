@@ -349,7 +349,7 @@ test.describe('design gates: hero (Phase 2)', () => {
 
   // Typesetting (26 Nov 2026): the H1 breaks only between phrases, so it sets the same way at every size: four lines, or
   // two on a phone held sideways. Before, "small" or "listings" sat alone on a line at 768, 1024, 1280 and 1920.
-  test('H8: the Home H1 sets as "Websites and / Google listings / for Toronto / small businesses." and fits its column', async ({ page }) => {
+  test('H8: the Home H1 sets as "Web design and / Google listings / for Toronto / small businesses." and fits its column', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -382,10 +382,11 @@ test.describe('design gates: hero (Phase 2)', () => {
       });
       const expected =
         height < 500
-          ? ['Websites and Google listings', 'for Toronto small businesses.']
+          ? ['Web design and Google listings', 'for Toronto small businesses.']
           : width < 360
-            ? ['Websites and', 'Google listings', 'for Toronto', 'small', 'businesses.'] // "small businesses." can't fit
-            : ['Websites and', 'Google listings', 'for Toronto', 'small businesses.'];
+            ? // "small businesses." can't fit, nor "Web design and" (293px in a 288px column at 320, since 2 Dec 2026)
+              ['Web design', 'and Google', 'listings', 'for Toronto', 'small', 'businesses.']
+            : ['Web design and', 'Google listings', 'for Toronto', 'small businesses.'];
       expect(r.lines, `${width}x${height}`).toEqual(expected);
       expect(r.over, `${width}x${height}: px past the text column`).toBeLessThanOrEqual(0.5);
     }
