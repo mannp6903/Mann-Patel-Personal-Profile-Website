@@ -22,7 +22,7 @@ Off-site steps (Bing, directory profiles, the review routine) are in
 | 6 | **Languages.** Person `availableLanguage: ['English', 'Gujarati', 'Hindi']`; "I work in English, Gujarati and Hindi." on About (Replies and timing), Contact (Prefer to talk?) and the end of the Scarborough lead. | A fact the site left out, and one that matters to many Scarborough customers. | `src/lib/seo.ts`, `src/pages/about.astro`, `src/pages/contact/index.astro`, `src/data/areas.ts` |
 | 7 | **CreativeWork** on each case study, beside the breadcrumbs: name, author (the Person @id), about (`kind`), url, dateModified (`checked`), creativeWorkStatus (Launched / In progress / Prototype) and, for a public, reachable site only, a `workExample` WebSite. The Offer catalog is unchanged. | Lets search engines and AI tools tie each project to Mann. | `src/pages/work/[id].astro` |
 | 8 | **/terms/ noindex** (as /free-check/), and out of the sitemap. /privacy/ is unchanged. | A legal page doesn't need to rank. | `src/pages/terms.astro`, `astro.config.mjs`, `scripts/prelaunch-check.mjs` |
-| 9 | **Docs:** this report; section 12 of the off-site checklist; the two owner inputs. | | `docs/32-seo-audit-dec-2026.md`, `docs/seo/OFFSITE-CHECKLIST.md`, `docs/OWNER-INPUTS.md` |
+| 9 | **Docs:** this report; section 12 of the off-site checklist; the two owner inputs. Then, at Mann's request: `DESIGN.md`'s headline notes say "Web design and", and `public/llms.txt` uses the new titles and the languages. | | `docs/32-seo-audit-dec-2026.md`, `docs/seo/OFFSITE-CHECKLIST.md`, `docs/OWNER-INPUTS.md`, `DESIGN.md`, `public/llms.txt` |
 | – | **Two type errors fixed** (already on the base branch): ActionBar's `show` wrapped in `Boolean()`, and the H6 gate's `lcp` typed `Element \| null`. No change in behaviour. | `npm run check` has to pass. | `src/components/ActionBar.astro`, `tests/e2e/design-gates.spec.ts` |
 
 ## Decisions along the way
@@ -67,7 +67,5 @@ Off-site steps (Bing, directory profiles, the review routine) are in
 
 ## Follow-ups (not done here)
 
-- `DESIGN.md` still quotes the old headline ("Websites and…") in two notes.
-- `public/llms.txt` lists the guides by their older names, still accurate. They could take the new titles.
 - FAQPage markup for guides, if guides get an FAQ field.
 - The repository has no `main` branch, so the pull request targets the default branch, `ccr-96e3375f-xynmc5`.
