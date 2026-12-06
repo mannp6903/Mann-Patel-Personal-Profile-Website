@@ -216,7 +216,8 @@ Re-run the `DESIGN_AUDIT.md` method (code read plus the screenshot matrix plus t
 - **S1** [auto] Home section ids appear in the order of 3.1.
 - **S2** [auto] No project page is linked from two different Home sections above the FAQ.
 - **S3** [auto] Every lime-filled CTA on Home points to the free check or /contact/, and at most one lime CTA is visible per viewport.
-- **S4** [auto] Home is ≤ 11 screens at 390×844, and Selected Work starts by the D9 targets.
+- **S4** [auto] Home is ≤ 11 screens at 390×844, and Selected Work starts by the D9 targets. *6 Dec 2026: ≤ 11.75
+  with three projects (Mann's choice, see the note at the top of `DESIGN.md`).*
 - **S5** [owner] At least 1 real testimonial is rendered (needed for 9.5); at least 3 for a 10.
 
 ### Typography

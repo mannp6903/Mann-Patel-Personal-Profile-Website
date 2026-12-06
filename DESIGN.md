@@ -1,5 +1,15 @@
 # DESIGN.md · "Signal" (round 5, Nov 2026), compact editorial portfolio (round 7)
 
+> **Phone-length budgets with three projects (6 Dec 2026, Mann's choice).** The third case study, Krish Consultancy
+> (listed first), made two pages longer than their budgets at 390×844: Home 11.48 screens (budget 11, D9 and gate S4)
+> and /work/ 5.64 (budget 4.75). Fitting three projects would have needed cuts on phones: /work/ fits only without the
+> project pictures (4.68 to 4.75), and Home was still 11.05 after hiding "My role", putting the "Checked" date beside
+> the link and shortening the picture panels. Mann chose to keep the cards as they are and raise the budgets: **Home
+> 11.75 screens, /work/ 5.75**, in `tests/e2e/site.spec.ts` ("phones: short pages") and gate S4 in
+> `tests/e2e/design-gates.spec.ts`. That leaves about 0.27 screens of room on Home and 0.1 on /work/, so a longer
+> project summary or a fourth project needs a new decision. The D9 heading targets (Selected Work by y=1,000 at
+> 1440×900 and y=1,500 at 390×844) are unchanged.
+>
 > **Home headline typesetting (26 Nov 2026).** Same words, face, weight, colours, tracking and leading. Before, the
 > H1 wrapped wherever the column ran out: "small" sat alone on a line at 1024, 1280 and 1920, and 768 took six lines
 > ("Websites / and Google / listings …"). Now:
@@ -213,9 +223,10 @@
 > plays once on arrival and again on hover or focus (still under reduced motion): a pin drops onto a full stop, typing
 > dots turn into read ticks, a date is circled. The four promises are icon tiles, with a testimonial tile reserved for
 > when a real review exists. Both bentos are swipe rails on phones (Mann's choice), so Home is 10.9 phone screens (D9,
-> gate S4: at most 11). The heads of How I work, Prices and the questions are sticky from 64em; a lime-tipped hairline
-> (`.rule-signal`) separates the three dark-to-dark sections; mockup backdrops are tints of the paper and surface colours;
-> the About photo starts level with its heading. Every page except Privacy and Terms shows a lime button within its
+> gate S4: at most 11; *11.75 since 6 Dec 2026, with three projects: see the note at the top*). The heads of How I
+> work, Prices and the questions are sticky from 64em; a lime-tipped hairline (`.rule-signal`) separates the three
+> dark-to-dark sections; mockup backdrops are tints of the paper and surface colours; the About photo starts level
+> with its heading. Every page except Privacy and Terms shows a lime button within its
 > first two phone screens (U4, Mann's choice: under each intro). Gates S1–S4, L1, L3, U1, U4. Record:
 > [`docs/27-design-upgrade/phase-3-sections.md`](docs/27-design-upgrade/phase-3-sections.md).
 >

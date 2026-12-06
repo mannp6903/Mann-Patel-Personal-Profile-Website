@@ -532,11 +532,12 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   }
 
   // 19 Nov 2026 (answer extractability, docs/28-answer-extractability.md): 11.75, was 11 (D9). 22 Nov 2026 (upgrade
-  // report R1.1): the summary is gone and Home shows three questions (10.8 measured), so D9's 11 again.
-  test('S4: Home is at most 11 screens at 390×844 (D9)', async ({ page }) => {
+  // report R1.1): the summary is gone and Home shows three questions (10.8 measured), so D9's 11 again. 6 Dec 2026
+  // (Mann's choice over phone-only cuts): the third project, Krish Consultancy, makes Home 11.48, so 11.75. Was 11.
+  test('S4: Home is at most 11.75 screens at 390×844 (D9)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(11);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(11.75);
   });
 
   test('L1: from 1440 the questions’ head stays in view (sticky)', async ({ page }) => {

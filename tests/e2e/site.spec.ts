@@ -796,11 +796,14 @@ test.describe('phones: short pages', () => {
     // hero (Phase 2) and the service and promise bentos as swipe rails on phones (Phase 3) make the room.
     // 19 Nov 2026 (answer extractability): + the "at a glance" summary and self-contained section intros (11.67). Was 11.
     // 22 Nov 2026 (upgrade report R1.1): the summary is gone and Home shows three questions (10.8 measured): 11 again.
-    '/': 11,
+    // 6 Dec 2026 (Mann's choice over phone-only cuts): the third project, Krish Consultancy, makes Home 11.48. Was 11.
+    '/': 11.75,
     // 14 Nov 2026 (SEO audit Phase 2): /services/ is a short overview now; each service's details moved
     // to its service page as closed "Service by service" accordions (plus the redesign section on web design).
     '/services/': 9,
-    '/work/': 4.75, // plus industry, location and result under each project (SEO audit Phase 2)
+    // Plus industry, location and result under each project (SEO audit Phase 2). 6 Dec 2026 (Mann's choice over
+    // phone-only cuts): the third project, Krish Consultancy, makes /work/ 5.64 in CI (5.67 locally). Was 4.75.
+    '/work/': 5.75,
     // + "For your trade: Websites for cleaning companies / salons and spas" under "Offered as" (SEO audit Phase 3).
     '/work/nest-and-rest-cleaning/': 7.5,
     '/work/samp-hair-spa/': 7.5,
