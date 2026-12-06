@@ -1,5 +1,5 @@
 # Response headers for static files on Cloudflare (replaces the old netlify.toml rules).
-# The security headers for every page (HSTS, COOP, nosniff, framing, referrer, permissions and a report-only Content
+# The security headers for every page (HSTS, COOP, nosniff, framing, referrer, permissions and an enforced Content
 # Security Policy hashed for the built pages) come from src/lib/security-headers.ts: the build writes them in place
 # of the marker line below (astro.config.mjs → security-headers). Edit them there, not here.
 /*
