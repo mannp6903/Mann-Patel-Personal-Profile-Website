@@ -87,7 +87,8 @@ export function ownerEmailHtml(lead: Lead, subject: string): string {
     : DASH;
 
   const contactRows = [
-    row('Email', link(`mailto:${lead.email}`, lead.email)),
+    // Encoded like the Reply button's link, so a "?" or "&" in an address can't add fields to the mailto link.
+    row('Email', link(`mailto:${encodeURIComponent(lead.email).replace(/%40/g, '@')}`, lead.email)),
     row('Phone', lead.phone ? (tel ? link(tel, lead.phone) : esc(lead.phone)) : DASH),
     row('Business', lead.business ? esc(lead.business) : DASH),
     row('Website', website ? link(website, website.replace(/^https?:\/\//, '').replace(/\/$/, '')) : lead.website ? esc(lead.website) : DASH),

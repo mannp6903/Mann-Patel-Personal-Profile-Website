@@ -32,7 +32,10 @@ export interface Enquiry {
 export type FieldErrors = Partial<Record<keyof Enquiry, string>>;
 export type ValidationResult = { ok: true; value: Enquiry } | { ok: false; errors: FieldErrors };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// One @, a dot in the domain, and none of the characters that only appear in quoted or display-name forms
+// (< > ( ) [ ] \ , ; : "). The address is used as the Reply-To of the owner's email, so "Name <other@address>" tricks
+// are refused rather than reinterpreted (security audit, 6 Dec 2026). Letters outside ASCII are still allowed.
+const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 const PHONE = /^[+()\-.\s\d]{7,30}$/;
 
 const str = (v: unknown) => (typeof v === 'string' ? v : Array.isArray(v) ? String(v[0] ?? '') : v == null ? '' : String(v));
