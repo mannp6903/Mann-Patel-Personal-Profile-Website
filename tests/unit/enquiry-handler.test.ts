@@ -139,6 +139,29 @@ describe('handleEnquiry', () => {
     expect(other.status).toBe(200);
   });
 
+  it('also asks the shared (Cloudflare) limit, keyed by a hash of the address, and sends nothing when it refuses', async () => {
+    const s = setup();
+    const keys: string[] = [];
+    let allow = true;
+    s.deps.edgeLimit = async (key) => {
+      keys.push(key);
+      return allow;
+    };
+    const ok = await handleEnquiry({ ...valid, message: `${valid.message} #1` }, { ip: '7.7.7.7' }, s.cfg, s.deps);
+    expect(ok.status).toBe(200);
+    expect(keys[0]).toMatch(/^[0-9a-f]{64}$/); // never the raw address
+    allow = false;
+    const blocked = await handleEnquiry({ ...valid, message: `${valid.message} #2` }, { ip: '7.7.7.7' }, s.cfg, s.deps);
+    expect(blocked.status).toBe(429);
+    expect(!blocked.body.ok && blocked.body.retryAfter).toBe(60);
+    expect(s.files).toHaveLength(1);
+    // A duplicate is answered before any limit is asked, so a retry never uses up the allowance.
+    const before = keys.length;
+    const dup = await handleEnquiry({ ...valid, message: `${valid.message} #1` }, { ip: '7.7.7.7' }, s.cfg, s.deps);
+    expect(dup.body).toMatchObject({ ok: true, duplicate: true });
+    expect(keys.length).toBe(before);
+  });
+
   it('reports "not connected" honestly when no delivery is configured, and refuses file storage in production', async () => {
     const none = setup({ mode: 'none' });
     const r1 = await handleEnquiry(valid, { ip: '1.1.1.1' }, none.cfg, none.deps);

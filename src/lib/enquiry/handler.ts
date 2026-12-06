@@ -18,7 +18,15 @@ export interface HandlerDeps extends DeliveryDeps {
   dedupe: Dedupe<HandlerResponse>;
   log: (event: string, meta: Record<string, unknown>) => void;
   randomId: () => string;
+  /**
+   * Optional shared limit (Cloudflare's rate-limit binding, src/pages/api/enquiry.ts): true = allowed. `limiter` above
+   * lives in one Worker instance's memory, and Cloudflare runs many instances, so on its own it is best-effort.
+   */
+  edgeLimit?: (key: string) => Promise<boolean>;
 }
+
+/** Seconds to wait after the shared limit refuses (its window is one minute). */
+export const EDGE_RETRY_AFTER = 60;
 
 export type ErrorCode =
   | 'bad_request'
@@ -100,7 +108,7 @@ export async function handleEnquiry(
     if (prior.body.ok) return { status: 200, body: { ...prior.body, duplicate: true } };
   }
 
-  const retryAfter = deps.limiter.check(ipKey, now);
+  const retryAfter = deps.limiter.check(ipKey, now) || (deps.edgeLimit && !(await deps.edgeLimit(ipKey)) ? EDGE_RETRY_AFTER : 0);
   if (retryAfter) {
     deps.log('enquiry_rate_limited', { retryAfter });
     return fail(429, 'rate_limited', 'You’ve sent several messages in a short time. Please try again a little later.', { retryAfter });

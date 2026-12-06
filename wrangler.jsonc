@@ -33,6 +33,13 @@
   // mannpatel.me, and ENQUIRY_TO_EMAIL must be a verified destination address).
   "send_email": [{ "name": "ENQUIRY_EMAIL" }],
 
+  // Shared rate limit for the enquiry form (security audit, 6 Dec 2026): at most 3 accepted-for-sending enquiries per
+  // minute from one address, counted across every Worker instance in a Cloudflare location (the in-memory limit in
+  // src/lib/enquiry/limits.ts counts within one instance). Approximate by design; src/pages/api/enquiry.ts allows the
+  // enquiry if the binding is missing or errors. namespace_id is any integer unique within this Cloudflare account.
+  // Docs: https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+  "ratelimits": [{ "name": "ENQUIRY_RATE_LIMITER", "namespace_id": "1201", "simple": { "limit": 3, "period": 60 } }],
+
   // Plain (non-secret) runtime settings for the enquiry form.
   "vars": {
     "ENQUIRY_DELIVERY": "cloudflare",
