@@ -39,7 +39,7 @@ describe('security headers', () => {
     expect(dir('frame-src')).toContain('https://challenges.cloudflare.com');
     expect(dir('img-src')).toContain('data:');
     for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"]) expect(csp).toContain(d);
-    // Ignored (with a console warning) in a report-only policy; HSTS covers it.
+    // Not needed: HSTS keeps visitors on https, and every outside host the policy allows is https.
     expect(csp).not.toContain('upgrade-insecure-requests');
   });
 

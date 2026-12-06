@@ -21,7 +21,7 @@ would add risk, not remove it.
 | 6 | Personal Gmail address of the owner in `docs/02-positioning-and-profile.md` in this public repository | Low (privacy, spam) | Replaced with info@mannpatel.me. Earlier commits still contain it; history was not rewritten |
 | 7 | Email addresses could contain `< > ( ) [ ] \ , ; : "`, and the owner email linked the address in a `mailto:` without encoding (`?`/`&` could add fields) | Low | Those characters refused; the link is percent-encoded like the Reply button's |
 | 8 | Form endpoint responses had no CSP; the no-JavaScript error page used a `javascript:` link (dead for its own readers, and blocked by any CSP) | Low | `default-src 'none'` on JSON; a strict policy on the error page; plain "use your Back button" text |
-| 9 | JSON-LD written with plain `JSON.stringify` inside `<script>`: data containing `</script>` would end the element | Low (all data is the owner's own) | `<` written as `<`; output is byte-identical today |
+| 9 | JSON-LD written with plain `JSON.stringify` inside `<script>`: data containing `</script>` would end the element | Low (all data is the owner's own) | `<` written as `\u003c`; output is byte-identical today |
 | 10 | `Permissions-Policy: interest-cohort=()` (FLoC, withdrawn) is logged by Chrome as an unrecognized feature | Info | `browsing-topics=()` (its successor) |
 | 11 | CI checkout kept the job token in `.git/config` for later steps, third-party actions included | Info (token is read-only) | `persist-credentials: false` |
 | 12 | Three unused font packages (`@fontsource-variable/geist-mono`, `@fontsource-variable/mona-sans`, `@fontsource/instrument-serif`); fonts are self-hosted in `public/fonts/` since 10 Nov 2026 | Info | Removed |
