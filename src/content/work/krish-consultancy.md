@@ -12,7 +12,7 @@ highlights:
   - Every enquiry form writes a ready-to-send WhatsApp message, so the site stores nothing and takes no payment
   - One page for each visa country and each OCI service, with the official links and the date they were last read
   - Dubai and Vietnam holiday pages and a plan-your-own-trip form
-  - The client's own logo, an animated plane in his colours, a dark mode and a calm phone layout
+  - The client's own logo, an animated plane in his colours, a landmark in each page's banner, a dark mode and a calm phone layout
 scene: krish
 links:
   - label: See the work-in-progress preview
@@ -29,6 +29,15 @@ verification:
   - behaviour: Phone and WhatsApp links
     how: Every call and WhatsApp link on the home page
     result: All of them use the same number, +1 437 366 0458.
+  - behaviour: Banner text contrast
+    how: Every inner-page banner (26 pages) at 360, 390, 820, 1024, 1280, 1440 and 1920 px, light and dark, measured pixel by pixel behind each line of text
+    result: Every line meets the WCAG AA ratios (4.5:1 for body text, 3:1 for headings) against at least 97% of the sky behind it. The only lower readings are single pixels, such as a star behind a letter.
+  - behaviour: Reduced motion
+    how: Banner pages with the device set to reduce motion
+    result: Nothing moves and the pause button is hidden.
+  - behaviour: Links
+    how: Every internal link in the preview build
+    result: 29 pages, 1,881 internal links and assets, 0 broken.
 limitations:
   - Work in progress; content and design can still change before launch.
   - The photographs are free-licence stock images, not photos of the business or its team. The airline marks were removed from the hero plane.
@@ -54,6 +63,7 @@ Krish Consultancy is a travel and documentation service run by Dhruv Patel from 
 - **A page for every service.** Each visa country and OCI service has its own page with the documents, the government fee note and the official links. OCI facts are based on the High Commission of India's Nairobi pages, and each page shows the day the official source was last read.
 - **Honest wording.** The site says plainly that no one can promise a visa or an OCI card, and that the service fee is shown separately from airline, hotel and government charges.
 - **The client's brand.** His own logo, used as he sent it, navy and gold colours from it, and a hero with a plane in his colours. The layout follows a reference site he chose, for structure only: no text, photos, logo or colours were copied.
+- **A landmark for each section.** Inner pages keep the home page's sky and clouds, with an outline of the page's place rising from them: the CN Tower on the Canada page, Big Ben on the UK page, the Taj Mahal on the OCI pages and a balloon over the Maasai Mara on About. Six outlines are traced from the site's own photos and three are drawn from simple shapes; none is AI-generated.
 - **Motion that can be switched off.** A pause button, a dark mode, and everything still when the visitor's device asks for reduced motion.
 
 ## Decisions so far
@@ -61,6 +71,7 @@ Krish Consultancy is a travel and documentation service run by Dhruv Patel from 
 1. **WhatsApp, not a booking engine.** The owner already sells over WhatsApp, so each form prepares the message and he finishes the sale.
 2. **Blank until confirmed.** Prices, licence numbers, ratings and street addresses are empty until he confirms them, and empty values are hidden.
 3. **Visa pages with dates.** A country page shows its "last checked" date only once every official link on it has been opened.
+4. **One sky, many places.** The owner wanted the inner pages to match the home page, so every banner keeps the same sky and only what stands in it changes.
 
 ## Status
 

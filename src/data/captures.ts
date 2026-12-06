@@ -18,6 +18,8 @@ import krishDesktop from '../assets/work/krish-consultancy/preview-2026-12-06-de
 import krishMobile from '../assets/work/krish-consultancy/preview-2026-12-06-mobile.png';
 import krishVisa from '../assets/work/krish-consultancy/detail-visa-page.png';
 import krishQuote from '../assets/work/krish-consultancy/detail-quote.png';
+import krishLandmark from '../assets/work/krish-consultancy/detail-banner-oci.png';
+import krishNight from '../assets/work/krish-consultancy/detail-banner-night.png';
 
 export interface Shot {
   src: ImageMetadata;
@@ -135,7 +137,7 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
     details: [
       {
         src: krishVisa,
-        alt: 'Krish Consultancy Canada visa page: the title “Canada visa help” over a Toronto skyline photo, with “Who decides: only the Canadian government. No agent can guarantee a visa.” and an Ask about a visa for Canada form.',
+        alt: 'Krish Consultancy Canada visa page: the title “Canada visa help” over an evening sky, with the Toronto skyline and CN Tower rising from a bank of clouds beside a low sun, then “Who decides: only the Canadian government. No agent can guarantee a visa.” and an Ask about a visa for Canada form.',
         title: 'A page for every visa',
         note: 'Each country has its own page: who decides, the government fee, the documents and an enquiry that opens WhatsApp. It says that no agent can guarantee a visa.',
       },
@@ -144,6 +146,18 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
         alt: 'Krish Consultancy quote pass: “Tell us about your trip”, a boarding-pass-style card with Flights, Visa, OCI and Holidays tabs and a Nairobi to London route, beside the WhatsApp number, the phone number and the Nairobi office.',
         title: 'One quote, four tabs',
         note: 'Flights, Visa, OCI and Holidays each write their own WhatsApp message. Nothing is stored on the site and no payment is taken.',
+      },
+      {
+        src: krishLandmark,
+        alt: 'Krish Consultancy OCI services page: the title “OCI services for applicants in Kenya” over the same evening sky, with the outline of the Taj Mahal rising from the clouds beside a low sun, above a note that new OCI applications must be handed in by the applicant in person.',
+        title: 'A landmark for every section',
+        note: 'Inner pages keep the home page’s sky and clouds, and the page’s place rises from them: the CN Tower for Canada, Big Ben for the UK, the Taj Mahal for OCI. Each outline is traced from the site’s own photos or drawn from simple shapes.',
+      },
+      {
+        src: krishNight,
+        alt: 'Krish Consultancy UAE visa page in dark mode: the title “United Arab Emirates visa help” under a full moon and stars, with the Dubai skyline and the Burj Khalifa, a red light on its tip, rising from moonlit blue clouds.',
+        title: 'The same sky at night',
+        note: 'In dark mode the sky turns to moonlight and stars, and a red light blinks on the tallest towers. A pause button stops the motion, and nothing moves when the device asks for reduced motion.',
       },
     ],
   },
