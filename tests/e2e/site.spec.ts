@@ -852,26 +852,30 @@ test.describe('phones: short pages', () => {
     });
   }
 
-  test('both projects are in the normal reading order on phones (no sideways swipe), with honest labels', async ({ page }) => {
+  test('all three projects are in the normal reading order on phones (no sideways swipe), with honest labels', async ({ page }) => {
     for (const width of [360, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');
       const cards = page.locator('#work article');
-      await expect(cards).toHaveCount(2);
+      // 6 Dec 2026: Krish Consultancy, a second client website, joins the work.
+      await expect(cards).toHaveCount(3);
       const boxes = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, top: r.top })));
       for (const b of boxes) {
         expect(b.left).toBeGreaterThanOrEqual(0);
         expect(b.right).toBeLessThanOrEqual(width);
       }
       expect(boxes[1].top).toBeGreaterThan(boxes[0].top);
+      expect(boxes[2].top).toBeGreaterThan(boxes[1].top);
       await expect(page.locator('#work [data-rail]')).toHaveCount(0);
-      // 22 Nov 2026 (upgrade report R12.3): the client project leads; Mann's own business follows, labelled as his.
-      await expect(cards.first()).toContainText('Samp Hair & Spa');
-      await expect(cards.first()).toContainText('Client website');
-      await expect(cards.first()).toContainText('In progress');
-      await expect(cards.nth(1)).toContainText('My own business');
-      await expect(cards.nth(1)).toContainText(NEST_STATUS);
-      await expect(cards.nth(1)).toContainText('Business opens summer 2027');
+      // 22 Nov 2026 (upgrade report R12.3): the client projects lead; Mann's own business follows, labelled as his.
+      for (const [i, name] of [[0, 'Krish Consultancy'], [1, 'Samp Hair & Spa']] as const) {
+        await expect(cards.nth(i)).toContainText(name);
+        await expect(cards.nth(i)).toContainText('Client website');
+        await expect(cards.nth(i)).toContainText('In progress');
+      }
+      await expect(cards.nth(2)).toContainText('My own business');
+      await expect(cards.nth(2)).toContainText(NEST_STATUS);
+      await expect(cards.nth(2)).toContainText('Business opens summer 2027');
       await noHorizontalOverflow(page);
     }
   });
@@ -2041,7 +2045,10 @@ test.describe('audit of 11 Nov 2026', () => {
     // definition still opens public/llms.txt.
     await expect(page.locator('#summary')).toHaveCount(0);
     // Every section intro answers on its own: it names its subject rather than leaning on the cards around it.
-    await expect(page.locator('.sw__intro')).toContainText('A salon website for a client, Samp Hair & Spa, and the website for my own cleaning business');
+    // 6 Dec 2026: the work intro names the second client, Krish Consultancy.
+    await expect(page.locator('.sw__intro')).toContainText(
+      'Websites for two clients, Krish Consultancy, a travel and visa desk in Nairobi, and Samp Hair & Spa, a salon in Scarborough, and for my own cleaning business',
+    );
     await expect(page.locator('.ss__lead')).toContainText('Local SEO, online booking and websites for small businesses in Toronto and the GTA');
     await expect(page.locator('.about__lead')).toContainText('from a short brief to a written handover');
   });
@@ -2797,13 +2804,15 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     await expect(page.locator('[data-abar]')).toHaveCount(0);
   });
 
-  test('R12.3: the client project leads the work, on Home and on /work/', async ({ page }) => {
+  test('R12.3: the client projects lead the work, on Home and on /work/', async ({ page }) => {
+    // 6 Dec 2026: Krish Consultancy, the newest client project, comes first; Mann's own business stays last.
     await page.goto('/');
-    await expect(page.locator('#work h3').first()).toHaveText('Samp Hair & Spa');
+    await expect(page.locator('#work h3').first()).toHaveText('Krish Consultancy');
     await expect(page.locator('#work .sw__index')).toHaveCount(0);
     await page.goto('/work/');
-    await expect(page.locator('main a[href="/work/samp-hair-spa/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/work/krish-consultancy/"]').first()).toBeVisible();
     const order = await page.locator('main a[href^="/work/"][href$="/"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')))]);
+    expect(order.indexOf('/work/krish-consultancy/')).toBeLessThan(order.indexOf('/work/samp-hair-spa/'));
     expect(order.indexOf('/work/samp-hair-spa/')).toBeLessThan(order.indexOf('/work/nest-and-rest-cleaning/'));
   });
 
