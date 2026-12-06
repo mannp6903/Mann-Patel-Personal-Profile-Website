@@ -38,6 +38,7 @@ Small service businesses such as cleaning companies, salons and spas, and other 
 - [About](https://mannpatel.me/about/): who I am and how a project runs
 
 ## Work
+- [Krish Consultancy](https://mannpatel.me/work/krish-consultancy/): a client website for a travel and visa consultancy in Nairobi, in progress, launch planned 17 December 2026
 - [Nest & Rest Cleaning](https://mannpatel.me/work/nest-and-rest-cleaning/): my own business; website live since October 2026, bookings open summer 2027
 - [Samp Hair & Spa](https://mannpatel.me/work/samp-hair-spa/): a client website for a Scarborough salon, in progress
 

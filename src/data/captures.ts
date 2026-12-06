@@ -14,6 +14,10 @@ import sampDesktop from '../assets/work/samp-hair-spa/preview-2026-10-31-desktop
 import sampMobile from '../assets/work/samp-hair-spa/preview-2026-10-31-mobile.png';
 import sampType from '../assets/work/samp-hair-spa/detail-type.png';
 import sampActions from '../assets/work/samp-hair-spa/detail-actions-mobile.png';
+import krishDesktop from '../assets/work/krish-consultancy/preview-2026-12-06-desktop.png';
+import krishMobile from '../assets/work/krish-consultancy/preview-2026-12-06-mobile.png';
+import krishVisa from '../assets/work/krish-consultancy/detail-visa-page.png';
+import krishQuote from '../assets/work/krish-consultancy/detail-quote.png';
 
 export interface Shot {
   src: ImageMetadata;
@@ -39,7 +43,7 @@ export interface CaptureSet {
   details: Detail[];
 }
 
-export const captures: Record<'nest-and-rest' | 'samp', CaptureSet> = {
+export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = {
   'nest-and-rest': {
     url: 'https://nestnrestcleaning.com/',
     desktop: {
@@ -112,6 +116,34 @@ export const captures: Record<'nest-and-rest' | 'samp', CaptureSet> = {
         alt: 'Samp Hair & Spa on a phone: a Book an appointment button, a call button, 4.4 stars from about 300 reviews, and an “Open now · until 6:00 PM” badge.',
         title: 'Book, call or check the hours',
         note: 'On a phone, the appointment request and a one-tap call sit together, with the public rating and a live “Open now” badge worked out in Toronto time.',
+      },
+    ],
+  },
+  krish: {
+    url: 'https://mannp6903.github.io/Krish-Consultancy/',
+    desktop: {
+      src: krishDesktop,
+      alt: 'Krish Consultancy preview on desktop: the headline “Flights, visas and OCI help from Nairobi to the world” over a navy sky, a double-deck plane in the firm’s colours, the gold K and peacock-feather logo with six country flags, and a gold WhatsApp button.',
+      caption: 'Work-in-progress preview on desktop, 1440 px, captured 6 Dec 2026. The photographs are free-licence stock.',
+    },
+    mobile: {
+      src: krishMobile,
+      alt: 'Krish Consultancy preview on a phone: the logo with six country flags and a menu button, the headline “Flights, visas and OCI help from Nairobi to the world”, the plane, and a Plan my trip on WhatsApp button above a WhatsApp and Call bar.',
+      caption: 'Same preview on a phone, 360 px.',
+      altShort: 'The same Krish Consultancy preview on a phone, 360 pixels wide.',
+    },
+    details: [
+      {
+        src: krishVisa,
+        alt: 'Krish Consultancy Canada visa page: the title “Canada visa help” over a Toronto skyline photo, with “Who decides: only the Canadian government. No agent can guarantee a visa.” and an Ask about a visa for Canada form.',
+        title: 'A page for every visa',
+        note: 'Each country has its own page: who decides, the government fee, the documents and an enquiry that opens WhatsApp. It says that no agent can guarantee a visa.',
+      },
+      {
+        src: krishQuote,
+        alt: 'Krish Consultancy quote pass: “Tell us about your trip”, a boarding-pass-style card with Flights, Visa, OCI and Holidays tabs and a Nairobi to London route, beside the WhatsApp number, the phone number and the Nairobi office.',
+        title: 'One quote, four tabs',
+        note: 'Flights, Visa, OCI and Holidays each write their own WhatsApp message. Nothing is stored on the site and no payment is taken.',
       },
     ],
   },

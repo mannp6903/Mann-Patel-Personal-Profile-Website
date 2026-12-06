@@ -1,0 +1,67 @@
+---
+title: Krish Consultancy
+seoTitle: Krish Consultancy Website Preview
+order: 1
+status: in-progress
+kind: Client website, travel and visa consultancy in Nairobi
+year: '2026'
+summary: 'A new website for Krish Consultancy, a travel and documentation service run by Dhruv Patel in Nairobi, Kenya: flight bookings, visa help for six countries, OCI applications and holidays. The preview is online and the launch is planned for 17 December 2026.'
+role: I'm designing and building it for the owner, Dhruv Patel, with a layout based on a reference site he chose, his own logo and a written list of what has to be checked before launch.
+serviceIds: [websites, seo, enquiry-workflows]
+highlights:
+  - Every enquiry form writes a ready-to-send WhatsApp message, so the site stores nothing and takes no payment
+  - One page for each visa country and each OCI service, with the official links and the date they were last read
+  - Dubai and Vietnam holiday pages and a plan-your-own-trip form
+  - The client's own logo, an animated plane in his colours, a dark mode and a calm phone layout
+scene: krish
+links:
+  - label: See the work-in-progress preview
+    url: https://mannp6903.github.io/Krish-Consultancy/
+relationship: Client website
+websiteStatus: In progress, preview online
+checked: '2026-12-06'
+roleShort: Designing and building it for the owner, Dhruv Patel; launch planned for 17 Dec 2026.
+problem: People planning a trip or a visa from Kenya want a clear fare or fee, the right forms and a person to message, not a call-centre queue.
+verification:
+  - behaviour: Layout
+    how: Home page of the preview build at 360, 390, 768 and 1440 px
+    result: No sideways scrolling at any of the four widths.
+  - behaviour: Phone and WhatsApp links
+    how: Every call and WhatsApp link on the home page
+    result: All of them use the same number, +1 437 366 0458.
+limitations:
+  - Work in progress; content and design can still change before launch.
+  - The photographs are free-licence stock images, not photos of the business or its team. The airline marks were removed from the hero plane.
+  - Prices, licence numbers, the Google rating and street addresses are left out until the owner confirms them. Empty values are hidden, so nothing made-up is shown.
+  - The FAQ answers, privacy policy and terms describe how the business works and still need the owner's approval.
+  - An automated accessibility scan and a full speed test have not been re-run on this preview since the latest changes.
+outcomes: None yet. The site hasn't launched.
+industry: Travel, visa and OCI consultancy (client)
+location: Nairobi, Kenya
+result: No results yet. The site hasn't launched; the preview is online for review.
+nextStep: Get the owner's approval of the FAQ, privacy and terms wording, add his real details, re-test, then launch on 17 December 2026.
+description: 'A work-in-progress website for Krish Consultancy in Nairobi: flights, visas for six countries, OCI services and holidays, with every enquiry sent as a WhatsApp message.'
+updated: '2026-12-06'
+---
+
+## The situation
+
+Krish Consultancy is a travel and documentation service run by Dhruv Patel from an office in Nairobi, Kenya. It books flights from anywhere in the world, prepares visa applications for Canada, the USA, the UK, Australia, the UAE and India, gets OCI applications ready for the High Commission of India in Nairobi, and sells holiday packages. Customers mostly talk to the business on WhatsApp, so the site's job is to explain each service clearly and hand the visitor to that chat with the details already written.
+
+## What I built
+
+- **One enquiry path.** Four tabs (Flights, Visa, OCI, Holidays) each write their own WhatsApp message. The site stores nothing and takes no payment, and it says so.
+- **A page for every service.** Each visa country and OCI service has its own page with the documents, the government fee note and the official links. OCI facts are based on the High Commission of India's Nairobi pages, and each page shows the day the official source was last read.
+- **Honest wording.** The site says plainly that no one can promise a visa or an OCI card, and that the service fee is shown separately from airline, hotel and government charges.
+- **The client's brand.** His own logo, used as he sent it, navy and gold colours from it, and a hero with a plane in his colours. The layout follows a reference site he chose, for structure only: no text, photos, logo or colours were copied.
+- **Motion that can be switched off.** A pause button, a dark mode, and everything still when the visitor's device asks for reduced motion.
+
+## Decisions so far
+
+1. **WhatsApp, not a booking engine.** The owner already sells over WhatsApp, so each form prepares the message and he finishes the sale.
+2. **Blank until confirmed.** Prices, licence numbers, ratings and street addresses are empty until he confirms them, and empty values are hidden.
+3. **Visa pages with dates.** A country page shows its "last checked" date only once every official link on it has been opened.
+
+## Status
+
+**In progress.** The preview is live for review while the site is finished with the owner. The launch is planned for 17 December 2026. No results are claimed.

@@ -1,7 +1,7 @@
 ---
 title: Samp Hair & Spa
 seoTitle: Samp Hair & Spa Website Preview
-order: 1
+order: 2
 status: in-progress
 kind: Client website, Scarborough salon and spa
 year: '2026'

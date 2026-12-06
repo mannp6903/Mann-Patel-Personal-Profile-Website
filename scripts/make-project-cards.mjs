@@ -24,7 +24,7 @@ const paused = [...siteTs.matchAll(/url: '([^']+)',[^}]*?siteLive: (true|false),
 // The desktop capture each case study uses (src/data/captures.ts).
 const captureFor = async (scene) => {
   const ts = await readFile(`${root}src/data/captures.ts`, 'utf8');
-  const prefix = scene === 'nest-and-rest' ? 'nr' : 'samp';
+  const prefix = { 'nest-and-rest': 'nr', samp: 'samp', krish: 'krish' }[scene];
   const m = ts.match(new RegExp(`import ${prefix}Desktop from '\\.\\./assets/(work/[^']+)'`));
   if (!m) throw new Error(`No desktop capture for ${scene}`);
   return `${root}src/${'assets/' + m[1]}`;

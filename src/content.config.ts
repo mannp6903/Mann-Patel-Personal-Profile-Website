@@ -25,7 +25,7 @@ const work = defineCollection({
     serviceIds: z.array(z.string()),
     highlights: z.array(z.string()),
     /** Key of the project's capture set, see src/components/mocks/Scene.astro */
-    scene: z.enum(['nest-and-rest', 'samp']),
+    scene: z.enum(['nest-and-rest', 'samp', 'krish']),
     links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     description: z.string(),
     /** Summary shown on cards and at the top of the case study (round 7). */
