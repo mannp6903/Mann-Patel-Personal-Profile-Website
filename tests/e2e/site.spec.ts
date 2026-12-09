@@ -807,7 +807,8 @@ test.describe('phones: short pages', () => {
     // 14 Nov 2026 (SEO audit): "Based in Scarborough…" stays visible in the phone footer (+1 line on every page).
     // + the five-step process with your part and mine, moved from the old /services/ (SEO audit Phase 2).
     // 16 Nov 2026 (competitor gap work): + "Find me elsewhere", the profiles that are set.
-    '/about/': 9.5,
+    // 9 Dec 2026 (Mann's request): + the liquid-metal mark under "Where I’m going" (about 0.3 screens at 390; 9.61).
+    '/about/': 9.75,
     // 2 Dec 2026 (SEO audit, Mann's call): 3.98 screens before this round (already over 3.75 in CI), 4.00 with the
     // "I work in English, Gujarati and Hindi." line in the "Prefer to talk?" card. Was 3.75.
     '/contact/': 4.25,

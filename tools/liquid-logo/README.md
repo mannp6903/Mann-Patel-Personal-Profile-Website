@@ -90,6 +90,22 @@ Rendering is WebGL in headless Chromium. On a machine without a GPU it falls bac
 
 ## Putting it on the site
 
+**On the site now** (9 Dec 2026): About → "Where I'm going", through `src/components/LiquidLogo.astro`. It uses
+`public/brand/mann-patel-liquid-metal.mp4` (a copy of `exports/site/web.mp4`), a VP9 `.webm` made from that MP4 for
+browsers without H.264, and `src/assets/mann-patel-liquid-metal.jpg` (a copy of `web-poster.jpg`) as the still. After a
+new export, refresh all three:
+
+```sh
+cp exports/site/web.mp4 ../../public/brand/mann-patel-liquid-metal.mp4
+cp exports/site/web-poster.jpg ../../src/assets/mann-patel-liquid-metal.jpg
+ffmpeg -y -i exports/site/web.mp4 -c:v libvpx-vp9 -b:v 0 -crf 35 -row-mt 1 -pix_fmt yuv420p \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -an ../../public/brand/mann-patel-liquid-metal.webm
+```
+
+The component shows the still first and only fetches the video for visitors with motion allowed, as it nears the
+screen; it rests after three loops and has a pause button (DESIGN.md → Motion). For a new placement elsewhere, the
+plain snippet below is the starting point.
+
 The simplest way: `web.mp4` is rendered on the site's own `--bg`, so it sits on the page with no visible box. Copy the
 files to `public/brand/liquid/`, then (the web files are 824 × 492, so 412 × 246 is sharp on retina screens):
 

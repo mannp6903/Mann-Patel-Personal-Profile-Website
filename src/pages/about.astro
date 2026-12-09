@@ -7,6 +7,7 @@ import Icon from '../components/ui/Icon.astro';
 import ContactActions from '../components/ContactActions.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Process from '../components/Process.astro';
+import LiquidLogo from '../components/LiquidLogo.astro';
 import { profile, businesses, gbp, social } from '../data/site';
 import { businessHref } from '../lib/work';
 import Crumbs from '../components/Crumbs.astro';
@@ -212,13 +213,17 @@ const crumbs = breadcrumbJsonLd([
 
   <section class="section" aria-labelledby="vision-title">
     <div class="container vision">
-      <p class="eyebrow">Where I’m going</p>
-      <Heading id="vision-title" lines={['Foundations done properly,', '<span class="accent">explained clearly.</span>']} />
-      <p class="lead vision__lead">
-        My aim is to be the person Toronto’s small-business owners call when they want their Google presence, website and
-        follow-up set up properly and explained in plain language, while I grow {nest.name} into a business that proves those
-        foundations work.
-      </p>
+      <div class="vision__text">
+        <p class="eyebrow">Where I’m going</p>
+        <Heading id="vision-title" lines={['Foundations done properly,', '<span class="accent">explained clearly.</span>']} />
+        <p class="lead vision__lead">
+          My aim is to be the person Toronto’s small-business owners call when they want their Google presence, website and
+          follow-up set up properly and explained in plain language, while I grow {nest.name} into a business that proves those
+          foundations work.
+        </p>
+      </div>
+      {/* 9 Dec 2026 (Mann's request): the mark in liquid metal (src/components/LiquidLogo.astro, tools/liquid-logo). */}
+      <LiquidLogo class="vision__mark" />
     </div>
   </section>
 
@@ -464,12 +469,26 @@ const crumbs = breadcrumbJsonLd([
 
   .vision {
     display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .vision__text {
+    display: grid;
     /* Eyebrow → heading → intro on the head-gap tokens (gate L4, re-audit 18 Nov 2026; was 24px). */
     gap: var(--head-gap-2);
     justify-items: start;
   }
-  .vision > .eyebrow {
+  .vision__text > .eyebrow {
     margin-bottom: calc(var(--head-gap-1) - var(--head-gap-2));
+  }
+  /* The liquid-metal mark: under the text on phones and tablets, beside it from 64em. */
+  .vision :global(.vision__mark) {
+    max-width: 34rem;
+  }
+  @media (min-width: 64em) {
+    .vision {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+    }
   }
   .vision :global(h2) {
     max-width: 18ch;
