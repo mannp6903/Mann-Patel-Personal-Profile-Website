@@ -91,11 +91,11 @@ Rendering is WebGL in headless Chromium. On a machine without a GPU it falls bac
 ## Putting it on the site
 
 The simplest way: `web.mp4` is rendered on the site's own `--bg`, so it sits on the page with no visible box. Copy the
-files to `public/brand/liquid/`, then:
+files to `public/brand/liquid/`, then (the web files are 824 × 492, so 412 × 246 is sharp on retina screens):
 
 ```html
 <video class="liquid-logo" muted loop playsinline preload="none" poster="/brand/liquid/web-poster.jpg"
-       width="{web width}" height="{web height}" aria-label="Mann Patel">
+       width="412" height="246" aria-label="Mann Patel">
   <source src="/brand/liquid/web.mp4" type="video/mp4" />
 </video>
 <script>
