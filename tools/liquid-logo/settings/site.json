@@ -1,0 +1,16 @@
+{
+  "colorBack": "#0B0B0A",
+  "colorTint": "#F2F1EC",
+  "accentTint": "#E4FF73",
+  "repetition": 3,
+  "softness": 0.1,
+  "shiftRed": 0.08,
+  "shiftBlue": 0.08,
+  "distortion": 0.08,
+  "contour": 0.65,
+  "angle": 70,
+  "speed": 0.5,
+  "scale": 0.72,
+  "loopCycles": 1,
+  "shadow": { "color": "rgba(242, 241, 236, 0.12)", "blur": 0.03, "offsetY": 0 }
+}

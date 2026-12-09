@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liquid logo studio</title>
+    <script type="importmap">
+      { "imports": { "@paper-design/shaders": "./node_modules/@paper-design/shaders/dist/index.js" } }
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0b0a;
+        --surface: #1a1a17;
+        --line: #2d2d29;
+        --text: #f2f1ec;
+        --text-2: #b3b2ab;
+        --signal: #d4f84a;
+        font: 14px/1.45 system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(320px, 640px) minmax(300px, 380px);
+        gap: 24px;
+        padding: 24px;
+        justify-content: center;
+        align-items: start;
+      }
+      h1 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      p {
+        margin: 0;
+        color: var(--text-2);
+      }
+      .stage {
+        position: relative;
+        aspect-ratio: 1;
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        outline: 1px solid var(--line);
+      }
+      .stage[data-transparent] {
+        background: repeating-conic-gradient(#222 0 25%, #333 0 50%) 0 0 / 24px 24px !important;
+      }
+      .stage[data-drag] {
+        outline: 2px dashed var(--signal);
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      .accent {
+        mask-repeat: no-repeat;
+        mask-position: center;
+      }
+      .readout {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+        color: var(--text-2);
+      }
+      aside {
+        display: grid;
+        gap: 16px;
+      }
+      fieldset {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px 14px;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      legend {
+        padding: 0 6px;
+        color: var(--text-2);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 112px 1fr 56px;
+        gap: 10px;
+        align-items: center;
+      }
+      .row output {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        color: var(--text-2);
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--signal);
+      }
+      input[type='color'] {
+        width: 100%;
+        height: 28px;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      input[type='text'],
+      select,
+      textarea {
+        width: 100%;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 8px;
+        font: inherit;
+      }
+      textarea {
+        font: 12px/1.4 ui-monospace, monospace;
+        min-height: 120px;
+        resize: vertical;
+      }
+      button,
+      label.button {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover,
+      label.button:hover {
+        border-color: var(--text-2);
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .note {
+        font-size: 12px;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <div class="stage" id="stage" title="Drop a PNG or SVG logo here">
+          <div class="layer" id="base"></div>
+          <div class="layer accent" id="accent"></div>
+        </div>
+        <div class="readout">
+          <span id="status">Loading…</span>
+          <span id="loop"></span>
+        </div>
+      </section>
+      <aside>
+        <div>
+          <h1>Liquid logo studio</h1>
+          <p>Paper Shaders' LiquidMetal on your logo. Tune it here, save the settings, then <code>npm run export</code>.</p>
+        </div>
+        <fieldset>
+          <legend>Start from</legend>
+          <div class="buttons">
+            <select id="preset" aria-label="Preset"></select>
+            <label class="button">Choose logo…<input id="file" type="file" accept="image/png,image/svg+xml" hidden /></label>
+          </div>
+          <input id="import" type="text" placeholder="Paste a liquid.paper.design link to copy its settings" aria-label="liquid.paper.design link" />
+        </fieldset>
+        <fieldset id="colours"><legend>Colour</legend></fieldset>
+        <fieldset id="metal"><legend>Metal</legend></fieldset>
+        <fieldset id="motion"><legend>Motion and size</legend></fieldset>
+        <fieldset id="glow"><legend>Glow / shadow</legend></fieldset>
+        <fieldset>
+          <legend>Settings</legend>
+          <textarea id="json" spellcheck="false" aria-label="Settings JSON (editable)"></textarea>
+          <div class="buttons">
+            <button id="copy">Copy</button>
+            <button id="download">Download .json</button>
+            <button id="react">Copy React snippet</button>
+          </div>
+          <p class="note">Put the file in <code>settings/</code>, then <code>npm run export -- --settings settings/&lt;name&gt;.json</code>.</p>
+        </fieldset>
+      </aside>
+    </main>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

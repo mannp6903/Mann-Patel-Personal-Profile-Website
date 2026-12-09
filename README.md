@@ -39,6 +39,7 @@ npm run preview             # node ./dist/server/entry.mjs → http://localhost:
 | `npm run qa:lighthouse` | Lighthouse mobile run (`npm i --no-save lighthouse` first) |
 | `python3 scripts/make-favicon.py` | Rebuild `public/favicon.svg`, the stacked MΛNN / PΛTEL icon (`pip install fonttools brotli` first; then run `npm run images`) |
 | `npm run images` | Regenerate favicon.ico, the PNG icons and the 512 px logo, the default sharing image and one sharing card per case study (from its real capture and status). Every other page's sharing card is drawn at build time from its title (`scripts/og-images.mjs`) |
+| `cd tools/liquid-logo && npm install && npm start` | The liquid-metal logo studio (Paper Shaders' LiquidMetal): tune the look live, then `npm run export` there renders seamless loops for the site and socials. See [`tools/liquid-logo/README.md`](tools/liquid-logo/README.md) |
 | `python3 scripts/subset-fonts.py` | Re-cut the web fonts to the characters the copy uses (`pip install fonttools brotli` first) |
 | `npm run preview:static` | Export a server-less copy with relative links to `preview-static/` (for private previews; the form shows "not connected") |
 | `npm run check:redirects` | Trace www, http and slashless addresses: one permanent hop to https://mannpatel.me with path and ?utm_ kept, and a self-canonical page (needs internet) |
