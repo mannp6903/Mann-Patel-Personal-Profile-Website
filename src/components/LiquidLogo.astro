@@ -1,0 +1,215 @@
+---
+/**
+ * The MΛNN PΛTEL mark as liquid metal (9 Dec 2026, Mann's request): cream metal on the page colour, lime Λ's, made with
+ * tools/liquid-logo (settings/site.json; its README explains the look and how to re-export).
+ *
+ * Progressive, like the rest of the motion system (DESIGN.md → Motion):
+ * - The page ships a still (the loop's first frame, AVIF/WebP). With JavaScript off, reduced motion or Save-Data, that is
+ *   all there is, and the video is never downloaded.
+ * - Otherwise the script adds the video (public/brand/mann-patel-liquid-metal.mp4, about 480 KB; a VP9 .webm of the
+ *   same size for browsers without H.264) as the figure nears the screen, plays it while at least half of it is on screen, and pauses it when it leaves.
+ * - Nothing loops forever: it plays CYCLES loops (6.67 s each), then rests on the frame it started from. The 44px button
+ *   pauses it, or plays it again once it rests (WCAG 2.2.2).
+ * The video is decoration over the still (aria-hidden); the still carries the alt text. Its background is the page's
+ * --bg (#0b0b0a; the video decodes to #0a0a0a), so the figure needs a section on --bg, not --surface.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './ui/Icon.astro';
+import still from '../assets/mann-patel-liquid-metal.jpg';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['liquid', className]} data-liquid data-src="/brand/mann-patel-liquid-metal">
+  <Picture
+    class="liquid__still"
+    src={still}
+    alt="The Mann Patel logo in liquid metal"
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={[412, 560, 824]}
+    data-src-w={still.width}
+    sizes="(min-width: 64em) 34rem, 93vw"
+    loading="lazy"
+  />
+  <button class="liquid__toggle" type="button" data-liquid-toggle hidden>
+    <Icon name="pause" class="liquid__pause" />
+    <Icon name="play" class="liquid__play" />
+    <span class="visually-hidden" data-liquid-label>Play the logo animation</span>
+  </button>
+</figure>
+
+<script>
+  const CYCLES = 3;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+  function mount(fig: HTMLElement) {
+    const button = fig.querySelector<HTMLButtonElement>('[data-liquid-toggle]')!;
+    const label = fig.querySelector<HTMLElement>('[data-liquid-label]')!;
+    const still = fig.querySelector<HTMLImageElement>('img')!;
+    let video: HTMLVideoElement | null = null;
+    let wraps = 0;
+    let last = 0;
+    let inView = false;
+    let userPaused = false;
+    let rested = false;
+
+    const show = (playing: boolean) => {
+      fig.classList.toggle('is-playing', playing);
+      label.textContent = playing ? 'Pause the logo animation' : 'Play the logo animation';
+    };
+    const play = () => {
+      if (!video || userPaused || rested || !inView) return;
+      video.play().catch(() => show(false));
+    };
+
+    const create = () => {
+      video = document.createElement('video');
+      video.className = 'liquid__video';
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.disablePictureInPicture = true;
+      video.setAttribute('aria-hidden', 'true');
+      video.setAttribute('width', still.getAttribute('width') ?? '824');
+      video.setAttribute('height', still.getAttribute('height') ?? '492');
+      // H.264 for every mainstream browser; VP9 for browsers built without it (some Linux Chromium builds).
+      for (const [ext, type] of [['mp4', 'video/mp4'], ['webm', 'video/webm']]) {
+        const source = document.createElement('source');
+        source.src = `${fig.dataset.src}.${ext}`;
+        source.type = type;
+        video.append(source);
+      }
+      // Count the loops by the clock wrapping; in the last one, looping stops so it ends where it began.
+      video.addEventListener('timeupdate', () => {
+        const t = video!.currentTime;
+        if (t + 0.5 < last && ++wraps >= CYCLES - 1) video!.loop = false;
+        last = t;
+      });
+      video.addEventListener('playing', () => {
+        fig.classList.add('is-on');
+        show(true);
+      });
+      video.addEventListener('pause', () => show(false));
+      video.addEventListener('ended', () => {
+        rested = true;
+        show(false);
+      });
+      fig.insertBefore(video, button);
+      show(false);
+      button.hidden = false;
+      play();
+    };
+
+    button.addEventListener('click', () => {
+      if (!video) return;
+      if (rested) {
+        rested = false;
+        userPaused = false;
+        wraps = 0;
+        last = 0;
+        video.loop = true;
+        video.currentTime = 0;
+        play();
+      } else if (video.paused) {
+        userPaused = false;
+        play();
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+    });
+
+    // Fetched as it nears the screen; played only while at least half of it shows.
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          near.disconnect();
+          create();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          inView = e.isIntersecting;
+          if (inView) play();
+          else if (video && !video.paused) video.pause();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    near.observe(fig);
+    seen.observe(fig);
+  }
+
+  if (!reduced.matches && !saveData) document.querySelectorAll<HTMLElement>('[data-liquid]').forEach(mount);
+</script>
+
+<style>
+  .liquid {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 824 / 492;
+    background: var(--bg);
+  }
+  .liquid :global(img),
+  .liquid :global(.liquid__video) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* The video fades in over the still once it plays, so the swap never shows. */
+  .liquid :global(.liquid__video) {
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .liquid:global(.is-on) :global(.liquid__video) {
+    opacity: 1;
+  }
+
+  /* Under the mark's right edge, in the section's padding (at least 3.5rem), so it covers no letter and moves nothing. */
+  .liquid__toggle {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--s-2));
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text-2);
+    transition: border-color var(--dur-1), color var(--dur-1);
+  }
+  .liquid__toggle[hidden] {
+    display: none;
+  }
+  .liquid__toggle:hover,
+  .liquid__toggle:focus-visible {
+    border-color: var(--control);
+    color: var(--text);
+  }
+  .liquid__toggle :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .liquid__toggle :global(.liquid__play),
+  .liquid:global(.is-playing) .liquid__toggle :global(.liquid__pause) {
+    display: block;
+  }
+  .liquid__toggle :global(.liquid__pause),
+  .liquid:global(.is-playing) .liquid__toggle :global(.liquid__play) {
+    display: none;
+  }
+</style>

@@ -31,6 +31,10 @@ and principles only; none of their code, text or assets were copied.
 Playwright and `@axe-core/playwright` (Apache-2.0 and MPL-2.0), Vitest (MIT), TypeScript (Apache-2.0),
 `@astrojs/check` (MIT), Wrangler (MIT OR Apache-2.0), Lighthouse (Apache-2.0, installed on demand),
 sharp (Apache-2.0), fontTools (MIT, Python, for `scripts/subset-fonts.py`).
+Paper Shaders (`@paper-design/shaders` 0.0.84, Apache-2.0, "Powered by Paper Shaders: https://shaders.paper.design") in
+`tools/liquid-logo/`, the liquid-metal logo studio and exporter; its LiquidMetal fragment shader is patched at run
+time so a clip can loop (`tools/liquid-logo/lib/looping-liquid-metal.js`). Only the rendered videos and images would
+ever reach the site, not its code.
 
 ## Content
 

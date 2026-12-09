@@ -36,3 +36,6 @@ preview-artifact/
 research_notes/
 reports/
 __pycache__/
+
+# liquid-logo exporter: intermediate frames (the finished videos are kept)
+tools/liquid-logo/exports/*/.frames/

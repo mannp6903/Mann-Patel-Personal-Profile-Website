@@ -1,0 +1,18 @@
+{
+  "name": "liquid-logo-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tune the MΛNN PΛTEL logo as animated liquid metal (Paper Shaders' LiquidMetal) and export seamless video loops.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "logo": "node make-logo.mjs",
+    "export": "node render.mjs"
+  },
+  "dependencies": {
+    "@paper-design/shaders": "0.0.84"
+  }
+}

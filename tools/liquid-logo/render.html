@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Liquid logo: render</title>
+    <!-- Used by render.mjs only: renders single frames, transparent, at an exact size. -->
+    <script type="importmap">
+      { "imports": { "@paper-design/shaders": "./node_modules/@paper-design/shaders/dist/index.js" } }
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      #stage {
+        position: absolute;
+        inset: 0 auto auto 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module">
+      import { getShaderColorFromString } from '@paper-design/shaders';
+      import { processLogo, mountLiquidLogo, logoRect } from './lib/engine.js';
+
+      let view, settings, out, ctx, accent, accentMask, accentCtx;
+
+      /** Renders the shader once, at `t` shader seconds, in `tint`. (setUniforms draws right away; the clock is set
+       * first without drawing, so each pass costs one draw.) */
+      function drawAt(t, tint) {
+        view.mount.currentFrame = t * 1000;
+        view.mount.setUniforms({ u_colorTint: getShaderColorFromString(tint) });
+      }
+
+      /** Draws the frame at `t` (shader seconds) into context `c` at (x, y, w, h): the metal with the settings' drop
+       * shadow, then, if the settings name an accentTint, the same frame in that tint inside the accent mask (the Λ's).
+       * Both passes share every uniform but the tint, so the pattern lines up exactly. */
+      function composite(c, t, x, y, w, h) {
+        const gl = view.mount.canvasElement;
+        drawAt(t, settings.colorTint);
+        c.save();
+        const shadow = settings.shadow;
+        if (shadow) {
+          c.shadowColor = shadow.color;
+          c.shadowBlur = shadow.blur * w; // CSS drop-shadow() blur; sizes are shares of the canvas width
+          c.shadowOffsetX = (shadow.offsetX ?? 0) * w;
+          c.shadowOffsetY = (shadow.offsetY ?? 0) * w;
+        }
+        c.drawImage(gl, x, y, w, h);
+        c.restore();
+        if (!accentMask) return;
+        drawAt(t, settings.accentTint);
+        const a = accent;
+        accentCtx.globalCompositeOperation = 'copy';
+        accentCtx.drawImage(gl, 0, 0, a.width, a.height);
+        accentCtx.globalCompositeOperation = 'destination-in';
+        const r = logoRect(a.width, a.height, accentMask, settings.scale);
+        accentCtx.drawImage(accentMask, r.x, r.y, r.w, r.h);
+        accentCtx.globalCompositeOperation = 'source-over';
+        c.drawImage(a, x, y, w, h);
+      }
+
+      window.liquidRender = {
+        /** Mounts the shader on a size × size stage, drawn at size × supersample and scaled down for antialiasing. */
+        async setup({ settings: s, logo, accentMask: maskUrl, size, supersample }) {
+          settings = s;
+          const stage = document.getElementById('stage');
+          stage.style.width = stage.style.height = `${size}px`;
+          const image = await processLogo(logo);
+          if (settings.accentTint && maskUrl) {
+            accentMask = new Image();
+            accentMask.src = maskUrl;
+            await accentMask.decode();
+          }
+          const target = size * supersample;
+          view = mountLiquidLogo(stage, settings, image, {
+            transparent: true,
+            speed: 0,
+            minPixelRatio: supersample,
+            maxPixelCount: Math.ceil(target * target * 1.01),
+            preserveDrawingBuffer: true,
+          });
+          const canvas = view.mount.canvasElement;
+          const started = performance.now();
+          while (Math.abs(canvas.width - target) > 2 || Math.abs(canvas.height - target) > 2) {
+            if (performance.now() - started > 15000) {
+              throw new Error(`The shader canvas is ${canvas.width} × ${canvas.height}, expected ${target} × ${target}`);
+            }
+            await new Promise((r) => requestAnimationFrame(r));
+          }
+          out = document.createElement('canvas');
+          out.width = out.height = size;
+          ctx = out.getContext('2d', { willReadFrequently: true });
+          ctx.imageSmoothingQuality = 'high';
+          // The accent pass works at the shader's full resolution, so the mask edge is cut before scaling down.
+          accent = document.createElement('canvas');
+          accent.width = canvas.width;
+          accent.height = canvas.height;
+          accentCtx = accent.getContext('2d');
+          accentCtx.imageSmoothingQuality = 'high';
+          const gl = canvas.getContext('webgl2');
+          const info = gl.getExtension('WEBGL_debug_renderer_info');
+          return {
+            canvas: [canvas.width, canvas.height],
+            renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+            accent: Boolean(accentMask),
+          };
+        },
+
+        /** One frame at `shaderSeconds` of shader time (speed 1), as a PNG data URL with alpha. */
+        frame(shaderSeconds) {
+          ctx.clearRect(0, 0, out.width, out.height);
+          composite(ctx, shaderSeconds, 0, 0, out.width, out.height);
+          return out.toDataURL('image/png');
+        },
+
+        /** A grid of frames at `times` (shader seconds) on `background`, as a PNG data URL: a quick look at a setting. */
+        sheet(times, background, cols = 2) {
+          const rows = Math.ceil(times.length / cols);
+          const sheet = document.createElement('canvas');
+          sheet.width = out.width * cols;
+          sheet.height = out.height * rows;
+          const s = sheet.getContext('2d');
+          s.imageSmoothingQuality = 'high';
+          s.fillStyle = background;
+          s.fillRect(0, 0, sheet.width, sheet.height);
+          times.forEach((t, i) => composite(s, t, (i % cols) * out.width, Math.floor(i / cols) * out.height, out.width, out.height));
+          return sheet.toDataURL('image/png');
+        },
+
+        /** The box around everything visible in the last frame ({ x, y, w, h }), or null when it is empty. */
+        alphaBox() {
+          const { data, width, height } = ctx.getImageData(0, 0, out.width, out.height);
+          let x0 = width, y0 = height, x1 = -1, y1 = -1;
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (data[(y * width + x) * 4 + 3] > 2) {
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                if (y > y1) y1 = y;
+              }
+            }
+          }
+          return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+        },
+      };
+      window.liquidRenderReady = true;
+    </script>
+  </body>
+</html>

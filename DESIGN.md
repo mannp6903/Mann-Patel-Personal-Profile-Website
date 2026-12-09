@@ -598,6 +598,12 @@ All are 0 under `prefers-reduced-motion`. No component writes a raw duration, an
   spacing while the two Λ's rise from the baseline; hover or keyboard focus runs one lime sweep across the letters. The
   whole MANN PATEL stays in the header at every scroll position (18 Nov 2026: the Phase 4 condense to "MΛ" read as the
   logo disappearing, so Mann had it removed).
+- **Liquid-metal mark** (9 Dec 2026, Mann's request; `components/LiquidLogo.astro`, made with `tools/liquid-logo`): About →
+  "Where I'm going", beside the text from 64em and under it below. A still (AVIF/WebP) ships with the page; with motion
+  allowed, a video (about 480 KB, MP4 with a VP9 fallback) is fetched as it nears the screen, plays only while half of it
+  shows, and rests after three loops (about 20 s) on the frame it started from, so nothing loops forever. A 44px button
+  under its right edge pauses it or plays it again. Reduced motion, Save-Data and no JavaScript keep the still and never
+  download the video. Its background is `--bg`, so it belongs on a `--bg` section only.
 - **Hover and focus**: lime buttons glow (an opacity-only layer), labels roll and arrows turn; every hover state has a
   matching `:focus-visible` (or `:focus-within` for a label around a control) state (M8). The magnetic pull is on
   `[data-magnetic]` only: the hero and footer buttons, at most 6px.
