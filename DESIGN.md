@@ -12,9 +12,14 @@
 >   lines, arrows after link text or two-tone headlines (`.accent` and `.stop` now inherit).
 > - **Motion**: only the first screen rises once on load (`data-reveal="load"`). Gone: scroll reveals, the WebGL dot
 >   field, the kinetic footer wordmark, the label roll, the quick menu (⌘K) and the phone action bar.
-> - **Header**: wordmark, four links (Work, Services, Prices, About) and an outlined Contact pill; on phones a "Menu"
->   button opens a full-screen sheet. **Footer**: "How do we start?" with the free check, then plain link columns and
->   the still wordmark.
+> - **Header**: wordmark, five links (Work, Services, Prices, About, Contact) and the "Free check" button (D5), outlined
+>   while the page's own main button is on screen (the hero's on Home, the page head's elsewhere, marked
+>   `data-head-cta`; Contact and the legal pages have none, so it is lime there), so no first screen shows two lime buttons; on phones a "Menu" button opens a full-screen sheet with the same links,
+>   the free-check button, email and phone. **Footer**: "How do we start?" with the free check and the ways to reach
+>   Mann, then link columns (Pages, Services, Areas, Elsewhere) and the still wordmark. Every link is 44 × 44px.
+> - **Photos**: one per page. On Home, a small round photo beside Mann's name in the hero (72px, 96px from 64em).
+> - **H1s keep their search wording** (Home: "Web design and Google listings for Toronto small businesses.", set in
+>   phrases that never break inside).
 > - Sections below that describe the hero portrait, agent graph, odometer, tune-in, effects layer, card rails and
 >   package cards are history: those parts were removed in round 12.
 
@@ -425,6 +430,7 @@ T1, `tests/unit/design-tokens.test.ts`). There are no SVG text labels since the 
 | --- | --- | --- | --- | --- | --- |
 | `--fs-hero` | 41.6 → 96px | 0.92 | 600 | `--track-hero` −0.035em | The Home H1 (from Phase 2), the free-check landing page H1 |
 | `--fs-hero-fit` | 41.6 → 96px (54 at 768, 72 at 1024) | 0.92 | 600 | `--track-hero`, word space −0.04em | The Home H1 in the two-column hero: `--fs-hero`, or smaller where the text column can't take "small businesses." (26 Nov 2026) |
+| `--fs-hero-short` | about 44 → 51px (48 at 844 × 390) | 0.92 | 600 | `--track-hero` | The Home H1 on a phone held sideways (max-height 31.25em, landscape): sized by the screen's height, a step above `--fs-h2`, two lines, so the buttons stay above the consent prompt (round 12, gate H7). Under 360px wide the Home H1 uses `--fs-h1` (38.4px, four lines) |
 | `--fs-h1` | 38.4 → 80px | 0.95 | 600 | `--track-hero` | Page titles, case-study titles |
 | `--fs-h2` | 32 → 60px | 1.0 | 600 | `--track-head` −0.025em | Section titles; never above `--fs-h1` |
 | `--fs-h3` | 22 → 30px | 1.1–1.15 | 500 (600 for names and prices) | `--track-head` | Item titles, project names, prices |
@@ -540,8 +546,9 @@ glows on live marks (gate G3).
 - **Accordion** (`details`): hairline rows, a plus that turns into a minus, smooth height.
 - **Navigation**: sticky bar, wordmark + live status left, five links centre-right (Work, Services, Pricing, Guides,
   About; Vision is in the footer since Phase 2, D3), "Contact" right; phones get a full-screen sheet. ⌘K / Ctrl K opens a
-  quick menu (pages and actions). On Home the header button is an outline while the hero button is on screen, then
-  lime (D5); same size either way.
+  quick menu (pages and actions). The header button is an outline while the page's own main button is on screen
+  (Home's hero, or a page head's `data-head-cta`), then lime (D5); same size either way. Round 12: on every such page,
+  not only Home.
 - **Consent prompt** (`components/Analytics.astro`, production builds only): one row along the bottom edge, text left,
   "Allow" (white pill, so the page's lime button stays the only lime one) and "No thanks" right. After the skip link in
   the page, so the skip link is the first Tab stop. Shows after the first scroll or 4 s; while open, the page reserves

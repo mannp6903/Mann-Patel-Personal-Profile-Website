@@ -16,7 +16,7 @@ import Icon from './ui/Icon.astro';
 import SocialLinks from './SocialLinks.astro';
 import Wordmark from './ui/Wordmark.astro';
 import { businessHref } from '../lib/work';
-import { areaHref, visibleAreas, visibleGuides, visibleNav } from '../lib/published';
+import { visibleAreas, visibleGuides, visibleNav } from '../lib/published';
 import { areaPath } from '../data/areas';
 
 interface Props {
@@ -29,7 +29,6 @@ const nest = businesses[0];
 const nav = await visibleNav();
 const hasGuides = (await visibleGuides()).length > 0;
 const pages = [{ href: '/', label: 'Home' }, ...nav, ...footerPages.filter((p) => p.href !== '/guides/' || hasGuides), { href: '/contact/', label: 'Contact' }];
-const scarborough = areaHref('scarborough');
 const areas = visibleAreas();
 const footerMore = moreServicePages.filter((sp) => ['website-care', 'ai-search-optimization', 'website-redesign'].includes(sp.slug));
 const services = [
@@ -120,7 +119,8 @@ const services = [
           <a href={businessHref(nest)} rel={nest.siteLive ? 'noopener' : undefined}>{nest.name}</a>, my cleaning business
         </p>
         <p class="ftr__line">
-          Based in {scarborough ? <a href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
+          {/* Plain text: the Areas column already links the Scarborough page, once. */}
+          Based in {profile.location}, working across {profile.serviceArea}.
         </p>
         {profile.contact.replyTime && <p class="ftr__line" data-reply-time>{profile.contact.replyTime}</p>}
       </div>
@@ -205,18 +205,13 @@ const services = [
       text-decoration-color: var(--text);
     }
   }
-  /* A full finger's height and width (gate R4), set tight with a smaller step on screens with a mouse. */
+  /* A full finger's height and width on every screen (Website Playbook, 16 Nov 2026; gate R4), rows touching. */
   .ftr__col li a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
     min-width: var(--tap);
     font-size: var(--fs-sm);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .ftr__col li a {
-      min-height: 2.25rem;
-    }
   }
   .ftr__line {
     margin-top: var(--s-3);

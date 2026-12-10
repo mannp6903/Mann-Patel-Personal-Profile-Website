@@ -109,7 +109,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
     lead="Five services with fixed prices, and a free check if you’re not sure where to start. Canadian dollars, plus tax."
   >
     <div class="btn-row" data-reveal="load" style="--d:2">
-      <Button href={cta.checkHref}>{cta.check}</Button>
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       <Button href={cta.briefHref} variant="ghost">{cta.brief}</Button>
     </div>
   </PageHead>
@@ -153,7 +153,8 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
     })
   }
 
-  <Ix q={checkUp.name} id="pkg-check-up">
+  {/* The same short name as every button and the form (round 12); checkUp.name stays the formal name in the data. */}
+  <Ix q="Free website check" id="pkg-check-up">
     <p class="ix__say">Free. {checkUp.short}</p>
     <ul class="points" role="list">
       {checkUp.includes.map((d) => <li>{d}</li>)}
@@ -241,6 +242,8 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
   .pkg__more {
     border-bottom: 1px solid var(--line);
   }
+  /* The summary and its h3 share one size, so the open/close mark lines up with the text. */
+  .pkg__more > summary,
   .pkg__more .acc__q {
     font-size: var(--fs-base);
   }

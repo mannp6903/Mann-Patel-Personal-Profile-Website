@@ -11,6 +11,7 @@ import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
 import PriceRows from '../components/plain/PriceRows.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
+import ServiceDetails from '../components/ServiceDetails.astro';
 import { groups, servicesInGroup, sprint } from '../data/services';
 import { packageById } from '../data/packages';
 import { servicePageBySlug, servicePageForGroup, serviceHref } from '../data/service-pages';
@@ -61,7 +62,8 @@ const smaller = [
 ];
 
 // Old anchors from the long page → where that content lives now.
-const forward: Record<string, string> = { process: '/about/#process', finder: '/free-check/', packages: '/pricing/' };
+// Round 12: the three paths are now the first three sections; the finder became "Which one do I need?" on /pricing/.
+const forward: Record<string, string> = { process: '/about/#process', paths: '/services/#google', finder: '/pricing/#fit', packages: '/pricing/' };
 for (const g of groups) {
   const page = servicePageForGroup(g.id);
   if (!page) continue;
@@ -81,7 +83,7 @@ for (const g of groups) {
     lead="Three services that follow your customer: they find you, they contact you, they book. Each one has a fixed price."
   >
     <div class="btn-row" data-reveal="load" style="--d:2">
-      <Button href={cta.checkHref}>{cta.check}</Button>
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       <Button href="/pricing/" variant="ghost">See prices</Button>
     </div>
   </PageHead>
@@ -121,14 +123,24 @@ for (const g of groups) {
     </ul>
   </Ix>
 
-  <Ix q="Print and social" id="extras">
-    <p class="ix__say">Flyers, business cards, posts and Reels, in one style that matches your website.</p>
-    <p class="ix__note" id={sprint.id}>
-      The {sprint.name} is one short campaign: a style sheet, three post designs and two Reel ideas you can film on a
-      phone. Quoted in writing.
-    </p>
-    <p><a class="link link--tap" href={sprint.cta.href}>{sprint.cta.label}</a></p>
-  </Ix>
+  {/* The add-ons in full, closed until opened (#print-design, #social-content, #brand-content open from a link). */}
+  <ServiceDetails
+    group="extras"
+    id="extras"
+    q="Print and social"
+    extra={{
+      id: sprint.id,
+      name: sprint.name,
+      summary: sprint.summary,
+      includes: sprint.includes,
+      noLabel: 'Quoted separately',
+      no: sprint.separate,
+      cta: sprint.cta,
+      note: 'Quoted in writing before anything starts.',
+    }}
+  >
+    <p class="ix__say" slot="before">Flyers, business cards, posts and Reels, in one style that matches your website.</p>
+  </ServiceDetails>
 
   <FreeCheck id="check" />
 

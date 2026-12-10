@@ -149,6 +149,26 @@ const local = packageById('local-visibility')!;
     max-width: 17ch;
     text-wrap: balance;
   }
+  /* Under 360px (a 320px phone) the 41.6px floor gives about 13 characters a line and five lines. The page-title size
+     (38.4px, so the hero is never below --fs-h1) sets it in four, and with a slightly tighter gap both buttons sit above
+     the consent prompt on a 320 × 568 screen (gate H7). */
+  @media (max-width: 22.49em) {
+    .hero__inner {
+      gap: var(--s-3);
+    }
+    .hero__title {
+      font-size: var(--fs-h1);
+    }
+  }
+  /* A phone held sideways: the H1 is sized by the screen's height (still a step above the section headings) and runs
+     two phrases a line, so it takes two lines and the buttons sit above the consent prompt (gate H7: at 844 × 390
+     they were under it). After the base rule, so it wins. */
+  @media (max-height: 31.25em) and (orientation: landscape) {
+    .hero__title {
+      font-size: var(--fs-hero-short);
+      max-width: none;
+    }
+  }
   .hero__say {
     font-size: var(--fs-lead);
     line-height: 1.45;

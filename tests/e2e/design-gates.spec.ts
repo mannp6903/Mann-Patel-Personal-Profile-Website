@@ -388,7 +388,7 @@ test.describe('design gates: hero (Phase 2)', () => {
 });
 
 test.describe('design gates: header and consent (Phase 2)', () => {
-  test('U2 (D5): on Home the header button is an outline while the hero button is on screen, lime after, and never moves', async ({ page }) => {
+  test('U2 (D5): the header button is an outline while the page’s own main button is on screen, lime after, and never moves', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const header = page.locator('[data-hdr-cta]');
@@ -400,8 +400,15 @@ test.describe('design gates: header and consent (Phase 2)', () => {
     const scrolled = await state();
     expect(JSON.parse(scrolled.box).width).toBe(JSON.parse(atTop.box).width);
     expect(JSON.parse(scrolled.box).height).toBe(JSON.parse(atTop.box).height);
-    // Other pages: the header button is lime from the start.
-    await page.goto('/services/');
+    // Round 12 (10 Dec 2026): every page whose top has its own main button follows the same rule, so no first screen
+    // shows two lime buttons. A page without one (Contact) has a lime header button from the start.
+    for (const path of ['/services/', '/pricing/', '/about/', '/work/nest-and-rest-cleaning/', '/services/web-design/', '/websites-for-salons-and-spas/']) {
+      await page.goto(path);
+      expect((await state()).bg, path).not.toBe(LIME);
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await expect.poll(async () => (await state()).bg, { message: path }).toBe(LIME);
+    }
+    await page.goto('/contact/');
     expect((await state()).bg).toBe(LIME);
   });
 

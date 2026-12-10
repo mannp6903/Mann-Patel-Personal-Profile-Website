@@ -124,6 +124,10 @@
      its longest line, "small businesses." (7.84em). 12.7cqi is 1/7.87 of the column (the hero's text column is the
      container). In practice 768–1100px; from about 1100px it is --fs-hero. */
   --fs-hero-fit: min(var(--fs-hero), 12.7cqi);
+  /* The Home H1 on a phone held sideways (10 Dec 2026, round 12): sized by the screen's height and still a step above
+     --fs-h2, so the headline takes two lines and the buttons stay above the consent prompt (gate H7). The one place the
+     hero is below --fs-h1 (about 48px at 844 × 390, where --fs-h1 is 57px). */
+  --fs-hero-short: max(calc(var(--fs-h2) + 0.25rem), 11svh);
   --fs-h1: clamp(2.4rem, 1.48rem + 3.91vw, 5rem); /* 38.4 → 80px: page titles */
   --fs-h2: clamp(2rem, 1.38rem + 2.63vw, 3.75rem); /* 32 → 60px: section titles, never above --fs-h1 */
   --fs-h3: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem); /* 22 → 30px: item titles, project names, prices */

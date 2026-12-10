@@ -15,12 +15,12 @@ const nest = businesses[0];
 // the same Mann Patel elsewhere. YouTube and Facebook appear once their links are added in src/data/site.ts.
 const profileUrl = (id: string) => social.find((s) => s.id === id)?.url ?? null;
 const elsewhere = [
-  { t: 'Google Business Profile', d: 'My business on Google Maps, with my services and the area I work in.', url: gbp.url, me: false },
-  { t: 'LinkedIn', d: 'My professional profile.', url: profileUrl('linkedin'), me: true },
-  { t: 'Instagram', d: 'Photos and short videos.', url: profileUrl('instagram'), me: true },
-  { t: 'GitHub', d: 'Code I’ve published.', url: profileUrl('github'), me: true },
-  { t: 'YouTube', d: 'My videos.', url: profileUrl('youtube'), me: true },
-  { t: 'Facebook', d: 'My business page.', url: profileUrl('facebook'), me: false },
+  { t: 'Google Business Profile', d: 'My business on Google Maps, with my services and the area I work in.', url: gbp.url, me: false, id: undefined },
+  { t: 'LinkedIn', d: 'My professional profile.', url: profileUrl('linkedin'), me: true, id: 'linkedin' },
+  { t: 'Instagram', d: 'Photos and short videos.', url: profileUrl('instagram'), me: true, id: 'instagram' },
+  { t: 'GitHub', d: 'Code I’ve published.', url: profileUrl('github'), me: true, id: 'github' },
+  { t: 'YouTube', d: 'My videos.', url: profileUrl('youtube'), me: true, id: 'youtube' },
+  { t: 'Facebook', d: 'My business page.', url: profileUrl('facebook'), me: false, id: 'facebook' },
 ].filter((p): p is typeof p & { url: string } => Boolean(p.url));
 // Round 12 "Plain": the buyer's practical questions, each answered in a sentence or two.
 const glance = [
@@ -83,7 +83,7 @@ const crumbs = breadcrumbJsonLd([
           I live in {profile.location}. I’m also opening my own home-cleaning business, {nest.name}, in summer 2027.
         </p>
         <div class="btn-row" data-reveal="load" style="--d:2">
-          <Button href={cta.checkHref}>{cta.check}</Button>
+          <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
           <Button href="#story" variant="ghost">Read my story</Button>
         </div>
       </div>
@@ -209,7 +209,7 @@ const crumbs = breadcrumbJsonLd([
       {
         elsewhere.map((p) => (
           <li>
-            <a class="row" href={p.url} rel={p.me ? 'me noopener' : 'noopener'}>
+            <a class="row" href={p.url} rel={p.me ? 'me noopener' : 'noopener'} data-contact={p.id}>
               <span class="row__name">{p.t === 'Google Business Profile' ? 'Google Maps' : p.t}</span>
               <span class="row__text">{p.d}</span>
             </a>

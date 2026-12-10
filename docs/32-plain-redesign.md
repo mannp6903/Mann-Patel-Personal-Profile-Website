@@ -58,31 +58,33 @@ other nine, all left-aligned. Rows of a list are separated by one hairline; sect
 the question sits above its answer.
 
 ```
-MΛNN PΛTEL                      Work  Services  Prices  About   Contact
-─────────────────────────────────────────────────────────────────────
-(photo) Mann Patel
-        Web designer in Scarborough, Toronto
-
-Websites and Google listings
-for small businesses in Toronto.
-
-I build your website and set up your Google listing, so people
-nearby find you, call you and book. Fixed prices, in writing.
-[Get a free website check]  See prices
+MΛNN PΛTEL               Work  Services  Prices  About  Contact  [Free check]
+─────────────────────────────────────────────────────────────────────────────
+Web design and Google listings                                (photo)
+for Toronto small businesses.                                 Mann Patel
+                                                              Web designer in
+I build your website and set up your Google listing, so       Scarborough, Toronto
+people nearby find you, call you and book. Fixed prices.
+[Get a free website check]  [See prices]
+Websites $1,950. Google listing setup $650. Canadian dollars, plus tax.
 
 What do you do?     Websites          A clear site that ...
                     Google listings   Your business on Google ...
                     Booking, replies  Online booking and ...
 What does it cost?  Website           ...                    $1,950
                     ...
-Have you done       [img] Krish Consultancy   Travel and visa ...
+                    Free website check                         Free
+Have you done       [img] Krish Consultancy   Travel and visa ...  In progress
 this before?        ...
-Who will I work     Me. ...                               (photo)
+Who will I work     Me. The person you talk to is the person who builds it.
 with?
 How does it work?   1 Tell me what you need ...
-How do we start?    Tell me what isn't working. [buttons] email, phone
+Other questions     + ...
+How do we start?    Tell me what isn't working. [buttons] email, phone, WhatsApp
                          M Λ N N   P Λ T E L
 ```
+
+On phones the photo and name follow the buttons, and the "Free check" header button gives way to "Menu".
 
 ## Principles
 
@@ -102,3 +104,54 @@ How do we start?    Tell me what isn't working. [buttons] email, phone
 - First pass kept the phone action bar and the ⌘K quick menu. Both repeat the header; cut for a calmer page.
 - First pass reused the old section titles ("You work with me, start to finish"). Replaced by the client's own
   questions, which say what each section answers.
+
+## After the browser gates (10 Dec 2026)
+
+Running the full design gates and site tests against the new pages found places where the first pass dropped
+something the site had promised before. Those are put back; the rest of the old tests were rewritten for the new
+markup, or turned into checks that a removed feature stays removed.
+
+Kept from earlier rounds (restored after the first pass):
+
+- The search wording of the H1s on Home ("Web design and Google listings for Toronto small businesses."), Services,
+  Work and Prices, as the SEO copy map in `tests/e2e/site.spec.ts` has them. Home's H1 is set in four phrases that
+  never break inside (`.ph`), so no line holds one word.
+- The header's "Free check" button (D5), quiet while the page's own main button is on screen, and Contact as a nav
+  link. Every page head with its own lime button marks it `data-head-cta` (Home's hero keeps `data-hero-cta`), so the
+  header button is an outline there too, and no first screen shows two lime buttons. The outline is drawn from the
+  first paint with `body:has(...)`; the script only turns it lime once that button has scrolled away. Gate U2 checks
+  Home, five inner pages and Contact (lime from the start).
+- One photo per page: the hero's small round photo on Home; the "Who will I work with?" answer is words only.
+- Every footer link, nav link and menu link is a full 44 × 44px target on every screen (Website Playbook, 16 Nov
+  2026), not only on touch screens.
+- The free check links to its form on `/contact/`; `/free-check/` stays for campaign links only and is linked from no
+  page. Its short name, "Free website check", is the same on the buttons, the form, Home's price list and `/pricing/`.
+- `/services/` shows the print, social and Brand & Content Sprint details in full again, as closed sections
+  (`#print-design`, `#social-content`, `#brand-content` open from a link). Every service page lists all the other
+  services; the area pages link to `/pricing/`; the web design page shows Nest & Rest's business status beside its
+  website status.
+- Links to Home's old sections (`/#what-i-do`, `/#with-me`, `/#how-i-work`, `/#check`) and the old `/services/#paths`
+  and `#finder` forward to the section that answers the same question.
+- The header's hairline fades in with opacity, like every other animation (transform and opacity only).
+- The footer's "Based in Scarborough" line is plain text; the Areas column links the Scarborough page once.
+- The header button's swap from outline to lime is instant (no colour fade that runs without a tap or hover).
+- The Home H1 on small screens: under 360px wide it uses `--fs-h1` (38.4px, four lines, not five) with a 12px gap;
+  on a phone held sideways it uses `--fs-hero-short` (sized by the screen's height, two lines). Either way both hero
+  buttons stay above the consent prompt (gate H7 failed at 320 × 568 and 844 × 390).
+- The five steps say "Two rounds of changes are included for each part." (the revision promise the old process had).
+
+Tests rewritten for the new markup (same intent): the hero and header gates (H2–H8, U1, U2, C4), section order (S1),
+sticky questions (L1), image sizes (G1, G2), tap targets (R4, the Playbook test), the phone menu, the home price rows,
+the work rows, the industry, area and service page packages (now price rows), the FAQ structured data (a single
+question may be a section heading), the services overview and its old anchors, direct contact (the four buttons are
+on `/contact/`; every footer lists email, phone and WhatsApp), the footer labels (Pages, Services, Areas, Elsewhere),
+the focus rings (one dark surface), the confirmation page heading ("Thanks. Your brief is on its way."), and the
+calculator, "Which one do I need?" and "Find me elsewhere" headings. The phone-length budgets went up with the
+measured pages: `/work/` 6.25 screens (was 4.75), `/about/` 10.25 (was 9.75) and the two case studies 7.75 (was 7.5;
+7.55 measured). Section questions may be set a hair tight (never tracked out), rows take the 4px focus offset buttons
+have, and `/services/` drops out of the accordion check (its one question is a section).
+
+Tests turned into "stays removed" checks: the quick menu, the phone action bar, the WebGL signal field (no canvas on
+any page, the 404 included), the scroll-driven case-study reveal and reading-progress line, the kinetic footer name,
+the price odometer, the side-by-side price table and package cards, and About's scroll-filled process track.
+

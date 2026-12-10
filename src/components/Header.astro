@@ -43,7 +43,7 @@ const mail = emailHref();
       </ul>
     </nav>
 
-    <Button href={primaryCta.href} size="sm" class:list={['hdr__cta', path === '/' && 'is-quiet']} data-hdr-cta>{primaryCta.short}</Button>
+    <Button href={primaryCta.href} size="sm" class="hdr__cta" data-hdr-cta>{primaryCta.short}</Button>
 
     <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false">
       Menu
@@ -75,14 +75,14 @@ const mail = emailHref();
           <Button href={primaryCta.href} class="sheet__cta">{primaryCta.label}</Button>
           {
             mail && (
-              <a class="link" href={mail} data-contact="email">
+              <a class="link link--tap" href={mail} data-contact="email">
                 {contact.email}
               </a>
             )
           }
           {
             contact.phone && (
-              <a class="link num" href={contact.phone.tel} data-contact="phone">
+              <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
                 <Icon name="phone" />
                 <span class="visually-hidden">Call </span>
                 {contact.phone.display}
@@ -118,21 +118,33 @@ const mail = emailHref();
     });
     sheet.addEventListener('click', (event) => {
       const target = event.target as Element;
-      // A tap on the close button, on a link, or on the sheet itself outside its content (the backdrop) closes it.
-      if (target === sheet || target.closest('[data-menu-close]') || target.closest('a')) sheet.close();
+      // A tap on the close button, on a link, or on the empty space around the links (the sheet's backdrop) closes it.
+      // The logo row and the contact block close only from their own controls.
+      if (target.closest('[data-menu-close], a') || !target.closest('.sheet__top, .sheet__foot')) sheet.close();
     });
     // Wider than a phone? The menu is not needed.
     matchMedia('(min-width: 48em)').addEventListener('change', (e) => e.matches && sheet.open && sheet.close());
 
-    // D5: on Home, the header button stays an outline while the hero's free-check button is on screen (below the
-    // header), then turns lime. Same box either way (both have a 1px border), so nothing moves. The header's height is
-    // read in an idle moment, once the page is laid out (gate M7).
+    // D5: on a page whose top has its own main (lime) button, marked data-hero-cta on Home and data-head-cta elsewhere
+    // (every page but Contact and the legal pages), the header button is an outline while that button is on screen
+    // (below the header), then turns lime, so a first screen never shows two lime buttons. The CSS draws the outline from the
+    // first paint (:has), and this only adds .is-loud once that button has scrolled away. Same box either way (both have
+    // a 1px border), so nothing moves. The header's height is read in an idle moment, once the page is laid out (gate M7).
     const hdrCta = header.querySelector<HTMLElement>('[data-hdr-cta]');
-    const heroCta = document.querySelector<HTMLElement>('[data-hero-cta]');
+    const ownCta = document.querySelector<HTMLElement>('[data-hero-cta], [data-head-cta]');
     const watch = () => {
-      if (!('IntersectionObserver' in window) || !hdrCta || !heroCta) return;
+      if (!('IntersectionObserver' in window) || !hdrCta || !ownCta) return;
       const below = { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` };
-      new IntersectionObserver(([e]) => hdrCta.classList.toggle('is-quiet', e.isIntersecting), below).observe(heroCta);
+      // The swap is instant: a colour fade that runs on its own, with no hover or tap, would break the rule that only
+      // transform and opacity animate. Reading the style commits the swap before the button's hover fades come back.
+      const set = (loud: boolean) => {
+        if (hdrCta.classList.contains('is-loud') === loud) return;
+        hdrCta.style.transition = 'none';
+        hdrCta.classList.toggle('is-loud', loud);
+        void getComputedStyle(hdrCta).backgroundColor;
+        hdrCta.style.transition = '';
+      };
+      new IntersectionObserver(([e]) => set(!e.isIntersecting), below).observe(ownCta);
     };
     if ('requestIdleCallback' in window) requestIdleCallback(watch, { timeout: 1000 });
     else setTimeout(watch, 1);
@@ -148,12 +160,27 @@ const mail = emailHref();
     container: hdr / inline-size;
     height: var(--header-h);
     background: var(--bg);
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--dur-3) var(--ease-out);
     view-transition-name: site-header;
   }
-  .hdr.is-scrolled {
-    border-bottom-color: var(--line);
+  /* A hairline under the bar once the page scrolls. It fades in (opacity only, like every animation here). */
+  .hdr::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line);
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease-out);
+    pointer-events: none;
+  }
+  .hdr.is-scrolled::after {
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    .hdr::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
   .hdr__bar {
     height: 100%;
@@ -189,7 +216,9 @@ const mail = emailHref();
   .hdr__nav a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: var(--tap);
+    min-width: var(--tap);
     font-size: var(--fs-sm);
     font-weight: var(--w-ui);
     color: var(--text-2);
@@ -224,17 +253,18 @@ const mail = emailHref();
       display: inline-flex;
     }
   }
-  /* D5: the outline state, the same as .btn--ghost (colours only; the size never changes). */
-  .hdr__bar :global(.hdr__cta.is-quiet) {
+  /* D5: the outline state, the same as .btn--ghost (colours only; the size never changes). Only on a page whose top has
+     its own main button, and only until the script marks the header button .is-loud (that button scrolled away). */
+  :global(body:has([data-hero-cta], [data-head-cta])) .hdr__bar :global(.hdr__cta:not(.is-loud)) {
     --btn-bg: transparent;
     --btn-fg: var(--text);
     --btn-line: var(--control);
   }
-  .hdr__bar :global(.hdr__cta.is-quiet:focus-visible) {
+  :global(body:has([data-hero-cta], [data-head-cta])) .hdr__bar :global(.hdr__cta:not(.is-loud):focus-visible) {
     --btn-line: var(--text);
   }
   @media (hover: hover) {
-    .hdr__bar :global(.hdr__cta.is-quiet:hover) {
+    :global(body:has([data-hero-cta], [data-head-cta])) .hdr__bar :global(.hdr__cta:not(.is-loud):hover) {
       --btn-line: var(--text);
     }
   }
@@ -340,7 +370,6 @@ const mail = emailHref();
   .sheet__foot {
     display: grid;
     justify-items: start;
-    gap: var(--s-1);
   }
   .sheet__foot :global(.sheet__cta) {
     margin-bottom: var(--s-4);
@@ -348,6 +377,20 @@ const mail = emailHref();
   .sheet__foot :global(.icon) {
     width: 1rem;
     height: 1rem;
+  }
+  /* Short screens (a 320x568 phone): the same menu, tighter, so it fits without scrolling. Links stay tap-sized. */
+  @media (max-height: 40em) {
+    .sheet__inner {
+      gap: var(--s-4);
+      padding-bottom: var(--s-4);
+    }
+    .sheet__links a {
+      min-height: var(--tap);
+      font-size: var(--fs-h3);
+    }
+    .sheet__foot :global(.sheet__cta) {
+      margin-bottom: var(--s-2);
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] {

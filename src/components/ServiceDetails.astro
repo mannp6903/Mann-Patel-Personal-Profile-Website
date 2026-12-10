@@ -10,17 +10,34 @@ import Ix from './plain/Ix.astro';
 import Icon from './ui/Icon.astro';
 import { servicesInGroup, type GroupId } from '../data/services';
 
+/** One more closed section after the group's services, set the same way (e.g. the Brand & Content Sprint). */
+interface Extra {
+  id: string;
+  name: string;
+  summary: string;
+  includes: readonly string[];
+  /** The heading over what is left out, e.g. "Quoted separately". */
+  noLabel: string;
+  no: readonly string[];
+  cta: { label: string; href: string };
+  note: string;
+}
 interface Props {
   group: GroupId;
   id?: string;
+  /** The section's question. */
+  q?: string;
+  extra?: Extra;
 }
-const { group, id = 'details' } = Astro.props;
+const { group, id = 'details', q = 'What does each part include?', extra } = Astro.props;
 const list = servicesInGroup(group);
 ---
 
 {
   list.length > 0 && (
-    <Ix q="What does each part include?" id={id} class="sd">
+    <Ix q={q} id={id} class="sd">
+      {/* Optional lines before the list (slot "before"). */}
+      <slot name="before" />
       <p class="ix__note">Open one to see what you get, what I need from you and what isn’t included. Your written quote confirms it.</p>
         <div>
           {list.map((s) => (
@@ -92,6 +109,50 @@ const list = servicesInGroup(group);
               </div>
             </details>
           ))}
+          {extra && (
+            <details class="acc svc" id={extra.id} data-svc>
+              <summary>
+                <span class="svc__sum">
+                  <span class="svc__name">{extra.name}</span>
+                  <span class="svc__one">{extra.summary}</span>
+                </span>
+                <span class="acc__plus" aria-hidden="true" />
+              </summary>
+              <div class="svc__body">
+                <p class="svc__lead">{extra.summary}</p>
+                <div class="svc__cols">
+                  <div>
+                    <h3 class="svc__h">What you get</h3>
+                    <ul class="svc__list svc__list--yes" role="list">
+                      {extra.includes.map((d) => (
+                        <li>
+                          <Icon name="check" />
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 class="svc__h">{extra.noLabel}</h3>
+                    <ul class="svc__list svc__list--no" role="list">
+                      {extra.no.map((d) => (
+                        <li>
+                          <Icon name="close" />
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <div class="svc__cta">
+                  <Button href={extra.cta.href} size="sm" variant="ghost">
+                    {extra.cta.label}
+                  </Button>
+                  <span class="small subtle">{extra.note}</span>
+                </div>
+              </div>
+            </details>
+          )}
         </div>
     </Ix>
   )

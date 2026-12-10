@@ -39,7 +39,8 @@ const { page } = Astro.props;
 const pkgs = page.packages.map((id) => packageById(id)).filter(Boolean) as Package[];
 const main = pkgs[0];
 const work = (await getCollection('work')).filter((w) => page.work.includes(w.id)).sort((a, b) => a.data.order - b.data.order);
-const others = servicePages.filter((p) => p.slug !== page.slug);
+// Every other service, the smaller ones included, so each page links to all of them (round 12).
+const others = [...servicePages, ...moreServicePages].filter((p) => p.slug !== page.slug);
 // Phase 4 pages carry no "Service by service" details (those live on the main page for their area, so they are
 // never repeated) and, as new pages, end with the free check.
 const isMain = servicePages.some((p) => p.slug === page.slug);
@@ -97,7 +98,7 @@ const fmtDate = (iso: string) =>
   <PageHead lines={lines} lead={page.lead} compact>
     <div class="sp__actions" data-reveal="load" style="--d:2">
       <div class="btn-row">
-        <Button href={`/contact/?package=${main.id}#brief`}>Ask for a quote</Button>
+        <Button href={`/contact/?package=${main.id}#brief`} data-head-cta>Ask for a quote</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
       </div>
       <p class="sp__price">
@@ -215,6 +216,7 @@ const fmtDate = (iso: string) =>
                   </span>
                   <span class="row__end sp__status">
                     {projectSite(w.data).websiteStatus}
+                    {w.data.businessStatus && <span class="subtle">{w.data.businessStatus}</span>}
                     <span class="num subtle">Checked {fmtDate(w.data.checked)}</span>
                   </span>
                 </a>
@@ -227,7 +229,7 @@ const fmtDate = (iso: string) =>
           <div class="sp__sample" id={sample.id}>
             <h3>{sample.title}</h3>
             <p class="muted small">
-              <span class="sp__badge">{sample.badge ?? 'Sample, made-up business'}.</span> {sample.intro}
+              <span class="sp__badge">{sample.badge ?? 'Sample, fictional business'}.</span> {sample.intro}
             </p>
             <div class="sp__table-wrap" role="region" aria-label={sample.title} tabindex="0">
               <table class="sp__table">
@@ -429,7 +431,7 @@ const fmtDate = (iso: string) =>
     gap: var(--s-1);
     font-size: var(--fs-base);
   }
-  .sp__status .num {
+  .sp__status .subtle {
     font-size: var(--fs-sm);
   }
   .sp__sample,

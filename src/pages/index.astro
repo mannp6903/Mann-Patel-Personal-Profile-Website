@@ -14,7 +14,9 @@ import Faq from '../components/Faq.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { packageById, priceLabel } from '../data/packages';
 import { faqs } from '../data/faqs';
-import { profile } from '../data/site';
+import { cta, profile } from '../data/site';
+import { groups } from '../data/services';
+import { servicePageForGroup } from '../data/service-pages';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 
 const launch = packageById('website-launch')!;
@@ -26,6 +28,12 @@ const faqLd = {
   '@type': 'FAQPage',
   mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
+// Links shared before round 12 point at Home's old sections; they go to the section that answers the same question.
+const forward: Record<string, string> = { 'what-i-do': '#what', 'with-me': '#who', 'how-i-work': '#how', check: cta.checkHref };
+for (const g of groups) {
+  const page = servicePageForGroup(g.id);
+  if (page) forward[g.id] = `/services/${page.slug}/`;
+}
 const description = `Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from ${priceLabel(launch).text} CAD. Free website check.`;
 
 const doing = [
@@ -93,4 +101,20 @@ const doing = [
   </Ix>
 
   <Faq limit={HOME_FAQS} more />
+
+  <script is:inline define:vars={{ forward }}>
+    (function () {
+      var go = function () {
+        var id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch (e) {
+          return;
+        }
+        if (id && Object.prototype.hasOwnProperty.call(forward, id)) location.replace(forward[id]);
+      };
+      go();
+      addEventListener('hashchange', go);
+    })();
+  </script>
 </BaseLayout>

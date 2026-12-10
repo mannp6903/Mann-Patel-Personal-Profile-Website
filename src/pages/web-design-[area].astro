@@ -77,7 +77,7 @@ const crumbs = breadcrumbJsonLd([
   <PageHead lines={lines} lead={area.lead} compact>
     <div class="ar__actions" data-reveal="load" style="--d:2">
       <div class="btn-row">
-        <Button href="/contact/#brief">Ask for a quote</Button>
+        <Button href="/contact/#brief" data-head-cta>Ask for a quote</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
         {/* 16 Nov 2026: Mann's booking page, once he adds it (src/data/site.ts → bookingUrl). */}
         <BookingButton />
@@ -163,6 +163,7 @@ const crumbs = breadcrumbJsonLd([
     <p class="ix__say">Fixed prices, written down before I start.</p>
     <PriceRows check anchorBase="/pricing/#pkg-" />
     <p class="ix__note">Canadian dollars, plus tax.</p>
+    <p><a class="link link--tap" href="/pricing/">All prices, and what each one leaves out</a></p>
   </Ix>
 
   <Ix q="What do you do?" id="ar-services">
