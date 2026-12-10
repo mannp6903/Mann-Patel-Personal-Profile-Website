@@ -1,0 +1,68 @@
+---
+/**
+ * How a project works, in five plain steps (round 12 "Plain"). A real sequence, so the steps are numbered.
+ */
+const steps = [
+  { t: 'You tell me what you need.', d: 'A short note by form, email or WhatsApp. It takes two minutes.' },
+  { t: 'I send a fixed price, in writing.', d: 'What you get, what it costs, what I need from you, and the date.' },
+  { t: 'I build it.', d: 'You see progress as I go, and say what to change.' },
+  { t: 'We test it, then it goes live.', d: 'On phones and computers, with a real test message.' },
+  { t: 'You get every login.', d: 'Everything is in your name, with a short written guide.' },
+];
+---
+
+<ol class="steps" role="list">
+  {
+    steps.map((s, i) => (
+      <li class="steps__item">
+        <span class="steps__n num" aria-hidden="true">{i + 1}</span>
+        <span class="steps__t">{s.t}</span>
+        <span class="steps__d">{s.d}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+  }
+  .steps__item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding-block: var(--s-4);
+  }
+  .steps__item:first-child {
+    padding-top: 0;
+  }
+  .steps__item + .steps__item {
+    border-top: 1px solid var(--line);
+  }
+  .steps__n {
+    grid-row: span 2;
+    font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
+    line-height: 1.2;
+    color: var(--text-3);
+  }
+  .steps__t {
+    font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-head);
+    line-height: 1.2;
+  }
+  .steps__d {
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+  @media (min-width: 64em) {
+    .steps__item {
+      grid-template-columns: 2.5rem minmax(0, 5fr) minmax(0, 6fr);
+      align-items: baseline;
+    }
+    .steps__n {
+      grid-row: auto;
+    }
+  }
+</style>

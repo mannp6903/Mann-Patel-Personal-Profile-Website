@@ -1,0 +1,88 @@
+---
+/**
+ * Projects as rows (round 12 "Plain"): a small capture, the name, what it is and where, and the website's status.
+ * Every row links to its case study. All of it comes from the case studies (src/content/work/*.md); a paused address
+ * shows its paused status (src/lib/work.ts).
+ */
+import { getCollection } from 'astro:content';
+import MediaFrame from '../work/MediaFrame.astro';
+import { captures } from '../../data/captures';
+import { projectSite } from '../../lib/work';
+
+interface Props {
+  /** Show at most this many (by `order`). */
+  limit?: number;
+  /** The first capture is the page's main image. */
+  eager?: boolean;
+}
+const { limit, eager = false } = Astro.props;
+const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const items = typeof limit === 'number' ? all.slice(0, limit) : all;
+---
+
+<ul class="rows wr" role="list">
+  {
+    items.map((p, i) => {
+      const site = projectSite(p.data);
+      const shot = captures[p.data.scene].desktop;
+      return (
+        <li>
+          <a class="row wr__row" href={`/work/${p.id}/`}>
+            <MediaFrame
+              kind="browser"
+              class="wr__shot"
+              src={shot.src}
+              alt=""
+              widths={[240, 320, 400, 480, 560, 640]}
+              sizes="(min-width: 48em) 220px, 100vw"
+              priority={eager && i === 0}
+            />
+            <span class="wr__text">
+              <span class="row__name">{p.data.title}</span>
+              <span class="row__text">{p.data.kind}</span>
+            </span>
+            <span class:list={['wr__status', site.live && 'is-live']}>{site.websiteStatus}</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .wr__row {
+    align-items: center;
+  }
+  @media (min-width: 48em) {
+    .wr__row {
+      grid-template-columns: 13.75rem minmax(0, 1fr) minmax(8rem, auto);
+      column-gap: var(--s-6);
+    }
+  }
+  .wr__row :global(.wr__shot) {
+    border-radius: var(--r-sm);
+    box-shadow: none;
+    aspect-ratio: 16 / 10;
+  }
+  .wr__row :global(.wr__shot img) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .wr__text {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .wr__status {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  @media (min-width: 48em) {
+    .wr__status {
+      text-align: right;
+    }
+  }
+  .wr__status.is-live {
+    color: var(--text);
+  }
+</style>

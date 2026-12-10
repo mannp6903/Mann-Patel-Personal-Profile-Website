@@ -6,6 +6,7 @@
  * anchors are the service ids (e.g. /services/enquiry-follow-up/#booking), and an address with one opens it.
  */
 import Button from './ui/Button.astro';
+import Ix from './plain/Ix.astro';
 import Icon from './ui/Icon.astro';
 import { servicesInGroup, type GroupId } from '../data/services';
 
@@ -19,14 +20,8 @@ const list = servicesInGroup(group);
 
 {
   list.length > 0 && (
-    <section class="section section--rule sd" id={id} aria-labelledby={`${id}-title`}>
-      <div class="container sd__grid">
-        <div class="stack" style="--stack: var(--s-4)">
-          <h2 id={`${id}-title`} class="sd__h2">
-            What each part <span class="accent">includes.</span>
-          </h2>
-          <p class="muted">Open one to see what you get, what I need from you and what isn’t included. Your written scope confirms it.</p>
-        </div>
+    <Ix q="What does each part include?" id={id} class="sd">
+      <p class="ix__note">Open one to see what you get, what I need from you and what isn’t included. Your written quote confirms it.</p>
         <div>
           {list.map((s) => (
             <details class="acc svc" id={s.id} data-svc>
@@ -89,7 +84,7 @@ const list = servicesInGroup(group);
                   </dl>
                 )}
                 <div class="svc__cta">
-                  <Button href={`/contact/?service=${s.id}#brief`} size="sm">
+                  <Button href={`/contact/?service=${s.id}#brief`} size="sm" variant="ghost">
                     Ask about this
                   </Button>
                   <span class="small subtle">{s.nextStep}</span>
@@ -98,8 +93,7 @@ const list = servicesInGroup(group);
             </details>
           ))}
         </div>
-      </div>
-    </section>
+    </Ix>
   )
 }
 
@@ -124,27 +118,6 @@ const list = servicesInGroup(group);
 </script>
 
 <style>
-  .sd__grid {
-    display: grid;
-    gap: var(--s-6);
-  }
-  .sd__h2 {
-    font-size: var(--fs-h2);
-    max-width: 20ch;
-  }
-  @media (min-width: 64em) {
-    .sd__grid {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--s-9);
-    }
-    /* The head stays beside its content instead of leaving an empty column (gate L1, re-audit 18 Nov 2026; as on Home,
-       task 3.4). */
-    .sd__grid > :first-child {
-      position: sticky;
-      top: calc(var(--header-h) + var(--s-6));
-      align-self: start;
-    }
-  }
   /* Accordion styles moved unchanged from the old /services/ page. */
   .svc > summary {
     align-items: flex-start;
@@ -156,8 +129,7 @@ const list = servicesInGroup(group);
   }
   .svc__name {
     font-size: var(--fs-lead);
-    font-weight: var(--w-head);
-    letter-spacing: -0.02em;
+    font-weight: var(--w-ui);
   }
   .svc__one {
     font-size: var(--fs-sm);
@@ -184,11 +156,8 @@ const list = servicesInGroup(group);
     color: var(--text-3);
   }
   .svc__problem {
-    padding: var(--s-4) var(--s-5);
-    border-left: 2px solid var(--signal);
-    background: var(--bg-2);
-    border-radius: 0 var(--r-md) var(--r-md) 0;
     color: var(--text);
+    max-width: 60ch;
   }
   .svc__cols {
     display: grid;
@@ -196,7 +165,7 @@ const list = servicesInGroup(group);
   }
   .svc__h {
     margin: var(--s-4) 0 var(--s-3);
-    font-size: var(--fs-label);
+    font-size: var(--fs-sm);
     font-weight: var(--w-ui);
     color: var(--text-3);
   }
@@ -223,7 +192,7 @@ const list = servicesInGroup(group);
     color: var(--text);
   }
   .svc__list--yes .icon {
-    color: var(--signal);
+    color: var(--text-2);
   }
   .svc__list--no .icon {
     color: var(--error);
@@ -238,7 +207,7 @@ const list = servicesInGroup(group);
   }
   .svc__terms dt {
     color: var(--text);
-    font-weight: var(--w-head);
+    font-weight: var(--w-ui);
   }
   .svc__cta {
     display: flex;

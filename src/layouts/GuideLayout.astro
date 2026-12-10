@@ -9,7 +9,7 @@ import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Crumbs from '../components/Crumbs.astro';
 import DraftNote from '../components/DraftNote.astro';
-import Icon from '../components/ui/Icon.astro';
+import Ix from '../components/plain/Ix.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import { profile } from '../data/site';
 import { servicePages, moreServicePages } from '../data/service-pages';
@@ -75,15 +75,15 @@ const crumbs = breadcrumbJsonLd([
         <Button href="/contact/?package=check-up#check">Get a free website check</Button>
       </div>
       <p class="gd-meta small subtle">
-        By <a class="link" href="/about/">{profile.name}</a>, web designer in {profile.location}, Toronto
+        By <a class="link" href="/about/">{profile.name}</a>, web designer in {profile.location}, Toronto.
         {g.published && (
           <>
-            {' '}· Published <time datetime={g.published}>{fmt(g.published)}</time>
+            {' '}Published <time datetime={g.published}>{fmt(g.published)}</time>
           </>
         )}
         {g.updated && g.updated !== g.published && (
           <>
-            {' '}· Updated <time datetime={g.updated}>{fmt(g.updated)}</time>
+            {' '}Updated <time datetime={g.updated}>{fmt(g.updated)}</time>
           </>
         )}
       </p>
@@ -95,42 +95,36 @@ const crumbs = breadcrumbJsonLd([
       </div>
     </div>
 
-    <nav class="section section--rule" aria-labelledby="gd-next-title">
-      <div class="container">
-        <h2 id="gd-next-title" class="eyebrow">Read next</h2>
-        <ul class="gd-next" role="list">
-          {
-            service && (
-              <li>
-                <a class="gd-next__link" href={g.service}>
-                  <span>{service.short}</span>
-                  <span class="muted small">{service.title}</span>
-                  <Icon name="arrow" />
-                </a>
-              </li>
-            )
-          }
-          <li>
-            <a class="gd-next__link" href="/pricing/">
-              <span>Pricing</span>
-              <span class="muted small">Every package side by side, and what each leaves out</span>
-              <Icon name="arrow" />
-            </a>
-          </li>
-          {
-            related.map((r) => (
-              <li>
-                <a class="gd-next__link" href={`/guides/${r.id}/`}>
-                  <span>{r.data.title}</span>
-                  <span class="muted small">Guide</span>
-                  <Icon name="arrow" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </nav>
+    <Ix q="Read next" id="gd-next" as="h2">
+      <ul class="rows" role="list">
+        {
+          service && (
+            <li>
+              <a class="row" href={g.service}>
+                <span class="row__name">{service.short}</span>
+                <span class="row__text">{service.title}</span>
+              </a>
+            </li>
+          )
+        }
+        <li>
+          <a class="row" href="/pricing/">
+            <span class="row__name">Prices</span>
+            <span class="row__text">Every price, and what each one leaves out.</span>
+          </a>
+        </li>
+        {
+          related.map((r) => (
+            <li>
+              <a class="row" href={`/guides/${r.id}/`}>
+                <span class="row__name">{r.data.title}</span>
+                <span class="row__text">Guide</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Ix>
   </article>
 
   <FreeCheck id="check" />
@@ -146,7 +140,8 @@ const crumbs = breadcrumbJsonLd([
   }
   .gd-title {
     font-size: var(--fs-h1);
-    line-height: 1.02;
+    font-weight: var(--w-ui);
+    line-height: var(--lh-tight);
     letter-spacing: var(--track-hero);
     max-width: 22ch;
   }
@@ -158,41 +153,5 @@ const crumbs = breadcrumbJsonLd([
   }
   .gd-body {
     padding-bottom: var(--section);
-  }
-  .gd-next {
-    display: grid;
-    margin-top: var(--s-4);
-    border-top: 1px solid var(--line);
-  }
-  .gd-next li {
-    border-bottom: 1px solid var(--line);
-  }
-  .gd-next__link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.15rem var(--s-4);
-    padding-block: var(--s-4);
-    text-decoration: none;
-  }
-  .gd-next__link > span:first-child {
-    font-size: var(--fs-h3);
-    font-weight: var(--w-head);
-    letter-spacing: -0.02em;
-  }
-  .gd-next__link > .small {
-    grid-column: 1;
-  }
-  .gd-next__link :global(.icon) {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    color: var(--signal);
-    transition: transform var(--dur-1) var(--ease-out);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .gd-next__link:hover :global(.icon),
-    .gd-next__link:focus-visible :global(.icon) {
-      transform: translateX(4px);
-    }
   }
 </style>

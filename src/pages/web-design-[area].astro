@@ -7,7 +7,6 @@
  * and `astro dev` with a "To confirm" note, never in production (src/lib/published.ts). It carries the full
  * business node (city-level address only), real local proof and the Google Business Profile link.
  */
-import { accentLine } from '../lib/headline';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
@@ -16,14 +15,14 @@ import DraftNote from '../components/DraftNote.astro';
 import Confirm from '../components/Confirm.astro';
 import Button from '../components/ui/Button.astro';
 import BookingButton from '../components/ui/BookingButton.astro';
-import Icon from '../components/ui/Icon.astro';
+import Ix from '../components/plain/Ix.astro';
+import PriceRows from '../components/plain/PriceRows.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { gbp, profile } from '../data/site';
 import { areaIsDraft, areaPath, type Area } from '../data/areas';
 import { servicePages } from '../data/service-pages';
 import { industryPages } from '../data/industry-pages';
-import { packages, priceLabel } from '../data/packages';
 import { breadcrumbJsonLd, businessJsonLd } from '../lib/seo';
 import { projectSite } from '../lib/work';
 import { visibleAreas, visibleGuides } from '../lib/published';
@@ -40,7 +39,8 @@ const draft = areaIsDraft(area);
 const path = areaPath(area);
 // Local proof: the projects in this area, with their honest labels.
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).filter((w) => w.data.location?.includes(area.name));
-const lines = area.lines.map((l, i) => (i === area.lines.length - 1 ? accentLine(l) : l));
+// Round 12 "Plain": one plain heading line.
+const lines = [area.lines.join(' ')];
 // "What I found in <area>" (SEO report follow-up, 19 Nov 2026): shown only once Mann fills it in.
 const findings = area.localFindings?.points.length ? area.localFindings : null;
 // Guides listed with the services (SEO audit, 1 Dec 2026), only while published.
@@ -59,7 +59,6 @@ const crumbs = breadcrumbJsonLd([
   { name: area.h1, path },
 ]);
 ---
-
 <BaseLayout title={area.title} description={area.description} jsonLd={[businessJsonLd(), faqLd, ...(crumbs ? [crumbs] : [])]}>
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} />
   {
@@ -75,16 +74,16 @@ const crumbs = breadcrumbJsonLd([
     )
   }
 
-  <PageHead eyebrow={area.eyebrow} lines={lines} lead={area.lead} compact>
-    <div class="ar__actions" data-reveal="load" style="--d:5">
+  <PageHead lines={lines} lead={area.lead} compact>
+    <div class="ar__actions" data-reveal="load" style="--d:2">
       <div class="btn-row">
-        <Button href="/contact/#brief">Request a quote</Button>
+        <Button href="/contact/#brief">Ask for a quote</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
         {/* 16 Nov 2026: Mann's booking page, once he adds it (src/data/site.ts → bookingUrl). */}
         <BookingButton />
       </div>
-      <a class="link-arrow small" href={gbp.url} rel="noopener">
-        {profile.name} on Google Maps <Icon name="arrow-ne" />
+      <a class="link link--tap small" href={gbp.url} rel="noopener">
+        {profile.name} on Google Maps
       </a>
     </div>
   </PageHead>
@@ -93,188 +92,131 @@ const crumbs = breadcrumbJsonLd([
     // Local work (16 Nov 2026): shown when there is a project in this area or a local example (or, in previews, the
     // "To confirm" note while a needed example is missing), so a published page never shows an empty list.
     (work.length > 0 || area.localExample !== undefined) && (
-      <section class="section section--rule" aria-labelledby="ar-work-title">
-        <div class="container stack" style="--stack: var(--s-6)">
-          <div class="section-head">
-            <h2 id="ar-work-title" class="ar__h2">Real work in {area.name}, <span class="accent">clearly labelled.</span></h2>
-          </div>
-          {work.length > 0 && (
-          <ul class="ar__work" role="list">
-            {
-              work.map((w) => (
-                <li>
-                  <p class="ar__tags small">
-                    <span>{w.data.relationship}</span>
-                    <span>{projectSite(w.data).websiteStatus}</span>
-                    {w.data.businessStatus && <span>{w.data.businessStatus}</span>}
-                  </p>
-                  <h3>
-                    <a href={`/work/${w.id}/`}>{w.data.title}</a>
-                  </h3>
-                  <p class="muted">
-                    {w.data.industry} · {w.data.location}
-                  </p>
-                  <p class="small">{w.data.result}</p>
-                  <a class="link-arrow" href={`/work/${w.id}/`}>
-                    Case study<span class="visually-hidden">: {w.data.title}</span> <Icon name="arrow" />
-                  </a>
-                </li>
-              ))
-            }
+      <Ix q={`Have you worked in ${area.name}?`} id="ar-work">
+        {work.length > 0 && (
+          <ul class="rows" role="list">
+            {work.map((w) => (
+              <li>
+                <a class="row" href={`/work/${w.id}/`}>
+                  <span class="row__name">{w.data.title}</span>
+                  <span class="row__text">
+                    {w.data.industry}, {w.data.location}. {w.data.result}
+                  </span>
+                  <span class="row__end ar__status">{projectSite(w.data).websiteStatus}</span>
+                </a>
+              </li>
+            ))}
           </ul>
-          )}
-          {area.localExample && <p class="ar__example" data-local-example>{area.localExample}</p>}
-          {
-            area.localExample === null && (
-              <p>
-                <Confirm note={`a real ${area.name} example, in Mann’s words (src/data/areas.ts → localExample)`} />
-              </p>
-            )
-          }
-        </div>
-      </section>
+        )}
+        {area.localExample && <p class="ix__note" data-local-example>{area.localExample}</p>}
+        {area.localExample === null && (
+          <p>
+            <Confirm note={`a real ${area.name} example, in Mann’s words (src/data/areas.ts → localExample)`} />
+          </p>
+        )}
+      </Ix>
     )
   }
 
   {
     // What I found here (19 Nov 2026): Mann's own local checks, only once he fills them in (src/data/areas.ts).
     findings && (
-      <section class="section section--rule" data-local-findings aria-labelledby="ar-found-title">
-        <div class="container sp-found">
-          <div class="stack" style="--stack: var(--s-4)">
-            <h2 id="ar-found-title" class="ar__h2">
-              What I found <span class="accent">in {area.name}.</span>
-            </h2>
-            <p class="muted small">{findings.how}</p>
-          </div>
-          <ul class="ar__found" role="list">
-            {findings.points.map((point) => (
-              <li>
-                <Icon name="check" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
+      <Ix q={`What I found in ${area.name}`} id="ar-found">
+        <div data-local-findings>
+          <p class="ix__note small">{findings.how}</p>
         </div>
-      </section>
+        <ul class="points" role="list">
+          {findings.points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+      </Ix>
     )
   }
 
   {/* Real client reviews only (src/data/reviews.ts); renders nothing until there are some. */}
   <ReviewsStrip />
 
-  <section class="section section--alt" data-neighbourhoods aria-labelledby="ar-areas-title">
-    <div class="container ar__split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="ar-areas-title" class="ar__h2">
-          {area.placeName ? <>Neighbourhoods I serve <span class="accent">in {area.placeName}.</span></> : <>Neighbourhoods <span class="accent">I serve.</span></>}
-        </h2>
-      </div>
-      <div class="stack" style="--stack: var(--s-4)">
-        {
-          area.neighbourhoods?.length ? (
-            <>
-              <p class="muted">{area.neighbourhoodsLead ?? `Every neighbourhood in ${area.name}, including:`}</p>
-              <ul class="ar__hoods" role="list">
-                {area.neighbourhoods.map((n) => (
-                  <li>{n}</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>
-              <Confirm note={`the ${area.name} neighbourhoods Mann serves (src/data/areas.ts)`} />
-            </p>
-          )
-        }
-        <p class="muted">Based in {profile.location}, working across {profile.serviceArea}.</p>
-      </div>
+  <Ix q="Which neighbourhoods?" id="ar-areas">
+    <div data-neighbourhoods>
+      {
+        area.neighbourhoods?.length ? (
+          <>
+            <p class="ix__note">{area.neighbourhoodsLead ?? `Every neighbourhood in ${area.name}, including:`}</p>
+            <ul class="ar__hoods" role="list">
+              {area.neighbourhoods.map((n) => (
+                <li>{n}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>
+            <Confirm note={`the ${area.name} neighbourhoods Mann serves (src/data/areas.ts)`} />
+          </p>
+        )
+      }
     </div>
-  </section>
+    <p class="ix__note">Based in {profile.location}, working across {profile.serviceArea}.</p>
+  </Ix>
 
-  <section class="section" aria-labelledby="ar-services-title">
-    <div class="container stack" style="--stack: var(--s-6)">
-      <div class="section-head">
-        <p class="eyebrow">What I do</p>
-        <h2 id="ar-services-title" class="ar__h2">Found, answered, <span class="accent">booked.</span></h2>
-        <p class="muted">
-          Published prices:{' '}
-          {packages.map((p, i) => (
-            <>
-              {i > 0 && (i === packages.length - 1 ? ' and ' : ', ')}
-              {p.name} <b class="num">{priceLabel(p).text}</b>
-            </>
-          ))}
-          , in Canadian dollars plus tax.
-        </p>
-      </div>
-      <ul class="ar__more" role="list">
-        {
-          servicePages.map((s) => (
-            <li>
-              <a class="ar__more-link" href={`/services/${s.slug}/`}>
-                <span>{s.short}</span>
-                <span class="muted small">{s.card}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        {
-          industryPages.map((p) => (
-            <li>
-              <a class="ar__more-link" href={`/${p.slug}/`}>
-                <span>{p.linkLabel}</span>
-                <span class="muted small">{p.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        {
-          guides.map((g) => (
-            <li>
-              <a class="ar__more-link" href={`/guides/${g.id}/`}>
-                <span>{g.label}</span>
-                <span class="muted small">{g.description}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a class="ar__more-link" href="/pricing/">
-            <span>Pricing</span>
-            <span class="muted small">Every package side by side, and what each leaves out</span>
-            <Icon name="arrow" />
-          </a>
-        </li>
-      </ul>
-    </div>
-  </section>
+  <Ix q="What does it cost?" id="ar-prices">
+    <p class="ix__say">Fixed prices, written down before I start.</p>
+    <PriceRows check anchorBase="/pricing/#pkg-" />
+    <p class="ix__note">Canadian dollars, plus tax.</p>
+  </Ix>
 
-  <section class="section section--rule" aria-labelledby="ar-faq-title">
-    <div class="container ar__split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="ar-faq-title" class="ar__h2">Asked <span class="accent">locally.</span></h2>
-      </div>
-      <div>
-        {
-          area.faqs.map((f) => (
-            <details class="acc" name="ar-faq">
-              <summary>
-                <h3 class="acc__q">{f.q}</h3>
-                <span class="acc__plus" aria-hidden="true" />
-              </summary>
-              <div class="acc__body">
-                <p>{f.a}</p>
-              </div>
-            </details>
-          ))
-        }
-      </div>
+  <Ix q="What do you do?" id="ar-services">
+    <ul class="rows" role="list">
+      {
+        servicePages.map((s) => (
+          <li>
+            <a class="row" href={`/services/${s.slug}/`}>
+              <span class="row__name">{s.short}</span>
+              <span class="row__text">{s.card}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        industryPages.map((p) => (
+          <li>
+            <a class="row" href={`/${p.slug}/`}>
+              <span class="row__name">{p.linkLabel}</span>
+              <span class="row__text">{p.title}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        guides.map((g) => (
+          <li>
+            <a class="row" href={`/guides/${g.id}/`}>
+              <span class="row__name">{g.label}</span>
+              <span class="row__text">{g.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
+
+  <Ix q="Questions" id="ar-faq">
+    <div>
+      {
+        area.faqs.map((f) => (
+          <details class="acc" name="ar-faq">
+            <summary>
+              <h3 class="acc__q">{f.q}</h3>
+              <span class="acc__plus" aria-hidden="true" />
+            </summary>
+            <div class="acc__body">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
     </div>
-  </section>
+  </Ix>
 
   <FreeCheck id="check" />
 </BaseLayout>
@@ -282,147 +224,18 @@ const crumbs = breadcrumbJsonLd([
 <style>
   .ar__actions {
     display: grid;
-    gap: var(--s-4);
-    justify-items: start;
+    gap: var(--s-3);
     margin-top: var(--s-2);
+    justify-items: start;
   }
-  .ar__h2 {
-    font-size: var(--fs-h2);
-    max-width: 20ch;
-  }
-  .ar__split {
-    display: grid;
-    gap: var(--s-6);
-  }
-  @media (min-width: 64em) {
-    .ar__split {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--s-9);
-    }
-    /* The head stays beside its content instead of leaving an empty column (gate L1, re-audit 18 Nov 2026; as on Home,
-       task 3.4). */
-    .ar__split > :first-child {
-      position: sticky;
-      top: calc(var(--header-h) + var(--s-6));
-      align-self: start;
-    }
-  }
-  .ar__work {
-    display: grid;
-    gap: var(--s-4);
-  }
-  @media (min-width: 56em) {
-    .ar__work {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .ar__work li {
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-    padding: clamp(var(--s-4), 2.5vw, var(--s-6));
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-  .ar__work h3 {
-    font-size: var(--fs-h3);
-  }
-  .ar__work h3 a {
-    text-decoration: none;
-  }
-  .ar__work h3 a:hover,
-  .ar__work h3 a:focus-visible {
-    text-decoration: underline;
-  }
-  .ar__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .ar__tags span {
-    padding: 0.15rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    font-size: var(--fs-label);
-    color: var(--text-2);
-  }
-  .ar__example {
-    max-width: 60ch;
-    color: var(--text-2);
-  }
-  .sp-found {
-    display: grid;
-    gap: var(--s-6);
-  }
-  @media (min-width: 64em) {
-    .sp-found {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--s-9);
-    }
-  }
-  .ar__found {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .ar__found li {
-    display: flex;
-    gap: var(--s-3);
-    align-items: flex-start;
-  }
-  .ar__found li > span {
-    max-width: var(--measure);
-  }
-  .ar__found :global(.icon) {
-    flex: none;
-    width: 1.1rem;
-    height: 1.1rem;
-    margin-top: 0.2em;
-    color: var(--signal);
+  .ar__status {
+    font-size: var(--fs-base);
   }
   .ar__hoods {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .ar__hoods li {
-    padding: 0.3rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-  }
-  .ar__more {
-    display: grid;
-    border-top: 1px solid var(--line);
-  }
-  .ar__more li {
-    border-bottom: 1px solid var(--line);
-  }
-  .ar__more-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.15rem var(--s-4);
-    padding-block: var(--s-4);
-    text-decoration: none;
-  }
-  .ar__more-link > span:first-child {
-    font-size: var(--fs-h3);
-    font-weight: var(--w-head);
-    letter-spacing: -0.02em;
-  }
-  .ar__more-link > .small {
-    grid-column: 1;
-  }
-  .ar__more-link :global(.icon) {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    color: var(--signal);
-    transition: transform var(--dur-1) var(--ease-out);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .ar__more-link:hover :global(.icon),
-    .ar__more-link:focus-visible :global(.icon) {
-      transform: translateX(4px);
-    }
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-4);
+    font-size: var(--fs-lead);
   }
 </style>

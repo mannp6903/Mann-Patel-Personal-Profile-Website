@@ -15,30 +15,30 @@ export interface Faq {
 }
 
 export const faqs: Faq[] = [
+  // Round 12 "Plain" (10 Dec 2026): every answer rewritten in short, plain sentences. Same facts and prices.
   {
-    q: 'What do you actually do for a local business?',
-    a: 'I help customers find you, choose you and book you. That covers five kinds of work: local SEO and Google Business Profile setup, AI search visibility (GEO and AEO) so ChatGPT, Gemini and Google AI Overviews can describe you accurately, websites (new builds, redesigns and single fixes), enquiry follow-up and AI automation such as missed-call text-back and online booking, and website care each month. Print and social content are available as add-ons. Most clients start with the free check and one of these, not all of them.',
+    q: 'What do you do for a local business?',
+    a: 'I help customers find you, pick you and book you. I build websites, set up your Google listing, and connect online booking and quick replies to messages. I also check what ChatGPT and other AI tools say about you. Most people start with the free check and one service, not all of them.',
   },
   {
     q: 'How much does a website cost?',
-    a: 'A new or redesigned website of up to five pages is $1,950. A website with a booking integration and one follow-up workflow is $3,350. One fix on your current site is $450 to $850, local search setup is $650, and care after launch is $149 a month. All prices are in Canadian dollars, plus applicable tax. Domain, hosting and tool subscriptions are billed to you directly by each provider.',
+    a: 'A website of up to five pages is $1,950. With online booking and quick replies, it is $3,350. Fixing one problem on your current site is $450 to $850. Google listing setup is $650, and care after launch is $149 a month. Prices are in Canadian dollars, plus tax. Your domain and hosting are billed to you directly.',
   },
   {
-    // 22 Nov 2026 (upgrade report §9): the third question on Home. It restates the "You own every account" promise.
     q: 'Do I own the website and the accounts?',
-    a: 'Yes. Your domain, hosting, Google Business Profile and any tools are set up in your name and billed to you directly, and you get every login, written down, at handover.',
+    a: 'Yes. Your domain, hosting and Google listing are in your name and billed to you. At the end you get every login, written down.',
   },
   {
-    q: 'What are GEO and AEO, and can you get my business into AI answers?',
-    a: 'GEO (generative engine optimization) and AEO (answer engine optimization) mean making your business easy for AI tools such as ChatGPT, Gemini, Perplexity and Google AI Overviews to find, understand and cite. In practice: accurate, matching details on Google, Apple Maps and Bing, clear service pages that answer real customer questions, FAQ and business details marked up with structured data, and reviews that describe your work. I record what each assistant says about you on a dated sheet, before and after. No one can guarantee what an AI tool says or that it recommends you, so I show the evidence rather than promise a result.',
+    q: 'Can you get my business into ChatGPT and other AI answers?',
+    a: 'I can make your business easy for AI tools to find and describe correctly: the same details on Google, Apple Maps and Bing, clear service pages and real reviews. This is sometimes called GEO or AEO. I write down what each AI tool says about you, before and after. Nobody can promise what an AI tool will say, so I show you the results instead.',
   },
   {
-    q: 'What exactly is included for $1,950?',
-    a: 'Up to five pages using your text and photos (I edit them for clarity), two rounds of revisions, one tested enquiry path such as a quote form or your booking link, basic search setup and a handover. Writing all your copy from scratch, extra pages and booking integrations are quoted separately, in writing, before any work starts.',
+    q: 'What do I get for $1,950?',
+    a: 'Up to five pages with your text and photos (I tidy the wording), two rounds of changes, a tested contact form or booking link, basic Google setup and a handover. Writing all your text from scratch, extra pages and online booking cost extra, and I quote them in writing first.',
   },
   {
     q: 'How do payments work?',
-    a: 'For a website, half is paid at kickoff and half once the site passes the launch checks we agreed in the written scope. Website Care is billed monthly and you can stop any month.',
+    a: 'For a website, you pay half at the start and half when the site passes the checks we agreed in writing. Website Care is paid monthly, and you can stop any month.',
   },
 ];
 

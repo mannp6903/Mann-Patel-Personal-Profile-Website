@@ -1,0 +1,26 @@
+---
+/**
+ * One section of the index (round 12 "Plain", docs/32-plain-redesign.md): the question on the left, the answer on the
+ * right. The question is the section's heading (an H2 by default); `id` makes it a link target.
+ */
+interface Props {
+  /** The client's question, or the section's plain name. */
+  q: string;
+  id?: string;
+  as?: 'h2' | 'h3';
+  class?: string;
+}
+const { q, id, as: Tag = 'h2', class: cls } = Astro.props;
+// Every section is named by its question, so it shows in a screen reader's list of regions.
+const slug = q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const headId = `${id ?? slug}-q`;
+---
+
+<section class:list={['ix', cls]} id={id} aria-labelledby={headId}>
+  <div class="container ix__grid">
+    <Tag class="ix__q" id={headId}>{q}</Tag>
+    <div class="ix__a">
+      <slot />
+    </div>
+  </div>
+</section>

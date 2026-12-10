@@ -8,7 +8,6 @@ import Button from '../../components/ui/Button.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import Crumbs from '../../components/Crumbs.astro';
-import Icon from '../../components/ui/Icon.astro';
 import FreeCheck from '../../components/home/FreeCheck.astro';
 import { breadcrumbJsonLd } from '../../lib/seo';
 import { visibleGuides } from '../../lib/published';
@@ -33,14 +32,13 @@ const crumbs = breadcrumbJsonLd([
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides' }]} />
   <PageHead
-    eyebrow="Guides"
     compact
-    lines={['Guides for small', '<span class="accent">business owners</span>']}
-    lead="Plain answers to what owners in Toronto and the GTA ask me most about websites, Google Maps and being found. Each one ends with the free check."
+    lines={['Guides for small business owners.']}
+    lead="Plain answers to what owners in Toronto and the GTA ask me most about websites, Google Maps and being found."
 
   >
     {/* U4 (design upgrade Phase 3): a main button within the first two phone screens. */}
-    <div class="btn-row" data-reveal="load" style="--d:5"><Button href="/contact/?package=check-up#check">Get a free website check</Button></div>
+    <div class="btn-row" data-reveal="load" style="--d:2"><Button href="/contact/?package=check-up#check">Get a free website check</Button></div>
   </PageHead>
 
   <section class="section section--tight" aria-label="Guides">
@@ -56,8 +54,8 @@ const crumbs = breadcrumbJsonLd([
                 <a href={`/guides/${g.id}/`}>{g.data.title}</a>
               </h2>
               <p class="muted">{g.data.description}</p>
-              <a class="link-arrow" href={`/guides/${g.id}/`}>
-                Read the guide<span class="visually-hidden">: {g.data.title}</span> <Icon name="arrow" />
+              <a class="link link--tap" href={`/guides/${g.id}/`}>
+                Read the guide<span class="visually-hidden">: {g.data.title}</span>
               </a>
             </li>
           ))
@@ -80,12 +78,9 @@ const crumbs = breadcrumbJsonLd([
     padding-block: var(--s-6);
     border-bottom: 1px solid var(--line);
   }
-  .gl__meta {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-  }
   .gl__title {
     font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
     max-width: 30ch;
   }
   .gl__title a {

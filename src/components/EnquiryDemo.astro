@@ -177,7 +177,7 @@ const last = steps.length - 1;
   }
   .demo__step[aria-pressed='true'] {
     color: var(--text);
-    border-left-color: var(--signal);
+    border-left-color: var(--text);
     background: var(--surface-2);
   }
   .demo__time {
@@ -186,7 +186,7 @@ const last = steps.length - 1;
     padding-top: 0.15em;
   }
   .demo__step[aria-pressed='true'] .demo__time {
-    color: var(--signal);
+    color: var(--text);
   }
   .demo__screen {
     display: grid;
@@ -247,17 +247,17 @@ const last = steps.length - 1;
     color: var(--text-2);
   }
   .demo__chip--new {
-    border-color: var(--signal);
-    color: var(--signal);
+    border-color: var(--text);
+    color: var(--text);
   }
   .demo__chip--waiting {
     border-color: var(--warn);
     color: var(--warn);
   }
   .demo__chip--booked {
-    background: var(--signal);
-    border-color: var(--signal);
-    color: var(--on-signal);
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
   }
   .demo__msg,
   .demo__toast {
@@ -279,7 +279,7 @@ const last = steps.length - 1;
     border-color: var(--warn);
   }
   .demo__toast--ok {
-    border-color: var(--signal);
+    border-color: var(--text-2);
   }
   /* With JavaScript only (html.js): without it the first state simply shows (gate M6). */
   @media (prefers-reduced-motion: no-preference) {

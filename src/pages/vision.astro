@@ -9,9 +9,9 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import Heading from '../components/ui/Heading.astro';
+import Ix from '../components/plain/Ix.astro';
+import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
-import Icon from '../components/ui/Icon.astro';
 import ContactActions from '../components/ContactActions.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import { profile, businesses } from '../data/site';
@@ -63,214 +63,91 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainE
   description="What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next."
   jsonLd={jsonLd}
 >
+  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Vision' }]} />
   <PageHead
-    eyebrow="Vision"
-    lines={['Local businesses do the work.', '<span class="accent">Software should run the rest</span><span class="stop">.</span>']}
-    lead="Most owner-run businesses lose customers between the search and the booking: details out of date on Google, missed calls, slow replies, paperwork at night. I build the systems that close that gap, and I test them on my own business first."
+    lines={['Local businesses do the work. Software should run the rest.']}
+    lead="Many small businesses lose customers between the search and the booking: old details on Google, missed calls, slow replies. I build the tools that fix that, and I test them on my own business first."
   >
-    <div class="vi-head__actions" data-reveal="load" style="--d:5">
+    <div class="btn-row" data-reveal="load" style="--d:2">
       <Button href="#ventures">What I’m building</Button>
       <Button href="/about/#story" variant="ghost">My story</Button>
     </div>
   </PageHead>
 
-  <section class="section section--rule" id="ventures" aria-labelledby="ventures-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Ventures</p>
-        <Heading id="ventures-title" lines={['Two businesses,', '<span class="accent">one idea.</span>']} />
-      </div>
-      <ol class="vi-ventures" role="list">
-        {
-          ventures.map((v) => (
-            <li class="vi-venture">
-              <span class="vi-venture__tag num" aria-hidden="true">{v.tag}</span>
-              <h3>{v.name}</h3>
-              <p class="vi-venture__status num">{v.status}</p>
-              <p class="muted">{v.text}</p>
+  <Ix q="What are you building?" id="ventures">
+    <ul class="rows" role="list">
+      {
+        ventures.map((v) => (
+          <li class="row">
+            <h3 class="row__name">{v.name}</h3>
+            <span class="row__text">
+              {v.text}{' '}
               {v.href && (
-                <a class="link-arrow" href={v.href}>
-                  {v.link} <Icon name="arrow" />
+                <a class="link" href={v.href}>
+                  {v.link}
                 </a>
               )}
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+            </span>
+            <span class="row__end vi-status">{v.status}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
 
-  <section class="section section--alt section--rule" aria-labelledby="shipped-title">
-    <div class="container vi-split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <p class="eyebrow">Shipped</p>
-        <Heading id="shipped-title" lines={['Built,', '<span class="accent">not pitched.</span>']} />
-        <p class="muted">Everything here is live and dated. The case studies show the real tests, including what is still open.</p>
-      </div>
-      <ol class="vi-list" role="list">
-        {
-          shipped.map((s) => (
-            <li>
-              <time class="num">{s.date}</time>
-              <div>
-                <a class="vi-list__title" href={s.href}>{s.what}</a>
-                <p class="muted">{s.note}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <Ix q="What have you built so far?" id="shipped">
+    <p class="ix__note">Everything here is online and dated. The case studies show the real tests, including what is still open.</p>
+    <ul class="rows" role="list">
+      {
+        shipped.map((s) => (
+          <li>
+            <a class="row" href={s.href}>
+              <span class="row__name">{s.what}</span>
+              <span class="row__text">{s.note}</span>
+              <time class="row__end num vi-status">{s.date}</time>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
 
-  <section class="section section--rule" aria-labelledby="next-title">
-    <div class="container vi-split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <p class="eyebrow">Next</p>
-        <Heading id="next-title" lines={['Prove it small,', '<span class="accent">then repeat it.</span>']} />
-      </div>
-      <ol class="vi-list" role="list">
-        {
-          next.map((n) => (
-            <li>
-              <span class="num vi-list__when">{n.when}</span>
-              <p>{n.what}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <Ix q="What comes next?" id="next">
+    <ol class="rows" role="list">
+      {
+        next.map((n) => (
+          <li class="row">
+            <span class="row__name">{n.when}</span>
+            <span class="row__text">{n.what}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </Ix>
 
-  <section class="section section--alt" aria-labelledby="why-title">
-    <div class="container vi-split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <p class="eyebrow">Why me</p>
-        <Heading id="why-title" lines={['I start from zero,', '<span class="accent">and finish.</span>']} />
-      </div>
-      <div class="stack vi-why" style="--stack: var(--s-4)">
-        <p class="lead">
-          I grew up in a small village in Gujarat, studied computer programming at Seneca, and worked jobs from security to
-          overnight retail while I learned to build. Today I work overnight and build by day.
-        </p>
-        <p class="muted">
-          I design, code, test and sell everything myself, and I write down what works and what doesn’t. That is the habit I
-          want to scale.
-        </p>
-        <a class="link-arrow" href="/about/#story">The full story <Icon name="arrow" /></a>
-      </div>
-    </div>
-  </section>
+  <Ix q="Why me?" id="why">
+    <p class="ix__say">
+      I grew up in a small village in Gujarat, studied computer programming at Seneca, and worked jobs from security to
+      overnight retail while I learned to build. Today I work overnight and build by day.
+    </p>
+    <p class="ix__note">
+      I design, code, test and sell everything myself, and I write down what works and what doesn’t. That is the habit I
+      want to grow.
+    </p>
+    <p><a class="link link--tap" href="/about/#story">The full story</a></p>
+  </Ix>
 
-  <section class="section section--rule" aria-labelledby="talk-title">
-    <div class="container vi-split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <p class="eyebrow">Let’s talk</p>
-        <Heading id="talk-title" lines={['Want to build', '<span class="accent">something together?</span>']} />
-      </div>
-      <div class="stack" style="--stack: var(--s-5)">
-        <p class="lead">If you’re a professional with an idea, a skill or a project, and you’d like to connect and build something together, I’m open to it. I answer every message myself.</p>
-        <ContactActions label={`Reach ${profile.name.split(' ')[0]}`} />
-        <SocialLinks label="Find me online" />
-      </div>
-    </div>
-  </section>
+  <Ix q="Want to build something together?" id="talk">
+    <p class="ix__say">If you have an idea, a skill or a project and want to build something together, I’m open to it.</p>
+    <p class="ix__note">I answer every message myself.</p>
+    <ContactActions label={`Reach ${profile.name.split(' ')[0]}`} />
+    <SocialLinks label="Find me online" />
+  </Ix>
 </BaseLayout>
 
 <style>
-  .vi-head__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-  }
-  .vi-ventures {
-    display: grid;
-    gap: var(--s-4);
-    margin-top: var(--s-7);
-  }
-  .vi-venture {
-    display: grid;
-    align-content: start;
-    gap: var(--s-3);
-    padding: var(--s-6);
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--bg-2);
-    transition: border-color var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
-  }
-  .vi-venture:hover {
-    border-color: var(--control);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .vi-venture:hover {
-      transform: translateY(-2px);
-    }
-  }
-  .vi-venture__tag {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--signal);
-    border-radius: 50%;
-    color: var(--signal);
-    font-size: var(--fs-label);
-  }
-  .vi-venture h3 {
-    font-size: var(--fs-h3);
-  }
-  .vi-venture__status {
-    font-size: var(--fs-label);
-    color: var(--text-3);
-  }
-  .vi-venture .link-arrow {
-    margin-top: auto;
-    justify-self: start;
-  }
-  .vi-split {
-    display: grid;
-    gap: var(--s-6);
-  }
-  .vi-list {
-    display: grid;
-    border-top: 1px solid var(--line);
-  }
-  .vi-list li {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: var(--s-4);
-    padding-block: var(--s-5);
-    border-bottom: 1px solid var(--line);
-  }
-  .vi-list time,
-  .vi-list__when {
-    font-size: var(--fs-label);
-    color: var(--signal);
-    padding-top: 0.3em;
-  }
-  .vi-list__title {
-    font-weight: var(--w-head);
-    color: var(--text);
-  }
-  .vi-why {
-    max-width: 60ch;
-  }
-  @media (min-width: 48em) {
-    .vi-ventures {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 64em) {
-    .vi-split {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      column-gap: var(--s-9);
-      align-items: start;
-    }
-  }
-  @media (max-width: 30em) {
-    .vi-list li {
-      grid-template-columns: 1fr;
-      gap: var(--s-1);
-    }
+  .vi-status {
+    font-size: var(--fs-base);
+    color: var(--text-2);
   }
 </style>

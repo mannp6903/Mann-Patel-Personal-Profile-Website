@@ -32,8 +32,8 @@ export const areaHref = (slug: string) => {
   return a ? areaPath(a) : null;
 };
 
-/** The main menu as built: Pricing only while a price is published, Guides only while a guide is visible. */
+/** The main menu as built: Prices only while a price is published. (Guides moved to the footer in round 12, which
+ * lists them only while a guide is visible.) */
 export async function visibleNav() {
-  const hasGuides = (await visibleGuides()).length > 0;
-  return nav.filter((item) => (item.href !== '/pricing/' || pricesPublished) && (item.href !== '/guides/' || hasGuides));
+  return nav.filter((item) => item.href !== '/pricing/' || pricesPublished);
 }

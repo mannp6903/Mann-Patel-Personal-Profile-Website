@@ -1,7 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Heading from '../../components/ui/Heading.astro';
 import Button from '../../components/ui/Button.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Status from '../../components/work/Status.astro';
@@ -102,7 +101,7 @@ const workLd = {
           <span class="subtle small">{d.kind} · {d.year}</span>
         </div>
         {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-        <Heading as="h1" lines={[d.title]} class="cs-title" load />
+        <h1 class="cs-title" data-reveal="load">{d.title}</h1>
         <p class="lead" data-reveal="load" style="--d:2">{d.summary}</p>
         {site.note && <p class="cs-paused small" data-reveal="load" style="--d:3">{site.note}</p>}
         {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
@@ -229,10 +228,10 @@ const workLd = {
       </div>
     </section>
 
-    <section class="section section--alt" aria-labelledby="closer-title">
+    <section class="section section--rule" aria-labelledby="closer-title">
       <div class="container">
         <div class="section-head">
-          <Heading id="closer-title" lines={['The decisions,', '<span class="accent">up close.</span>']} />
+          <h2 id="closer-title" class="cap-title">What I decided, and why.</h2>
         </div>
         <ol class="closer rail rail--wide" role="list" aria-label="Design decisions" data-rail>
           {
@@ -241,14 +240,14 @@ const workLd = {
                 <figure>
                   <MediaFrame
                     kind="plain"
-                    class="closer__img reveal-clip"
+                    class="closer__img"
                     src={x.src}
                     alt={x.alt}
                     widths={[320, 400, 480, 640, 800, 960, 1320]}
                     sizes="(min-width: 90em) 660px, (min-width: 56em) 46vw, 90vw"
                   />
                   <figcaption>
-                    <span class="num closer__n">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="num closer__n">{i + 1}</span>
                     <span>
                       <b>{x.title}.</b> {x.note}
                     </span>
@@ -261,7 +260,7 @@ const workLd = {
       </div>
     </section>
 
-    <section class="section tested" aria-labelledby="tested-title">
+    <section class="section section--rule tested" aria-labelledby="tested-title">
       <div class="container">
         <div class="section-head">
           <h2 id="tested-title" class="cap-title">Tested on {where}.</h2>
@@ -318,18 +317,18 @@ const workLd = {
       </div>
     </section>
 
-    <section class="section" aria-labelledby="captures-title">
+    <section class="section section--rule" aria-labelledby="captures-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="captures-title" class="cap-title">Screens, dated.</h2>
+          <h2 id="captures-title" class="cap-title">Screens, with dates.</h2>
         </div>
         <div class="gallery rail" role="group" aria-label="Screen captures" data-rail>
           {
             gallery.map((g, i) => (
-              <figure class:list={['g', i === 1 && 'g--phone', i === 2 && 'g--earlier']} data-reveal="media">
+              <figure class:list={['g', i === 1 && 'g--phone', i === 2 && 'g--earlier']}>
                 <MediaFrame
                   kind={i === 1 ? 'phone' : 'browser'}
-                  class="g__frame reveal-clip"
+                  class="g__frame"
                   src={g.src}
                   alt={g.alt}
                   widths={i === 1 ? [160, 240, 320, 460, 560, 720] : [400, 560, 720, 960, 1280, 1440, 2060]}
@@ -345,11 +344,8 @@ const workLd = {
 
     <nav class="next section--rule" aria-label="Next project">
       <a class="next__link container" href={`/work/${next.id}/`}>
-        <span class="eyebrow eyebrow--plain">Next project</span>
-        <span class="next__title">
-          {next.data.title}
-          <Icon name="arrow" />
-        </span>
+        <span class="next__label">Next project</span>
+        <span class="next__title">{next.data.title}</span>
       </a>
     </nav>
   </article>
@@ -436,11 +432,12 @@ const workLd = {
     gap: var(--s-3);
     align-items: center;
   }
-  .cs-head__inner :global(.cs-title) {
+  .cs-title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-head);
+    font-weight: var(--w-ui);
     letter-spacing: var(--track-hero);
-    line-height: 0.9;
+    line-height: var(--lh-tight);
+    text-wrap: balance;
   }
   .cs-head .lead {
     max-width: 50ch;
@@ -477,7 +474,7 @@ const workLd = {
   }
   .hl .icon {
     margin-top: 0.12em;
-    color: var(--signal);
+    color: var(--text-3);
   }
   @media (min-width: 64em) {
     .cs-body {
@@ -509,9 +506,7 @@ const workLd = {
     color: var(--text);
   }
   .closer__n {
-    font-size: var(--fs-label);
-    color: var(--signal);
-    padding-top: 0.25em;
+    color: var(--text-3);
   }
   @media (min-width: 56em) {
     .closer {
@@ -593,10 +588,9 @@ const workLd = {
     font-size: var(--fs-label);
     font-weight: var(--w-ui);
     color: var(--text-3);
-    background: var(--bg-2);
   }
   .tests tbody th {
-    font-weight: var(--w-head);
+    font-weight: var(--w-ui);
     width: 22%;
   }
   .tests td {
@@ -672,7 +666,7 @@ const workLd = {
     top: 0.7em;
     width: 0.4rem;
     height: 1px;
-    background: var(--signal);
+    background: var(--text-3);
   }
   @media (min-width: 56em) {
     .tested__more {
@@ -683,6 +677,7 @@ const workLd = {
 
   .cap-title {
     font-size: var(--fs-h2);
+    font-weight: var(--w-ui);
   }
   .gallery {
     display: grid;
@@ -719,32 +714,23 @@ const workLd = {
     padding-block: var(--s-8);
     text-decoration: none;
   }
-  .next__title {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25em;
-    font-size: var(--fs-h2);
-    font-weight: var(--w-head);
-    letter-spacing: var(--track-head);
-    line-height: 1;
-    transition: letter-spacing var(--dur-4) var(--ease-out), color var(--dur-3);
+  .next__label {
+    font-size: var(--fs-lead);
+    color: var(--text-3);
   }
-  .next__title .icon {
-    width: 0.7em;
-    height: 0.7em;
-    stroke-width: 1.5;
-    transition: transform var(--dur-4) var(--ease-out);
+  .next__title {
+    font-size: var(--fs-h2);
+    font-weight: var(--w-ui);
+    line-height: var(--lh-tight);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color var(--dur-2);
   }
   .next__link:hover .next__title,
   .next__link:focus-visible .next__title {
-    letter-spacing: -0.02em;
-    color: var(--signal);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .next__link:hover .next__title .icon,
-    .next__link:focus-visible .next__title .icon {
-      transform: translateX(0.15em);
-    }
+    text-decoration-color: currentColor;
   }
 
   /* Phones: decisions and captures swipe sideways instead of stacking. */
@@ -804,12 +790,12 @@ const workLd = {
       background: none;
       color: var(--text);
       font: inherit;
-      font-weight: var(--w-head);
+      font-weight: var(--w-ui);
       cursor: pointer;
     }
     .fold-btn :global(.fold-btn__icon) {
       transform: rotate(90deg);
-      color: var(--signal);
+      color: var(--text-3);
     }
     /* Keep each close-up's own shape (wide crops would lose their sides in a fixed box); cap tall ones. */
     .closer :global(.closer__img img) {

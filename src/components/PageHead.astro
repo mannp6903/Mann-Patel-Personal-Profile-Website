@@ -1,52 +1,53 @@
 ---
-/** Opening block of inner pages: label, a large line-by-line title, intro, optional extras. */
-import Heading from './ui/Heading.astro';
-
+/**
+ * The opening of an inner page (round 12 "Plain", 10 Dec 2026): the H1 and one or two plain sentences, left-aligned,
+ * then any extras (buttons). `eyebrow` is kept for callers but no longer shown: the menu and the breadcrumb already
+ * say where you are. `lines` are joined into one heading (the line-by-line mask animation is gone).
+ */
 interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   lines: string[];
   lead?: string;
   class?: string;
   /** Longer, descriptive titles (a service and a place): a smaller size and a wider measure. */
   compact?: boolean;
 }
-const { eyebrow, lines, lead, class: cls, compact = false } = Astro.props;
+const { lines, lead, class: cls, compact = false } = Astro.props;
+const title = lines.join(' ');
 ---
 
 <header class:list={['ph', compact && 'ph--compact', cls]}>
   <div class="container ph__inner">
-    <p class="eyebrow">{eyebrow}</p>
-    <Heading as="h1" lines={lines} class="ph__title" load />
-    {lead && <p class="lead ph__lead" data-reveal="load" style="--d:4">{lead}</p>}
+    <h1 class="ph__title" data-reveal="load" set:html={title} />
+    {lead && <p class="ph__lead" data-reveal="load" style="--d:1">{lead}</p>}
     <slot />
   </div>
 </header>
 
 <style>
   .ph {
-    position: relative;
-    overflow: clip;
-    padding-block: clamp(var(--s-7), 7vw, var(--s-10)) clamp(var(--s-6), 5vw, var(--s-8));
+    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
   }
   .ph__inner {
-    position: relative;
     display: grid;
-    row-gap: var(--head-gap-2);
+    row-gap: var(--s-5);
     justify-items: start;
   }
-  .ph__inner > .eyebrow {
-    margin-bottom: calc(var(--head-gap-1) - var(--head-gap-2));
-  }
-  .ph__inner :global(.ph__title) {
+  .ph__title {
     font-size: var(--fs-h1);
-    max-width: 16ch;
+    font-weight: var(--w-ui);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-hero);
+    max-width: 18ch;
+    text-wrap: balance;
   }
-  .ph--compact .ph__inner :global(.ph__title) {
-    font-size: var(--fs-h1);
+  .ph--compact .ph__title {
     max-width: 24ch;
-    line-height: 1;
   }
   .ph__lead {
-    max-width: 52ch;
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 50ch;
   }
 </style>

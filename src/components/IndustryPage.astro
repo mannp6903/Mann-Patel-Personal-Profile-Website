@@ -6,14 +6,13 @@
  * Order (plan B3): the case study first, with the honest labels from src/content/work/, then the package that
  * fits, the questions, related pages and the free check. Prices come from src/data/packages.ts.
  */
-import { accentLine } from '../lib/headline';
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from './PageHead.astro';
 import Crumbs from './Crumbs.astro';
 import Button from './ui/Button.astro';
-import Icon from './ui/Icon.astro';
-import PackageCard from './packages/PackageCard.astro';
+import Ix from './plain/Ix.astro';
+import PriceRows from './plain/PriceRows.astro';
 import ProjectMedia from './work/ProjectMedia.astro';
 import FreeCheck from './home/FreeCheck.astro';
 import { profile } from '../data/site';
@@ -46,7 +45,8 @@ const guides = (page.guides ?? []).flatMap((g) => {
   return entry ? [{ ...g, title: entry.data.seoTitle }] : [];
 });
 const scarborough = areaHref('scarborough');
-const lines = page.lines.map((l, i) => (i === page.lines.length - 1 ? accentLine(l) : l));
+// Round 12 "Plain": one plain heading line.
+const lines = [page.lines.join(' ')];
 
 // Structured data matches the page: the service, sold by the business, at the prices shown.
 const serviceLd = {
@@ -77,12 +77,12 @@ const crumbs = breadcrumbJsonLd([
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <Crumbs items={[{ label: 'Services', href: '/services/' }, { label: page.short }]} />
+  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} />
 
-  <PageHead eyebrow={page.eyebrow} lines={lines} lead={page.lead} compact>
-    <div class="ip__actions" data-reveal="load" style="--d:5">
+  <PageHead lines={lines} lead={page.lead} compact>
+    <div class="ip__actions" data-reveal="load" style="--d:2">
       <div class="btn-row">
-        <Button href={`/contact/?package=${main.id}#brief`}>Request a quote</Button>
+        <Button href={`/contact/?package=${main.id}#brief`}>Ask for a quote</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
       </div>
       <p class="ip__local small">
@@ -91,126 +91,113 @@ const crumbs = breadcrumbJsonLd([
     </div>
   </PageHead>
 
-  <section class="section section--rule" data-case-study aria-labelledby="case-title">
-    <div class="container ip__case">
-      <div class="stack" style="--stack: var(--head-gap-2)">
-        <p class="eyebrow">The case study</p>
-        <h2 id="case-title" class="ip__h2">{w.title}</h2>
-        <p class="ip__tags small">
-          <span>{w.relationship}</span>
-          <span>{site.websiteStatus}</span>
-          {w.businessStatus && <span>{w.businessStatus}</span>}
+  <Ix q="Have you done this before?" id="case" class="ip__case-wrap">
+    <div class="ip__case" data-case-study>
+      <div class="ip__case-text">
+        <h3 class="ix__say">{w.title}</h3>
+        <p class="ip__status small">
+          {w.relationship}. {site.websiteStatus}.{w.businessStatus && ` ${w.businessStatus}.`}
         </p>
-        <p class="muted">{page.caseIntro}</p>
+        <p class="ix__note">{page.caseIntro}</p>
         {
           w.result && (
-            <p class="small">
+            <p class="ix__note">
               <b>Results:</b> {w.result}
             </p>
           )
         }
-        <a class="link-arrow" href={`/work/${work.id}/`}>
-          Case study, dated screens and test results <Icon name="arrow" />
-        </a>
+        <p>
+          <a class="link link--tap" href={`/work/${work.id}/`}>
+            Read the case study
+          </a>
+        </p>
       </div>
-      <ProjectMedia scene={w.scene} sizes="(min-width: 90em) 640px, (min-width: 64em) 44vw, 84vw" phoneSizes="(min-width: 90em) 160px, (min-width: 64em) 11vw, 22vw" />
+      <ProjectMedia scene={w.scene} sizes="(min-width: 90em) 520px, (min-width: 64em) 36vw, 84vw" phoneSizes="(min-width: 90em) 130px, (min-width: 64em) 9vw, 22vw" />
     </div>
+  </Ix>
 
-    <div class="container ip__shows-wrap">
-      <p class="eyebrow">What its website answers</p>
-      <ol class="ip__shows" role="list">
-        {
-          page.shows.map((s, i) => (
-            <li>
-              <span class="num ip__n">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{s.title}</h3>
-              <p class="muted">{s.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <Ix q="What should the website answer?" id="shows">
+    <ol class="ip__shows" role="list">
+      {
+        page.shows.map((s, i) => (
+          <li>
+            <span class="num ip__n">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Ix>
 
-  <section class="section section--alt" data-packages aria-labelledby="ip-pkg-title">
-    <div class="container stack" style="--stack: var(--s-6)">
-      <div class="section-head">
-        <p class="eyebrow">The package that fits</p>
-        <h2 id="ip-pkg-title" class="ip__h2">
-          {main.name}, <span class="accent">{priceLabel(main).text}.</span>
-        </h2>
-        <p class="muted">{page.packageNote}</p>
-      </div>
-      <ol class="ip__pkgs" role="list">
-        {pkgs.map((p) => <PackageCard pkg={p} />)}
-      </ol>
-      <a class="link-arrow" href="/pricing/">Every package side by side, and what each leaves out <Icon name="arrow" /></a>
+  <Ix q="What does it cost?" id="packages">
+    <div data-packages>
+      <p class="ix__say">
+        {main.name}, <span data-price>{priceLabel(main).text}</span>.
+      </p>
     </div>
-  </section>
+    <p class="ix__note">{page.packageNote}</p>
+    <PriceRows ids={page.packages} anchorBase="/pricing/#pkg-" />
+    <ul class="points" role="list" aria-label={`What ${main.name} includes`}>
+      {main.includes.map((d) => <li>{d}</li>)}
+    </ul>
+    <p>
+      <a class="link link--tap" href="/pricing/">All prices, and what each one leaves out</a>
+    </p>
+  </Ix>
 
-  <section class="section" aria-labelledby="ip-faq-title">
-    <div class="container ip__split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="ip-faq-title" class="ip__h2">Asked <span class="accent">before buying.</span></h2>
-      </div>
-      <div>
-        {
-          page.faqs.map((f) => (
-            <details class="acc" name="ip-faq">
-              <summary>
-                <h3 class="acc__q">{f.q}</h3>
-                <span class="acc__plus" aria-hidden="true" />
-              </summary>
-              <div class="acc__body">
-                <p>{f.a}</p>
-              </div>
-            </details>
-          ))
-        }
-      </div>
+  <Ix q="Questions" id="ip-faq">
+    <div>
+      {
+        page.faqs.map((f) => (
+          <details class="acc" name="ip-faq">
+            <summary>
+              <h3 class="acc__q">{f.q}</h3>
+              <span class="acc__plus" aria-hidden="true" />
+            </summary>
+            <div class="acc__body">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
     </div>
-  </section>
+  </Ix>
 
-  <nav class="section section--rule" aria-labelledby="ip-more-title">
-    <div class="container">
-      <h2 id="ip-more-title" class="eyebrow">Related</h2>
-      <ul class="ip__more" role="list">
-        {
-          services.map((s) => (
-            <li>
-              <a class="ip__more-link" href={`/services/${s.slug}/`}>
-                <span>{s.short}</span>
-                <span class="muted small">{s.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        {
-          guides.map((g) => (
-            <li>
-              <a class="ip__more-link" href={`/guides/${g.id}/`}>
-                <span>{g.label}</span>
-                <span class="muted small">{g.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        {
-          others.map((o) => (
-            <li>
-              <a class="ip__more-link" href={`/${o.slug}/`}>
-                <span>{o.short}</span>
-                <span class="muted small">{o.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </nav>
+  <Ix q="Related" id="related">
+    <ul class="rows" role="list">
+      {
+        services.map((s) => (
+          <li>
+            <a class="row" href={`/services/${s.slug}/`}>
+              <span class="row__name">{s.short}</span>
+              <span class="row__text">{s.title}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        guides.map((g) => (
+          <li>
+            <a class="row" href={`/guides/${g.id}/`}>
+              <span class="row__name">{g.label}</span>
+              <span class="row__text">{g.title}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        others.map((o) => (
+          <li>
+            <a class="row" href={`/${o.slug}/`}>
+              <span class="row__name">{o.short}</span>
+              <span class="row__text">{o.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
 
   <FreeCheck id="check" />
 </BaseLayout>
@@ -218,134 +205,58 @@ const crumbs = breadcrumbJsonLd([
 <style>
   .ip__actions {
     display: grid;
-    gap: var(--s-3);
+    gap: var(--s-4);
     margin-top: var(--s-2);
   }
   .ip__local {
     max-width: 60ch;
     color: var(--text-2);
   }
-  .ip__h2 {
-    font-size: var(--fs-h2);
-    max-width: 20ch;
-  }
   .ip__case {
     display: grid;
-    gap: var(--s-7);
+    gap: var(--s-6);
     align-items: start;
   }
   @media (min-width: 64em) {
     .ip__case {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: var(--s-8);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-7);
     }
   }
-  .ip__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
+  .ip__case-text > * + * {
+    margin-top: var(--s-4);
   }
-  .ip__tags span {
-    padding: 0.15rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    font-size: var(--fs-label);
-    color: var(--text-2);
-  }
-  .ip__shows-wrap {
-    display: grid;
-    gap: var(--s-5);
-    margin-top: var(--s-8);
+  .ip__status {
+    color: var(--text-3);
   }
   .ip__shows {
     display: grid;
-    gap: var(--s-5);
-  }
-  @media (min-width: 48em) {
-    .ip__shows {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 80em) {
-    .ip__shows {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
   }
   .ip__shows li {
     display: grid;
-    align-content: start;
-    gap: var(--s-2);
-    padding-top: var(--s-4);
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    row-gap: var(--s-1);
+    padding-block: var(--s-5);
     border-top: 1px solid var(--line);
+  }
+  .ip__shows li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .ip__shows h3,
+  .ip__shows p {
+    grid-column: 2;
+    max-width: 60ch;
   }
   .ip__shows h3 {
-    font-size: var(--fs-base);
-    font-weight: var(--w-head);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
   }
   .ip__n {
-    font-size: var(--fs-label);
-    color: var(--signal);
-  }
-  .ip__pkgs {
-    display: grid;
-    gap: var(--s-4);
-  }
-  @media (min-width: 56em) {
-    .ip__pkgs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .ip__split {
-    display: grid;
-    gap: var(--s-6);
-  }
-  @media (min-width: 64em) {
-    .ip__split {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--s-9);
-    }
-    /* The head stays beside its content instead of leaving an empty column (gate L1, re-audit 18 Nov 2026; as on Home,
-       task 3.4). */
-    .ip__split > :first-child {
-      position: sticky;
-      top: calc(var(--header-h) + var(--s-6));
-      align-self: start;
-    }
-  }
-  .ip__more {
-    display: grid;
-    margin-top: var(--s-4);
-    border-top: 1px solid var(--line);
-  }
-  .ip__more li {
-    border-bottom: 1px solid var(--line);
-  }
-  .ip__more-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.15rem var(--s-4);
-    padding-block: var(--s-4);
-    text-decoration: none;
-  }
-  .ip__more-link > span:first-child {
-    font-size: var(--fs-h3);
-    font-weight: var(--w-head);
-    letter-spacing: -0.02em;
-  }
-  .ip__more-link > .small {
+    grid-row: 1;
     grid-column: 1;
-  }
-  .ip__more-link :global(.icon) {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    color: var(--signal);
-    transition: transform var(--dur-1) var(--ease-out);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .ip__more-link:hover :global(.icon),
-    .ip__more-link:focus-visible :global(.icon) {
-      transform: translateX(4px);
-    }
+    font-size: var(--fs-lead);
+    color: var(--text-3);
   }
 </style>

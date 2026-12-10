@@ -151,11 +151,11 @@ p {
 /* Two-tone headlines: the second half of a heading steps back to grey, same face and weight, the way tech product sites
    set them (replaced the serif italic, Nov 2026). Lime budget (design upgrade Phase 1): a heading's only lime mark is
    its full stop, <span class="stop">.</span>; whole phrases are never lime. */
-.accent {
-  color: var(--text-3);
-}
+/* Round 12 "Plain": headlines are one colour. The two-tone half (.accent) and the lime full stop (.stop) are kept as
+   classes, so older markup still works, but they no longer change the colour. */
+.accent,
 .stop {
-  color: var(--signal);
+  color: inherit;
 }
 .lead {
   font-size: var(--fs-lead);
@@ -193,8 +193,8 @@ p {
   color: var(--text-2);
   line-height: 1.4;
 }
+/* Figures line up (prices, dates); round 12 sets them in the body face, not mono. */
 .num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -229,7 +229,8 @@ p {
   top: 0;
   inset-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
   height: 1px;
-  background: linear-gradient(90deg, var(--signal-a60), var(--line) 18%, var(--line));
+  /* Round 12: a plain hairline (the lime tip is gone). */
+  background: var(--line);
   pointer-events: none;
 }
 .stack > * + * {
@@ -256,6 +257,151 @@ p {
   align-items: center;
   gap: var(--cluster, var(--s-3));
 }
+/* ═══════════════ The index (round 12 "Plain", docs/32-plain-redesign.md) ═══════════════ */
+/* One section = a question on the left and its answer on the right (stacked on phones). The question is the section's
+   H2, set small and grey; the answer is what the client came for, so it is the larger, cream text. A hairline opens
+   each section; rows inside a section are split by the same hairline. Sections are separated by space only. */
+.ix {
+  border-top: 1px solid var(--line);
+  padding-block: var(--section-tight) var(--section);
+}
+.ix__grid {
+  display: grid;
+  gap: var(--s-5) var(--s-6);
+}
+@media (min-width: 64em) {
+  .ix__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .ix__q {
+    grid-column: 1 / span 3;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+    align-self: start;
+  }
+  .ix__a {
+    grid-column: 4 / -1;
+  }
+}
+.ix__q {
+  font-size: var(--fs-lead);
+  font-weight: var(--w-ui);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+  text-wrap: balance;
+  max-width: 16ch;
+}
+.ix__a {
+  min-width: 0;
+}
+.ix__a > * + * {
+  margin-top: var(--s-6);
+}
+/* The one-sentence answer that opens a section. */
+.ix__say {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-ui);
+  line-height: 1.25;
+  letter-spacing: var(--track-head);
+  color: var(--text);
+  max-width: 32ch;
+  text-wrap: balance;
+}
+.ix__note {
+  color: var(--text-2);
+  max-width: 60ch;
+}
+
+/* Rows: a list where each item is a name, a short line and (optionally) a figure at the end. */
+.rows {
+  list-style: none;
+  padding: 0;
+}
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  gap: var(--s-1) var(--s-5);
+  padding-block: var(--s-5);
+  color: inherit;
+  text-decoration: none;
+}
+.rows > li:first-child > .row {
+  padding-top: 0;
+}
+/* Every row list shares one template, so the short lines start at the same place in every section. The last column
+   fits the widest figure ("$149 a month"); rows without a figure leave it empty. */
+@media (min-width: 48em) {
+  .row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 11.5rem;
+    align-items: baseline;
+  }
+}
+.row__name {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-ui);
+  letter-spacing: var(--track-head);
+  line-height: 1.2;
+  color: var(--text);
+}
+.row__text {
+  color: var(--text-2);
+  max-width: 46ch;
+}
+.row__end {
+  font-size: var(--fs-h3);
+  font-weight: var(--w-ui);
+  letter-spacing: var(--track-head);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (min-width: 48em) {
+  .row__end {
+    text-align: right;
+  }
+}
+/* Points: a short list of what you get, each line led by a short dash. */
+.points {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 52ch;
+}
+.points > li {
+  position: relative;
+  padding-left: var(--s-5);
+  color: var(--text-2);
+}
+.points > li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.8em;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--text-3);
+}
+
+/* A row that is a link: the name underlines on hover and focus, like every other link. */
+a.row .row__name {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--dur-2) var(--ease-out);
+}
+a.row:focus-visible .row__name {
+  text-decoration-color: var(--text);
+}
+@media (hover: hover) {
+  a.row:hover .row__name {
+    text-decoration-color: var(--text);
+  }
+}
+a.row:focus-visible {
+  outline-offset: 4px;
+}
+
 /* Section heads: eyebrow, heading, then a lead or intro, spaced by the two head gaps everywhere (design upgrade
    Phase 1, task 1.6). Rows sit --head-gap-2 apart; the eyebrow pulls its heading up to --head-gap-1. */
 .section-head {
@@ -376,47 +522,20 @@ p {
   stroke-linejoin: round;
 }
 
-/* ═══════════════ Label roll (nav links, list rows) ═══════════════ */
-.roll {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  line-height: 1.3;
-}
-.roll > span {
-  display: block;
-  transition: transform var(--dur-4) var(--ease-out);
-}
-.roll > span::after {
-  content: attr(data-text);
-  content: attr(data-text) / '';
-  position: absolute;
-  left: 0;
-  top: 100%;
-}
-/* Hover and press movement only when the visitor allows it (Website Playbook, 16 Nov 2026). Under reduced motion
-   the links and buttons keep their instant colour feedback. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :hover > .roll > span,
-  :focus-visible > .roll > span {
-    transform: translateY(-100%);
-  }
-}
-
 /* ═══════════════ Buttons ═══════════════ */
+/* Round 12 "Plain" (10 Dec 2026, docs/32-plain-redesign.md): a plain pill with its label, no arrow, no label roll, no
+   glow. Lime for the one main action; an outline for the rest. Hover and keyboard focus look the same (gate M8). */
 .btn {
   --btn-bg: var(--signal);
   --btn-fg: var(--on-signal);
-  --btn-icon-bg: var(--on-signal);
-  --btn-icon-fg: var(--signal);
-  position: relative;
+  --btn-line: transparent;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  min-height: 3.5rem;
-  padding: 0.375rem 0.375rem 0.375rem 1.5rem;
-  border: 1px solid transparent;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid var(--btn-line);
   border-radius: var(--r-pill);
   background: var(--btn-bg);
   color: var(--btn-fg);
@@ -427,152 +546,74 @@ p {
   text-decoration: none;
   /* Long labels wrap on small phones instead of widening the page. */
   max-width: 100%;
-  text-align: left;
+  text-align: center;
   text-wrap: balance;
-  isolation: isolate;
-  overflow: hidden;
   transition:
-    transform var(--dur-1) var(--ease-out),
-    background-color var(--dur-3) var(--ease-out),
-    color var(--dur-3) var(--ease-out),
-    border-color var(--dur-3) var(--ease-out);
+    background-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .btn:active {
-    transform: scale(0.97);
-  }
-}
 .btn:focus-visible {
+  --btn-bg: var(--signal-strong);
   outline-offset: 4px;
   border-radius: var(--r-pill);
+}
+@media (hover: hover) {
+  .btn:hover {
+    --btn-bg: var(--signal-strong);
+  }
 }
 .btn[disabled],
 .btn[aria-disabled='true'] {
   opacity: 0.45;
   pointer-events: none;
 }
-/* Lime buttons: a lime glow fades in on hover and keyboard focus (opacity only; design upgrade Phase 4, task 4.9). They
-   may draw outside their box for it; the outline button keeps its clip for the fill that rises on hover. */
-.btn:not(.btn--ghost, .btn--ink) {
-  overflow: visible;
-}
-.btn:not(.btn--ghost, .btn--ink)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  box-shadow: var(--signal-glow);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-3) var(--ease-out);
-}
-@media (hover: hover) {
-  .btn:not(.btn--ghost, .btn--ink, .is-quiet):hover::after {
-    opacity: 1;
-  }
-}
-.btn:not(.btn--ghost, .btn--ink, .is-quiet):focus-visible::after {
-  opacity: 1;
-}
-/* Label roll: the visible label slides up, an identical copy follows from below. */
 .btn__label {
-  position: relative;
   display: block;
-  overflow: hidden;
-  padding-block: 0.15em;
-}
-.btn__label > span {
-  display: block;
-  transition: transform var(--dur-4) var(--ease-out);
-}
-.btn__label > span::after {
-  /* The copy is decorative: empty alt text keeps the accessible name single. */
-  content: attr(data-text);
-  content: attr(data-text) / '';
-  position: absolute;
-  left: 0;
-  top: 100%;
-  padding-block: 0.15em;
 }
 .btn__icon {
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
   flex: none;
-  border-radius: 50%;
-  background: var(--btn-icon-bg);
-  color: var(--btn-icon-fg);
-  transition: transform var(--dur-4) var(--ease-out), background-color var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out);
 }
 .btn__icon .icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  stroke-width: 2;
-  transition: transform var(--dur-4) var(--ease-out);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .btn:hover .btn__label > span,
-  .btn:focus-visible .btn__label > span {
-    transform: translateY(-100%);
-  }
-  .btn:hover .btn__icon,
-  .btn:focus-visible .btn__icon {
-    transform: rotate(-45deg) scale(1.04);
-  }
+  width: 1.1rem;
+  height: 1.1rem;
 }
 .btn--ghost {
   --btn-bg: transparent;
   --btn-fg: var(--text);
-  --btn-icon-bg: var(--surface-2);
-  --btn-icon-fg: var(--text);
-  border-color: var(--control);
+  --btn-line: var(--control);
 }
-/* Fill rises from the bottom on hover. */
-.btn--ghost::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--text);
-  border-radius: inherit;
-  transform: translateY(101%);
-  transition: transform var(--dur-4) var(--ease-out);
+.btn--ghost:focus-visible {
+  --btn-bg: var(--text);
+  --btn-fg: var(--ink);
+  --btn-line: var(--text);
 }
 @media (hover: hover) {
-  .btn--ghost:hover,
-  .btn--ghost:focus-visible {
+  .btn--ghost:hover {
+    --btn-bg: var(--text);
     --btn-fg: var(--ink);
-    --btn-icon-bg: var(--ink);
-    --btn-icon-fg: var(--text);
-    border-color: var(--text);
-  }
-  .btn--ghost:hover::before,
-  .btn--ghost:focus-visible::before {
-    transform: none;
+    --btn-line: var(--text);
   }
 }
 .btn--ink {
   --btn-bg: var(--ink);
   --btn-fg: var(--paper);
-  --btn-icon-bg: var(--signal);
-  --btn-icon-fg: var(--ink);
+}
+.btn--ink:focus-visible {
+  --btn-bg: var(--surface-2);
+}
+@media (hover: hover) {
+  .btn--ink:hover {
+    --btn-bg: var(--surface-2);
+  }
 }
 .btn--sm {
   min-height: 2.75rem;
-  padding: 0.25rem 0.25rem 0.25rem 1.1rem;
-  gap: var(--s-3);
+  padding: 0.375rem 1.1rem;
   font-size: var(--fs-sm);
-}
-.btn--sm .btn__icon {
-  width: 2.25rem;
-  height: 2.25rem;
-}
-.btn--plain {
-  padding-inline: 1.5rem;
-  justify-content: center;
 }
 .btn-row {
   display: flex;
@@ -600,100 +641,53 @@ p {
 }
 
 /* ═══════════════ Links ═══════════════ */
-.link {
-  position: relative;
-  display: inline;
+/* Round 12 "Plain": links are underlined text. Hover and focus drop the underline colour to the background, so the
+   word itself stays put. No swipe, no arrow that moves. */
+.link,
+.link-arrow {
   color: var(--text);
   font-weight: var(--w-ui);
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
-  transition: color var(--dur-1) var(--ease-out);
-  padding-bottom: 2px;
-}
-/* A text link that stands on its own (not inside a sentence): a 44px target on touch screens (design upgrade Phase 6,
-   gate R4). */
-.link--tap {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-}
-/* 18 Nov 2026: its underline is a text decoration, so a link that wraps is underlined under each line. The background
-   underline sat once across the whole 44px box and ran through the second line like a strike-through (the case
-   studies' "Services shown"). Hover fades it instead of the swipe, which would move it to the box's bottom edge. */
-.link.link--tap {
-  background: none;
   text-decoration: underline 1px;
+  text-decoration-color: var(--control);
   text-underline-offset: 0.3em;
-  text-decoration-skip-ink: none;
-  transition:
-    color var(--dur-1) var(--ease-out),
-    text-decoration-color var(--dur-2) var(--ease-out);
+  transition: text-decoration-color var(--dur-2) var(--ease-out);
 }
-/* Keyboard focus matches hover (gate M8, re-audit 18 Nov 2026), and also shows the focus ring. */
-.link.link--tap:focus-visible {
-  text-decoration-color: transparent;
+.link:focus-visible,
+.link-arrow:focus-visible {
+  text-decoration-color: var(--text);
 }
 @media (hover: hover) {
-  .link.link--tap:hover {
-    text-decoration-color: transparent;
+  .link:hover,
+  .link-arrow:hover {
+    text-decoration-color: var(--text);
   }
 }
-/* The underline leaves to the right, then draws back in from the left. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .link:not(.link--tap):hover,
-  .link:not(.link--tap):focus-visible {
-    animation: link-swipe var(--dur-5) var(--ease-in-out);
-  }
-}
-@keyframes link-swipe {
-  0% {
-    background-size: 100% 1px;
-    background-position: 100% 100%;
-  }
-  45% {
-    background-size: 0 1px;
-    background-position: 100% 100%;
-  }
-  46% {
-    background-size: 0 1px;
-    background-position: 0 100%;
-  }
-  100% {
-    background-size: 100% 1px;
-    background-position: 0 100%;
-  }
+/* A text link that stands on its own (not inside a sentence): a 44px target on touch screens (gate R4). */
+.link--tap,
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: var(--tap);
 }
 .link--signal {
   color: var(--signal);
 }
-.link-arrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-weight: var(--w-head);
-  text-decoration: none;
-  color: var(--text);
-  min-height: var(--tap);
+/* Arrows after link text are gone (round 12); the north-east arrow stays where a link leaves the site. */
+.link-arrow .icon:not(.icon--arrow-ne) {
+  display: none;
 }
-.link-arrow .icon {
-  transition: transform var(--dur-3) var(--ease-out);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .link-arrow:hover .icon,
-  .link-arrow:focus-visible .icon {
-    transform: translateX(4px);
-  }
-  .link-arrow:hover .icon--ne,
-  .link-arrow:focus-visible .icon--ne {
-    transform: translate(3px, -3px);
-  }
+.link-arrow .icon--arrow-ne {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--text-3);
 }
 .prose a:not([class]),
 .text-links a:not([class]) {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--signal);
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--control);
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   transition: text-decoration-color var(--dur-1);
 }
@@ -770,7 +764,7 @@ p {
   color: var(--text);
 }
 .req {
-  color: var(--signal);
+  color: var(--text-2);
   margin-left: 0.15em;
 }
 .input,
@@ -924,12 +918,12 @@ fieldset > legend + * {
   background: var(--surface);
 }
 .chip:has(input:checked) {
-  border-color: var(--signal);
-  background: var(--signal-wash);
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
 }
 .chip:has(input:checked) .chip__box {
-  background: var(--signal);
-  border-color: var(--signal);
+  background: var(--text);
+  border-color: var(--text);
 }
 .chip:has(input:checked) .chip__box svg {
   stroke-dashoffset: 0;
@@ -983,11 +977,10 @@ fieldset > legend + * {
   padding-block: var(--s-4);
   cursor: pointer;
   list-style: none;
-  font-weight: var(--w-head);
+  font-weight: var(--w-ui);
   font-size: var(--fs-lead);
   letter-spacing: -0.01em;
   line-height: 1.3;
-  transition: color var(--dur-1);
 }
 /* The question is a real heading (16 Nov 2026), set exactly like the summary text around it. */
 .acc__q {
@@ -1001,9 +994,11 @@ fieldset > legend + * {
 .acc > summary::-webkit-details-marker {
   display: none;
 }
-.acc > summary:hover,
-.acc > summary:focus-visible {
-  color: var(--signal);
+/* Round 12: the question underlines on hover and focus (it turned lime before). */
+.acc > summary:hover .acc__q,
+.acc > summary:focus-visible .acc__q {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
 }
 .acc__plus {
   position: relative;
@@ -1030,9 +1025,7 @@ fieldset > legend + * {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 .acc[open] > summary .acc__plus {
-  background: var(--signal);
-  border-color: var(--signal);
-  color: var(--on-signal);
+  border-color: var(--text);
   transform: rotate(180deg);
 }
 .acc[open] > summary .acc__plus::after {
@@ -1050,6 +1043,15 @@ fieldset > legend + * {
 }
 .acc[open]::details-content {
   block-size: auto;
+}
+
+/* In the index the section's own hairline opens the list. */
+.ix__a .acc:first-child {
+  border-top: 0;
+}
+.ix__a .acc:first-child > summary {
+  padding-top: 0;
+  min-height: 0;
 }
 
 /* ═══════════════ Prose ═══════════════ */
@@ -1086,11 +1088,10 @@ fieldset > legend + * {
   margin-top: 0.45em;
 }
 .prose li::marker {
-  color: var(--signal);
+  color: var(--text-3);
 }
 .prose ol li::marker {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ═══════════════ Toast (created by src/scripts/motion.ts) ═══════════════ */
@@ -1140,46 +1141,8 @@ fieldset > legend + * {
    with JavaScript off nothing is hidden or moved (gate M6).
    Every property is written out on purpose: given the `animation` shorthand plus `animation-timeline`, the CSS minifier
    folds the timeline into the shorthand, which browsers reject (found 15 Nov 2026). */
-/* Headings split into lines (ui/Heading.astro): each line rises out of a mask. */
-.line-mask {
-  display: block;
-  overflow: clip;
-  overflow-clip-margin: 0.12em;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
-}
-.line-mask > span {
-  display: block;
-}
-/* The last mask's negative margin stays inside its heading, so the next element sits exactly its own gap below (it
-   collapsed into that gap in stacked heads: gate L4, re-audit 18 Nov 2026). */
-[data-split] {
-  display: flow-root;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .js-motion [data-split]:not([data-split='load']) .line-mask > span {
-      animation-name: line-up;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 55%;
-    }
-    .js-motion [data-reveal='media'] {
-      animation-name: reveal-media;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 55%;
-    }
-  }
-}
-@keyframes reveal-media {
-  from {
-    opacity: 0;
-    translate: 0 16px;
-  }
-}
+/* Round 12 "Plain": no scroll-driven reveals; headings and media are simply there. Only the first screen moves, once,
+   on load (below). */
 
 /* Page transitions between pages (supporting browsers): the old page leaves fast and eases in (220ms), the new one
    rises into place (420ms); opacity and transform only. The header holds still across the change. */
@@ -1248,82 +1211,6 @@ fieldset > legend + * {
   }
 }
 
-/* ═══════════════ Live Signal effects (round 6, src/scripts/fx/) ═══════════════ */
-
-/* Signal field: a static dot map in CSS; the WebGL canvas fades in over it once it has drawn.
-   It sits under the section's content (the zone is its own stacking context). */
-[data-field-zone] {
-  position: relative;
-  isolation: isolate;
-}
-.fx-field {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse var(--fw, 72%) var(--fh, 80%) at var(--fx, 74%) var(--fy, 45%), black 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse var(--fw, 72%) var(--fh, 80%) at var(--fx, 74%) var(--fy, 45%), black 25%, transparent 78%);
-}
-.fx-field::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at center, var(--dot-field) 0 1px, transparent 1.6px);
-  background-size: 22px 22px;
-  transition: opacity var(--dur-5) var(--ease-out);
-}
-.fx-field__gl {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity var(--dur-5) var(--ease-out);
-}
-.fx-field.is-gl::before {
-  opacity: 0;
-}
-.fx-field.is-gl .fx-field__gl {
-  opacity: 1;
-}
-
-/* Images that open from a frame as they scroll into view (CSS scroll-driven, no JavaScript). Transform only (SEO
-   audit Phase 4): the frame grows from 86% while the screenshot inside settles from 116% to 100% (1.349 = 1.16 / 0.86),
-   both on the frame's own view timeline so they move together. Design upgrade Phase 4: only with html.js-motion, so
-   with JavaScript off nothing is moved (gate M6).
-   Every property is written out on purpose: given the `animation` shorthand plus `animation-timeline`, the CSS
-   minifier folds the timeline into the shorthand, which browsers reject, and the effect never ran (found 15 Nov 2026). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .js-motion .reveal-clip {
-      view-timeline-name: --reveal-clip;
-      animation-name: clip-open;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --reveal-clip;
-      animation-range: entry 0% cover 40%;
-    }
-    .js-motion .reveal-clip img {
-      animation-name: clip-settle;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --reveal-clip;
-      animation-range: entry 0% cover 40%;
-    }
-  }
-}
-@keyframes clip-open {
-  from {
-    scale: 0.86;
-  }
-}
-@keyframes clip-settle {
-  from {
-    scale: 1.349;
-  }
-}
-
 /* First-screen content animates on load in CSS, so it never waits for a script (fast LCP). Design upgrade Phase 4
    (Mann's choice, 17 Nov 2026): page-head text and buttons are visible from the first frame and only rise into place;
    the H1's lines rise out of their mask, and media settles. --d is a step count of --stagger. */
@@ -1331,10 +1218,6 @@ fieldset > legend + * {
   .js [data-reveal='load'] {
     animation: rise-in var(--dur-4) var(--ease-out) both;
     animation-delay: calc(var(--d, 0) * var(--stagger));
-  }
-  .js [data-split='load'] .line-mask > span {
-    animation: line-up var(--dur-5) var(--ease-out) both;
-    animation-delay: calc((var(--i, 0) + var(--d, 0)) * var(--stagger));
   }
   .js [data-reveal='load-media'] {
     animation: media-in var(--dur-5) var(--ease-out) both;
@@ -1344,11 +1227,6 @@ fieldset > legend + * {
 @keyframes rise-in {
   from {
     transform: translateY(12px);
-  }
-}
-@keyframes line-up {
-  from {
-    transform: translateY(105%);
   }
 }
 @keyframes media-in {

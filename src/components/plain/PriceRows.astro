@@ -1,0 +1,39 @@
+---
+/**
+ * The price list (round 12 "Plain"): one row per package, its name, one plain sentence and its price, each row a link
+ * to the page that explains it. Prices come only from src/data/packages.ts (priceLabel).
+ */
+import { checkUp, packageById, priceLabel, type PackageId } from '../../data/packages';
+
+interface Props {
+  /** Which packages, in order. Default: the five, cheapest step first after the website. */
+  ids?: PackageId[];
+  /** Add the free check as the last row. */
+  check?: boolean;
+  /** Link each row to this page's section for the package (e.g. '/pricing/#') instead of its service page. */
+  anchorBase?: string;
+}
+const { ids = ['website-launch', 'local-visibility', 'website-enquiry', 'website-fix', 'care'], check = false, anchorBase } = Astro.props;
+const list = ids.map((id) => packageById(id)!).filter(Boolean);
+const rows = [...list, ...(check ? [checkUp] : [])].map((p) => ({
+  id: p.id,
+  name: p.free ? 'Free website check' : p.name,
+  short: p.short,
+  price: priceLabel(p).text,
+  href: anchorBase ? `${anchorBase}${p.id}` : p.free ? '/free-check/' : p.page,
+}));
+---
+
+<ul class="rows" role="list">
+  {
+    rows.map((r) => (
+      <li>
+        <a class="row" href={r.href} data-package={r.id}>
+          <span class="row__name">{r.name}</span>
+          <span class="row__text">{r.short}</span>
+          <span class="row__end">{r.price}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

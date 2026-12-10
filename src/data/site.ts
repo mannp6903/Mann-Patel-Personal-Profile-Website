@@ -186,25 +186,24 @@ export const businesses: Business[] = [
 ];
 
 /**
- * Main menu (14 Nov 2026): the order a new client reads in: proof, what I do, what it costs, who I am.
+ * Main menu (round 12 "Plain", 10 Dec 2026): four links in the order a new client reads (proof, what I do, what it
+ * costs, who I am), with Contact beside them in the header. "Prices" is the plain word (the page stays /pricing/).
  * Header (desktop and phone menu) and footer read it through visibleNav() (src/lib/published.ts), which leaves out
- * Pricing while no price is published and Guides while no guide is.
+ * Prices while no price is published.
  */
 export const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/services/', label: 'Services' },
-  { href: '/pricing/', label: 'Pricing' },
-  // Nov 2026 audit fixes: the guides join the menu (they were linked from the footer only).
-  { href: '/guides/', label: 'Guides' },
+  { href: '/pricing/', label: 'Prices' },
   { href: '/about/', label: 'About' },
 ] as const;
 
 /**
- * Footer-only pages (design upgrade Phase 2, decision D3, 17 Nov 2026): Vision moved out of the main menu and the phone
- * menu so the menu holds five links; it stays one click away in the footer's Pages column.
+ * Footer-only pages. Round 12: Guides moved here from the main menu (the footer shows it only while a guide is
+ * published), beside Vision.
  */
 export const footerPages = [
-  // 14 Nov 2026: what Mann is building, and an open door to professionals who want to build with him.
+  { href: '/guides/', label: 'Guides' },
   { href: '/vision/', label: 'Vision' },
 ] as const;
 

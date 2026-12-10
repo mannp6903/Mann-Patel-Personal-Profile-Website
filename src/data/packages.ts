@@ -26,6 +26,13 @@ export interface Package {
   name: string;
   /** The one-line boundary that keeps the scope clear. */
   boundary: string;
+  /**
+   * Round 12 "Plain" (10 Dec 2026): what the package is, in one short sentence a busy owner reads on a phone. Shown on
+   * Home, /services/ and /pricing/. No jargon.
+   */
+  short: string;
+  /** Round 12: three or four short points, what you get, in plain words. The full `includes` list stays on /pricing/. */
+  points: string[];
   forWho: string;
   includes: string[];
   notIncluded: string[];
@@ -53,6 +60,8 @@ export const packages: Package[] = [
     id: 'website-fix',
     name: 'Website Fix',
     boundary: 'One defined problem on your current site, fixed and checked against an agreed test.',
+    short: 'One problem on your website, fixed.',
+    points: ['For example a broken form or a booking button people can’t find', 'We agree the fix in writing first', 'Checked on a phone and a computer'],
     forWho: 'Owners whose site mostly works, but one thing costs them customers: a hidden booking button, a broken form, an outdated menu or a slow page.',
     includes: [
       'One defined repair, agreed in writing first, for example a booking button customers can find on a phone, or a contact form that reaches your inbox',
@@ -73,6 +82,8 @@ export const packages: Package[] = [
     // 22 Nov 2026 (upgrade report R10.1): plain names, used everywhere. Was "Website Launch"; the id stays.
     name: 'Website',
     boundary: 'Up to five pages, one enquiry path, your own text and photos, two rounds of revisions.',
+    short: 'A clear, fast website that gets you calls and booking requests.',
+    points: ['Up to five pages', 'A contact form that reaches your inbox', 'Made for phones first', 'You own the site and every login'],
     forWho: 'Service businesses that need a clear, fast website, or a rebuild of one that is dated or hard to use on a phone.',
     includes: [
       'Up to five pages, for example Home, Services, About, Contact and one service or area page',
@@ -101,6 +112,8 @@ export const packages: Package[] = [
     id: 'website-enquiry',
     name: 'Website + Booking',
     boundary: 'Everything in the Website package, plus one booking integration and one defined follow-up workflow.',
+    short: 'Your website, plus online booking and a quick reply to every enquiry.',
+    points: ['Everything in the Website package', 'Online booking with reminders', 'An instant reply to every message or missed call', 'Tested before it goes live'],
     forWho: 'Owners who miss calls or messages while they work, and want enquiries and bookings handled in one place.',
     includes: [
       'Everything in the Website package',
@@ -136,6 +149,8 @@ export const packages: Package[] = [
     id: 'local-visibility',
     name: 'Google Listing Setup',
     boundary: 'One eligible Google Business Profile, a short named list of other listings, a review routine and a before-and-after snapshot.',
+    short: 'Your Google listing set up properly, so people nearby find you.',
+    points: ['Your Google profile set up or cleaned up', 'The same details on Apple Maps, Bing and Facebook', 'A simple way to ask customers for reviews', 'A before-and-after check'],
     forWho: 'Service businesses that are hard to find on Google or Maps, or have few recent reviews.',
     includes: [
       'An eligibility check first: Google profiles are for businesses that meet customers in person, at your address or theirs',
@@ -162,6 +177,8 @@ export const packages: Package[] = [
     id: 'care',
     name: 'Website Care',
     boundary: 'A monthly check of your enquiry path and up to 30 minutes of small edits; other providers bill you directly.',
+    short: 'I keep your website working and make small changes each month.',
+    points: ['A test of your contact form every month', 'Up to 30 minutes of small edits', 'Stop any month'],
     forWho: 'Owners who want their website and enquiry form kept working without having to think about it.',
     includes: [
       'Every month: a test enquiry through your form, and your booking link checked, end to end',
@@ -186,6 +203,8 @@ export const checkUp: Package = {
   id: 'check-up',
   name: 'Free website and Google check',
   boundary: 'A written list of fixes for your current setup, most important first.',
+    short: 'I look at your website and Google listing, then send a short list of what to fix first.',
+    points: ['I search for you the way a customer would', 'I send a test message to see what customers see', 'You get a short written list, most important first'],
   forWho: 'Owners in Toronto and the GTA who are not sure what to fix first. Free, with no obligation to buy anything.',
   includes: [
     'I look you up the way a customer would: Google, Maps, Apple Maps and AI assistants',

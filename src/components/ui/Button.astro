@@ -1,7 +1,8 @@
 ---
 /**
- * The site's button (DESIGN.md → Components). Renders a link when `href` is given, otherwise a
- * <button>. The label "rolls" on hover: the text slides up and an identical copy follows.
+ * The site's button (DESIGN.md → Components). Renders a link when `href` is given, otherwise a <button>.
+ * Round 12 "Plain" (10 Dec 2026): just the label, in a pill. No arrow by default and no label roll; pass `icon` for a
+ * button whose icon says something (a phone, WhatsApp).
  */
 import Icon, { type IconName } from './Icon.astro';
 
@@ -14,20 +15,22 @@ interface Props {
   class?: string;
   [key: string]: unknown;
 }
-const { href, variant = 'primary', size = 'md', icon = 'arrow', type = 'button', class: cls, ...rest } = Astro.props;
+
+const { href, variant = 'primary', size = 'md', icon = false, type = 'button', class: cls, ...rest } = Astro.props;
+// An arrow said nothing the label didn't (round 12): arrows are dropped even where older markup still asks for one.
+const shown = icon && !/^arrow/.test(icon) ? icon : false;
 const label = (await Astro.slots.render('default')).trim();
-const text = label.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '’');
-const classes = ['btn', variant !== 'primary' && `btn--${variant}`, size === 'sm' && 'btn--sm', !icon && 'btn--plain', cls];
+const classes = ['btn', variant !== 'primary' && `btn--${variant}`, size === 'sm' && 'btn--sm', cls];
 const Tag = href ? 'a' : 'button';
 ---
 
 <Tag class:list={classes} href={href} type={href ? undefined : type} {...rest}>
-  <span class="btn__label"><span data-text={text} set:html={label} /></span>
   {
-    icon && (
+    shown && (
       <span class="btn__icon" aria-hidden="true">
-        <Icon name={icon} />
+        <Icon name={shown} />
       </span>
     )
   }
+  <span class="btn__label" set:html={label} />
 </Tag>

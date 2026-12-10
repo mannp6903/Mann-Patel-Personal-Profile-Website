@@ -27,7 +27,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const EXTRA = {
   // The home page carries the full business node, the Person, the offer catalogue and the prices.
   '/': ['src/components/home', 'src/data/faqs.ts', 'src/lib/seo.ts', 'src/data/site.ts', 'src/data/packages.ts', 'src/data/service-pages.ts'],
-  '/about/': ['src/lib/seo.ts', 'src/data/site.ts', 'src/components/Process.astro'],
+  '/about/': ['src/lib/seo.ts', 'src/data/site.ts', 'src/components/plain/Steps.astro'],
   '/vision/': ['src/lib/seo.ts', 'src/data/site.ts', 'src/data/packages.ts'],
   '/pricing/': ['src/data/packages.ts', 'src/components/packages'],
   '/services/': ['src/data/services.ts', 'src/data/faqs.ts', 'src/data/packages.ts', 'src/components/packages', 'src/data/service-pages.ts', 'src/data/industry-pages.ts'],

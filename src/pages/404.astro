@@ -1,152 +1,81 @@
 ---
+/**
+ * 404. Round 12 "Plain" (docs/32-plain-redesign.md): a plain sentence and the pages that do exist. The dot field
+ * and the particle "404" are gone with the rest of the site's effects.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
-import Icon from '../components/ui/Icon.astro';
 import { businesses } from '../data/site';
-import Field from '../components/fx/Field.astro';
 
 const nest = businesses[0];
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/services/', label: 'Services' },
-  { href: '/work/', label: 'Work' },
-  { href: '/about/', label: 'About' },
-  { href: '/contact/#brief', label: 'Send a short brief' },
+  { href: '/', label: 'Home', text: 'What I do, prices and work.' },
+  { href: '/services/', label: 'Services', text: 'Websites, Google listings and online booking.' },
+  { href: '/work/', label: 'Work', text: 'Client websites and my own business.' },
+  { href: '/about/', label: 'About', text: 'Who I am and how I work.' },
+  { href: '/contact/#brief', label: 'Contact', text: 'Send a short note. I reply by email.' },
 ];
 ---
 
 <BaseLayout title="Page not found" description="This page doesn’t exist." noindex>
-  <section class="nf" data-field-zone>
-    <Field preset="lost" class="nf__field" />
+  <section class="nf">
     <div class="container nf__grid">
-      <figure class="nf__mark" data-portrait>
-        <div class="nf__stage">
-          <img src="/404-mark.svg" alt="" width="900" height="380" class="nf__img" data-portrait-img />
-          <canvas class="nf__canvas" aria-hidden="true" data-portrait-canvas></canvas>
-        </div>
-      </figure>
       <div class="nf__text">
-        <p class="eyebrow">Error 404</p>
-        <h1 class="nf__title">This page wasn’t <span class="accent">found</span><span class="stop">.</span></h1>
-        <p class="lead">Which is a little ironic, given what I do. The link may be old, or the address mistyped. These pages do exist:</p>
-        <ul class="nf__links" role="list">
-          {
-            links.map((l) => (
-              <li>
-                <a href={l.href}>
-                  <span class="roll">
-                    <span data-text={l.label}>{l.label}</span>
-                  </span>
-                  <Icon name="arrow" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        {nest.siteLive && (
+        <h1 class="nf__title" data-reveal="load">This page doesn’t exist.</h1>
+        <p class="nf__lead" data-reveal="load" style="--d:1">The link may be old, or the address mistyped. These pages do exist:</p>
+      </div>
+      <ul class="rows nf__links" role="list">
+        {
+          links.map((l) => (
+            <li>
+              <a class="row" href={l.href}>
+                <span class="row__name">{l.label}</span>
+                <span class="row__text">{l.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        nest.siteLive && (
           <p class="small subtle text-links">
             Looking for home cleaning? <a href={nest.url} rel="noopener">Visit {nest.name}</a>.
           </p>
-        )}
-        <div class="btn-row">
-          <Button href="/">Go to the home page</Button>
-        </div>
+        )
+      }
+      <div class="btn-row">
+        <Button href="/">Go to the home page</Button>
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<script>
-  import { mountSignalPortrait } from '../scripts/signal-portrait';
-  document.querySelectorAll<HTMLElement>('[data-portrait]').forEach(mountSignalPortrait);
-</script>
-
 <style>
   .nf {
-    padding-block: clamp(var(--s-6), 6vw, var(--s-9)) var(--section);
-  }
-  /* Radar dots behind the "404": click anywhere to send a ping looking for the page. */
-  .nf :global(.nf__field) {
-    --fx: 50%;
-    --fy: 30%;
-    --fw: 90%;
-    --fh: 70%;
-  }
-  @media (min-width: 64em) {
-    .nf :global(.nf__field) {
-      --fx: 28%;
-      --fy: 50%;
-      --fw: 55%;
-      --fh: 90%;
-    }
+    padding-block: clamp(var(--s-7), 7vw, var(--s-10)) var(--section);
   }
   .nf__grid {
     display: grid;
     gap: var(--s-7);
-    align-items: center;
-  }
-  .nf__mark {
-    cursor: crosshair;
-    touch-action: pan-y;
-  }
-  .nf__stage {
-    position: relative;
-    aspect-ratio: 900 / 380;
-  }
-  .nf__img,
-  .nf__canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transition: opacity var(--dur-4) var(--ease-out);
-  }
-  .nf__img {
-    opacity: 0.12;
-  }
-  .nf__canvas {
-    opacity: 0;
-  }
-  .nf__mark:global(.is-ready) .nf__canvas {
-    opacity: 1;
-  }
-  .nf__mark:global(.is-ready) .nf__img {
-    opacity: 0;
+    justify-items: start;
   }
   .nf__text {
     display: grid;
-    gap: var(--s-5);
-    justify-items: start;
+    gap: var(--s-4);
   }
   .nf__title {
     font-size: var(--fs-h1);
-    max-width: 14ch;
+    font-weight: var(--w-ui);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-hero);
+  }
+  .nf__lead {
+    font-size: var(--fs-lead);
+    color: var(--text-2);
+    max-width: 46ch;
   }
   .nf__links {
     width: 100%;
-    max-width: 30rem;
-    border-top: 1px solid var(--line);
-  }
-  .nf__links li {
-    border-bottom: 1px solid var(--line);
-  }
-  .nf__links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 3.25rem;
-    text-decoration: none;
-    font-weight: var(--w-ui);
-    transition: color var(--dur-1);
-  }
-  .nf__links a:hover,
-  .nf__links a:focus-visible {
-    color: var(--signal);
-  }
-  @media (min-width: 64em) {
-    .nf__grid {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: var(--s-9);
-    }
+    max-width: 56rem;
   }
 </style>

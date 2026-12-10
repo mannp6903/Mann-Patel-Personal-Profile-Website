@@ -1,23 +1,22 @@
 ---
 /**
- * Footer: closing call to action (hidden on the contact page), link columns, the kinetic
- * MΛNN PΛTEL wordmark (letters lift and turn lime near the pointer) and the bottom bar with the
- * Toronto clock.
+ * Footer (round 12 "Plain", 10 Dec 2026). Three parts:
+ * 1. "How do we start?": the last question of the index, with the two actions and the direct ways to reach Mann
+ *    (hidden on the contact page, which is that answer in full).
+ * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
+ * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
  */
-import { profile, businesses, gbp, footerPages, bookingUrl, cta as labels } from '../data/site';
+import { profile, businesses, footerPages, bookingUrl, cta as labels } from '../data/site';
 import { groups } from '../data/services';
 import { moreServicePages, servicePageForGroup } from '../data/service-pages';
-import { pricesPublished } from '../data/packages';
 import { contact, emailHref } from '../lib/contact';
 import Button from './ui/Button.astro';
 import BookingButton from './ui/BookingButton.astro';
-import Heading from './ui/Heading.astro';
 import Icon from './ui/Icon.astro';
-import ContactActions from './ContactActions.astro';
 import SocialLinks from './SocialLinks.astro';
 import Wordmark from './ui/Wordmark.astro';
 import { businessHref } from '../lib/work';
-import { areaHref, visibleAreas, visibleNav } from '../lib/published';
+import { areaHref, visibleAreas, visibleGuides, visibleNav } from '../lib/published';
 import { areaPath } from '../data/areas';
 
 interface Props {
@@ -27,401 +26,242 @@ const { cta = true } = Astro.props;
 const year = new Date().getFullYear();
 const mail = emailHref();
 const nest = businesses[0];
-// SEO audit Phase 3: the Scarborough page and the guides are linked only once they are public (previews show drafts).
-// Guides is in the main menu since the Nov 2026 audit fixes, so it comes through visibleNav().
-const scarborough = areaHref('scarborough');
 const nav = await visibleNav();
-// Area pages other than the home base (linked in the "Based in …" line): North York once it is published.
-const otherAreas = visibleAreas().filter((a) => a.name !== profile.location);
-// Website Playbook (16 Nov 2026): the service pages with no group of their own, so every service page is one click
-// from any page. Website redesign added 2 Dec 2026 (SEO audit of 1 Dec: it had 4 internal links).
-const footerMore = moreServicePages.filter((sp) => sp.slug === 'website-care' || sp.slug === 'ai-search-optimization' || sp.slug === 'website-redesign');
+const hasGuides = (await visibleGuides()).length > 0;
+const pages = [{ href: '/', label: 'Home' }, ...nav, ...footerPages.filter((p) => p.href !== '/guides/' || hasGuides), { href: '/contact/', label: 'Contact' }];
+const scarborough = areaHref('scarborough');
+const areas = visibleAreas();
+const footerMore = moreServicePages.filter((sp) => ['website-care', 'ai-search-optimization', 'website-redesign'].includes(sp.slug));
+const services = [
+  ...groups.map((g) => {
+    const sp = servicePageForGroup(g.id);
+    return { href: sp ? `/services/${sp.slug}/` : `/services/#${g.id}`, label: sp ? sp.short : g.title };
+  }),
+  ...footerMore.map((sp) => ({ href: `/services/${sp.slug}/`, label: sp.short })),
+  { href: '/free-check/', label: 'Free website check' },
+];
 ---
 
-<footer class="ftr rule-signal">
+<footer class="ftr">
   {
     cta && (
-      <section class="ftr__cta container" aria-labelledby="ftr-cta-title">
-        <Heading id="ftr-cta-title" class="ftr__title" lines={['Tell me what isn’t working.', '<span class="accent">I’ll tell you where to start</span><span class="stop">.</span>']} />
-        <div class="ftr__cta-row">
-          <p class="lead ftr__lead">
-            A short brief takes two minutes. I read every one myself and reply by email<span class="ftr__more">, usually with a few questions or a
-            suggested first step</span>.
-          </p>
-          <div class="ftr__actions">
-            {/* 22 Nov 2026 (upgrade report R7.2): the site-wide pair. The free check leads; the 15-minute call follows once
-                Mann adds his booking link, and until then the short brief does. */}
+      <section class="ix ftr__start" aria-labelledby="ftr-start-q">
+        <div class="container ix__grid">
+          <h2 class="ix__q" id="ftr-start-q">How do we start?</h2>
+          <div class="ix__a">
+            <p class="ftr__say">Tell me what isn’t working. I’ll tell you where to start.</p>
+            <p class="ix__note">Send me a short note. It takes two minutes, and I reply myself, by email.</p>
             <div class="btn-row">
               <Button href={labels.checkHref}>{labels.check}</Button>
               {bookingUrl ? <BookingButton /> : <Button href={labels.briefHref} variant="ghost">{labels.brief}</Button>}
             </div>
-            <ContactActions label="Or reach me directly" class="ftr__reach" />
+            <ul class="ftr__reach" role="list" aria-label="Or reach me directly">
+              {mail && (
+                <li>
+                  <a class="link link--tap" href={mail} data-contact="email">
+                    <Icon name="mail" />
+                    {contact.email}
+                  </a>
+                </li>
+              )}
+              {contact.phone && (
+                <li>
+                  <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
+                    <Icon name="phone" />
+                    <span class="visually-hidden">Call </span>
+                    {contact.phone.display}
+                  </a>
+                </li>
+              )}
+              {contact.phone && (
+                <li>
+                  <a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
+                    <Icon name="whatsapp" />
+                    WhatsApp
+                  </a>
+                </li>
+              )}
+            </ul>
           </div>
         </div>
       </section>
     )
   }
 
-  <div class="ftr__grid container">
-    <nav class="ftr__col ftr__col--pages" aria-label="Footer">
-      <p class="ftr__h">Pages</p>
-      <ul role="list">
-        <li><a class="link-quiet" href="/">Home</a></li>
-        {[...nav, ...footerPages].map((n) => <li><a class="link-quiet" href={n.href}>{n.label}</a></li>)}
-        <li><a class="link-quiet" href="/contact/">Contact</a></li>
-      </ul>
-    </nav>
-    <div class="ftr__col ftr__col--services">
-      <p class="ftr__h">Services</p>
-      <ul role="list">
-        {groups.map((g) => {
-          const sp = servicePageForGroup(g.id);
-          return <li><a class="link-quiet" href={sp ? `/services/${sp.slug}/` : `/services/#${g.id}`}>{sp ? sp.short : g.title}</a></li>;
-        })}
-        {footerMore.map((sp) => <li><a class="link-quiet" href={`/services/${sp.slug}/`}>{sp.short}</a></li>)}
-        <li><a class="link-quiet" href={pricesPublished ? '/pricing/' : '/services/#packages'}>{pricesPublished ? 'Pricing' : 'Packages'}</a></li>
-        {otherAreas.map((a) => <li><a class="link-quiet" href={areaPath(a)}>Web design in {a.name}</a></li>)}
-        <li><a class="link-quiet" href="/services/#check">Free website and Google check</a></li>
-      </ul>
-    </div>
-    <div class="ftr__col ftr__col--wide">
-      <p class="ftr__h">Contact</p>
-      <ul role="list">
-        {
-          contact.email && (
-            <li class="ftr__email">
-              <a class="link-quiet" href={mail} data-contact="email">
-                {contact.email}
-              </a>
-              <button class="copy" type="button" data-copy={contact.email}>
-                <Icon name="copy" />
-                <span class="visually-hidden">Copy email address</span>
-              </button>
-            </li>
-          )
-        }
-        {
-          contact.phone && (
-            <li class="ftr__phone">
-              <a class="link-quiet num" href={contact.phone.tel} data-reach="call" data-k={contact.phone.key} data-contact="phone">
-                <Icon name="phone" />
-                <span class="visually-hidden">Call </span>
-                {contact.phone.display}
-              </a>
-            </li>
-          )
-        }
-        {
-          contact.phone && (
-            <li class="ftr__phone">
-              <a class="link-quiet" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
-                <Icon name="whatsapp" />
-                Message on WhatsApp
-              </a>
-            </li>
-          )
-        }
-        {
-          profile.contact.replyTime && (
-            <li class="subtle" data-reply-time>
-              <span>{profile.contact.replyTime}</span>
-            </li>
-          )
-        }
-        <li class="subtle">
-          <span>Based in {scarborough ? <a class="ftr__area" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.</span>
-        </li>
-      </ul>
-    </div>
-    <div class="ftr__col">
-      <p class="ftr__h">Elsewhere</p>
-      <SocialLinks class="ftr__social" />
-      <ul role="list">
-        <li>
-          <a class="link-quiet" href={businessHref(nest)} rel={nest.siteLive ? 'noopener' : undefined}>
-            {nest.name}
-            <Icon name={nest.siteLive ? 'arrow-ne' : 'arrow'} />
-          </a>
-        </li>
-        {
-          // 16 Nov 2026: the Business Profile's review link, once Mann adds it (src/data/site.ts → gbp.reviewUrl).
-          gbp.reviewUrl && (
-            <li>
-              <a class="link-quiet" href={gbp.reviewUrl} rel="noopener" data-review-link>
-                Clients: leave a Google review
-                <Icon name="arrow-ne" />
-              </a>
-            </li>
-          )
-        }
-      </ul>
+  <div class="ftr__links">
+    <div class="container ftr__grid">
+      <nav class="ftr__col" aria-label="Footer">
+        <p class="ftr__h">Pages</p>
+        <ul role="list">
+          {pages.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="ftr__col">
+        <p class="ftr__h">Services</p>
+        <ul role="list">
+          {services.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+      {
+        areas.length > 0 && (
+          <div class="ftr__col">
+            <p class="ftr__h">Areas</p>
+            <ul role="list">
+              {areas.map((a) => <li><a href={areaPath(a)}>Web design in {a.name}</a></li>)}
+            </ul>
+          </div>
+        )
+      }
+      <div class="ftr__col">
+        <p class="ftr__h">Elsewhere</p>
+        <SocialLinks class="ftr__social" />
+        <p class="ftr__line">
+          <a href={businessHref(nest)} rel={nest.siteLive ? 'noopener' : undefined}>{nest.name}</a>, my cleaning business
+        </p>
+        <p class="ftr__line">
+          Based in {scarborough ? <a href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
+        </p>
+        {profile.contact.replyTime && <p class="ftr__line" data-reply-time>{profile.contact.replyTime}</p>}
+      </div>
     </div>
   </div>
 
-  <div class="ftr__name container" data-kinetic aria-hidden="true">
-    <Wordmark class="ftr__wm" kinetic />
+  <div class="ftr__name container" aria-hidden="true">
+    <Wordmark class="ftr__wm" />
   </div>
 
   <div class="ftr__bottom container">
-    <p>© {year} {profile.name} · Toronto, Canada</p>
-    <p class="num ftr__clock">
-      <span class="status__dot" aria-hidden="true"></span>
-      Toronto time <time data-clock>--:--</time>
-    </p>
+    <p>© {year} {profile.name}, Toronto</p>
     <p class="ftr__legal">
-      <a class="link-quiet" href="/privacy/">Privacy</a>
-      <a class="link-quiet" href="/terms/">Terms</a>
-      <a class="link-quiet ftr__top" href="#main">Back to top <Icon name="arrow" class="up" /></a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
     </p>
   </div>
 </footer>
 
 <style>
   .ftr {
-    position: relative;
     margin-top: auto;
     overflow: clip;
   }
-  .ftr__cta {
-    padding-block: var(--section) var(--section-tight);
-    display: grid;
-    row-gap: var(--head-gap-2);
-  }
-  .ftr__title {
+  .ftr__say {
     font-size: var(--fs-h2);
-    font-weight: var(--w-head);
-    letter-spacing: var(--track-head);
-    line-height: 1;
-    max-width: 18ch;
-  }
-  .ftr__cta-row {
-    display: grid;
-    gap: var(--s-5);
-    align-items: start;
-  }
-  .ftr__actions {
-    display: grid;
-    gap: var(--s-4);
-  }
-  @media (min-width: 64em) {
-    .ftr__cta-row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--s-8);
-    }
-  }
-
-  .ftr__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-5) var(--s-5);
-    padding-block: var(--s-6);
-    border-top: 1px solid var(--line);
-  }
-  .ftr__col--wide {
-    grid-column: 1 / -1;
-  }
-    @media (min-width: 48em) {
-    .ftr__grid {
-      gap: var(--s-7) var(--s-5);
-      padding-block: var(--s-8);
-    }
-  }
-  @media (min-width: 56em) {
-    .ftr__grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .ftr__col--wide {
-      grid-column: auto;
-    }
-  }
-  /* Column labels: styled paragraphs, not headings (SEO audit, 14 Nov 2026). */
-  .ftr__h {
-    margin-top: 0;
-    margin-bottom: var(--s-4);
-    line-height: 1;
-    font-size: var(--fs-label);
     font-weight: var(--w-ui);
-    color: var(--text-3);
+    letter-spacing: var(--track-head);
+    line-height: 1.05;
+    max-width: 18ch;
+    text-wrap: balance;
   }
-  /* Website Playbook (16 Nov 2026): every footer link is at least 44 × 44px (--tap), rows touching. */
-  .ftr__col ul {
-    display: grid;
-    gap: 0;
-    font-size: var(--fs-sm);
-  }
-  .ftr__col li {
-    min-height: var(--tap);
+  .ftr__reach {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-6);
   }
-  .ftr__col li.subtle {
-    font-size: var(--fs-sm);
-    line-height: 1.45;
-    margin-top: var(--s-2);
-  }
-  .link-quiet {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    min-height: var(--tap);
-    min-width: var(--tap);
-    color: var(--text-2);
-    text-decoration: none;
-    transition: color var(--dur-1);
-    overflow-wrap: anywhere;
-  }
-  .link-quiet:hover,
-  .link-quiet:focus-visible {
-    color: var(--signal);
-  }
-  .link-quiet .icon {
-    width: 0.95em;
-    height: 0.95em;
-  }
-  .ftr__email {
-    gap: var(--s-2);
-  }
-  /* The "Based in Scarborough" link, inside the sentence (SEO audit Phase 3, once the page is public). */
-  .ftr__area {
-    color: var(--text-2);
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 0.2em;
-    transition: color var(--dur-1);
-  }
-  .ftr__area:hover,
-  .ftr__area:focus-visible {
-    color: var(--signal);
-  }
-  .ftr__col :global(.ftr__social) {
-    margin-bottom: var(--s-4);
-  }
-  .copy {
-    display: inline-grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    flex: none;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-2);
-    transition: border-color var(--dur-1), color var(--dur-1), background-color var(--dur-1);
-  }
-  .copy:hover,
-  .copy:focus-visible {
-    border-color: var(--control);
-    color: var(--text);
-  }
-  .copy:global(.is-copied) {
-    background: var(--signal);
-    border-color: var(--signal);
-    color: var(--on-signal);
-  }
-  .copy .icon {
+  .ftr__reach :global(.icon) {
     width: 1rem;
     height: 1rem;
+    color: var(--text-3);
   }
 
-  /* The kinetic name: sized to the viewport; letters respond to the pointer through --g. */
+  .ftr__links {
+    border-top: 1px solid var(--line);
+    padding-block: var(--section-tight);
+  }
+  .ftr__grid {
+    display: grid;
+    gap: var(--s-6) var(--s-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 64em) {
+    .ftr__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .ftr__col {
+      grid-column: span 3;
+    }
+  }
+  .ftr__h {
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    color: var(--text-3);
+    margin-bottom: var(--s-2);
+  }
+  .ftr__col a {
+    color: var(--text-2);
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.3em;
+    transition:
+      color var(--dur-2) var(--ease-out),
+      text-decoration-color var(--dur-2) var(--ease-out);
+  }
+  .ftr__col a:focus-visible {
+    color: var(--text);
+    text-decoration-color: var(--text);
+  }
+  @media (hover: hover) {
+    .ftr__col a:hover {
+      color: var(--text);
+      text-decoration-color: var(--text);
+    }
+  }
+  .ftr__col li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    font-size: var(--fs-sm);
+  }
+  .ftr__line {
+    margin-top: var(--s-3);
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    max-width: 32ch;
+  }
+  .ftr__line a {
+    color: var(--text-2);
+    text-decoration-color: var(--control);
+  }
+  .ftr__col :global(.ftr__social) {
+    margin-bottom: var(--s-2);
+  }
+
   .ftr__name {
-    padding-top: clamp(var(--s-2), 2.4vw, var(--s-6));
-    padding-bottom: clamp(var(--s-4), 3.4vw, 3.5rem);
-    user-select: none;
+    padding-top: var(--section-tight);
+    color: var(--text);
   }
   .ftr__name :global(.ftr__wm) {
     width: 100%;
     height: auto;
-    color: var(--text);
   }
-  .ftr__name :global([data-k-ch]) {
-    --g: 0;
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    translate: 0 calc(var(--g) * -9%);
-    transition: translate var(--dur-3) var(--ease-out);
-  }
-  /* The colour change is a lime copy of each letter fading in: opacity, not fill (SEO audit Phase 4). */
-  .ftr__name :global(.wm__lit) {
-    fill: var(--signal);
-    opacity: var(--g);
-    transition: opacity var(--dur-3) var(--ease-out);
-  }
-  .ftr__name :global([data-lam] .wm__lit) {
-    fill: var(--signal-strong);
-  }
-
   .ftr__bottom {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--s-3) var(--s-6);
-    padding-block: var(--s-5) var(--s-6);
-    border-top: 1px solid var(--line);
+    gap: var(--s-3) var(--s-5);
+    padding-block: var(--s-6);
     font-size: var(--fs-sm);
     color: var(--text-3);
   }
-  .ftr__clock {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6em;
-    font-size: var(--fs-label);
-    letter-spacing: 0.04em;
-  }
   .ftr__legal {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-5);
+    gap: var(--s-5);
   }
-  .ftr__top .up {
-    transform: rotate(-90deg);
+  .ftr__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--text-2);
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.3em;
   }
-  /* Phones: contact first, pages as one wrapped line, services left to the menu and Services page. */
-  @media (max-width: 47.99em) {
-    .ftr__col--wide {
-      order: -1;
-    }
-    .ftr__col--services {
-      display: none;
-    }
-    .ftr__col--pages {
-      grid-column: 1 / -1;
-    }
-    .ftr__col--pages ul {
-      display: flex;
-      row-gap: 0;
-      flex-wrap: wrap;
-      column-gap: var(--s-5);
-    }
-    .ftr__more {
-      display: none;
-    }
-    .ftr__actions :global(.ftr__reach .ca__label) {
-      display: none;
-    }
-    .ftr__grid {
-      gap: var(--s-4) var(--s-5);
-      padding-block: var(--s-5);
-    }
-    .ftr__h {
-      margin-bottom: var(--s-2);
-    }
-    /* "Based in Scarborough, working across Toronto and the GTA" stays visible on phones (SEO audit, 14 Nov 2026). */
-    .ftr__col li.subtle {
-      margin-top: var(--s-1);
-    }
-    .ftr__col:not(.ftr__col--wide) {
-      grid-column: 1 / -1;
-    }
-    .ftr__col:not(.ftr__col--wide) ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 var(--s-5);
-    }
-    .ftr__bottom {
-      padding-block: var(--s-4) var(--s-5);
-      gap: var(--s-2) var(--s-5);
+  .ftr__legal a:focus-visible {
+    color: var(--text);
+    text-decoration-color: var(--text);
+  }
+  @media (hover: hover) {
+    .ftr__legal a:hover {
+      color: var(--text);
+      text-decoration-color: var(--text);
     }
   }
 </style>

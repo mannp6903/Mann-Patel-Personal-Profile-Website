@@ -339,8 +339,7 @@ const email = profile.contact.email;
   }
   .notice--info {
     color: var(--text);
-    border-color: var(--signal);
-    background: var(--signal-wash);
+    border-color: var(--control);
   }
   .copy-brief {
     display: flex;
@@ -356,18 +355,19 @@ const email = profile.contact.email;
     border: 0;
     padding: 0;
     background: none;
-    color: var(--signal);
+    color: var(--text);
     font: inherit;
-    font-weight: var(--w-head);
+    font-weight: var(--w-ui);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     cursor: pointer;
   }
   .chk__done {
     display: grid;
     gap: var(--s-3);
     padding: var(--s-6);
-    border: 1px solid var(--signal);
+    border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    background: var(--signal-wash);
   }
   .chk__done-title {
     font-size: var(--fs-h3);

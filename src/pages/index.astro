@@ -1,29 +1,39 @@
 ---
+/**
+ * Home (round 12 "Plain", 10 Dec 2026, docs/32-plain-redesign.md). A personal page that answers a small-business
+ * owner's questions in their order: what do you do, what does it cost, have you done this before, who will I work with,
+ * how does it work. The last one, "How do we start?", is the footer's.
+ */
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
-import SelectedWork from '../components/home/SelectedWork.astro';
-import ServiceSummary from '../components/home/ServiceSummary.astro';
-import WorkWithMe from '../components/home/WorkWithMe.astro';
-import FreeCheck from '../components/home/FreeCheck.astro';
-import HowIWork from '../components/home/HowIWork.astro';
+import Ix from '../components/plain/Ix.astro';
+import PriceRows from '../components/plain/PriceRows.astro';
+import WorkRows from '../components/plain/WorkRows.astro';
+import Steps from '../components/plain/Steps.astro';
 import Faq from '../components/Faq.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { packageById, priceLabel } from '../data/packages';
 import { faqs } from '../data/faqs';
+import { profile } from '../data/site';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 
-// SEO audit copy (14 Nov 2026, 147 characters). The price comes from src/data/packages.ts.
 const launch = packageById('website-launch')!;
-// FAQPage for the questions this page shows (SEO audit Phase 2: they used to be marked up only on /services/).
-// 22 Nov 2026 (upgrade report R1.1): three on Home; the full list is on /pricing/ and /services/.
+// FAQPage for the questions this page shows.
 const HOME_FAQS = 3;
-const homeFaqs = faqs.slice(0, HOME_FAQS).filter((f) => !f.confirm); // the same three <Faq limit={HOME_FAQS}> shows
+const homeFaqs = faqs.slice(0, HOME_FAQS).filter((f) => !f.confirm);
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 const description = `Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from ${priceLabel(launch).text} CAD. Free website check.`;
+
+const doing = [
+  { name: 'Websites', text: 'A clear website that says what you do, where, and how to book.', href: '/services/web-design/' },
+  { name: 'Google listings', text: 'Your business on Google and Maps, with the right details and real reviews.', href: '/services/local-visibility/' },
+  { name: 'Booking and replies', text: 'Online booking, and a quick reply to every message or call you miss.', href: '/services/enquiry-follow-up/' },
+];
 ---
 
 <BaseLayout
@@ -33,16 +43,103 @@ const description = `Websites, local SEO and Google Business Profile setup for T
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
 >
   <Hero />
-  <SelectedWork />
+
+  <Ix q="What do you do?" id="what">
+    <p class="ix__say">I help small businesses get found, get chosen and get booked.</p>
+    <ul class="rows" role="list">
+      {
+        doing.map((d) => (
+          <li>
+            <a class="row" href={d.href}>
+              <span class="row__name">{d.name}</span>
+              <span class="row__text">{d.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p><a class="link link--tap" href="/services/">All services</a></p>
+  </Ix>
+
+  <Ix q="What does it cost?" id="prices">
+    <p class="ix__say">Fixed prices, written down before I start.</p>
+    <PriceRows check />
+    <p class="ix__note">
+      Canadian dollars, plus tax. For a website, you pay half at the start and half at launch.
+      <a class="link" href="/pricing/">What each price includes</a>
+    </p>
+  </Ix>
+
+  <Ix q="Have you done this before?" id="work">
+    <p class="ix__say">Yes. Two client websites in progress, and the live website for my own cleaning business.</p>
+    <WorkRows />
+    <p><a class="link link--tap" href="/work/">How I built each one</a></p>
+  </Ix>
+
   <!-- Real client reviews only (src/data/reviews.ts); renders nothing until there are some. -->
   <ReviewsStrip />
-  <!-- 22 Nov 2026 (upgrade report §5, Phase 2): the person behind the work, then one section for what I do and what it
-       costs (Services and Prices merged; PricingTeaser is no longer on Home). -->
-  <WorkWithMe />
-  <ServiceSummary />
-  <FreeCheck />
-  <HowIWork />
-  <!-- 22 Nov 2026 (upgrade report R1.1, R1.2): the "at a glance" summary is gone. It repeated the hero and the prices;
-       the definition still opens public/llms.txt (src/data/site.ts → profile.definition). -->
-  <Faq limit={HOME_FAQS} more rule />
+
+  <Ix q="Who will I work with?" id="who">
+    <div class="who">
+      <div class="who__text">
+        <p class="ix__say">Me. The person you talk to is the person who builds it.</p>
+        <p class="ix__note">
+          I’m {profile.name}, a web designer in {profile.location}. No account manager, no hand-off. Everything I set up is
+          in your name, and you keep it.
+        </p>
+        <p><a class="link link--tap" href="/about/">More about me</a></p>
+      </div>
+      {
+        profile.portrait && (
+          <div class="who__frame">
+          <Picture
+            class="who__photo"
+            src={profile.portrait.src}
+            alt={profile.portrait.alt}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[240, 320, 480, 640]}
+            sizes="(min-width: 48em) 280px, 70vw"
+            data-src-w={profile.portrait.src.width}
+          />
+          </div>
+        )
+      }
+    </div>
+  </Ix>
+
+  <Ix q="How does it work?" id="how">
+    <Steps />
+  </Ix>
+
+  <Faq limit={HOME_FAQS} more />
 </BaseLayout>
+
+<style>
+  .who {
+    display: grid;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .who__text > * + * {
+    margin-top: var(--s-5);
+  }
+  .who__frame {
+    width: min(17.5rem, 70%);
+  }
+  .who :global(.who__photo) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--r-md);
+  }
+  @media (min-width: 48em) {
+    .who {
+      grid-template-columns: minmax(0, 1fr) 17.5rem;
+    }
+    .who__frame {
+      width: auto;
+    }
+  }
+</style>

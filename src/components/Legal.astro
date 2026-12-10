@@ -3,7 +3,6 @@
  * Layout for legal pages: a large title, then the text with an "On this page" list built from
  * its h2 headings (desktop: sticky beside the text).
  */
-import Heading from './ui/Heading.astro';
 
 interface Props {
   title: string;
@@ -16,7 +15,7 @@ const { title, lead, updated, see } = Astro.props;
 
 <header class="lg-head">
   <div class="container lg-head__inner">
-    <Heading as="h1" lines={[title]} class="lg-title" />
+    <h1 class="lg-title" data-reveal="load">{title}</h1>
     <p class="lead">{lead}</p>
     <p class="small subtle text-links">Last updated {updated}. See also the <a href={see.href}>{see.label}</a>.</p>
   </div>
@@ -25,7 +24,7 @@ const { title, lead, updated, see } = Astro.props;
 <section class="section section--rule lg">
   <div class="container lg__grid">
     <nav class="toc" aria-label="On this page" data-toc hidden>
-      <p class="eyebrow eyebrow--plain">On this page</p>
+      <p class="toc__title">On this page</p>
       <ol role="list" data-toc-list></ol>
     </nav>
     <div class="prose lg__text" data-legal>
@@ -80,8 +79,13 @@ const { title, lead, updated, see } = Astro.props;
     gap: var(--head-gap-2);
     justify-items: start;
   }
-  .lg-head__inner :global(.lg-title) {
+  .lg-title {
     font-size: var(--fs-h1);
+    font-weight: var(--w-ui);
+    line-height: var(--lh-tight);
+  }
+  .toc__title {
+    color: var(--text-3);
   }
   .lg__grid {
     display: grid;
@@ -128,8 +132,8 @@ const { title, lead, updated, see } = Astro.props;
       color: var(--text);
     }
     .toc :global(a[aria-current]) {
-      color: var(--signal);
-      border-left-color: var(--signal);
+      color: var(--text);
+      border-left-color: var(--text);
     }
   }
 </style>

@@ -6,7 +6,9 @@
 //   M4: page transitions take at most 450ms.
 // Phase 5 (17 Nov 2026):
 //   G3: one frame system for captures (MediaFrame.astro), with backdrops and the one media shadow from tokens.
-//   G4: the agent graph, the services scenes and the promise icons share the graph's stroke tokens.
+//   G4 (retired in round 12 with the scenes it checked; see G5).
+// Round 12 "Plain" (Dec 2026):
+//   G5: lime marks only the main action, the focus ring, the wordmark and live status.
 // Phase 9 (18 Nov 2026, the re-audit's fixes):
 //   M8: every :hover rule has a :focus-visible (or :focus-within / :focus) twin, apart from Phase 4's hover-only list.
 //   C6: DESIGN.md → Colour lists every colour token in tokens.css with its value.
@@ -232,16 +234,16 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     for (const f of readers) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/<(Image|Picture)\b/);
   });
 
-  it('G4: the services scenes and the promise icons draw with the graph’s stroke tokens', () => {
-    const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
-    for (const name of ['--graph-stroke-fine', '--graph-stroke', '--graph-stroke-bold', '--graph-stroke-signal']) expect(tokens, name).toMatch(new RegExp(`${name}:\\s*[\\d.]+;`));
-    const files = ['src/components/home/ServiceSummary.astro', 'src/components/home/HowIWork.astro'];
-    const widths = DECLS.filter((d) => files.includes(d.file) && d.prop === 'stroke-width');
-    expect(widths.length).toBeGreaterThanOrEqual(4);
-    expect(widths.filter((d) => !/^var\(--graph-stroke(-fine|-bold|-signal)?\)$/.test(d.value)).map(where)).toEqual([]);
-    // Round ends, like the graph's lines.
-    for (const f of ['src/components/home/ServiceSummary.astro', 'src/components/home/HowIWork.astro'])
-      expect(DECLS.some((d) => d.file === f && d.prop === 'stroke-linecap' && d.value === 'round'), f).toBe(true);
+  // Round 12 "Plain" (Dec 2026, docs/32-plain-redesign.md) removed the services scenes and the promise icons that the
+  // old G4 checked. Its replacement, G5: lime is kept for the main action, the focus ring, the wordmark's Λ, a live
+  // status dot and the preview-only draft note. Everything else is cream, grey or a hairline.
+  it('G5: lime marks only the main action, focus, the wordmark and live status', () => {
+    const ALLOWED_FILES = ['src/styles/global.css', 'src/components/ui/Wordmark.astro', 'src/components/DraftNote.astro'];
+    const lime = DECLS.filter((d) => /var\(--signal/.test(d.value));
+    expect(lime.length).toBeGreaterThan(0);
+    expect(lime.filter((d) => !ALLOWED_FILES.includes(d.file)).map(where)).toEqual([]);
+    // In global.css: the button fill, the skip link, the text selection, form focus and the live dot.
+    expect(lime.filter((d) => d.file === 'src/styles/global.css').length).toBeLessThanOrEqual(12);
   });
 
   it('M8: every hover state has a keyboard twin (:focus-visible, :focus-within or :focus)', () => {
@@ -281,7 +283,8 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
             offenders.push(`${file}:${css.slice(0, at).split('\n').length}  ${part}`);
         }
     }
-    expect(hovers).toBeGreaterThan(50);
+    // Round 12 "Plain" removed most hover effects (cards, rolls, the quick menu); every one left has a twin.
+    expect(hovers).toBeGreaterThan(25);
     expect(offenders).toEqual([]);
   });
 

@@ -4,14 +4,13 @@
  * /services/enquiry-follow-up/. Content: src/data/service-pages.ts. Packages and prices:
  * src/data/packages.ts. The overview at /services/ (and its #anchors) is unchanged.
  */
-import { accentLine } from '../../lib/headline';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import Heading from '../../components/ui/Heading.astro';
+import Ix from '../../components/plain/Ix.astro';
+import PriceRows from '../../components/plain/PriceRows.astro';
+import Crumbs from '../../components/Crumbs.astro';
 import Button from '../../components/ui/Button.astro';
-import Icon from '../../components/ui/Icon.astro';
-import PackageCard from '../../components/packages/PackageCard.astro';
 import EnquiryDemo from '../../components/EnquiryDemo.astro';
 import DemoLine from '../../components/DemoLine.astro';
 import MissedCallCalculator from '../../components/MissedCallCalculator.astro';
@@ -54,7 +53,8 @@ const scarborough = areaHref('scarborough');
 const path = `/services/${page.slug}/`;
 const url = absoluteUrl(path);
 
-const lines = page.lines.map((l, i) => (i === page.lines.length - 1 ? accentLine(l) : l));
+// Round 12 "Plain": the heading is one plain line (no two-tone last line).
+const lines = [page.lines.join(' ')];
 
 // Structured data matches what the page shows: no price unless one is approved and shown.
 const serviceLd = {
@@ -92,24 +92,18 @@ const fmtDate = (iso: string) =>
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
-  <nav class="crumbs container" aria-label="Breadcrumb">
-    <ol role="list">
-      <li><a href="/services/">Services</a></li>
-      <li aria-current="page">{page.short}</li>
-    </ol>
-  </nav>
+  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} />
 
-  <PageHead eyebrow={page.eyebrow} lines={lines} lead={page.lead} compact>
-    <div class="sp__actions" data-reveal="load" style="--d:5">
+  <PageHead lines={lines} lead={page.lead} compact>
+    <div class="sp__actions" data-reveal="load" style="--d:2">
       <div class="btn-row">
-        <Button href={`/contact/?package=${main.id}#brief`}>Request a quote</Button>
+        <Button href={`/contact/?package=${main.id}#brief`}>Ask for a quote</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
       </div>
-      <p class="sp__price small">
-        <span class="subtle">{main.name}:</span> <span data-price>{priceLabel(main).text}</span>
+      <p class="sp__price">
+        {main.name}: <span data-price>{priceLabel(main).text}</span>
       </p>
-      {/* SEO audit Phase 2 (14 Nov 2026): where I'm based, and local proof (Samp Hair & Spa is in Scarborough). As a
-          template note (19 Nov 2026), so it stays out of the built page. */}
+      {/* SEO audit Phase 2 (14 Nov 2026): where I'm based, and local proof (Samp Hair & Spa is in Scarborough). */}
       <p class="sp__local small" data-local>
         Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. Local work:{' '}
         <a class="link" href="/work/samp-hair-spa/">Samp Hair &amp; Spa</a>, a Scarborough salon (website in progress), and{' '}
@@ -118,553 +112,346 @@ const fmtDate = (iso: string) =>
     </div>
   </PageHead>
 
-  <section class="section section--rule" aria-labelledby="fit-title">
-    <div class="container sp__split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="fit-title" class="sp__h2">A good fit if…</h2>
-      </div>
-      <div class="stack" style="--stack: var(--s-5)">
-        <ul class="sp__list" role="list">
-          {
-            page.forWho.map((f) => (
-              <li>
-                <Icon name="check" />
-                <span>{f}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="sp__note small"><b>Not a fit:</b> {page.notFor}</p>
-      </div>
-    </div>
-  </section>
+  <Ix q="Is this for me?" id="fit">
+    <ul class="points" role="list">
+      {page.forWho.map((f) => <li>{f}</li>)}
+    </ul>
+    <p class="ix__note"><b>Not a fit:</b> {page.notFor}</p>
+  </Ix>
 
-  <section class="section section--alt" aria-labelledby="work-steps-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">The work</p>
-        <Heading id="work-steps-title" lines={['What actually', '<span class="accent">happens.</span>']} />
-      </div>
-      <ol class="sp__steps" role="list">
-        {
-          page.steps.map((s, i) => (
-            <li>
-              <span class="num sp__n">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{s.title}</h3>
-              <p class="muted">{s.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <Ix q="What happens?" id="work-steps">
+    <ol class="sp__steps" role="list">
+      {
+        page.steps.map((s, i) => (
+          <li>
+            <span class="num sp__n">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Ix>
 
   {
     page.asides?.map((a) => (
-      <section class="section section--rule" id={a.id} aria-labelledby={`${a.id}-title`}>
-        <div class="container sp__split">
-          <div class="stack" style="--stack: var(--s-4)">
-            <p class="eyebrow">{a.eyebrow}</p>
-            <h2 id={`${a.id}-title`} class="sp__h2">
-              {a.title}
-            </h2>
-          </div>
-          <div class="stack" style="--stack: var(--s-5)">
-            <p class="muted">{a.body}</p>
-            <ul class="sp__list" role="list">
-              {a.items.map((item) => (
-                <li>
-                  <Icon name="check" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            {a.note && <p class="sp__note small">{a.note}</p>}
-            {a.cta && (
-              <a class="link-arrow" href={a.cta.href}>
-                {a.cta.label} <Icon name="arrow" />
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
+      <Ix q={a.title} id={a.id}>
+        <p class="ix__note">{a.body}</p>
+        <ul class="points" role="list">
+          {a.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        {a.note && <p class="ix__note small">{a.note}</p>}
+        {a.cta && (
+          <p>
+            <a class="link link--tap" href={a.cta.href}>
+              {a.cta.label}
+            </a>
+          </p>
+        )}
+      </Ix>
     ))
   }
 
   {
     page.demo && (
-      <section class="section" aria-labelledby="demo-title">
-        <div class="container stack" style="--stack: var(--s-6)">
-          <div class="section-head">
-            <h2 id="demo-title" class="sp__h2">
-              A sample workflow, <span class="accent">step by step.</span>
-            </h2>
-            <p class="muted">
-              Fictional business, fictional customer: this shows the shape of a workflow, not a real client. Choose any step.
-            </p>
-          </div>
-          {page.proof && <DemoLine />}
-          <EnquiryDemo id="demo-walkthrough" />
-        </div>
-      </section>
+      <Ix q="What does it look like?" id="demo">
+        <p class="ix__note">
+          A made-up business and customer, to show how the replies work. It’s not a real client. Choose any step.
+        </p>
+        {page.proof && <DemoLine />}
+        <EnquiryDemo id="demo-walkthrough" />
+      </Ix>
     )
   }
 
   {
     shownVideos.length > 0 && (
-      <section class="section section--rule" id="videos" aria-labelledby="videos-title">
-        <div class="container stack" style="--stack: var(--s-6)">
-          <div class="section-head">
-            <h2 id="videos-title" class="sp__h2">
-              Each workflow, <span class="accent">on a real screen.</span>
-            </h2>
-            <p class="muted">Short screen recordings with test data. Each transcript is below its video.</p>
-          </div>
-          <ul class="sp__videos" role="list">
-            {shownVideos.map((v) => (
-              <li class="sp__video">
-                <h3>{v.title}</h3>
-                <p class="muted small">
-                  {v.description}
-                  {videoLength(v.duration) && <span class="num"> · {videoLength(v.duration)}</span>}
-                </p>
-                <a class="link-arrow" href={v.url} rel="noopener">
-                  Watch the video<span class="visually-hidden">: {v.title}</span> <Icon name="arrow" />
-                </a>
-                <div class="sp__transcript">
-                  <h4>Transcript</h4>
-                  <p>{v.transcript}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <Ix q="See it on a real screen" id="videos">
+        <p class="ix__note">Short screen recordings with test data. Each transcript is below its video.</p>
+        <ul class="rows" role="list">
+          {shownVideos.map((v) => (
+            <li class="sp__video">
+              <h3>{v.title}</h3>
+              <p class="muted small">
+                {v.description}
+                {videoLength(v.duration) && <span class="num"> ({videoLength(v.duration)})</span>}
+              </p>
+              <a class="link link--tap" href={v.url} rel="noopener">
+                Watch the video<span class="visually-hidden">: {v.title}</span>
+              </a>
+              <details class="sp__transcript">
+                <summary>Transcript</summary>
+                <p>{v.transcript}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </Ix>
     )
   }
 
   {
     page.proof && (
-      <section class="section section--rule" id="calculator" aria-labelledby="calc-title">
-        <div class="container sp__split">
-          <div class="stack" style="--stack: var(--s-4)">
-            <p class="eyebrow">Missed-call calculator</p>
-            <h2 id="calc-title" class="sp__h2">
-              What missed calls <span class="accent">may be worth.</span>
-            </h2>
-            <p class="muted">Four numbers from your own week. The result uses only what you type.</p>
-          </div>
-          <MissedCallCalculator id="calc" />
-        </div>
-      </section>
+      <Ix q="What are missed calls worth?" id="calculator">
+        <p class="ix__note">Type four numbers from your own week. The result uses only what you type.</p>
+        <MissedCallCalculator id="calc" />
+      </Ix>
     )
   }
 
   {
     (work.length > 0 || samples.length > 0 || page.checklist) && (
-      <section class="section section--rule" aria-labelledby="proof-title">
-        <div class="container stack" style="--stack: var(--s-6)">
-          <div class="section-head">
-            <h2 id="proof-title" class="sp__h2">
-              {work.length ? 'Real work, ' : 'What you get, '}
-              <span class="accent">{work.length ? 'clearly labelled.' : 'shown plainly.'}</span>
-            </h2>
-          </div>
+      <Ix q={work.length ? 'Have you done this before?' : 'What do I get?'} id="proof">
+        {work.length > 0 && (
+          <ul class="rows" role="list">
+            {work.map((w) => (
+              <li>
+                <a class="row" href={`/work/${w.id}/`}>
+                  <span class="row__name">{w.data.title}</span>
+                  <span class="row__text">
+                    {w.data.problem} <span class="subtle">My role: {w.data.roleShort}</span>
+                  </span>
+                  <span class="row__end sp__status">
+                    {projectSite(w.data).websiteStatus}
+                    <span class="num subtle">Checked {fmtDate(w.data.checked)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
 
-          {work.length > 0 && (
-            <ul class="sp__work" role="list">
-              {work.map((w) => (
-                <li>
-                  <p class="sp__tags small">
-                    <span>{w.data.relationship}</span>
-                    <span>{projectSite(w.data).websiteStatus}</span>
-                    {w.data.businessStatus && <span>{w.data.businessStatus}</span>}
-                  </p>
-                  <h3>
-                    <a href={`/work/${w.id}/`}>{w.data.title}</a>
-                  </h3>
-                  <p class="muted">{w.data.problem}</p>
-                  <p class="small">
-                    <b>My role:</b> {w.data.roleShort}
-                  </p>
-                  <p class="sp__foot">
-                    <a class="link-arrow" href={`/work/${w.id}/`}>
-                      Case study and test results<span class="visually-hidden">: {w.data.title}</span> <Icon name="arrow" />
-                    </a>
-                    <span class="num subtle small">Checked {fmtDate(w.data.checked)}</span>
-                  </p>
-                </li>
+        {samples.map((sample) => (
+          <div class="sp__sample" id={sample.id}>
+            <h3>{sample.title}</h3>
+            <p class="muted small">
+              <span class="sp__badge">{sample.badge ?? 'Sample, made-up business'}.</span> {sample.intro}
+            </p>
+            <div class="sp__table-wrap" role="region" aria-label={sample.title} tabindex="0">
+              <table class="sp__table">
+                <caption class="visually-hidden">{sample.title}</caption>
+                <thead>
+                  <tr>
+                    {(sample.cols ?? ['Check', 'Before', 'After set-up']).map((c) => (
+                      <th scope="col">{c}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sample.rows.map((r) => (
+                    <tr>
+                      <th scope="row">{r.check}</th>
+                      <td>{r.before}</td>
+                      <td>{r.after}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+
+        {page.checklist && (
+          <div class="sp__check">
+            <h3>{page.checklist.title}</h3>
+            <p class="muted small">{page.checklist.intro}</p>
+            <ul class="points" role="list">
+              {page.checklist.items.map((c) => (
+                <li>{c}</li>
               ))}
             </ul>
-          )}
-
-          {samples.map((sample) => (
-            <div class="sp__sample" id={sample.id}>
-              <div class="sp__sample-head">
-                <span class="sp__badge">{sample.badge ?? 'Sample, fictional business'}</span>
-                <h3>{sample.title}</h3>
-                <p class="muted small">{sample.intro}</p>
-              </div>
-              <div class="sp__table-wrap" role="region" aria-label={sample.title} tabindex="0">
-                <table class="sp__table">
-                  <caption class="visually-hidden">{sample.title}</caption>
-                  <thead>
-                    <tr>
-                      {(sample.cols ?? ['Check', 'Before', 'After set-up']).map((c) => (
-                        <th scope="col">{c}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sample.rows.map((r) => (
-                      <tr>
-                        <th scope="row">{r.check}</th>
-                        <td>{r.before}</td>
-                        <td>{r.after}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ))}
-
-          {page.checklist && (
-            <div class="sp__check">
-              <h3>{page.checklist.title}</h3>
-              <p class="muted small">{page.checklist.intro}</p>
-              <ul class="sp__list" role="list">
-                {page.checklist.items.map((c) => (
-                  <li>
-                    <Icon name="check" />
-                    <span>{c}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        )}
+      </Ix>
     )
   }
 
   <ReviewsStrip />
 
-  <section class="section section--alt" aria-labelledby="offer-title">
-    <div class="container stack" style="--stack: var(--s-6)">
-      <div class="section-head">
-        <p class="eyebrow">{pkgs.length > 1 ? 'Packages' : 'Package'}</p>
-        <h2 id="offer-title" class="sp__h2">
-          Clear boundary, <span class="accent">written scope.</span>
-        </h2>
-        <p class="muted">Your written scope confirms what’s included and the price before any work starts.</p>
+  <Ix q="What does it cost?" id="offer">
+    <p class="ix__say">Fixed prices, written down before I start.</p>
+    <PriceRows ids={page.packages} anchorBase="/pricing/#pkg-" />
+    <ul class="points" role="list" aria-label={`What ${main.name} includes`}>
+      {main.includes.map((d) => <li>{d}</li>)}
+    </ul>
+    <dl class="sp__facts">
+      <div>
+        <dt>Limits</dt>
+        <dd>
+          <ul role="list">{page.limits.map((l) => <li>{l}</li>)}</ul>
+        </dd>
       </div>
-      <ol class="sp__pkgs" role="list">
-        {pkgs.map((p) => <PackageCard pkg={p} />)}
-      </ol>
-      <div class="sp__facts">
-        <div>
-          <h3>Limits</h3>
-          <ul class="sp__plain" role="list">{page.limits.map((l) => <li>{l}</li>)}</ul>
-        </div>
-        <div>
-          <h3>Paid to other providers</h3>
-          <p>{page.costs}</p>
-        </div>
-        <div>
-          <h3>At handover</h3>
-          <p>{page.handover}</p>
-        </div>
+      <div>
+        <dt>Paid to other providers</dt>
+        <dd>{page.costs}</dd>
       </div>
+      <div>
+        <dt>When it’s done</dt>
+        <dd>{page.handover}</dd>
+      </div>
+    </dl>
+    <div class="btn-row">
+      <Button href={`/contact/?package=${main.id}#brief`} variant="ghost" aria-label={`Ask for a quote for ${main.name}`}>Ask for a quote</Button>
     </div>
-  </section>
+  </Ix>
 
   {isMain && <ServiceDetails group={page.group} />}
 
-  <section class="section" aria-labelledby="sp-faq-title">
-    <div class="container sp__split">
-      <div class="stack" style="--stack: var(--s-4)">
-        <h2 id="sp-faq-title" class="sp__h2">Asked <span class="accent">before buying.</span></h2>
-        <a class="link-arrow" href="/pricing/#pr-faq">Prices, payments and ownership <Icon name="arrow" /></a>
-        {
-          guides.map((g) => (
-            <a class="link-arrow" href={`/guides/${g.id}/`}>
-              Guide: {g.data.title} <Icon name="arrow" />
+  <Ix q="Questions" id="sp-faq">
+    <div>
+      {
+        page.faqs.map((f) => (
+          <details class="acc" name="sp-faq">
+            <summary>
+              <h3 class="acc__q">{f.q}</h3>
+              <span class="acc__plus" aria-hidden="true" />
+            </summary>
+            <div class="acc__body">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+    {
+      page.sources && (
+        <p class="small subtle">
+          Sources:{' '}
+          {page.sources.map((s, i) => (
+            <>
+              {i > 0 && ', '}
+              <a class="link" href={s.url} rel="noopener">
+                {s.label}
+              </a>
+            </>
+          ))}
+        </p>
+      )
+    }
+    <ul class="sp__links" role="list">
+      <li>
+        <a class="link link--tap" href="/pricing/#pr-faq">Prices, payments and ownership</a>
+      </li>
+      {
+        guides.map((g) => (
+          <li>
+            <a class="link link--tap" href={`/guides/${g.id}/`}>
+              Guide: {g.data.title}
             </a>
-          ))
-        }
-      </div>
-      <div>
-        {
-          page.faqs.map((f) => (
-            <details class="acc" name="sp-faq">
-              <summary>
-                <h3 class="acc__q">{f.q}</h3>
-                <span class="acc__plus" aria-hidden="true" />
-              </summary>
-              <div class="acc__body">
-                <p>{f.a}</p>
-              </div>
-            </details>
-          ))
-        }
-        {
-          page.sources && (
-            <p class="sp__sources small subtle">
-              Sources:{' '}
-              {page.sources.map((s, i) => (
-                <>
-                  {i > 0 && ' · '}
-                  <a class="link" href={s.url} rel="noopener">
-                    {s.label}
-                  </a>
-                </>
-              ))}
-            </p>
-          )
-        }
-      </div>
-    </div>
-  </section>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
 
-  <nav class="section section--rule" aria-labelledby="more-title">
-    <div class="container">
-      <h2 id="more-title" class="eyebrow">More services</h2>
-      <ul class="sp__more" role="list">
-        {
-          others.map((o) => (
-            <li>
-              <a class="sp__more-link" href={`/services/${o.slug}/`}>
-                <span>{o.short}</span>
-                <span class="muted small">{o.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        {
-          industries.map((ip) => (
-            <li>
-              <a class="sp__more-link" href={`/${ip.slug}/`}>
-                <span>{ip.linkLabel}</span>
-                <span class="muted small">{ip.title}</span>
-                <Icon name="arrow" />
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a class="sp__more-link" href="/services/">
-            <span>All services</span>
-            <span class="muted small">All three services, the add-ons and the finder</span>
-            <Icon name="arrow" />
-          </a>
-        </li>
-      </ul>
-    </div>
-  </nav>
+  <Ix q="Other services" id="more">
+    <ul class="rows" role="list">
+      {
+        others.map((o) => (
+          <li>
+            <a class="row" href={`/services/${o.slug}/`}>
+              <span class="row__name">{o.short}</span>
+              <span class="row__text">{o.title}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        industries.map((ip) => (
+          <li>
+            <a class="row" href={`/${ip.slug}/`}>
+              <span class="row__name">{ip.linkLabel}</span>
+              <span class="row__text">{ip.title}</span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="row" href="/services/">
+          <span class="row__name">All services</span>
+          <span class="row__text">Every service and add-on, with prices.</span>
+        </a>
+      </li>
+    </ul>
+  </Ix>
 
   {!isMain && <FreeCheck id="check" />}
 </BaseLayout>
 
 <style>
-  .crumbs {
-    padding-top: var(--s-5);
-    font-size: var(--fs-label);
-    font-family: var(--font-mono);
-    letter-spacing: 0.04em;
-    color: var(--text-3);
-  }
-  .crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: var(--s-2);
-    color: var(--control);
-  }
-  .crumbs a {
-    color: var(--text-2);
-  }
   .sp__actions {
     display: grid;
-    gap: var(--s-3);
+    gap: var(--s-4);
     margin-top: var(--s-2);
   }
   .sp__price {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
+    font-size: var(--fs-lead);
+    font-variant-numeric: tabular-nums;
   }
   .sp__local {
     max-width: 60ch;
     color: var(--text-2);
   }
-  .sp__h2 {
-    font-size: var(--fs-h2);
-    max-width: 20ch;
-  }
-  .sp__split {
-    display: grid;
-    gap: var(--s-6);
-  }
-  @media (min-width: 64em) {
-    .sp__split {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--s-9);
-    }
-    /* The head stays beside its content instead of leaving an empty column (gate L1, re-audit 18 Nov 2026; as on Home,
-       task 3.4). */
-    .sp__split > :first-child {
-      position: sticky;
-      top: calc(var(--header-h) + var(--s-6));
-      align-self: start;
-    }
-  }
-  .sp__list {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .sp__list li {
-    display: flex;
-    gap: var(--s-3);
-    align-items: flex-start;
-  }
-  /* Checklist lines and the intros above samples keep the body measure (gate T6, re-audit 18 Nov 2026: up to 92
-     characters a line at 1280). */
-  .sp__list li > span,
-  .sp__sample-head > p,
-  .sp__check > p {
-    max-width: var(--measure);
-  }
-  .sp__list :global(.icon) {
-    flex: none;
-    width: 1.1rem;
-    height: 1.1rem;
-    margin-top: 0.2em;
-    color: var(--signal);
-  }
-  .sp__note {
-    padding: var(--s-3) var(--s-4);
-    border: 1px dashed var(--line);
-    border-radius: var(--r-md);
-    color: var(--text-2);
-  }
-  .sp__note b {
-    color: var(--text);
-  }
   .sp__steps {
     display: grid;
-    gap: var(--s-5);
-    counter-reset: none;
-  }
-  @media (min-width: 48em) {
-    .sp__steps {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 80em) {
-    .sp__steps {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
   }
   .sp__steps li {
     display: grid;
-    align-content: start;
-    gap: var(--s-2);
-    padding-top: var(--s-4);
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    row-gap: var(--s-1);
+    padding-block: var(--s-5);
     border-top: 1px solid var(--line);
   }
+  .sp__steps li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .sp__steps h3,
+  .sp__steps p {
+    grid-column: 2;
+    max-width: 60ch;
+  }
   .sp__steps h3 {
-    font-size: var(--fs-base);
-    font-weight: var(--w-head);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
   }
   .sp__n {
-    font-size: var(--fs-label);
-    color: var(--signal);
+    grid-row: 1;
+    grid-column: 1;
+    font-size: var(--fs-lead);
+    color: var(--text-3);
   }
-  .sp__work {
+  .sp__status {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-1);
+    font-size: var(--fs-base);
   }
-  @media (min-width: 56em) {
-    .sp__work {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .sp__work li {
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-    padding: clamp(var(--s-4), 2.5vw, var(--s-6));
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-  .sp__work h3 {
-    font-size: var(--fs-h3);
-  }
-  .sp__work h3 a {
-    text-decoration: none;
-  }
-  .sp__work h3 a:hover,
-  .sp__work h3 a:focus-visible {
-    text-decoration: underline;
-  }
-  .sp__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .sp__tags span {
-    padding: 0.15rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    font-size: var(--fs-label);
-    color: var(--text-2);
-  }
-  .sp__foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--s-3);
-    margin-top: auto;
+  .sp__status .num {
+    font-size: var(--fs-sm);
   }
   .sp__sample,
   .sp__check {
     display: grid;
-    gap: var(--s-4);
-    padding: clamp(var(--s-4), 2.5vw, var(--s-6));
-    border: 1px dashed var(--control);
-    border-radius: var(--r-lg);
-  }
-  .sp__check {
-    border-style: solid;
-    border-color: var(--line);
-    background: var(--surface);
-  }
-  .sp__sample-head {
-    display: grid;
-    gap: var(--s-2);
+    gap: var(--s-3);
   }
   .sp__sample h3,
   .sp__check h3 {
-    font-size: var(--fs-h3);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+  }
+  .sp__sample > p,
+  .sp__check > p {
+    max-width: var(--measure);
   }
   .sp__badge {
-    justify-self: start;
-    padding: 0.2rem 0.6rem;
-    border: 1px dashed var(--control);
-    border-radius: var(--r-pill);
-    font-size: var(--fs-label);
-    color: var(--text-2);
+    color: var(--text);
   }
   .sp__table-wrap {
     overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
+    border-top: 1px solid var(--line);
   }
   .sp__table-wrap:focus-visible {
     outline: 2px solid var(--focus);
@@ -678,34 +465,21 @@ const fmtDate = (iso: string) =>
   }
   .sp__table th,
   .sp__table td {
-    padding: var(--s-3) var(--s-4);
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--line);
   }
-  .sp__table tbody tr:last-child > * {
-    border-bottom: 0;
-  }
   .sp__table thead th {
-    font-size: var(--fs-label);
     font-weight: var(--w-ui);
     color: var(--text-3);
   }
   .sp__table tbody th {
-    font-weight: var(--w-head);
+    font-weight: var(--w-ui);
     color: var(--text);
   }
   .sp__table td {
     color: var(--text-2);
-  }
-  .sp__pkgs {
-    display: grid;
-    gap: var(--s-4);
-  }
-  @media (min-width: 56em) {
-    .sp__pkgs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
   .sp__facts {
     display: grid;
@@ -726,90 +500,47 @@ const fmtDate = (iso: string) =>
     font-size: var(--fs-sm);
     color: var(--text-2);
   }
-  .sp__facts h3 {
+  .sp__facts dt {
     font-size: var(--fs-ui);
-    font-weight: var(--w-head);
+    font-weight: var(--w-ui);
     color: var(--text);
   }
-  .sp__plain {
+  .sp__facts ul {
     display: grid;
     gap: var(--s-2);
-  }
-  .sp__sources {
-    margin-top: var(--s-5);
-  }
-  .sp__videos {
-    display: grid;
-    gap: var(--s-4);
-  }
-  @media (min-width: 56em) {
-    .sp__videos {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
   .sp__video {
     display: grid;
-    align-content: start;
-    gap: var(--s-3);
-    padding: clamp(var(--s-4), 2.5vw, var(--s-6));
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--surface);
+    gap: var(--s-2);
+    padding-block: var(--s-5);
   }
   .sp__video h3 {
-    font-size: var(--fs-h3);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
   }
   .sp__transcript {
-    display: grid;
-    gap: var(--s-2);
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--line);
     font-size: var(--fs-sm);
     color: var(--text-2);
   }
-  .sp__transcript h4 {
-    font-size: var(--fs-ui);
-    font-weight: var(--w-head);
+  .sp__transcript summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    cursor: pointer;
     color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--control);
+    text-underline-offset: 0.2em;
+  }
+  .sp__transcript summary:hover,
+  .sp__transcript summary:focus-visible {
+    text-decoration-color: var(--text);
   }
   .sp__transcript p {
     max-width: var(--measure);
     white-space: pre-line;
   }
-  .sp__more {
+  .sp__links {
     display: grid;
-    margin-top: var(--s-4);
-    border-top: 1px solid var(--line);
-  }
-  .sp__more li {
-    border-bottom: 1px solid var(--line);
-  }
-  .sp__more-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.15rem var(--s-4);
-    padding-block: var(--s-4);
-    text-decoration: none;
-  }
-  .sp__more-link > span:first-child {
-    font-size: var(--fs-h3);
-    font-weight: var(--w-head);
-    letter-spacing: -0.02em;
-  }
-  .sp__more-link > .small {
-    grid-column: 1;
-  }
-  .sp__more-link :global(.icon) {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    color: var(--signal);
-    transition: transform var(--dur-1) var(--ease-out);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sp__more-link:hover :global(.icon),
-    .sp__more-link:focus-visible :global(.icon) {
-      transform: translateX(4px);
-    }
   }
 </style>

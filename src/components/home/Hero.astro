@@ -1,316 +1,128 @@
 ---
 /**
- * Home hero, "Signal path" (design upgrade Phase 2, 17 Nov 2026; DESIGN_AUDIT.md → Hero redesign). One story: a search
- * comes in, passes through Mann, and comes out as a booking. The text column holds five things only: the greeting, the
- * H1, the subline, one lime button with a quiet "See prices" link, and the price line. (Until 22 Nov 2026 the greeting
- * carried a small photo under 64em; the portrait itself now shows his face on a phone's first screen.)
- *
- * The visual was the agent graph (AgentGraph.astro), with Mann's photo as the core node; since 22 Nov 2026 (Mann: the
- * wired signal looked complicated) it is his cut-out portrait in a studio panel, which develops from a halftone print
- * on load (HeroPortrait.astro).
- *
- * Moved out of the hero (approved decisions): the service chips (D1; the services section names them), the recent-work
- * cards (D2; Selected Work follows directly), the Vision link (D3; footer) and the "Or reach me directly" icons (D4;
- * footer and /contact/). The copy is unchanged.
- *
- * Earlier history: 14 Nov 2026 (SEO audit) the H1 became "Websites and local SEO for Toronto small businesses." (place
- * and customer, docs/seo/PLAN.md A7); AI search and automation stay in the subline.
- *
- * 19 Nov 2026 (answer extractability, docs/28-answer-extractability.md): the subline is a direct answer, "I’m a web
- * designer who…", instead of a slogan, and the greeting's role line carries the place ("Based in Scarborough") so the
- * two don't both say "web designer". Both stay two lines from 375px, so the hero is no taller (gate R3).
- *
- * 22 Nov 2026 (upgrade report §6, Option A, for the 25 Nov launch): plain words an owner uses. "Google listings" for
- * local SEO (the title tag and the services heading keep "local SEO"), no middle-dot strings, one greeting line, the
- * site-wide primary label (R7.2) and, once bookingUrl is set, "Book a 15-minute call" beside it (R7.1). The greeting's
- * <picture> is hidden with the photo from 64em, so the text no longer starts 12px off the H1's edge (R6.1).
+ * Home hero (round 12 "Plain", 10 Dec 2026, docs/32-plain-redesign.md). The page's one bold moment, built like a
+ * personal page: who (photo, name, role and place), what (the H1, keeping "Web design" for search), how (one plain
+ * sentence), then the main action and the prices in the open.
+ * Motion: the text rises into place once, on load (CSS only, html.js; nothing under reduced motion).
  */
+import { Picture } from 'astro:assets';
 import { bookingUrl, cta, profile } from '../../data/site';
 import { packageById, priceLabel } from '../../data/packages';
 import Button from '../ui/Button.astro';
 import BookingButton from '../ui/BookingButton.astro';
-import Icon from '../ui/Icon.astro';
-import HeroPortrait from './HeroPortrait.astro';
 
 const launch = packageById('website-launch')!;
 const local = packageById('local-visibility')!;
 ---
 
 <section class="hero" id="hero" aria-labelledby="hero-title">
-  <div class="hero__inner container">
-    <div class="hero__text">
-      <!-- 22 Nov 2026: no small avatar here any more. The portrait under the text shows his face on a phone's first screen
-           too, so it would only repeat it. -->
-      <div class="hero__hello">
-        <p class="hero__hi">Hi, I’m {profile.name.split(' ')[0]}. Web designer in {profile.location}.</p>
-      </div>
-
-      <!-- 14 Nov 2026 (SEO audit): the H1 names the place and the customer. Phase 2: its full stop is the one lime mark.
-           26 Nov 2026 (typesetting): each line breaks only between its two phrases, so the H1 sets as
-           "Web design and / Google listings / for Toronto / small businesses." wherever it can't take two lines.
-           2 Dec 2026 (SEO audit of 1 Dec): "Web design and" (was "Websites and"), so the H1 says the title's main term. -->
-      <h1 class="hero__title" id="hero-title">
-        <span class="hero__line"><span class="hero__phrase">Web design and</span> <span class="hero__phrase">Google listings</span></span> <br /><span class="hero__line"><span class="hero__phrase">for Toronto</span> <span class="hero__phrase">small businesses<span class="stop">.</span></span></span>
-      </h1>
-      <p class="hero__place">I build fast websites and set up your Google profile, so people nearby find you, call you and book. Fixed prices, in writing.</p>
-
-      <div class="hero__actions">
-        <div class="btn-row">
-          <Button href={cta.checkHref} class="hero__cta" data-hero-cta>{cta.check}</Button>
-          {/* The second action: the 15-minute call once Mann adds his booking link, until then the prices. */}
-          {bookingUrl ? <BookingButton class="hero__book" /> : <a class="link-arrow hero__price-link" href="/pricing/">See prices <Icon name="arrow" /></a>}
-        </div>
-      </div>
-
-      <p class="hero__price">
-        Websites <span class="hero__n">{priceLabel(launch).text}</span>. Google setup <span class="hero__n">{priceLabel(local).text}</span>. CAD, plus tax.
+  <div class="container hero__inner">
+    <div class="hero__who" data-reveal="load">
+      {
+        profile.portrait && (
+          <Picture
+            class="hero__photo"
+            src={profile.portrait.src}
+            alt={profile.portrait.alt}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[96, 144, 192, 288]}
+            sizes="(min-width: 64em) 96px, 72px"
+            data-src-w={profile.portrait.src.width}
+            loading="eager"
+          />
+        )
+      }
+      <p class="hero__name">
+        <span class="hero__me">{profile.name}</span>
+        <span class="hero__role">Web designer in {profile.location}, Toronto</span>
       </p>
     </div>
 
-    <HeroPortrait class="hero__portrait" />
+    <h1 class="hero__title" id="hero-title" data-reveal="load" style="--d:1">
+      Web design and Google listings for small businesses in Toronto.
+    </h1>
+
+    <p class="hero__say" data-reveal="load" style="--d:2">
+      I build your website and set up your Google listing, so people nearby find you, call you and book. Fixed prices, in
+      writing.
+    </p>
+
+    <div class="hero__actions" data-reveal="load" style="--d:3">
+      <div class="btn-row">
+        <Button href={cta.checkHref} data-hero-cta>{cta.check}</Button>
+        {bookingUrl ? <BookingButton /> : <Button href="/pricing/" variant="ghost">See prices</Button>}
+      </div>
+      <p class="hero__price">
+        Websites <span class="num">{priceLabel(launch).text}</span>. Google listing setup <span class="num">{priceLabel(local).text}</span>.
+        Canadian dollars, plus tax.
+      </p>
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
-    position: relative;
-    isolation: isolate;
-    padding-block: var(--section-tight);
-    overflow: clip;
-  }
-  .hero::before {
-    /* A faint dot grid behind the portrait (its halftone print is the same dots, made into a picture). */
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(circle at 1px 1px, var(--dot-grid) 1px, transparent 0);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, black 20%, transparent 75%);
-  }
-  .hero::after {
-    /* Grain (task 2.4): a static 3.5% noise layer, so the large dark areas don't read as flat. It never moves. */
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section);
   }
   .hero__inner {
     display: grid;
-    gap: clamp(var(--s-6), 4vw, var(--s-7));
-  }
-  .hero__text {
-    display: grid;
-    gap: var(--s-5);
-    align-content: start;
     justify-items: start;
-    min-width: 0;
-    /* The H1 sizes itself to this column from 48em (--fs-hero-fit, container units). */
-    container: hero-text / inline-size;
+    gap: var(--s-6);
   }
-
-  .hero__hello {
+  .hero__who {
     display: flex;
     align-items: center;
-    gap: var(--s-3);
-    font-size: var(--fs-sm);
+    gap: var(--s-4);
   }
-  .hero__hi {
-    min-width: 0;
-    line-height: 1.3;
-    font-weight: var(--w-ui);
-    color: var(--text-2);
-  }
-
-  .hero__title {
-    max-width: 14ch;
-    font-size: var(--fs-hero);
-    font-weight: var(--w-head);
-    line-height: 0.92;
-    letter-spacing: var(--track-hero);
-    /* Typesetting (26 Nov 2026): at display size, with the letters tracked in, Geist's word space (0.2em) reads as a
-       hole. 0.16em keeps the words a line, not a row of separate words. */
-    word-spacing: -0.04em;
-    /* No hinting at display size: glyph widths then scale exactly with the font size, so the em measure that
-       --fs-hero-fit relies on holds in every browser. With full hinting (headless Chromium on Linux, as in CI) each
-       glyph's width is rounded to a whole pixel and "small businesses." came out 1.5% wider at 360px (gate H8). */
-    text-rendering: geometricPrecision;
-    text-wrap: balance;
-  }
-  /* Typesetting (26 Nov 2026): a line breaks only between phrases, never inside one, so no width leaves "small" or
-     "listings" alone on a line (it did at 768, 1024, 1280 and 1920). Every line then fits from 360px: the longest,
-     "small businesses.", is 7.84em, and from 48em the H1 sizes itself to fit it (--fs-hero-fit). Below 360px even that
-     line can't fit at the smallest hero size, so the phrases wrap there (gate R6 allows "businesses." alone). */
-  .hero__phrase {
-    white-space: nowrap;
-  }
-  @media (max-width: 22.49em) {
-    .hero__phrase { white-space: normal; }
-  }
-  /* The two lines are inline, split by a <br>, so the H1 paints as one text block: it is the LCP element, not one of
-     its lines (gate H6). The space before the <br> keeps the text "…SEO for Toronto…" when copied or read. */
-  .hero__place {
-    max-width: 40ch;
-    color: var(--text-2);
-    font-size: var(--fs-lead);
-    line-height: 1.4;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-  .hero__actions :global(.btn-row) {
-    gap: var(--s-3) var(--s-5);
-  }
-  .hero__price {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    font-weight: var(--w-ui);
-    line-height: 1.5;
-    color: var(--text-3);
-  }
-  .hero__n {
-    color: var(--text-2);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* The two H1 lines move separately in the entrance; inline blocks, so they can (a transform needs a box). */
-  .hero__line {
-    display: inline-block;
-  }
-
-  /* Entrance (design upgrade Phase 4; DESIGN_AUDIT.md → Entrance sequence, about 1.6 s with the graph). Everything is
-     painted from the first frame and only rises into place (Mann's choice, 17 Nov 2026), so the H1 stays the LCP
-     element: the greeting at 60ms, the H1's lines from 120ms, 60ms apart, then the subline, buttons and price line from
-     380ms. The portrait's panel arrives at 120ms, Mann rises into it from 200ms, and his halftone print has developed
-     into the photo by about 1.3 s (HeroPortrait.astro). */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js-motion) .hero__hello,
-    :global(.js-motion) .hero__place,
-    :global(.js-motion) .hero__actions,
-    :global(.js-motion) .hero__price {
-      animation: hero-in var(--dur-4) var(--ease-out) both;
-    }
-    :global(.js-motion) .hero__hello {
-      animation-delay: var(--stagger);
-    }
-    :global(.js-motion) .hero__line {
-      animation: hero-in var(--dur-5) var(--ease-out) both;
-      animation-delay: var(--dur-1);
-    }
-    :global(.js-motion) .hero__line + br + .hero__line {
-      animation-delay: calc(var(--dur-1) + var(--stagger));
-    }
-    :global(.js-motion) .hero__place {
-      animation-delay: calc(var(--dur-3) + var(--stagger));
-    }
-    :global(.js-motion) .hero__actions {
-      animation-delay: calc(var(--dur-3) + var(--stagger) * 2);
-    }
-    :global(.js-motion) .hero__price {
-      animation-delay: calc(var(--dur-3) + var(--stagger) * 3);
-    }
-  }
-  @keyframes hero-in {
-    from {
-      transform: translateY(12px);
-    }
-  }
-
-  @media (max-width: 47.99em) {
-    /* Phones and small tablets: tighter steps, so the hero stays within 1.35 screens at 375×812 (gate R3). */
-    .hero__inner { gap: var(--s-5); }
-    .hero__text { gap: var(--s-3); }
-    /* Phones: the button label stays on one line from 390px (gate H5): a compact button, the same label. */
-    .hero__actions :global(:is(.hero__cta, .hero__book)) {
-      gap: var(--s-3);
-      padding-left: var(--s-4);
-      font-size: var(--fs-sm);
-    }
-    .hero__actions :global(:is(.hero__cta, .hero__book) .btn__icon) { width: 2.25rem; height: 2.25rem; }
-  }
-  @media (max-width: 22.5em) {
-    /* The smallest phones (320 px): tighter spacing, and both links straight after the H1, so they sit on the first
-       screen above the consent bar (gates H4, H7). */
-    .hero__text { gap: var(--s-3); }
-    .hero__actions { order: 1; }
-    .hero__place { order: 2; }
-    .hero__price { order: 3; }
-  }
-  /* The portrait: centred under the text on phones and small tablets, centred in its column from 48em. */
-  .hero :global(.hero__portrait) {
-    justify-self: center;
-  }
-  @media (max-width: 47.99em) {
-    .hero :global(.hero__portrait) {
-      width: min(100% - var(--s-6), 22rem);
-      margin-top: var(--s-5);
-    }
-  }
-  /* Once bookingUrl is set the hero has two buttons. Where the text column is narrow (about 512px at 1024) they take the
-     phones' compact size, so they share one row and the price line stays on the first screen (gates H4, H7). */
-  @media (min-width: 48em) and (max-width: 71.99em) {
-    .hero__actions:has(:global(.hero__book)) :global(.btn-row) {
-      column-gap: var(--s-3);
-    }
-    .hero__actions:has(:global(.hero__book)) :global(:is(.hero__cta, .hero__book)) {
-      gap: var(--s-3);
-      padding-left: var(--s-4);
-      font-size: var(--fs-sm);
-    }
-    .hero__actions:has(:global(.hero__book)) :global(:is(.hero__cta, .hero__book) .btn__icon) {
-      width: 2.25rem;
-      height: 2.25rem;
-    }
-  }
-  /* Two columns from 48em (task 2.3). 26 Nov 2026 (typesetting): the portrait's column is its own width (30rem, as
-     before) or 36% of the row, whichever is smaller, and the text takes the rest. It was 44% of the row, which left the
-     H1 about 6–7.5em of measure, too little for its four lines at the hero size; now it gets 7.9em or more at every
-     width. From about 1330px the portrait is the same size as before, set against the right edge instead of centred in
-     a wider column; below that it is up to 15% smaller. */
-  @media (min-width: 48em) {
-    .hero__inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(30rem, 36%));
-      align-items: center;
-      column-gap: clamp(var(--s-5), 4vw, var(--s-9));
-    }
-    /* The hero size, or smaller where the column can't take "small businesses." at that size (768–1100px). Still at
-       least 1.25× the largest H2 there (gate H1). */
-    .hero__title {
-      font-size: var(--fs-hero-fit);
-    }
+  .hero__who :global(.hero__photo) {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
   }
   @media (min-width: 64em) {
-    /* 14 Nov 2026: on desktop the hero fills the first screen, so the light "Selected work" section never shows as a
-       cut-off strip at the bottom of the first view. The content sits in the middle of the extra height. */
-    .hero {
-      display: grid;
-      align-content: center;
-      min-height: calc(100vh - var(--header-h));
-      min-height: calc(100svh - var(--header-h));
+    .hero__who :global(.hero__photo) {
+      width: 6rem;
+      height: 6rem;
     }
   }
-  @media (min-width: 64em) and (max-height: 56em) {
-    /* Laptop screens up to about 900px tall: a little less space between the five parts, so the button and prices sit
-       clear of the consent bar (gate H7). */
-    .hero__text { gap: var(--s-4); }
+  .hero__name {
+    display: grid;
+    line-height: 1.35;
   }
-  /* Phones held sideways (844×390 and similar): one column, no greeting row, and the button straight after the H1, so
-     the headline and the button share the first screen above the consent bar (gate H4; plan task 6.3). */
-  @media (orientation: landscape) and (max-height: 30em) {
-    /* No top padding here: the header's own height is the gap, and the button clears the consent bar. */
-    .hero { padding-top: 0; }
-    .hero__inner { grid-template-columns: minmax(0, 1fr); }
-    .hero__text { gap: var(--s-3); }
-    .hero__hello { display: none; }
-    /* 22 Nov 2026: the longer H1 ("…Google listings…") takes the page-title size here, so each of its two lines stays one
-       line (four at the hero size) and the button clears the consent bar; still 1.28× the largest H2 (gate H1). */
-    .hero__title { max-width: none; font-size: var(--fs-h1); }
-    .hero__actions { order: 1; }
-    .hero__place { order: 2; }
-    .hero__price { order: 3; }
-    /* The portrait, no taller than about one screen. */
-    .hero :global(.hero__portrait) { width: min(100%, 75vh); }
+  .hero__me {
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+    letter-spacing: -0.01em;
+  }
+  .hero__role {
+    color: var(--text-2);
+  }
+  .hero__title {
+    font-size: var(--fs-hero);
+    font-weight: var(--w-ui);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-hero);
+    max-width: 17ch;
+    text-wrap: balance;
+  }
+  .hero__say {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 46ch;
+  }
+  .hero__actions {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .hero__price {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .hero__price .num {
+    color: var(--text-2);
   }
 </style>
