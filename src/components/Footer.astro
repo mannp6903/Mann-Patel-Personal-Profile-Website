@@ -38,7 +38,8 @@ const services = [
     return { href: sp ? `/services/${sp.slug}/` : `/services/#${g.id}`, label: sp ? sp.short : g.title };
   }),
   ...footerMore.map((sp) => ({ href: `/services/${sp.slug}/`, label: sp.short })),
-  { href: '/free-check/', label: 'Free website check' },
+  // The free check's own page (/free-check/) is for campaign links only; the site links to the form on /contact/.
+  { href: labels.checkHref, label: 'Free website check' },
 ];
 ---
 
@@ -204,11 +205,18 @@ const services = [
       text-decoration-color: var(--text);
     }
   }
+  /* A full finger's height and width (gate R4), set tight with a smaller step on screens with a mouse. */
   .ftr__col li a {
     display: inline-flex;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: var(--tap);
+    min-width: var(--tap);
     font-size: var(--fs-sm);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ftr__col li a {
+      min-height: 2.25rem;
+    }
   }
   .ftr__line {
     margin-top: var(--s-3);
@@ -250,6 +258,7 @@ const services = [
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
+    min-width: var(--tap);
     color: var(--text-2);
     text-decoration: underline 1px transparent;
     text-underline-offset: 0.3em;

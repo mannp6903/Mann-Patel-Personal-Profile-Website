@@ -209,12 +209,7 @@ const crumbs = breadcrumbJsonLd([
       {
         elsewhere.map((p) => (
           <li>
-            <a
-              class="row"
-              href={p.url}
-              rel={p.me ? 'me noopener' : 'noopener'}
-              aria-label={`Mann Patel on ${p.t === 'Google Business Profile' ? 'Google Maps' : p.t}`}
-            >
+            <a class="row" href={p.url} rel={p.me ? 'me noopener' : 'noopener'}>
               <span class="row__name">{p.t === 'Google Business Profile' ? 'Google Maps' : p.t}</span>
               <span class="row__text">{p.d}</span>
             </a>

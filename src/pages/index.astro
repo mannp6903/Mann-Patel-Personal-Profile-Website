@@ -4,7 +4,6 @@
  * owner's questions in their order: what do you do, what does it cost, have you done this before, who will I work with,
  * how does it work. The last one, "How do we start?", is the footer's.
  */
-import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
 import Ix from '../components/plain/Ix.astro';
@@ -79,33 +78,14 @@ const doing = [
   <!-- Real client reviews only (src/data/reviews.ts); renders nothing until there are some. -->
   <ReviewsStrip />
 
+  <!-- One photo per page (Mann, 22 Nov 2026): his photo signs the hero, so this answer is words only. -->
   <Ix q="Who will I work with?" id="who">
-    <div class="who">
-      <div class="who__text">
-        <p class="ix__say">Me. The person you talk to is the person who builds it.</p>
-        <p class="ix__note">
-          I’m {profile.name}, a web designer in {profile.location}. No account manager, no hand-off. Everything I set up is
-          in your name, and you keep it.
-        </p>
-        <p><a class="link link--tap" href="/about/">More about me</a></p>
-      </div>
-      {
-        profile.portrait && (
-          <div class="who__frame">
-          <Picture
-            class="who__photo"
-            src={profile.portrait.src}
-            alt={profile.portrait.alt}
-            formats={['avif']}
-            fallbackFormat="webp"
-            widths={[240, 320, 480, 640]}
-            sizes="(min-width: 48em) 280px, 70vw"
-            data-src-w={profile.portrait.src.width}
-          />
-          </div>
-        )
-      }
-    </div>
+    <p class="ix__say">Me. The person you talk to is the person who builds it.</p>
+    <p class="ix__note">
+      I’m {profile.name}, a web designer in {profile.location}. No account manager, no hand-off. Everything I set up is in
+      your name, and you keep it.
+    </p>
+    <p><a class="link link--tap" href="/about/">More about me</a></p>
   </Ix>
 
   <Ix q="How does it work?" id="how">
@@ -114,32 +94,3 @@ const doing = [
 
   <Faq limit={HOME_FAQS} more />
 </BaseLayout>
-
-<style>
-  .who {
-    display: grid;
-    gap: var(--s-6);
-    align-items: start;
-  }
-  .who__text > * + * {
-    margin-top: var(--s-5);
-  }
-  .who__frame {
-    width: min(17.5rem, 70%);
-  }
-  .who :global(.who__photo) {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--r-md);
-  }
-  @media (min-width: 48em) {
-    .who {
-      grid-template-columns: minmax(0, 1fr) 17.5rem;
-    }
-    .who__frame {
-      width: auto;
-    }
-  }
-</style>

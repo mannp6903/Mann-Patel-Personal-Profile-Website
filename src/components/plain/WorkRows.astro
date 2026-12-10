@@ -28,15 +28,18 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
       return (
         <li>
           <a class="row wr__row" href={`/work/${p.id}/`}>
-            <MediaFrame
-              kind="browser"
-              class="wr__shot"
-              src={shot.src}
-              alt=""
-              widths={[240, 320, 400, 480, 560, 640]}
-              sizes="(min-width: 48em) 220px, 100vw"
-              priority={eager && i === 0}
-            />
+            {/* The row's text names the project, so the capture is decoration here. */}
+            <span class="wr__shot" aria-hidden="true">
+              <MediaFrame
+                kind="browser"
+                class="wr__frame"
+                src={shot.src}
+                alt=""
+                widths={[240, 320, 400, 480, 560, 640, 720, 800]}
+                sizes="(min-width: 48em) 220px, 92vw"
+                priority={eager && i === 0}
+              />
+            </span>
             <span class="wr__text">
               <span class="row__name">{p.data.title}</span>
               <span class="row__text">{p.data.kind}</span>
@@ -59,12 +62,15 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
       column-gap: var(--s-6);
     }
   }
-  .wr__row :global(.wr__shot) {
+  .wr__shot {
+    display: block;
+  }
+  .wr__row :global(.wr__frame) {
     border-radius: var(--r-sm);
     box-shadow: none;
     aspect-ratio: 16 / 10;
   }
-  .wr__row :global(.wr__shot img) {
+  .wr__row :global(.wr__frame img) {
     height: 100%;
     object-fit: cover;
     object-position: top;

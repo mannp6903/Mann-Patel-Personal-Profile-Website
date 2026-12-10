@@ -30,7 +30,7 @@ const crumbs = breadcrumbJsonLd([
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Work' }]} />
   <PageHead
-    lines={['Website projects for Toronto service businesses.']}
+    lines={['Website projects for Toronto service businesses']}
     lead="Each project says whether it’s live or still in progress, and what I did. No made-up results."
   >
     <div class="btn-row" data-reveal="load" style="--d:2">
@@ -50,7 +50,7 @@ const crumbs = breadcrumbJsonLd([
       return (
         <Ix q={w.data.title} id={w.id}>
           <a class="wk__shot" href={`/work/${w.id}/`} tabindex="-1" aria-hidden="true">
-            <ProjectMedia scene={w.data.scene} eager={i === 0} sizes="(min-width: 90em) 840px, (min-width: 64em) 62vw, 92vw" />
+            <ProjectMedia scene={w.data.scene} eager={i === 0} sizes="(min-width: 76em) 750px, (min-width: 64em) 62vw, 82vw" phoneSizes="(min-width: 64em) 166px, 20vw" />
           </a>
           <p class="ix__say">{w.data.problem}</p>
           <dl class="wk__facts">

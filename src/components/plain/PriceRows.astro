@@ -4,6 +4,7 @@
  * to the page that explains it. Prices come only from src/data/packages.ts (priceLabel).
  */
 import { checkUp, packageById, priceLabel, type PackageId } from '../../data/packages';
+import { cta } from '../../data/site';
 
 interface Props {
   /** Which packages, in order. Default: the five, cheapest step first after the website. */
@@ -20,7 +21,9 @@ const rows = [...list, ...(check ? [checkUp] : [])].map((p) => ({
   name: p.free ? 'Free website check' : p.name,
   short: p.short,
   price: priceLabel(p).text,
-  href: anchorBase ? `${anchorBase}${p.id}` : p.free ? '/free-check/' : p.page,
+  free: Boolean(p.free),
+  // /free-check/ is for campaign links only; the site sends people to the form on /contact/.
+  href: p.free ? cta.checkHref : anchorBase ? `${anchorBase}${p.id}` : p.page,
 }));
 ---
 
@@ -31,7 +34,7 @@ const rows = [...list, ...(check ? [checkUp] : [])].map((p) => ({
         <a class="row" href={r.href} data-package={r.id}>
           <span class="row__name">{r.name}</span>
           <span class="row__text">{r.short}</span>
-          <span class="row__end">{r.price}</span>
+          <span class="row__end" data-price={r.free ? undefined : ''}>{r.price}</span>
         </a>
       </li>
     ))

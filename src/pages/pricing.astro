@@ -41,7 +41,7 @@ const fits = [
   {
     t: 'I’m not sure what I need',
     d: 'Start with the free check. You get a short list of what to fix first.',
-    href: '/free-check/',
+    href: cta.checkHref,
   },
 ];
 
@@ -105,7 +105,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Prices' }]} />
   <PageHead
-    lines={['Website prices in Toronto, written down.']}
+    lines={['Toronto website prices, and what they cover.']}
     lead="Five services with fixed prices, and a free check if you’re not sure where to start. Canadian dollars, plus tax."
   >
     <div class="btn-row" data-reveal="load" style="--d:2">

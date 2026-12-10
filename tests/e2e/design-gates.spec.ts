@@ -229,13 +229,15 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  test('H2 and H3: the hero text holds five things, and only the free-check button is lime', async ({ page }) => {
+  // Round 12 "Plain" (10 Dec 2026): the hero holds four things: the H1, one plain sentence, the actions with the prices,
+  // and who (photo, name and role). It held five before (a hello line and a place line, now in the sentence and "who").
+  test('H2 and H3: the hero holds four things, and only the free-check button is lime', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const kids = await page.locator('.hero__text > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['hero__hello', 'hero__title', 'hero__place', 'hero__actions', 'hero__price']);
-      const lime = await page.locator('.hero__text, .hero__text *').evaluateAll(
+      const kids = await page.locator('.hero__inner > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
+      expect(kids).toEqual(['hero__title', 'hero__say', 'hero__actions', 'hero__who']);
+      const lime = await page.locator('.hero, .hero *').evaluateAll(
         (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => (e.hasAttribute('data-hero-cta') ? 'cta' : e.className)),
         LIME,
       );
@@ -259,8 +261,8 @@ test.describe('design gates: hero (Phase 2)', () => {
           const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
           return r.height ? h / r.height : 0;
         };
-        // 22 Nov 2026: the hero portrait (HeroPortrait.astro); its top third is his head and shoulders.
-        return visible(document.querySelector('.hp__photo'));
+        // 10 Dec 2026 (round 12): Mann's photo signs the hero, beside his name.
+        return visible(document.querySelector('.hero__photo'));
       });
       expect(photo, `${width}x${height}: share of the portrait on the first screen`).toBeGreaterThanOrEqual(0.3);
     }
@@ -270,7 +272,7 @@ test.describe('design gates: hero (Phase 2)', () => {
     for (const [width, height] of MATRIX.filter(([w]) => w >= 390)) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const lines = await page.locator('[data-hero-cta] .btn__label > span').evaluate((el) => {
+      const lines = await page.locator('[data-hero-cta] .btn__label').evaluate((el) => {
         const cs = getComputedStyle(el);
         return Math.round(el.getBoundingClientRect().height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.15));
       });
@@ -292,13 +294,13 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.goto('/');
       await page.waitForFunction(() => performance.now() >= 1700);
       const running = await page.evaluate(
-        () => document.getAnimations().filter((a) => a.playState === 'running' && (a.effect as KeyframeEffect)?.target?.closest?.('.hero__text')).length,
+        () => document.getAnimations().filter((a) => a.playState === 'running' && (a.effect as KeyframeEffect)?.target?.closest?.('.hero')).length,
       );
       expect(running, `${width}px: hero entrance still running at 1.7 s`).toBe(0);
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.hp__photo'))), cls: m.cls };
+        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.hero__photo'))), cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
@@ -317,7 +319,7 @@ test.describe('design gates: hero (Phase 2)', () => {
         await page.waitForFunction(() => performance.now() >= 1800);
         if (open) await openConsent(page);
         // The second action is "See prices" until bookingUrl is set, then "Book a 15-minute call" (22 Nov 2026).
-        for (const target of ['[data-hero-cta]', ':is(.hero__price-link, .hero__book)']) {
+        for (const target of ['[data-hero-cta]', '.hero__more']) {
           const hit = await page.locator(target).evaluate((el) => {
             const inView = () => {
               const r = el.getBoundingClientRect();
@@ -347,9 +349,10 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  // Typesetting (26 Nov 2026): the H1 breaks only between phrases, so it sets the same way at every size: four lines, or
-  // two on a phone held sideways. Before, "small" or "listings" sat alone on a line at 768, 1024, 1280 and 1920.
-  test('H8: the Home H1 sets as "Web design and / Google listings / for Toronto / small businesses." and fits its column', async ({ page }) => {
+  // Typesetting (26 Nov 2026; round 12 "Plain", 10 Dec 2026): the H1's phrases ("Web design and", "Google listings",
+  // "for Toronto", "small businesses.") hold together from 360px, so no line is a single word left on its own. At 320
+  // the phrases are wider than the column and may break (as before, when "small" and "businesses." had a line each).
+  test('H8: the Home H1 fits its column and, from 360px, never leaves one word alone on a line', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -369,25 +372,16 @@ test.describe('design gates: hero (Phase 2)', () => {
         const lines: string[][] = [];
         let top = -1e9;
         for (const w of words) {
-          // The full stop is its own span: it belongs to the word before it.
-          const line = lines[lines.length - 1];
-          if (!/[A-Za-z]/.test(w.text)) line[line.length - 1] += w.text;
-          else if (Math.abs(w.top - top) > 4) {
+          if (Math.abs(w.top - top) > 4) {
             lines.push([w.text]);
             top = w.top;
-          } else line.push(w.text);
+          } else lines[lines.length - 1].push(w.text);
         }
-        const column = document.querySelector('.hero__text')!.getBoundingClientRect().right;
+        const box = h1.parentElement!;
+        const column = box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
         return { lines: lines.map((l) => l.join(' ')), over: Math.max(...words.map((w) => w.right)) - column };
       });
-      const expected =
-        height < 500
-          ? ['Web design and Google listings', 'for Toronto small businesses.']
-          : width < 360
-            ? // "small businesses." can't fit, nor "Web design and" (293px in a 288px column at 320, since 2 Dec 2026)
-              ['Web design', 'and Google', 'listings', 'for Toronto', 'small', 'businesses.']
-            : ['Web design and', 'Google listings', 'for Toronto', 'small businesses.'];
-      expect(r.lines, `${width}x${height}`).toEqual(expected);
+      if (width >= 360) expect(r.lines.filter((l) => !l.includes(' ')), `${width}x${height}: ${r.lines.join(' / ')}`).toEqual([]);
       expect(r.over, `${width}x${height}: px past the text column`).toBeLessThanOrEqual(0.5);
     }
   });
@@ -470,14 +464,14 @@ test.describe('design gates: header and consent (Phase 2)', () => {
 
 // ── Phase 3 (17 Nov 2026): sections and flow ──────────────────────────────────────────────────────────────────────
 test.describe('design gates: structure and layout (Phase 3)', () => {
-  test('S1: Home runs hero, work, (reviews), services, prices, free check, how I work, questions; at most three lime-tipped rules', async ({ page }) => {
+  // Round 12 "Plain" (10 Dec 2026, docs/32-plain-redesign.md): Home answers a client's questions in their order: what
+  // do you do, what does it cost, have you done this before, (reviews), who will I work with, how does it work, other
+  // questions. The free-check band moved to the footer's "How do we start?".
+  test('S1: Home runs hero, what, prices, work, (reviews), who, how, questions; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main > section[id]').evaluateAll((els) => els.map((e) => e.id));
-    // 19 Nov 2026 (answer extractability): + the "at a glance" summary before the questions. 22 Nov 2026 (upgrade
-    // report R1.1): it is gone again; it repeated the hero and the prices.
-    // 22 Nov 2026 (Phase 2, upgrade report §5): + "You work with me" after the work; Services and Prices are one section.
-    const expected = ['hero', 'work', 'with-me', 'what-i-do', 'check', 'how-i-work', 'faq'];
-    // Real reviews only (src/data/reviews.ts): the strip sits right after Selected Work once there are some.
+    const expected = ['hero', 'what', 'prices', 'work', 'who', 'how', 'faq'];
+    // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
     if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
     expect(await page.locator('.rule-signal').count()).toBeLessThanOrEqual(3);
@@ -542,9 +536,9 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   test('L1: from 1440 the questions’ head stays in view (sticky)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // 22 Nov 2026 (Phase 2): How I work is a full-width process line and Prices joined Services, so only the questions'
-    // head stays sticky.
-    for (const head of ['#faq .faq__head'])
+    // Round 12 "Plain" (10 Dec 2026): every section's question stays in view beside its answer from 64em; the questions'
+    // section is checked, as before.
+    for (const head of ['#faq .ix__q', '#what .ix__q'])
       expect(await page.locator(head).evaluate((e) => getComputedStyle(e).position), head).toBe('sticky');
   });
 
@@ -663,31 +657,30 @@ test.describe('design gates: motion (Phase 4)', () => {
     }
   });
 
-  test('M3: the hero entrance (text, the portrait’s print developing, and the wordmark’s first-visit lock-on) has finished by 1.7 s', async ({ browser }) => {
+  // Round 12 "Plain" (10 Dec 2026): the portrait's print and the wordmark's first-visit lock-on are gone; the entrance is
+  // the hero text rising into place once.
+  test('M3: the hero entrance has finished by 1.7 s, on the first page of a visit and the next', async ({ browser }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
-      // A new context is a new visit, so the wordmark's once-per-visit lock-on plays too.
       const ctx = await browser.newContext({ viewport: { width, height } });
       const page = await ctx.newPage();
-      await page.goto('/');
-      expect(await page.evaluate(() => document.documentElement.classList.contains('wm-intro')), `${width}px: first visit`).toBe(true);
-      await page.waitForTimeout(Math.max(0, 1700 - (await page.evaluate(() => performance.now()))));
-      const entrance = await page.evaluate(() =>
-        document
-          .getAnimations()
-          .filter((a) => a.playState === 'running' && a.timeline === document.timeline && 'animationName' in a)
-          .map((a) => ({ name: (a as CSSAnimation).animationName, el: (a.effect as KeyframeEffect).target as Element }))
-          .filter(({ el }) => el.closest('.hero, .wordmark'))
-          .map(({ name, el }) => `${name} on ${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`),
-      );
-      expect(entrance, `${width}px at 1.7 s`).toEqual([]);
-      // The second page of the visit doesn't replay it.
-      await page.goto('/services/');
-      expect(await page.evaluate(() => document.documentElement.classList.contains('wm-intro')), `${width}px: second page`).toBe(false);
+      for (const path of ['/', '/services/']) {
+        await page.goto(path);
+        await page.waitForTimeout(Math.max(0, 1700 - (await page.evaluate(() => performance.now()))));
+        const entrance = await page.evaluate(() =>
+          document
+            .getAnimations()
+            .filter((a) => a.playState === 'running' && a.timeline === document.timeline && 'animationName' in a)
+            .map((a) => ({ name: (a as CSSAnimation).animationName, el: (a.effect as KeyframeEffect).target as Element }))
+            .filter(({ el }) => el.closest('main, .hdr'))
+            .map(({ name, el }) => `${name} on ${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`),
+        );
+        expect(entrance, `${path} at ${width}px at 1.7 s`).toEqual([]);
+      }
       await ctx.close();
     }
   });
 
-  test('M5: with reduced motion nothing animates, all content shows, and the hero portrait is the finished photo', async ({ browser }) => {
+  test('M5: with reduced motion nothing animates, all content shows, and Mann’s photo in the hero shows', async ({ browser }) => {
     test.setTimeout(90_000);
     for (const [width, height] of [
       [390, 844],
@@ -710,10 +703,8 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
       await page.goto('/');
-      await expect(page.locator('.hp__photo')).toBeVisible();
-      expect(await page.locator('.hp__photo').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-      // The print is only ever fetched with motion on (it waits in a <template>).
-      await expect(page.locator('.hp__print')).toHaveCount(0);
+      await expect(page.locator('.hero__photo')).toBeVisible();
+      expect(await page.locator('.hero__photo').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });
@@ -1165,7 +1156,7 @@ test.describe('design gates: accessibility (Phase 8)', () => {
     });
   }
 
-  test('A1 with overlays open: the phone menu, the quick menu, the consent prompt and a question, at 375, 768 and 1440', async ({ browser }) => {
+  test('A1 with overlays open: the phone menu, the consent prompt and a question, at 375, 768 and 1440', async ({ browser }) => {
     test.setTimeout(180_000);
     const problems: string[] = [];
     for (const width of [375, 768, 1440]) {
@@ -1181,14 +1172,8 @@ test.describe('design gates: accessibility (Phase 8)', () => {
         await expect(page.locator('#site-menu')).toBeVisible();
         await check('phone menu open');
       }
-      // The quick menu, with a search typed.
-      await page.goto('/services/');
-      await page.keyboard.press('Control+k');
-      await expect(page.getByRole('dialog', { name: 'Quick menu' })).toBeVisible();
-      await page.getByRole('combobox').fill('price');
-      await check('quick menu open');
+      // (The quick menu was removed in round 12 "Plain", 10 Dec 2026.)
       // A question open in the Home FAQ.
-      await page.keyboard.press('Escape');
       await page.goto('/');
       const question = page.locator('#faq details').first();
       await question.locator('summary').click();
@@ -1262,10 +1247,9 @@ test.describe('design gates: accessibility (Phase 8)', () => {
       // The page's own background in this mode: a mark painted in it is invisible.
       const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       const visible = (c: string) => !/rgba\(0, 0, 0, 0\)|transparent/.test(c) && c !== canvas;
-      // The Menu button's lines are drawn (the mode paints fills in the page background unless a component draws them
-      // in system colours).
-      const lines = await page.locator('.menu-btn__lines i').first().evaluate((i) => getComputedStyle(i).backgroundColor);
-      expect.soft(visible(lines), `${colorScheme}: Menu lines ${lines} on ${canvas}`).toBe(true);
+      // The Menu button's word shows (round 12: a word in an outlined pill; it was drawn lines before).
+      const word = await page.locator('[data-menu-open]').evaluate((b) => getComputedStyle(b).color);
+      expect.soft(visible(word), `${colorScheme}: Menu ${word} on ${canvas}`).toBe(true);
       // Display headings are set loosely enough that the mode's line backplates don't cut the line above.
       const tight = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('h1, h2')]
@@ -1490,64 +1474,19 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
   });
 });
 
-test.describe('launch motion (22 Nov 2026, DESIGN.md → Motion → Search to booked and the odometer)', () => {
-  test('M5: from 1024px the services phone acts out the tile at the reading line; phones, reduced motion and no JavaScript keep the bento', async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    // Built only when the section is near (gate P3 counts Home at load).
-    await expect(page.locator('.ssp')).toHaveCount(0);
-    const phone = page.locator('.ssp');
-    const tiles = page.locator('[data-scene-tile]');
-    for (let i = 0; i < 3; i++) {
-      for (const [f, sub] of [
-        [0.2, '0'],
-        [0.8, '1'],
-      ] as const) {
-        // Put fraction f of tile i on the reading line (62% down the screen).
-        await page.evaluate(
-          ([i, f]) => {
-            const r = document.querySelectorAll<HTMLElement>('[data-scene-tile]')[i].getBoundingClientRect();
-            scrollTo({ top: scrollY + r.top + r.height * f - innerHeight * 0.62, behavior: 'instant' });
-          },
-          [i, f] as const,
-        );
-        await expect(phone, `tile ${i} at ${f}`).toHaveAttribute('data-scene', String(i));
-        await expect(phone, `tile ${i} at ${f}`).toHaveAttribute('data-sub', sub);
-        await expect(tiles.nth(i)).toHaveClass(/is-on/);
-      }
-      if (i === 0) await expect(phone.locator('[data-typed]')).toHaveText('hair salon near me');
-    }
-    await expect(phone).toHaveAttribute('aria-hidden', 'true');
-    await expect(phone.locator('a, button, input, [tabindex]')).toHaveCount(0);
-    await ctx.close();
-
-    for (const [label, opts] of [
-      ['390px', { viewport: { width: 390, height: 844 } }],
-      ['reduced motion', { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }],
-      ['no JavaScript', { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }],
-    ] as const) {
-      const c = await browser.newContext(opts);
-      const p = await c.newPage();
-      await p.goto('/');
-      await p.locator('#what-i-do').scrollIntoViewIfNeeded();
-      await p.waitForTimeout(400);
-      await expect(p.locator('.ssp'), label).toHaveCount(0);
-      await expect(p.locator('.ss__scene').first(), label).toBeVisible();
-      await c.close();
-    }
-  });
-
-  // M7 (the price odometer) was removed on 22 Nov 2026 (upgrade report R8.2): prices that spin work against "fixed
-  // price, in writing". The "removed effects stay removed" test in site.spec.ts checks the prices stay plain text.
-  test('M7 (removed): the Home prices are plain text, with no rolling overlay or its code', async ({ page }) => {
+test.describe('launch motion (22 Nov 2026), removed in round 12 "Plain" (10 Dec 2026)', () => {
+  // M5 (the services phone that acted out each tile) was removed in round 12: Home says what each service is in one
+  // plain row. M7 (the price odometer) was removed on 22 Nov 2026 (upgrade report R8.2): prices that spin work against
+  // "fixed price, in writing". Both stay removed: no element, no script.
+  test('M5 and M7 (removed): Home builds no services phone and no rolling prices, and loads neither script', async ({ page }) => {
     const scripts: string[] = [];
     page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await page.locator('#what-i-do .ss__more').scrollIntoViewIfNeeded();
+    await page.locator('#prices').scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
-    await expect(page.locator('.pt-odo, [data-odometer]')).toHaveCount(0);
-    expect(scripts.filter((u) => /odometer/i.test(u))).toEqual([]);
+    await expect(page.locator('.ssp, [data-scene-tile], .pt-odo, [data-odometer]')).toHaveCount(0);
+    expect(scripts.filter((u) => /odometer|service-phone/i.test(u))).toEqual([]);
+    expect(await page.locator('#prices [data-price]').allInnerTexts()).toEqual(['$1,950', '$650', '$3,350', '$450–$850', '$149 a month']);
   });
 });
