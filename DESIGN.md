@@ -1,4 +1,23 @@
-# DESIGN.md · "Signal" (round 5, Nov 2026), compact editorial portfolio (round 7)
+# DESIGN.md · "Plain" (round 12, Dec 2026), on the "Signal" tokens (round 5)
+
+> **Round 12, "Plain" (10 Dec 2026; `docs/32-plain-redesign.md`). Overrides every note below where they differ.**
+> Mann asked for a complete, simpler version of the site, with less text and plain words, after Nick Velten's personal
+> site. The colour values are unchanged (the table below still holds); how they are used is not:
+> - **Layout is the index** (`src/components/plain/Ix.astro`): each section is a client's question, small and grey
+>   (`--text-3`) in the first three of 12 columns (sticky from 64em), and its answer in the other nine. Lists are rows
+>   split by one hairline (`.rows`, `.row`), with a shared column template so names, lines and prices align.
+> - **Lime marks only the main action**: the primary button, the focus ring, the wordmark's Λ's, text selection and a
+>   live status dot (unit gate G5). Links are cream with a grey underline. No lime ticks, washes, rules or numbers.
+> - **Type**: Geist only, headings at weight 500, one colour. No mono labels, eyebrows, capitals, middle-dot meta
+>   lines, arrows after link text or two-tone headlines (`.accent` and `.stop` now inherit).
+> - **Motion**: only the first screen rises once on load (`data-reveal="load"`). Gone: scroll reveals, the WebGL dot
+>   field, the kinetic footer wordmark, the label roll, the quick menu (⌘K) and the phone action bar.
+> - **Header**: wordmark, four links (Work, Services, Prices, About) and an outlined Contact pill; on phones a "Menu"
+>   button opens a full-screen sheet. **Footer**: "How do we start?" with the free check, then plain link columns and
+>   the still wordmark.
+> - Sections below that describe the hero portrait, agent graph, odometer, tune-in, effects layer, card rails and
+>   package cards are history: those parts were removed in round 12.
+
 
 > **Home headline typesetting (26 Nov 2026).** Same words, face, weight, colours, tracking and leading. Before, the
 > H1 wrapped wherever the column ran out: "small" sat alone on a line at 1024, 1280 and 1920, and 768 took six lines
@@ -319,7 +338,7 @@ Dark only (`color-scheme: dark`). Text contrast measured against `--bg`.
 | `--text` | `#F2F1EC` | Headings and body text | 17.4:1 |
 | `--text-2` | `#B3B2AB` | Secondary text, descriptions | 9.3:1 |
 | `--text-3` | `#8D8C86` | Labels, captions, metadata | 5.8:1 |
-| `--signal` | `#D4F84A` | The one accent: primary buttons, focus ring, highlights, live states | 16.2:1 |
+| `--signal` | `#D4F84A` | The one accent: the primary button, focus ring, the wordmark's Λ's, live states (round 12: nothing else) | 16.2:1 |
 | `--signal-strong` | `#E4FF73` | The footer wordmark's Λ's as they light near the pointer | — |
 | `--on-signal` | `#0B0B0C` | Text and icons on `--signal` | 16.2:1 |
 | `--signal-wash` | `rgb(212 248 74 / 0.12)` | Selected chips, soft highlights | — |

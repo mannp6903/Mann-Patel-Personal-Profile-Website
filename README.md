@@ -4,6 +4,8 @@ Personal profile and digital-services site for Mann Patel (production domain: **
 
 Built with **Astro 7** (static pages + one server endpoint for the project-brief form), vanilla TypeScript islands, and self-hosted OFL fonts. No CMS, no client framework, no tracking unless configured.
 
+**Round 12 (10 Dec 2026): "Plain"** ([`docs/32-plain-redesign.md`](docs/32-plain-redesign.md)). The whole site rebuilt with less text and plain words, so an owner understands the services and prices in a minute. Each section is a client's question ("What do you do?", "What does it cost?", "Have you done this before?") with a short answer beside it. Same brand colours, used quietly: lime only for the main button. The quick menu, phone action bar, dot field and scroll effects are gone.
+
 **Round 11 (14 Nov 2026): an AI "agent graph" hero with Mann's photo at its core, published prices, and a Work / Services / Pricing / About / Contact menu** ([`docs/24-final-upgrade.md`](docs/24-final-upgrade.md)). **Design: "Signal", as a compact editorial portfolio (round 7, 8 Nov 2026), with the MΛNN PΛTEL logo (10 Nov 2026).** Dark, with one lime accent and Mann's portrait drawn as a live signal. Real work comes straight after a compact hero (both projects, honestly labelled), then three service summaries, the free check, how I work and questions. Enquiries: a 3-step project brief and a 1-minute free check, with honest sending states and an email/copy fallback while direct delivery is off. Case studies lead with a summary and show dated, real test evidence. The system is in [`DESIGN.md`](DESIGN.md); round 7 (audit response, verification, remaining blocker, deploy and rollback) is in [`docs/14-round-7-editorial.md`](docs/14-round-7-editorial.md).
 
 > **Status: content confirmed (31 Oct 2026).** All "To confirm" items are answered. Production deploys still run the pre-launch check, and the form's inbox address (`ENQUIRY_TO_EMAIL`) and phone number (`PUBLIC_CONTACT_PHONE`) are added in Cloudflare. See [`docs/OWNER-INPUTS.md`](docs/OWNER-INPUTS.md).
@@ -34,7 +36,7 @@ npm run preview             # node ./dist/server/entry.mjs → http://localhost:
 | `npm run preview` | Serve the built site, including the enquiry endpoint |
 | `npm run check` | Astro + TypeScript diagnostics |
 | `npm test` | Unit tests (Vitest): validation, guide logic, spam, limits, delivery, handler |
-| `npm run test:e2e` | Browser tests (Playwright + axe): pages, accessibility, layout 320–1440 px and 200% text, menu, ⌘K menu, signal portrait, finder, reduced motion, no-JS, every form path including the email fallback, and the round-6 effects (WebGL field, cursor, magnetic, decoding, marquee, scroll-lit text, spotlight, tilt, transitions, script-free first screen). Run `npm run build` first. |
+| `npm run test:e2e` | Browser tests (Playwright + axe): pages, accessibility, layout 320–1440 px and 200% text, menu, reduced motion, no-JS, every form path including the email fallback, page transitions and the script-free first screen. Run `npm run build` first. |
 | `npm run qa:captures` | Full-page screenshots at 360/390/768/1024/1440 + overflow report (server must be running) |
 | `npm run qa:lighthouse` | Lighthouse mobile run (`npm i --no-save lighthouse` first) |
 | `python3 scripts/make-favicon.py` | Rebuild `public/favicon.svg`, the stacked MΛNN / PΛTEL icon (`pip install fonttools brotli` first; then run `npm run images`) |
@@ -86,7 +88,8 @@ Cloudflare Workers, connected to GitHub: build command `npm run build:cloudflare
 | [`docs/09-audit-round-3.md`](docs/09-audit-round-3.md) | Audit round 3: contact warning diagnosed, hero actions, touch work rows, package comparison |
 | [`docs/10-round-4-original-design.md`](docs/10-round-4-original-design.md) | Round 4: original "front desk" design, Cloudflare Email form delivery, info@ + Call/WhatsApp/Text, zero overlaps, scorecard |
 | [`docs/11-service-areas.md`](docs/11-service-areas.md) | Service areas rebuilt from research: A Get found and chosen, B Never miss an enquiry, C A website that books work |
-| [`DESIGN.md`](DESIGN.md) | Round 5 design system "Signal": colour roles and contrast, type, spacing, components, imagery, motion |
+| [`DESIGN.md`](DESIGN.md) | Design system: round 12 "Plain" on the round 5 "Signal" tokens (colour roles and contrast, type, spacing, components, imagery, motion) |
+| [`docs/32-plain-redesign.md`](docs/32-plain-redesign.md) | Round 12 "Plain" (10 Dec 2026): the brief, Mann's two decisions, the question-and-answer layout, tokens, principles and the review against the brief |
 | [`docs/12-round-5-signal.md`](docs/12-round-5-signal.md) | Round 5: research, direction, every new feature, verification (tests, axe, Lighthouse), owner notes |
 | [`docs/13-round-6-live-signal.md`](docs/13-round-6-live-signal.md) | Round 6: the "Live Signal" effects layer, bugs fixed (incl. the local Cloudflare build), Lighthouse 99–100 |
 | [`docs/19-brand-black-and-white.md`](docs/19-brand-black-and-white.md) | Logo update: MΛNN PΛTEL wordmark, favicons and sharing image (colours unchanged) |
