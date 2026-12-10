@@ -1,4 +1,4 @@
-/* Design tokens — "Signal" direction (round 5). Documented in /DESIGN.md. */
+/* Design tokens — "Signal" direction (round 5), retyped in round 13 "Proof" (Dec 2026). Documented in /DESIGN.md. */
 
 /* Tech type system (Nov 2026): Geist for everything, Geist Mono for labels and numbers. The same
    family as the MΛNN PΛTEL wordmark. Both are subsets cut to the characters the site uses
@@ -22,6 +22,28 @@
     url('/fonts/geist-mono-wght.sub.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
+}
+/* Round 13 "Proof" (10 Dec 2026, docs/33-proof-redesign.md): Instrument Serif Regular for display type only (page
+   titles, section titles, the Home headline, the footer question, the menu). One weight, no italic, the same character
+   subset as Geist (10 KB). It has no tabular figures, so price columns stay in Geist. */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-400.sub.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
+    U+2026, U+2191-2193;
+}
+/* Times scaled to Instrument Serif's widths (82.5%, measured over the site's headlines with fontTools), so a headline
+   keeps its line breaks while the serif loads. */
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman'), local('Times'), local('Liberation Serif');
+  size-adjust: 82.5%;
+  ascent-override: 120%;
+  descent-override: 37.6%;
+  line-gap-override: 0%;
 }
 /* Metric-adjusted fallback keeps layout steady while Geist loads (Arial scaled to Geist's widths). */
 @font-face {
@@ -115,6 +137,7 @@
   /* ── Type ── */
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
 
   /* Type scale (design upgrade Phase 1, 17 Nov 2026; DESIGN_AUDIT.md → Typography). Fluid from 375 to 1440px.
      A component picks one of these, never a raw size (tests/unit/design-tokens.test.ts, gate T1). The hierarchy holds at
@@ -128,8 +151,16 @@
      --fs-h2, so the headline takes two lines and the buttons stay above the consent prompt (gate H7). The one place the
      hero is below --fs-h1 (about 48px at 844 × 390, where --fs-h1 is 57px). */
   --fs-hero-short: max(calc(var(--fs-h2) + 0.25rem), 11svh);
-  --fs-h1: clamp(2.4rem, 1.48rem + 3.91vw, 5rem); /* 38.4 → 80px: page titles */
-  --fs-h2: clamp(2rem, 1.38rem + 2.63vw, 3.75rem); /* 32 → 60px: section titles, never above --fs-h1 */
+  /* Round 13 "Proof": the Home headline, in Instrument Serif. --fs-display-fit holds it to two lines in its column at
+     every width: its longest line, "someone decides to book.", is 8.6em wide, so 11.4cqi of the column leaves room
+     (37px at 360, 41px at 390, 102px at 1440). */
+  --fs-display: clamp(2.5rem, 1.6rem + 5.6vw, 7.5rem);
+  --fs-display-fit: min(var(--fs-display), 11.4cqi);
+  /* Page and section titles are serif from round 13; a serif at 400 needs more size than Geist at 600 for the same
+     weight on the page, so both steps went up. */
+  --fs-h1: clamp(2.75rem, 1.7rem + 4.4vw, 6rem); /* 44 → 96px: page titles */
+  --fs-h2: clamp(2.125rem, 1.45rem + 2.85vw, 4.25rem); /* 34 → 68px: section titles, never above --fs-h1 */
+  --fs-q: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem); /* 28 → 44px: serif questions that open an index section, prose H2 */
   --fs-h3: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem); /* 22 → 30px: item titles, project names, prices */
   --fs-lead: clamp(1.125rem, 1.04rem + 0.38vw, 1.375rem); /* 18 → 22px: intros, sublines */
   --fs-base: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem); /* 17 → 18px: body */
@@ -138,6 +169,8 @@
   --fs-label: 0.8125rem; /* 13px: mono labels and metadata; the floor for any visible text (gate T5) */
 
   --lh-display: 0.92;
+  /* Serif display lines: 1.0 keeps the descender of "design" clear of the ascenders below it. */
+  --lh-serif: 1;
   --lh-tight: 0.98;
   --lh-snug: 1.15;
   --lh-body: 1.6;
@@ -145,6 +178,7 @@
   --track-hero: -0.035em; /* H1s */
   --track-head: -0.025em; /* H2, H3 */
   --track-label: 0.08em; /* mono uppercase labels */
+  --track-display: -0.015em; /* Instrument Serif at display sizes */
   /* Three weights (gate T3): body, UI and emphasis, headings. Mono text is always --w-ui. */
   --w-body: 400;
   --w-ui: 500;
@@ -188,10 +222,10 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* state changes, accordions */
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* exits: menu close, toast out, the old page */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* magnetic return, small pops */
-  --dur-1: 120ms; /* colour, press */
+  --dur-1: 160ms; /* colour, press, link response (round 13: inside the brief's 140–200ms) */
   --dur-2: 200ms; /* small UI: chips, icon buttons; exits */
   --dur-3: 320ms; /* menus, accordions, toasts */
-  --dur-4: 560ms; /* element reveals, the label roll */
+  --dur-4: 520ms; /* element reveals, the Home proof's crop and full screen (round 13: inside 400–550ms) */
   --dur-5: 800ms; /* hero headline lines */
   --stagger: 60ms; /* lists and lines */
   --dur-loop: 4200ms; /* a slow loop (the live dot's ping is half of one); every loop plays a few times, then rests (D8) */

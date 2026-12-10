@@ -20,6 +20,12 @@ import krishVisa from '../assets/work/krish-consultancy/detail-visa-page.png';
 import krishQuote from '../assets/work/krish-consultancy/detail-quote.png';
 import krishLandmark from '../assets/work/krish-consultancy/detail-banner-oci.png';
 import krishNight from '../assets/work/krish-consultancy/detail-banner-night.png';
+// Round 13 "Proof" (10 Dec 2026): fresh captures for the question, detail and sentence each project opens with.
+import sampProofShot from '../assets/work/samp-hair-spa/preview-2026-12-10-mobile.png';
+import nrProofShot from '../assets/work/nest-and-rest/live-2026-12-10-desktop.png';
+import nrProofDetail from '../assets/work/nest-and-rest/detail-2026-12-10-price.png';
+import krishProofShot from '../assets/work/krish-consultancy/preview-2026-12-10-quote.png';
+import krishProofDetail from '../assets/work/krish-consultancy/detail-2026-12-10-whatsapp.png';
 
 export interface Shot {
   src: ImageMetadata;
@@ -160,5 +166,76 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
         note: 'In dark mode the sky turns to moonlight and stars, and a red light blinks on the tallest towers. A pause button stops the motion, and nothing moves when the device asks for reduced motion.',
       },
     ],
+  },
+};
+
+/**
+ * Round 13 "Proof" (docs/33-proof-redesign.md): each featured project opens with one customer question, one magnified
+ * detail from the real screen, and one sentence on the design choice behind it. Home and the case studies read these,
+ * so the words and the crops are written once.
+ * Geometry is in the capture's CSS pixels (the screen it was taken at): `anchor` is the corner held still when the
+ * crop pulls back to the full screen; `crop` is the magnified region.
+ */
+export interface Proof {
+  /** The whole screen, as captured. */
+  shot: ImageMetadata;
+  /** The capture's size in CSS pixels. */
+  screen: { w: number; h: number };
+  alt: string;
+  /** The magnified detail as its own image (cut by scripts/crop-details.mjs), where the page shows it on its own. */
+  detail?: ImageMetadata;
+  detailAlt?: string;
+  captured: string;
+  question: string;
+  /** The design choice, in one sentence. */
+  sentence: string;
+  /** Plain caption under the detail. */
+  caption: string;
+  /** Caption once the full screen shows. */
+  fullCaption: string;
+  anchor?: { x: number; y: number };
+  crop?: { top: number; bottom: number };
+  cropPhone?: { top: number; bottom: number };
+}
+
+export const proofs: Record<'samp' | 'nest-and-rest' | 'krish', Proof> = {
+  samp: {
+    shot: sampProofShot,
+    screen: { w: 390, h: 844 },
+    alt: 'Samp Hair & Spa’s home page on a phone: the logo and a menu button, “Hair · Skin · Spa — Scarborough”, the headline “Where beauty meets calm.”, a line on the salon’s services, a dark “Book an appointment” button, a call button with the salon’s number, 4.4 stars from about 300 reviews, an “Open now · until 8:00 PM” badge, and the top of a photograph.',
+    captured: '2026-12-10',
+    question: 'Can I book from my phone?',
+    sentence: 'The booking button sits right under the headline, beside the phone number, so a thumb can book or call without scrolling.',
+    caption: 'Samp Hair & Spa’s booking button, on a phone.',
+    fullCaption: 'The whole first screen, as a customer sees it. The photograph is illustrative.',
+    // The top-left corner of "Book an appointment" (its box: 20, 492.7, 241.9 × 58 at 390 × 844).
+    anchor: { x: 20, y: 492.7 },
+    // Desktop: from under the description to below the call button. Phones: tighter, the two buttons only.
+    crop: { top: 470, bottom: 650 },
+    cropPhone: { top: 476, bottom: 636 },
+  },
+  'nest-and-rest': {
+    shot: nrProofShot,
+    screen: { w: 1440, h: 900 },
+    alt: 'Nest & Rest Cleaning’s home page on desktop: an “Opening soon: not taking bookings yet” bar, “We clean. You rest.” over the Toronto skyline at dusk, and a “Your price, in seconds” box showing $116 for a first visit to a one-bedroom condo.',
+    detail: nrProofDetail,
+    detailAlt: 'The price box: “Your price, in seconds. Regular Cleaning · 1-bedroom, 1-bathroom condo. $116 first visit. Regular price $145 · estimate, about 2 hours on site. 20% off your first visit · For our first 50 households.”',
+    captured: '2026-12-10',
+    question: 'What will it cost?',
+    sentence: 'The price is on the first screen, before any contact form, because a new business with no reviews earns trust with a straight answer.',
+    caption: 'The estimate on Nest & Rest’s first screen: the price, what it covers and how long the clean takes.',
+    fullCaption: 'The live home page, in “Opening soon” mode: prices are public before bookings open.',
+  },
+  krish: {
+    shot: krishProofShot,
+    screen: { w: 1440, h: 900 },
+    alt: 'Krish Consultancy’s quote pass on desktop: “Tell us about your trip”, a boarding-pass-style card with Flights, Visa, OCI and Holidays tabs, a Nairobi to London route, dates, travellers and cabin, a name field and a “Get my fare on WhatsApp” button.',
+    detail: krishProofDetail,
+    detailAlt: 'The end of the quote pass: a “Your name” field, a gold “Get my fare on WhatsApp” button, and the note “Opens WhatsApp with your request written out. Nothing is stored here and no payment is taken.”',
+    captured: '2026-12-10',
+    question: 'Can I just message someone?',
+    sentence: 'Each form writes the WhatsApp message for you, so the owner gets a complete request and the site stores nothing.',
+    caption: 'The last step of Krish Consultancy’s quote pass: the name, and the button that writes the message.',
+    fullCaption: 'The whole quote pass. Preview site; launch planned for 17 Dec 2026.',
   },
 };

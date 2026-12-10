@@ -1,0 +1,383 @@
+---
+/**
+ * ProofFigure (round 13 "Proof", 10 Dec 2026, docs/33-proof-redesign.md): a real phone screen shown first as a tight,
+ * readable crop of one control, with a plain caption and a fine lime leader from the customer's question. "See the
+ * full screen" pulls the crop back to the whole screen; "Close up" returns to the detail.
+ *
+ * Both states are two measured crops of the same image (src/data/captures.ts → proofs): the image moves only by
+ * transform (translate + scale, origin at its top-left) and the window only by clip-path, so nothing else on the page
+ * moves on wide screens.
+ * - From 64em (a column beside the headline): the control's top-left corner (`anchor`) stays on the same spot of the
+ *   page in both states. That needs room above it for the full screen, so the column keeps the full screen's height;
+ *   the question and its leader live in that room while the crop shows, and the leader retracts into the corner as the
+ *   full screen settles. The caption below never moves.
+ * - Below 64em (an edge-to-edge band on phones): the band grows downward to fit the whole screen, so the corner moves
+ *   down with it (there is no room above it without covering the introduction); the lime corner rides along.
+ * Without JavaScript the crop and caption show and the two buttons stay hidden. Under reduced motion the switch is
+ * instant (the duration tokens are 0). The pictured button is evidence, not a control: only the two buttons here and
+ * the page's own links act.
+ */
+import { Picture } from 'astro:assets';
+import type { Proof } from '../../data/captures';
+
+interface Props {
+  proof: Proof;
+  /** Width of the full screen as a share of the column (wide screens). */
+  full?: number;
+  /** Width of the full screen as a share of the band (phones). */
+  fullPhone?: number;
+  /** Magnification of the crop on phones, against the band's width at 1:1. */
+  zoomPhone?: number;
+  meta?: string;
+  class?: string;
+}
+
+const { proof, full = 0.62, fullPhone = 0.7, zoomPhone = 1.29, meta, class: cls } = Astro.props;
+const { w, h } = proof.screen;
+const anchor = proof.anchor!;
+const crop = proof.crop!;
+const cropPhone = proof.cropPhone ?? crop;
+const r = (n: number) => Math.round(n * 1000) / 1000;
+
+// Units: 1cqi = 1% of the figure's width. At scale 1 the image is 100cqi wide, so one capture pixel is U cqi.
+const U = 100 / w;
+
+// Wide screens. Full: the screen at `full` of the column, flush left, from the top of the stage.
+const kF = full;
+const H = kF * h * U; // the stage's height (the full screen's)
+const ax = kF * anchor.x * U;
+const ay = kF * anchor.y * U;
+// Detail: magnified about the anchor so the crop's bottom edge meets the full screen's bottom edge (the caption under
+// the stage then sits still), and the anchor stays at (ax, ay).
+const kD = (kF * (h - anchor.y)) / (crop.bottom - anchor.y);
+const dTx = ax - kD * anchor.x * U;
+const dTy = ay - kD * anchor.y * U;
+const dTop = dTy + kD * crop.top * U; // the crop's top edge in the stage
+
+// Phones. Detail: the band is the crop, magnified `zoomPhone`, with the control's left edge on the page gutter.
+const kDp = zoomPhone;
+const pH = kDp * (cropPhone.bottom - cropPhone.top) * U;
+const pTx = -kDp * anchor.x * U; // + the gutter, added in CSS
+const pTy = -kDp * cropPhone.top * U;
+const pAy = kDp * (anchor.y - cropPhone.top) * U;
+// Full: the screen at `fullPhone` of the band, centred, with a little room above and below.
+const kFp = fullPhone;
+const pad = 4;
+const pFx = (100 - kFp * 100) / 2;
+const pFH = kFp * h * U + pad * 2;
+const pFAx = pFx + kFp * anchor.x * U;
+const pFAy = pad + kFp * anchor.y * U;
+
+const vars = [
+  `--k-d:${r(kD)}`,
+  `--k-f:${r(kF)}`,
+  `--d-tx:${r(dTx)}`,
+  `--d-ty:${r(dTy)}`,
+  `--d-top:${r(dTop)}`,
+  `--stage-h:${r(H)}`,
+  `--f-right:${r(100 - kF * 100)}`,
+  `--ax:${r(ax)}`,
+  `--ay:${r(ay)}`,
+  `--pk-d:${r(kDp)}`,
+  `--pk-f:${r(kFp)}`,
+  `--p-tx:${r(pTx)}`,
+  `--p-ty:${r(pTy)}`,
+  `--p-h:${r(pH)}`,
+  `--p-ay:${r(pAy)}`,
+  `--pf-x:${r(pFx)}`,
+  `--pf-h:${r(pFH)}`,
+  `--pf-pad:${pad}`,
+  `--pf-ax:${r(pFAx)}`,
+  `--pf-ay:${r(pFAy)}`,
+].join(';');
+
+const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<figure class:list={['proof', cls]} data-proof data-state="detail" style={vars}>
+  <div class="proof__ctrl" role="group" aria-label="Show the screen">
+    <button class="proof__btn" type="button" data-view="detail" aria-pressed="true">Close up</button>
+    <button class="proof__btn" type="button" data-view="full" aria-pressed="false">See the full screen</button>
+  </div>
+
+  <div class="proof__stage">
+    <p class="proof__note serif">{proof.question}</p>
+    <span class="proof__leader" aria-hidden="true"></span>
+    <div class="proof__window">
+      <Picture
+        class="proof__img"
+        src={proof.shot}
+        alt={proof.alt}
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={[520, 820, proof.shot.width]}
+        sizes="(min-width: 64em) 42vw, 130vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <svg class="proof__corner" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path class="proof__corner-halo" d="M2 15V2h13"></path>
+      <path class="proof__corner-line" d="M2 15V2h13"></path>
+    </svg>
+  </div>
+
+  <figcaption class="proof__cap">
+    <span class="proof__tick" aria-hidden="true"></span>
+    <span class="proof__said" data-said data-detail={proof.caption} data-full={proof.fullCaption} aria-live="polite">{proof.caption}</span>
+    <span class="proof__meta">{meta ?? `Captured ${date}`}</span>
+  </figcaption>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-proof]')) {
+    const said = fig.querySelector<HTMLElement>('[data-said]')!;
+    const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const show = (view: string) => {
+      if (fig.dataset.state === view) return;
+      fig.dataset.state = view;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+      said.textContent = (view === 'full' ? said.dataset.full : said.dataset.detail) ?? '';
+    };
+    for (const b of buttons) b.addEventListener('click', () => show(b.dataset.view!));
+  }
+</script>
+
+<style>
+  .proof {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* ── The stage: wide screens ── */
+  .proof__stage {
+    position: relative;
+    height: calc(var(--stage-h) * 1cqi);
+  }
+  .proof__window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(calc(var(--d-top) * 1cqi) 0 0 0 round var(--r-md));
+    transition: clip-path var(--dur-4) var(--ease-in-out);
+  }
+  .proof[data-state='full'] .proof__window {
+    clip-path: inset(0 calc(var(--f-right) * 1cqi) 0 0 round var(--r-md));
+  }
+  .proof__window :global(.proof__img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100cqi;
+    max-width: none;
+    height: auto;
+    transform-origin: 0 0;
+    transform: translate(calc(var(--d-tx) * 1cqi), calc(var(--d-ty) * 1cqi)) scale(var(--k-d));
+    transition: transform var(--dur-4) var(--ease-in-out);
+  }
+  .proof[data-state='full'] .proof__window :global(.proof__img) {
+    transform: translate(0, 0) scale(var(--k-f));
+  }
+
+  /* The customer's question, and the fine lime leader from it down to the crop. */
+  .proof__note {
+    position: absolute;
+    top: 0;
+    left: calc(var(--ax) * 1cqi);
+    max-width: 12ch;
+    font-size: var(--fs-h3);
+    line-height: 1.1;
+    color: var(--text);
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .proof__leader {
+    position: absolute;
+    left: calc(var(--ax) * 1cqi);
+    width: 1px;
+    top: calc(var(--fs-h3) * 2.6);
+    bottom: calc((var(--stage-h) - var(--d-top)) * 1cqi);
+    background: var(--signal);
+    transform-origin: 50% 100%;
+    transition: transform var(--dur-4) var(--ease-in-out);
+  }
+  .proof[data-state='full'] .proof__note {
+    opacity: 0;
+  }
+  .proof[data-state='full'] .proof__leader {
+    transform: scaleY(0);
+  }
+
+  /* The corner held still: lime, with an ink halo so it reads on the screenshot's light background. */
+  .proof__corner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: -2px 0 0 -2px;
+    overflow: visible;
+    transform: translate(calc(var(--ax) * 1cqi), calc(var(--ay) * 1cqi));
+    pointer-events: none;
+  }
+  .proof__corner path {
+    fill: none;
+    stroke-linecap: square;
+  }
+  .proof__corner-halo {
+    stroke: var(--ink);
+    stroke-width: 4;
+  }
+  .proof__corner-line {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+
+  /* ── The caption ── */
+  .proof__cap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-3);
+    align-items: baseline;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--text-2);
+    min-height: calc(1.45em * 3);
+  }
+  .proof__said {
+    color: var(--text);
+  }
+  .proof__meta {
+    grid-column: 2;
+    color: var(--text-3);
+  }
+  /* What is left of the leader once the full screen shows: a short lime tick at the caption's start. */
+  .proof__tick {
+    width: 0;
+    height: 1px;
+    align-self: center;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      width var(--dur-3) var(--ease-out);
+  }
+  .proof[data-state='full'] .proof__tick {
+    width: 1.5rem;
+    transform: scaleX(1);
+    transition-delay: var(--dur-3);
+  }
+
+  /* ── The two buttons (JavaScript only) ── */
+  .proof__ctrl {
+    display: none;
+    align-self: start;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+  }
+  :global(.js) .proof__ctrl {
+    display: inline-flex;
+  }
+  .proof__btn {
+    min-height: var(--tap);
+    padding: 0.375rem 1rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    line-height: 1.15;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      transform var(--dur-1) var(--ease-out);
+  }
+  .proof__btn[aria-pressed='true'] {
+    background: var(--text);
+    color: var(--ink);
+  }
+  .proof__btn[aria-pressed='false']:focus-visible {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  @media (hover: hover) {
+    .proof__btn[aria-pressed='false']:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+  }
+  .proof__btn:active {
+    transform: scale(0.97);
+  }
+  .proof__btn:focus-visible {
+    outline-offset: 2px;
+    border-radius: var(--r-pill);
+  }
+
+  /* ── Below 64em: a band. Edge to edge on phones, the crop alone; the band grows for the full screen. ── */
+  @media (max-width: 63.99em) {
+    .proof__ctrl {
+      order: 3;
+    }
+    .proof__cap {
+      order: 2;
+      padding-inline: var(--band-pad, var(--gutter));
+      min-height: 0;
+    }
+    .proof__stage {
+      order: 1;
+      height: calc(var(--p-h) * 1cqi);
+      background: var(--bg-2);
+      overflow: hidden;
+      transition: height var(--dur-4) var(--ease-in-out);
+    }
+    .proof[data-state='full'] .proof__stage {
+      height: calc(var(--pf-h) * 1cqi);
+    }
+    .proof__note,
+    .proof__leader {
+      display: none;
+    }
+    .proof__window {
+      clip-path: inset(0 0 0 0 round 0);
+    }
+    .proof[data-state='full'] .proof__window {
+      clip-path: inset(calc(var(--pf-pad) * 1cqi) calc(var(--pf-x) * 1cqi) round var(--r-md));
+    }
+    .proof__window :global(.proof__img) {
+      transform: translate(calc(var(--p-tx) * 1cqi + var(--band-pad, var(--gutter))), calc(var(--p-ty) * 1cqi)) scale(var(--pk-d));
+    }
+    .proof[data-state='full'] .proof__window :global(.proof__img) {
+      transform: translate(calc(var(--pf-x) * 1cqi), calc(var(--pf-pad) * 1cqi)) scale(var(--pk-f));
+    }
+    .proof__corner {
+      transform: translate(var(--band-pad, var(--gutter)), calc(var(--p-ay) * 1cqi));
+      transition: transform var(--dur-4) var(--ease-in-out);
+    }
+    .proof[data-state='full'] .proof__corner {
+      transform: translate(calc(var(--pf-ax) * 1cqi), calc(var(--pf-ay) * 1cqi));
+    }
+    .proof__ctrl {
+      margin-inline: var(--band-pad, var(--gutter));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .proof__leader,
+    .proof__tick {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .proof__btn[aria-pressed='true'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>

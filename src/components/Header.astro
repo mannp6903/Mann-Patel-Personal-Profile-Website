@@ -1,12 +1,13 @@
 ---
 /**
- * Header (round 12 "Plain", 10 Dec 2026): the MΛNN PΛTEL wordmark, five links and the "Free check" button. Nothing
- * else: no clock, no quick menu, no reading-progress line. D5 (17 Nov 2026) stays: on Home the button is an outline
+ * Header (round 12 "Plain", 10 Dec 2026; masthead and menu retyped in round 13 "Proof"): the MΛNN PΛTEL wordmark with
+ * a one-line masthead beside it on wide screens, five links and the free-check button. Phones keep Prices in the bar
+ * beside Menu, so the price is one tap from any first screen. D5 (17 Nov 2026) stays: on Home the button is an outline
  * while the hero's own free-check button is on screen, then lime; lime from the start on other pages.
  * Phones: a "Menu" button opens the same links full screen (native <dialog>: focus is contained, Esc closes, focus
  * returns). Without JavaScript the links show as a plain row instead.
  */
-import { primaryCta, profile } from '../data/site';
+import { footerPages, primaryCta, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
 import { visibleNav } from '../lib/published';
 import Icon from './ui/Icon.astro';
@@ -16,6 +17,7 @@ import Wordmark from './ui/Wordmark.astro';
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const nav = await visibleNav();
+const showPrices = nav.some((item) => item.href === '/pricing/');
 const sheetLinks = [{ href: '/', label: 'Home' }, ...nav, { href: '/contact/', label: 'Contact' }];
 const mail = emailHref();
 ---
@@ -25,6 +27,7 @@ const mail = emailHref();
     <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>
       <Wordmark class="wordmark__logo" cut="small" />
     </a>
+    <p class="hdr__mast">Web design, {profile.location}</p>
 
     <nav class="hdr__nav" aria-label="Main">
       <ul role="list">
@@ -45,6 +48,13 @@ const mail = emailHref();
 
     <Button href={primaryCta.href} size="sm" class="hdr__cta" data-hdr-cta>{primaryCta.short}</Button>
 
+    {
+      showPrices && (
+        <a class="hdr__prices" href="/pricing/" aria-current={isCurrent('/pricing/') ? 'page' : undefined}>
+          Prices
+        </a>
+      )
+    }
     <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false">
       Menu
     </button>
@@ -64,6 +74,17 @@ const mail = emailHref();
               sheetLinks.map((item) => (
                 <li>
                   <a href={item.href} aria-current={isCurrent(item.href) && (item.href !== '/' || path === '/') ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="sheet__more" role="list">
+            {
+              footerPages.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                     {item.label}
                   </a>
                 </li>
@@ -208,6 +229,22 @@ const mail = emailHref();
     }
   }
 
+  /* The masthead: what and where, beside the wordmark, on wide screens only. */
+  .hdr__mast {
+    display: none;
+    margin-left: var(--s-2);
+    padding-left: var(--s-5);
+    border-left: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  @container hdr (min-width: 75em) {
+    .hdr__mast {
+      display: block;
+    }
+  }
   .hdr__nav ul {
     display: flex;
     align-items: center;
@@ -269,6 +306,28 @@ const mail = emailHref();
     }
   }
 
+  .hdr__prices {
+    display: none;
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--s-3);
+    margin-left: auto;
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    color: var(--text);
+    text-decoration: underline 1px;
+    text-decoration-color: var(--control);
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .hdr__prices:focus-visible {
+    text-decoration-color: var(--text);
+  }
+  @media (hover: hover) {
+    .hdr__prices:hover {
+      text-decoration-color: var(--text);
+    }
+  }
   .menu-btn {
     display: none;
     min-height: var(--tap);
@@ -294,9 +353,13 @@ const mail = emailHref();
     :global(.js) .hdr__nav {
       display: none;
     }
-    :global(.js) .menu-btn {
+    :global(.js) .menu-btn,
+    :global(.js) .hdr__prices {
       display: inline-flex;
       align-items: center;
+    }
+    :global(.js) .hdr__bar {
+      gap: var(--s-2);
     }
     :global(html:not(.js)) .hdr__nav ul {
       flex-wrap: wrap;
@@ -345,16 +408,46 @@ const mail = emailHref();
     display: grid;
     align-content: start;
   }
+  /* Round 13: the menu is set like a contents page, in the display serif, so it reads as the same voice as the titles. */
   .sheet__links a {
     display: flex;
     align-items: center;
     min-height: 3.5rem;
+    font-family: var(--font-display);
     font-size: var(--fs-h2);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-head);
-    line-height: 1.1;
+    font-weight: var(--w-body);
+    letter-spacing: var(--track-display);
+    line-height: 1.05;
     color: var(--text-2);
     text-decoration: none;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .sheet__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin-top: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+  .sheet__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .sheet__more a[aria-current='page'],
+  .sheet__more a:focus-visible {
+    color: var(--text);
+  }
+  @media (hover: hover) {
+    .sheet__more a:hover {
+      color: var(--text);
+    }
   }
   .sheet__links a[aria-current='page'] {
     color: var(--text);

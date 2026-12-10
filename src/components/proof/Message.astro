@@ -1,0 +1,164 @@
+---
+/**
+ * The Krish Consultancy proof (round 13 "Proof", docs/33-proof-redesign.md): a different silhouette from the cover
+ * and the spread. Words lead: the question and the sentence, then the last step of the real quote pass, then the
+ * message that step writes, set as text. The message is a sample trip (no real customer), inert: nothing here opens
+ * WhatsApp or sends anything.
+ */
+import { Picture } from 'astro:assets';
+import type { Proof } from '../../data/captures';
+
+interface Props {
+  proof: Proof;
+  id: string;
+  name: string;
+  status: string;
+  href: string;
+  linkLabel: string;
+  /** The message lines, from a sample trip. */
+  message: string[];
+}
+const { proof, id, name, status, href, linkLabel, message } = Astro.props;
+const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<section class="msg" id={id} aria-labelledby={`${id}-q`}>
+  <div class="container msg__grid">
+    <div class="msg__head">
+      <p class="msg__name">{name}</p>
+      <p class="msg__status">{status}</p>
+      <h2 class="msg__q" id={`${id}-q`}>{proof.question}</h2>
+      <p class="msg__say">{proof.sentence}</p>
+      <p><a class="link link--tap" href={href}>{linkLabel}</a></p>
+    </div>
+
+    <div class="msg__proof">
+      {
+        proof.detail && (
+          <figure class="msg__fig">
+            <div class="msg__crop">
+              <Picture
+                src={proof.detail}
+                alt={proof.detailAlt ?? ''}
+                formats={['avif']}
+                fallbackFormat="webp"
+                widths={[480, 760, 1356]}
+                sizes="(min-width: 64em) 50vw, 100vw"
+              />
+            </div>
+            <figcaption class="msg__cap">
+              {proof.caption} Preview site, captured {date}.
+            </figcaption>
+          </figure>
+        )
+      }
+      <figure class="msg__fig">
+        <figcaption class="msg__label">What the owner receives on WhatsApp, for a sample trip</figcaption>
+        <pre class="msg__text">{message.join('\n')}</pre>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .msg {
+    border-top: 1px solid var(--line);
+    padding-block: var(--section-tight) var(--section);
+  }
+  .msg__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .msg__head {
+    display: grid;
+    gap: var(--s-1);
+    align-content: start;
+  }
+  .msg__name {
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+  }
+  .msg__status {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .msg__q {
+    margin-top: var(--head-gap-2);
+    max-width: 11ch;
+  }
+  .msg__say {
+    margin-top: var(--s-4);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 34ch;
+  }
+  .msg__head > p:last-child {
+    margin-top: var(--s-2);
+  }
+  .msg__proof {
+    display: grid;
+    gap: var(--s-6);
+    align-content: start;
+  }
+  .msg__fig {
+    margin: 0;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .msg__crop {
+    overflow: hidden;
+    border-radius: var(--r-md);
+  }
+  .msg__crop img {
+    width: 100%;
+  }
+  /* Phones: the strip is too long to read at full width, so the crop narrows to the button and the end of the name
+     field (the image is the same; only its framing changes). */
+  @media (max-width: 47.99em) {
+    .msg__crop img {
+      width: 185%;
+      max-width: none;
+      margin-left: -85%;
+    }
+  }
+  .msg__cap,
+  .msg__label {
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--text-3);
+    max-width: 60ch;
+  }
+  /* The message as text: the face the owner reads it in is the phone's, so this is plain mono on a quiet surface. */
+  .msg__text {
+    margin: 0;
+    padding: var(--s-5);
+    border-radius: var(--r-md);
+    border-top-left-radius: var(--s-1);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 34rem;
+  }
+
+  @media (min-width: 64em) {
+    .msg__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .msg__head {
+      grid-column: 1 / span 5;
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-6));
+      align-self: start;
+    }
+    .msg__proof {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

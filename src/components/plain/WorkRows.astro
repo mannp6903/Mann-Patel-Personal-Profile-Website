@@ -14,13 +14,15 @@ interface Props {
   limit?: number;
   /** The first capture is the page's main image. */
   eager?: boolean;
+  /** Round 13: a quiet text index (no captures), for Home after the project proofs. */
+  quiet?: boolean;
 }
-const { limit, eager = false } = Astro.props;
+const { limit, eager = false, quiet = false } = Astro.props;
 const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const items = typeof limit === 'number' ? all.slice(0, limit) : all;
 ---
 
-<ul class="rows wr" role="list">
+<ul class:list={['rows wr', quiet && 'wr--quiet']} role="list">
   {
     items.map((p, i) => {
       const site = projectSite(p.data);
@@ -29,7 +31,7 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
         <li>
           <a class="row wr__row" href={`/work/${p.id}/`}>
             {/* The row's text names the project, so the capture is decoration here. */}
-            <span class="wr__shot" aria-hidden="true">
+            {!quiet && <span class="wr__shot" aria-hidden="true">
               <MediaFrame
                 kind="browser"
                 class="wr__frame"
@@ -39,7 +41,7 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
                 sizes="(min-width: 48em) 220px, 92vw"
                 priority={eager && i === 0}
               />
-            </span>
+            </span>}
             <span class="wr__text">
               <span class="row__name">{p.data.title}</span>
               <span class="row__text">{p.data.kind}</span>
@@ -64,6 +66,11 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
   }
   .wr__shot {
     display: block;
+  }
+  @media (min-width: 48em) {
+    .wr--quiet .wr__row {
+      grid-template-columns: minmax(0, 1fr) minmax(8rem, auto);
+    }
   }
   .wr__row :global(.wr__frame) {
     border-radius: var(--r-sm);

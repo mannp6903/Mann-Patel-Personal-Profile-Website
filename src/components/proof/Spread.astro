@@ -1,0 +1,179 @@
+---
+/**
+ * A wide project spread (round 13 "Proof", docs/33-proof-redesign.md): the customer's question, the design choice in
+ * one sentence, and the whole live screen with its one detail magnified beside it. Home uses it for Nest & Rest, after
+ * the cover's close crop, so the page goes close → wide → quiet.
+ * Wide screens: the screen across nine columns, the detail over its lower right corner, larger than it is on the
+ * screen. Phones: the detail first (readable), the whole screen under it.
+ */
+import { Picture } from 'astro:assets';
+import type { Proof } from '../../data/captures';
+
+interface Props {
+  proof: Proof;
+  id: string;
+  name: string;
+  /** Who it is for and its status, in words: "My own business. Website live; the business opens summer 2027." */
+  status: string;
+  href: string;
+  linkLabel: string;
+}
+const { proof, id, name, status, href, linkLabel } = Astro.props;
+const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<section class="spread" id={id} aria-labelledby={`${id}-q`}>
+  <div class="container spread__grid">
+    <div class="spread__head">
+      <p class="spread__name">{name}</p>
+      <p class="spread__status">{status}</p>
+      <h2 class="spread__q" id={`${id}-q`}>{proof.question}</h2>
+    </div>
+    <div class="spread__say">
+      <p>{proof.sentence}</p>
+      <p><a class="link link--tap" href={href}>{linkLabel}</a></p>
+    </div>
+
+    <figure class="spread__fig">
+      <div class="spread__screen">
+        <Picture
+          src={proof.shot}
+          alt={proof.alt}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[480, 720, 960, 1280, 1600]}
+          sizes="(min-width: 64em) 66vw, 100vw"
+        />
+      </div>
+      {
+        proof.detail && (
+          <div class="spread__detail">
+            <Picture
+              src={proof.detail}
+              alt={proof.detailAlt ?? ''}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[400, 600, 854]}
+              sizes="(min-width: 64em) 38vw, 100vw"
+            />
+          </div>
+        )
+      }
+      <figcaption class="spread__cap">
+        <span class="spread__said">{proof.caption}</span>
+        <span class="spread__meta">{proof.fullCaption} Captured {date}.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .spread {
+    border-top: 1px solid var(--line);
+    padding-block: var(--section-tight) var(--section);
+  }
+  .spread__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .spread__head {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .spread__name {
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+    color: var(--text);
+  }
+  .spread__status {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .spread__q {
+    margin-top: var(--head-gap-2);
+    max-width: 11ch;
+  }
+  .spread__say {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 38ch;
+  }
+  .spread__fig {
+    margin: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+  .spread__screen,
+  .spread__detail {
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+  .spread__screen img,
+  .spread__detail img {
+    width: 100%;
+  }
+  .spread__detail {
+    box-shadow: 0 0 0 1px var(--bg), var(--shadow-media);
+  }
+  .spread__cap {
+    display: grid;
+    gap: var(--s-1);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    max-width: 60ch;
+  }
+  .spread__said {
+    color: var(--text);
+  }
+  .spread__meta {
+    color: var(--text-3);
+  }
+
+  /* Phones and tablets: the detail first, the whole screen after it. */
+  @media (max-width: 63.99em) {
+    .spread__detail {
+      order: -1;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .spread__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      row-gap: var(--s-7);
+    }
+    .spread__head {
+      grid-column: 1 / span 6;
+    }
+    .spread__say {
+      grid-column: 8 / -1;
+      align-self: end;
+    }
+    .spread__fig {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      row-gap: var(--s-4);
+    }
+    .spread__screen {
+      grid-column: 1 / span 9;
+      grid-row: 1;
+    }
+    /* The detail over the screen's lower right, its top a little above the screen's lower edge. */
+    .spread__detail {
+      grid-column: 8 / -1;
+      grid-row: 1;
+      align-self: end;
+      margin-bottom: calc(var(--s-9) * -1);
+    }
+    .spread__cap {
+      grid-column: 1 / span 6;
+      grid-row: 2;
+    }
+  }
+</style>

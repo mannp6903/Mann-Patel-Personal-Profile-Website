@@ -1,8 +1,8 @@
 ---
 /**
- * Footer (round 12 "Plain", 10 Dec 2026). Three parts:
- * 1. "How do we start?": the last question of the index, with the two actions and the direct ways to reach Mann
- *    (hidden on the contact page, which is that answer in full).
+ * Footer (round 12 "Plain", 10 Dec 2026; the opening part rebuilt in round 13 "Proof"). Three parts:
+ * 1. "Where do your customers get stuck?": one large plain question, then the free website check and the direct ways to
+ *    reach Mann, all visible (left out on the contact page, which is that answer in full, and on short utility pages).
  * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
  * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
  */
@@ -45,16 +45,11 @@ const services = [
 <footer class="ftr">
   {
     cta && (
-      <section class="ix ftr__start" aria-labelledby="ftr-start-q">
-        <div class="container ix__grid">
-          <h2 class="ix__q" id="ftr-start-q">How do we start?</h2>
-          <div class="ix__a">
-            <p class="ftr__say">Tell me what isn’t working. I’ll tell you where to start.</p>
-            <p class="ix__note">Send me a short note. It takes two minutes, and I reply myself, by email.</p>
-            <div class="btn-row">
-              <Button href={labels.checkHref}>{labels.check}</Button>
-              {bookingUrl ? <BookingButton /> : <Button href={labels.briefHref} variant="ghost">{labels.brief}</Button>}
-            </div>
+      <section class="ftr__start" aria-labelledby="ftr-start-q">
+        <div class="container ftr__startgrid">
+          <h2 class="ftr__q" id="ftr-start-q">Where do your customers get stuck?</h2>
+          <div class="ftr__left">
+            <p class="ftr__say">Tell me what isn’t working, and I’ll tell you where to start. I reply myself, by email.</p>
             <ul class="ftr__reach" role="list" aria-label="Or reach me directly">
               {mail && (
                 <li>
@@ -82,6 +77,17 @@ const services = [
                 </li>
               )}
             </ul>
+          </div>
+          <div class="ftr__right">
+            {/* The fine lime rule starts on the same column line as the Home cover's annotation, and reaches the button
+                on hover or focus. Only the rule moves; the button and its label stay put. */}
+            <div class="ftr__go">
+              <span class="ftr__rule" aria-hidden="true"></span>
+              <Button href={labels.checkHref} class="ftr__check">{labels.check}</Button>
+            </div>
+            <p class="ftr__or">
+              {bookingUrl ? <BookingButton /> : <a class="link link--tap" href={labels.briefHref}>{labels.brief}</a>}
+            </p>
           </div>
         </div>
       </section>
@@ -145,23 +151,95 @@ const services = [
     margin-top: auto;
     overflow: clip;
   }
-  .ftr__say {
-    font-size: var(--fs-h2);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-head);
-    line-height: 1.05;
-    max-width: 18ch;
+  /* ── The opening part ── */
+  .ftr__start {
+    border-top: 1px solid var(--line);
+    padding-block: var(--section) var(--section-tight);
+  }
+  .ftr__startgrid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .ftr__q {
+    font-size: var(--fs-h1);
+    max-width: 13ch;
     text-wrap: balance;
+  }
+  .ftr__say {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 36ch;
+  }
+  .ftr__left {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
   }
   .ftr__reach {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-1) var(--s-6);
+    gap: 0 var(--s-6);
   }
   .ftr__reach :global(.icon) {
     width: 1rem;
     height: 1rem;
     color: var(--text-3);
+  }
+  .ftr__right {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .ftr__go {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .ftr__rule {
+    flex: 1;
+    min-width: var(--s-6);
+    height: 1px;
+    background: var(--signal);
+    transform: scaleX(0.18);
+    transform-origin: 0 50%;
+    transition: transform var(--dur-4) var(--ease-out);
+  }
+  .ftr__go:has(.ftr__check:focus-visible) .ftr__rule {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) {
+    .ftr__go:has(.ftr__check:hover) .ftr__rule {
+      transform: scaleX(1);
+    }
+  }
+  .ftr__or {
+    justify-self: end;
+  }
+  @media (forced-colors: active) {
+    .ftr__rule {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+  /* Wide screens: the question across ten columns; below it, the words and direct contact on the left, and from the
+     ninth column (the Home cover's proof column) the rule and the free check. */
+  @media (min-width: 64em) {
+    .ftr__startgrid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      row-gap: var(--s-7);
+    }
+    .ftr__q {
+      grid-column: 1 / span 10;
+      max-width: none;
+    }
+    .ftr__left {
+      grid-column: 1 / span 6;
+    }
+    .ftr__right {
+      grid-column: 9 / -1;
+    }
   }
 
   .ftr__links {

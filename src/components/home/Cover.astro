@@ -1,0 +1,192 @@
+---
+/**
+ * Home cover (round 13 "Proof", 10 Dec 2026, docs/33-proof-redesign.md). A typographic cover: a two-line first-person
+ * headline in Instrument Serif, one sentence on who and where, the free website check and the project, and the prices
+ * in the open. Beside it (under the introduction on phones, edge to edge) is the proof: a real crop of Samp Hair &
+ * Spa's booking button that pulls back to the whole phone screen (ProofFigure).
+ * Text is on screen from the first paint: nothing here waits for a font, a script or an animation.
+ */
+import { Picture } from 'astro:assets';
+import { cta, profile } from '../../data/site';
+import { packageById, priceLabel } from '../../data/packages';
+import { proofs } from '../../data/captures';
+import Button from '../ui/Button.astro';
+import ProofFigure from '../proof/ProofFigure.astro';
+
+interface Props {
+  /** The headline's two lines (the second headline treatment is compared in docs/33-proof-redesign.md). */
+  lines?: [string, string];
+}
+const { lines = ['I design the moment', 'someone decides to book.'] } = Astro.props;
+const launch = packageById('website-launch')!;
+const local = packageById('local-visibility')!;
+const samp = proofs.samp;
+---
+
+<section class="cover" aria-labelledby="cover-title">
+  <div class="container cover__grid">
+    <div class="cover__head">
+      <h1 class="cover__title" id="cover-title">
+        <span class="cover__line">{lines[0]}</span>
+        <span class="cover__line">{lines[1]}</span>
+      </h1>
+    </div>
+
+    <div class="cover__intro">
+      {
+        profile.portrait && (
+          <Picture
+            class="cover__face"
+            src={profile.portrait.src}
+            alt=""
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[64, 96, 144]}
+            sizes="48px"
+            loading="eager"
+          />
+        )
+      }
+      <p class="cover__say">
+        I’m {profile.name}, a web designer in {profile.location}. I build websites and booking flows for Toronto businesses.
+      </p>
+    </div>
+
+    <ProofFigure class="cover__proof" proof={samp} meta="Preview site, not launched yet. Captured 10 Dec 2026." />
+
+    <div class="cover__actions">
+      <div class="btn-row">
+        <Button href={cta.checkHref} data-hero-cta>{cta.check}</Button>
+        <Button href="/work/samp-hair-spa/" variant="ghost">View the project</Button>
+      </div>
+      <p class="cover__price">
+        <a class="cover__prices" href="/pricing/">Prices</a>
+        <span>Websites <span class="num">{priceLabel(launch).text}</span></span>
+        <span>Google listing setup <span class="num">{priceLabel(local).text}</span></span>
+        <span>CAD, plus tax</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cover {
+    padding-block: clamp(var(--s-5), 1rem + 2.4vw, var(--s-8)) var(--section-tight);
+  }
+  .cover__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-5);
+  }
+  .cover__head {
+    container-type: inline-size;
+  }
+  .cover__title {
+    font-size: var(--fs-display-fit);
+    line-height: var(--lh-serif);
+    letter-spacing: var(--track-display);
+    text-wrap: nowrap;
+  }
+  .cover__line {
+    display: block;
+  }
+
+  .cover__intro {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-4);
+    max-width: 34rem;
+  }
+  .cover__intro :global(.cover__face) {
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-top: 0.2rem;
+  }
+  .cover__say {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  .cover__actions {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .cover__price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .cover__price .num {
+    color: var(--text);
+  }
+  .cover__prices {
+    color: var(--text);
+    font-weight: var(--w-ui);
+    text-decoration: underline 1px;
+    text-decoration-color: var(--control);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .cover__prices:focus-visible {
+    text-decoration-color: var(--text);
+  }
+  @media (hover: hover) {
+    .cover__prices:hover {
+      text-decoration-color: var(--text);
+    }
+  }
+
+  /* Phones: the proof is a band from edge to edge, right under the introduction. */
+  @media (max-width: 47.99em) {
+    .cover__grid :global(.cover__proof) {
+      margin-inline: calc(var(--gutter) * -1);
+    }
+  }
+  /* Tablets: the same band, inset, at a readable size. */
+  @media (min-width: 48em) and (max-width: 63.99em) {
+    .cover__grid :global(.cover__proof) {
+      --band-pad: var(--s-5);
+      width: min(100%, 34rem);
+    }
+  }
+
+  /* Wide screens: headline, introduction and actions in eight columns; the proof in the last four, from the top. */
+  @media (min-width: 64em) {
+    .cover__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      row-gap: var(--s-6);
+      grid-template-rows: auto 1fr auto auto;
+    }
+    .cover__head {
+      grid-column: 1 / span 8;
+      grid-row: 1;
+    }
+    /* The introduction and the actions sit at the foot of the cover, level with the crop, so the headline has the
+       space above them to itself. */
+    .cover__intro {
+      grid-column: 1 / span 6;
+      grid-row: 3;
+    }
+    .cover__actions {
+      grid-column: 1 / span 7;
+      grid-row: 4;
+    }
+    .cover__grid :global(.cover__proof) {
+      grid-column: 9 / -1;
+      grid-row: 1 / span 4;
+    }
+  }
+  /* A phone held sideways: the headline sized by the screen's height, so the buttons stay on the first screen. */
+  @media (max-height: 31.25em) and (orientation: landscape) {
+    .cover__title {
+      font-size: min(var(--fs-display-fit), 13svh);
+    }
+  }
+</style>

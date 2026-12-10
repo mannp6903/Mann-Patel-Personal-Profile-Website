@@ -1,11 +1,16 @@
 ---
 /**
- * Home (round 12 "Plain", 10 Dec 2026, docs/32-plain-redesign.md). A personal page that answers a small-business
- * owner's questions in their order: what do you do, what does it cost, have you done this before, who will I work with,
- * how does it work. The last one, "How do we start?", is the footer's.
+ * Home (round 13 "Proof", 10 Dec 2026, docs/33-proof-redesign.md). Work first: a typographic cover with a real crop of
+ * Samp Hair & Spa's booking button (close), Nest & Rest's live screen with its price magnified (wide), Krish
+ * Consultancy's quote pass and the message it writes (words), then a quiet index of all three. After the work, round
+ * 12's plain answers keep their questions and anchors: what I do, what it costs, who you work with, how it works, and
+ * three common questions. The last question, "Where do your customers get stuck?", is the footer's.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/home/Hero.astro';
+import Cover from '../components/home/Cover.astro';
+import Spread from '../components/proof/Spread.astro';
+import Message from '../components/proof/Message.astro';
+import { proofs } from '../data/captures';
 import Ix from '../components/plain/Ix.astro';
 import PriceRows from '../components/plain/PriceRows.astro';
 import WorkRows from '../components/plain/WorkRows.astro';
@@ -49,7 +54,32 @@ const doing = [
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
 >
-  <Hero />
+  <Cover />
+
+  <Spread
+    proof={proofs['nest-and-rest']}
+    id="nest-and-rest"
+    name="Nest & Rest Cleaning"
+    status="My own business. Website live; the business opens summer 2027."
+    href="/work/nest-and-rest-cleaning/"
+    linkLabel="How I built Nest & Rest"
+  />
+
+  <Message
+    proof={proofs.krish}
+    id="krish"
+    name="Krish Consultancy"
+    status="Client website, Nairobi. In progress; launch planned for 17 Dec 2026."
+    href="/work/krish-consultancy/"
+    linkLabel="How the quote pass works"
+    message={['Hi Krish Consultancy, please quote this flight:', 'Trip: Return', 'From: NAIROBI (NBO)', 'To: LONDON (LHR)', 'Depart: 12 Feb 2027', 'Travellers: 1', 'Cabin: Economy']}
+  />
+
+  <Ix q="Have you done this before?" id="work">
+    <p class="ix__say">Yes. Two client websites in progress, and the live website for my own cleaning business.</p>
+    <WorkRows quiet />
+    <p><a class="link link--tap" href="/work/">All work, and how I built each one</a></p>
+  </Ix>
 
   <Ix q="What do you do?" id="what">
     <p class="ix__say">I help small businesses get found, get chosen and get booked.</p>
@@ -75,12 +105,6 @@ const doing = [
       Canadian dollars, plus tax. For a website, you pay half at the start and half at launch.
       <a class="link" href="/pricing/">What each price includes</a>
     </p>
-  </Ix>
-
-  <Ix q="Have you done this before?" id="work">
-    <p class="ix__say">Yes. Two client websites in progress, and the live website for my own cleaning business.</p>
-    <WorkRows />
-    <p><a class="link link--tap" href="/work/">How I built each one</a></p>
   </Ix>
 
   <!-- Real client reviews only (src/data/reviews.ts); renders nothing until there are some. -->

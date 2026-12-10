@@ -9,6 +9,8 @@ scripts/make-images.mjs) and writes the smaller files the pages load:
 
     geist-sans-wght.sub.woff2     Geist (Sans), from the variable file in the geist npm package
     geist-mono-wght.sub.woff2     Geist Mono, from the Fontsource latin file
+    instrument-serif-400.sub.woff2  Instrument Serif Regular (display, round 13 "Proof"), from the
+                                  Fontsource latin file (@fontsource/instrument-serif, SIL OFL 1.1)
 
 Geist has no Reserved Font Name, so the subsets keep their names. (Until Nov 2026 the site used
 Mona Sans, renamed "Signal Sans", and Instrument Serif Italic; see docs/20-tech-typography.md.)
@@ -32,6 +34,7 @@ UNICODES = (
 JOBS = [
     ("geist-sans-wght.woff2", "geist-sans-wght.sub.woff2"),
     ("geist-mono-latin-wght.woff2", "geist-mono-wght.sub.woff2"),
+    ("instrument-serif-latin-400.woff2", "instrument-serif-400.sub.woff2"),
 ]
 
 
