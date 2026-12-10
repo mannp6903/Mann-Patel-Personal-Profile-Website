@@ -83,7 +83,7 @@ const crumbs = breadcrumbJsonLd([
         )}
         {g.updated && g.updated !== g.published && (
           <>
-            {' '}Updated <time datetime={g.updated}>{fmt(g.updated)}</time>
+            {' · '}Updated <time datetime={g.updated}>{fmt(g.updated)}</time>
           </>
         )}
       </p>
@@ -140,9 +140,9 @@ const crumbs = breadcrumbJsonLd([
   }
   .gd-title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-ui);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--track-hero);
+    font-weight: var(--w-body);
+    line-height: var(--lh-serif);
+    letter-spacing: var(--track-display);
     max-width: 22ch;
   }
   .gd-head .lead {

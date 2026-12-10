@@ -8,7 +8,11 @@ import ProjectMedia from '../../components/work/ProjectMedia.astro';
 import MediaFrame from '../../components/work/MediaFrame.astro';
 import Confirm from '../../components/Confirm.astro';
 import { serviceById } from '../../data/services';
-import { captures } from '../../data/captures';
+import { captures, proofs } from '../../data/captures';
+import ProofFigure from '../../components/proof/ProofFigure.astro';
+import DetailFigure from '../../components/proof/DetailFigure.astro';
+import BookingPath from '../../components/proof/BookingPath.astro';
+import QuoteDemo from '../../components/proof/QuoteDemo.astro';
 import { servicePageForGroup, serviceHref, type ServicePage } from '../../data/service-pages';
 import { breadcrumbJsonLd, personRef } from '../../lib/seo';
 import { absoluteUrl } from '../../lib/mode';
@@ -28,6 +32,8 @@ const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const c = captures[d.scene];
+// Round 13 "Proof": the opener's customer question, magnified detail and design-choice sentence (src/data/captures.ts).
+const proof = proofs[d.scene];
 const services = d.serviceIds.map((id) => serviceById(id)).filter((s) => s !== undefined);
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
@@ -48,6 +54,7 @@ const checked = new Intl.DateTimeFormat('en-CA', { day: 'numeric', month: 'long'
 );
 const where = d.status === 'launched' ? 'the live site' : 'the preview';
 const site = projectSite(d);
+const proofMeta = `${site.live ? 'Live site' : 'Preview site, not launched yet'}. Captured ${new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}.`;
 // The focused service pages this project is evidence for (each named once).
 const servicePagesShown = [...new Set(services.map((s) => servicePageForGroup(s.group)).filter(Boolean))] as ServicePage[];
 // The industry page this project leads (SEO audit Phase 3, 14 Nov 2026).
@@ -80,44 +87,53 @@ const workLd = {
   <article>
     <header class="cs-head">
       <div class="container cs-head__inner">
-        {
-          /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself.
-             Only when `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
-          d.clientListingUrl && (
-            <p class="notice cs-visitor">
-              <strong>Looking for {d.title}?</strong> This page is about the website I’m building for the salon. To book or
-              call, find the salon on <a href={d.clientListingUrl} rel="noopener">Google Maps</a>.
-            </p>
-          )
-        }
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol role="list">
-            <li><a href="/work/">Work</a></li>
-            <li aria-current="page">{d.title}</li>
-          </ol>
-        </nav>
-        <div class="cs-meta">
-          <Status status={d.status} paused={site.paused} />
-          <span class="subtle small">{d.kind} · {d.year}</span>
+        <div class="cs-head__text">
+          {
+            /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself.
+               Only when `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
+            d.clientListingUrl && (
+              <p class="notice cs-visitor">
+                <strong>Looking for {d.title}?</strong> This page is about the website I’m building for the salon. To book or
+                call, find the salon on <a href={d.clientListingUrl} rel="noopener">Google Maps</a>.
+              </p>
+            )
+          }
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol role="list">
+              <li><a href="/work/">Work</a></li>
+              <li aria-current="page">{d.title}</li>
+            </ol>
+          </nav>
+          <div class="cs-meta">
+            <Status status={d.status} paused={site.paused} />
+            <span class="subtle small">{d.kind} · {d.year}</span>
+          </div>
+          {d.statusConfirm && <Confirm note={d.statusConfirm} />}
+          <h1 class="cs-title" data-reveal="load">{d.title}</h1>
+          <p class="lead" data-reveal="load" style="--d:2">{d.summary}</p>
+          {site.note && <p class="cs-paused small" data-reveal="load" style="--d:3">{site.note}</p>}
+          <p class="cs-choice" data-reveal="load" style="--d:3">
+            <span class="cs-choice__k">The design choice</span>
+            {proof.sentence}
+          </p>
+          {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
+          <div class="btn-row" data-reveal="load" style="--d:4">
+            <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
+            {site.links.map((l) => (
+              <Button href={l.url} variant="ghost" icon="arrow-ne" rel="noopener">
+                {l.label}
+              </Button>
+            ))}
+          </div>
         </div>
-        {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-        <h1 class="cs-title" data-reveal="load">{d.title}</h1>
-        <p class="lead" data-reveal="load" style="--d:2">{d.summary}</p>
-        {site.note && <p class="cs-paused small" data-reveal="load" style="--d:3">{site.note}</p>}
-        {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
-        <div class="btn-row" data-reveal="load" style="--d:4">
-          <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
-          {site.links.map((l) => (
-            <Button href={l.url} variant="ghost" icon="arrow-ne" rel="noopener">
-              {l.label}
-            </Button>
-          ))}
+        <div class:list={['cs-head__fig', d.scene === 'samp' && 'cs-head__fig--pull']}>
+          {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} /> : <DetailFigure proof={proof} meta={proofMeta} />}
         </div>
       </div>
     </header>
 
     <div class="container cs-hero" data-reveal="load-media" style="--d:2">
-      <ProjectMedia scene={d.scene} eager sizes="(min-width: 80em) 1130px, 86vw" phoneSizes="(min-width: 64em) 168px, 22vw" />
+      <ProjectMedia scene={d.scene} sizes="(min-width: 80em) 1130px, 86vw" phoneSizes="(min-width: 64em) 168px, 22vw" />
     </div>
 
     <!-- The short version first (round 7): relationship, status, role and the problem. -->
@@ -154,6 +170,9 @@ const workLd = {
         </div>
       </dl>
     </section>
+
+    {d.scene === 'samp' && <BookingPath />}
+    {d.scene === 'krish' && <QuoteDemo />}
 
     <section class="section cs-body-wrap" aria-label="Case study">
       <div class="container cs-body">
@@ -396,8 +415,63 @@ const workLd = {
   }
   .cs-head__inner {
     display: grid;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .cs-head__text {
+    display: grid;
     gap: var(--s-5);
     justify-items: start;
+    min-width: 0;
+  }
+  .cs-head__fig {
+    min-width: 0;
+  }
+  .cs-choice {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 46ch;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+  }
+  .cs-choice__k {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  @media (min-width: 64em) {
+    .cs-head__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .cs-head__text {
+      grid-column: 1 / span 7;
+      padding-top: var(--s-4);
+    }
+    .cs-head__fig {
+      grid-column: 8 / -1;
+    }
+    /* The pull-back figure keeps the cover's four columns: wider, its stage (the full screen's height) would push the
+       caption below the first screen. */
+    .cs-head__fig--pull {
+      grid-column: 9 / -1;
+    }
+  }
+  /* Phones: the Samp crop runs edge to edge in its own band, as on Home; tablets inset it at a readable size. */
+  @media (max-width: 47.99em) {
+    .cs-head__fig :global(.proof) {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+  }
+  @media (min-width: 48em) and (max-width: 63.99em) {
+    .cs-head__fig :global(.proof) {
+      --band-pad: var(--s-5);
+      width: min(100%, 34rem);
+    }
+    .cs-head__fig :global(.df) {
+      max-width: 40rem;
+    }
   }
   .cs-visitor {
     max-width: 62ch;
@@ -434,9 +508,9 @@ const workLd = {
   }
   .cs-title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-hero);
-    line-height: var(--lh-tight);
+    font-weight: var(--w-body);
+    letter-spacing: var(--track-display);
+    line-height: var(--lh-serif);
     text-wrap: balance;
   }
   .cs-head .lead {
@@ -677,7 +751,6 @@ const workLd = {
 
   .cap-title {
     font-size: var(--fs-h2);
-    font-weight: var(--w-ui);
   }
   .gallery {
     display: grid;
@@ -719,9 +792,10 @@ const workLd = {
     color: var(--text-3);
   }
   .next__title {
-    font-size: var(--fs-h2);
-    font-weight: var(--w-ui);
-    line-height: var(--lh-tight);
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    letter-spacing: var(--track-display);
+    line-height: var(--lh-serif);
     text-decoration: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 2px;

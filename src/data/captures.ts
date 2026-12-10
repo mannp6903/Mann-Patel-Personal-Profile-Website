@@ -26,6 +26,9 @@ import nrProofShot from '../assets/work/nest-and-rest/live-2026-12-10-desktop.pn
 import nrProofDetail from '../assets/work/nest-and-rest/detail-2026-12-10-price.png';
 import krishProofShot from '../assets/work/krish-consultancy/preview-2026-12-10-quote.png';
 import krishProofDetail from '../assets/work/krish-consultancy/detail-2026-12-10-whatsapp.png';
+import sampStep1 from '../assets/work/samp-hair-spa/booking-2026-12-10-step1.png';
+import sampStep2 from '../assets/work/samp-hair-spa/booking-2026-12-10-step2.png';
+import sampStep3 from '../assets/work/samp-hair-spa/booking-2026-12-10-step3.png';
 
 export interface Shot {
   src: ImageMetadata;
@@ -196,6 +199,8 @@ export interface Proof {
   anchor?: { x: number; y: number };
   crop?: { top: number; bottom: number };
   cropPhone?: { top: number; bottom: number };
+  /** Phones: how far the detail is magnified (1 = column width) and which part stays in view (0 left … 1 right). */
+  detailPhone?: { zoom: number; align: number };
 }
 
 export const proofs: Record<'samp' | 'nest-and-rest' | 'krish', Proof> = {
@@ -237,5 +242,32 @@ export const proofs: Record<'samp' | 'nest-and-rest' | 'krish', Proof> = {
     sentence: 'Each form writes the WhatsApp message for you, so the owner gets a complete request and the site stores nothing.',
     caption: 'The last step of Krish Consultancy’s quote pass: the name, and the button that writes the message.',
     fullCaption: 'The whole quote pass. Preview site; launch planned for 17 Dec 2026.',
+    // Phones: the name field and the button at a readable size (the same framing as Home's Krish section).
+    detailPhone: { zoom: 1.85, align: 1 },
   },
 };
+
+/**
+ * Samp Hair & Spa: the three steps from "Book an appointment" to a request, on the preview, captured on a phone
+ * (390 × 844) on 10 Dec 2026. The capture stopped at step 3's empty form; nothing was sent.
+ */
+export const sampBookingPath: { src: ImageMetadata; alt: string; title: string; note: string }[] = [
+  {
+    src: sampStep1,
+    alt: 'Step 1 of 3 of the booking card on a phone: “What would you like?” above a list of services (haircut and styling, hair colour and highlights, hair treatment, eyebrow threading, face threading), with “Haircut & styling” selected.',
+    title: 'Pick a service.',
+    note: 'One tap, from a short list in the salon’s own words.',
+  },
+  {
+    src: sampStep2,
+    alt: 'Step 2 of 3: “When suits you?”, a row of days (today 10 December, tomorrow 11 December selected, Saturday 12, Sunday 13 struck through as closed), then “Friday, December 11, 2026” and half-hour times with 10:00 AM selected.',
+    title: 'Pick a day and time.',
+    note: 'Closed days are struck through and can’t be chosen.',
+  },
+  {
+    src: sampStep3,
+    alt: 'Step 3 of 3: “A few details”, a summary reading “Haircut & styling · Friday, December 11, 2026 · 10:00 AM”, and empty fields for name, phone and email.',
+    title: 'Leave a name and contact details.',
+    note: 'The summary repeats the choice. The form sends a request; the salon confirms it.',
+  },
+];

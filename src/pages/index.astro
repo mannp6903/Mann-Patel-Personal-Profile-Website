@@ -54,7 +54,7 @@ const doing = [
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
 >
-  <Cover />
+  <Cover proof={proofs.samp} />
 
   <Spread
     proof={proofs['nest-and-rest']}

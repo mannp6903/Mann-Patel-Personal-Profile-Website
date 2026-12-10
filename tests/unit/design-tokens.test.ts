@@ -229,16 +229,34 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     }
     expect(cssOf('src/components/work/MediaFrame.astro').css).toMatch(/box-shadow:\s*var\(--shadow-media\)/);
     // Any page or component that reads the capture data hands the images to MediaFrame (no <Image>/<Picture> of its own).
-    const readers = SCANNED_DIRS.flatMap(walk).filter((f) => /from ['"][./]*data\/captures['"]/.test(readFileSync(join(ROOT, f), 'utf8')));
+    // Round 13 "Proof" (docs/33-proof-redesign.md): the proof components magnify and pull back real crops, which a frame
+    // would hide, so they draw their own <Picture>; their colours still come from tokens only.
+    const PROOF = /^src\/components\/proof\//;
+    // (A type-only import reads no images.)
+    const readers = SCANNED_DIRS.flatMap(walk).filter((f) =>
+      /^import (?!type\b)[^;]*from ['"][./]*data\/captures['"]/m.test(readFileSync(join(ROOT, f), 'utf8')),
+    );
     expect(readers.length).toBeGreaterThanOrEqual(2);
-    for (const f of readers) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/<(Image|Picture)\b/);
+    for (const f of readers.filter((r) => !PROOF.test(r))) expect(readFileSync(join(ROOT, f), 'utf8'), f).not.toMatch(/<(Image|Picture)\b/);
+    const proofFiles = SCANNED_DIRS.flatMap(walk).filter((f) => PROOF.test(f) && f.endsWith('.astro'));
+    expect(proofFiles.length).toBeGreaterThanOrEqual(4);
+    for (const f of proofFiles) expect(cssOf(f).css, f).not.toMatch(/rgb\(|hsl\(|#[0-9a-f]{3,8}\b|color-mix\(/i);
   });
 
   // Round 12 "Plain" (Dec 2026, docs/32-plain-redesign.md) removed the services scenes and the promise icons that the
   // old G4 checked. Its replacement, G5: lime is kept for the main action, the focus ring, the wordmark's Λ, a live
   // status dot and the preview-only draft note. Everything else is cream, grey or a hairline.
-  it('G5: lime marks only the main action, focus, the wordmark and live status', () => {
-    const ALLOWED_FILES = ['src/styles/global.css', 'src/components/ui/Wordmark.astro', 'src/components/DraftNote.astro'];
+  // Round 13 "Proof" adds one more: the fine annotation (a 1px leader, the held corner, the caption tick) on the proof
+  // crops, and the footer's rule that lines up with it.
+  it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
+    const ALLOWED_FILES = [
+      'src/styles/global.css',
+      'src/components/ui/Wordmark.astro',
+      'src/components/DraftNote.astro',
+      'src/components/proof/ProofFigure.astro',
+      'src/components/proof/DetailFigure.astro',
+      'src/components/Footer.astro',
+    ];
     const lime = DECLS.filter((d) => /var\(--signal/.test(d.value));
     expect(lime.length).toBeGreaterThan(0);
     expect(lime.filter((d) => !ALLOWED_FILES.includes(d.file)).map(where)).toEqual([]);

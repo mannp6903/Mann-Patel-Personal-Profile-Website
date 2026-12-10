@@ -100,6 +100,8 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
     <button class="proof__btn" type="button" data-view="full" aria-pressed="false">See the full screen</button>
   </div>
 
+  {/* Below 64em the question sits above the band, its leader landing on the held corner; only one copy shows. */}
+  <p class="proof__q serif">{proof.question}</p>
   <div class="proof__stage">
     <p class="proof__note serif">{proof.question}</p>
     <span class="proof__leader" aria-hidden="true"></span>
@@ -183,6 +185,9 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
     transform: translate(0, 0) scale(var(--k-f));
   }
 
+  .proof__q {
+    display: none;
+  }
   /* The customer's question, and the fine lime leader from it down to the crop. */
   .proof__note {
     position: absolute;
@@ -344,6 +349,27 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
     .proof__leader {
       display: none;
     }
+    .proof__q {
+      display: block;
+      order: 0;
+      padding-inline: var(--band-pad, var(--gutter));
+      margin-bottom: calc(-1 * var(--s-4));
+      font-size: var(--fs-h3);
+      line-height: 1.1;
+    }
+    .proof__q::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: var(--s-5);
+      margin-top: var(--s-3);
+      background: var(--signal);
+      transform-origin: 50% 100%;
+      transition: transform var(--dur-4) var(--ease-in-out);
+    }
+    .proof[data-state='full'] .proof__q::after {
+      transform: scaleY(0);
+    }
     .proof__window {
       clip-path: inset(0 0 0 0 round 0);
     }
@@ -370,6 +396,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
 
   @media (forced-colors: active) {
     .proof__leader,
+    .proof__q::after,
     .proof__tick {
       forced-color-adjust: none;
       background: CanvasText;

@@ -14,6 +14,8 @@
   display: none !important;
 }
 html {
+  /* Instrument Serif has one weight: never fake a bolder one where a component still asks for 500 or 600. */
+  font-synthesis: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* The sticky header's height plus 8px, so an anchor's heading lands just below it (Website Playbook, 16 Nov 2026). */
@@ -345,6 +347,17 @@ p {
   .row {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 11.5rem;
     align-items: baseline;
+  }
+}
+/* Phones: a row with a figure puts it beside the name, so an amount is read with its package; the line goes below. */
+@media (max-width: 47.99em) {
+  .row:has(> .row__end:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .row:has(> .row__end:not(:empty)) > .row__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 /* Names in an index are titles: serif, like a contents page. Figures at the end stay Geist (tabular). */

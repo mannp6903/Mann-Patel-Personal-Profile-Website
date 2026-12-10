@@ -9,18 +9,19 @@
 import { Picture } from 'astro:assets';
 import { cta, profile } from '../../data/site';
 import { packageById, priceLabel } from '../../data/packages';
-import { proofs } from '../../data/captures';
+import type { Proof } from '../../data/captures';
 import Button from '../ui/Button.astro';
 import ProofFigure from '../proof/ProofFigure.astro';
 
 interface Props {
+  /** The crop beside the headline: Samp Hair & Spa's booking button (src/data/captures.ts `proofs.samp`). */
+  proof: Proof;
   /** The headline's two lines (the second headline treatment is compared in docs/33-proof-redesign.md). */
   lines?: [string, string];
 }
-const { lines = ['I design the moment', 'someone decides to book.'] } = Astro.props;
+const { proof, lines = ['I design the moment', 'someone decides to book.'] } = Astro.props;
 const launch = packageById('website-launch')!;
 const local = packageById('local-visibility')!;
-const samp = proofs.samp;
 ---
 
 <section class="cover" aria-labelledby="cover-title">
@@ -52,7 +53,7 @@ const samp = proofs.samp;
       </p>
     </div>
 
-    <ProofFigure class="cover__proof" proof={samp} meta="Preview site, not launched yet. Captured 10 Dec 2026." />
+    <ProofFigure class="cover__proof" proof={proof} meta="Preview site, not launched yet. Captured 10 Dec 2026." />
 
     <div class="cover__actions">
       <div class="btn-row">
@@ -142,10 +143,16 @@ const samp = proofs.samp;
     }
   }
 
-  /* Phones: the proof is a band from edge to edge, right under the introduction. */
+  /* Phones: the buttons come before the proof, so both are on the first screen with the crop under them; the proof
+     is a band from edge to edge. */
   @media (max-width: 47.99em) {
+    .cover__actions {
+      order: 1;
+    }
     .cover__grid :global(.cover__proof) {
+      order: 2;
       margin-inline: calc(var(--gutter) * -1);
+      margin-top: var(--s-3);
     }
   }
   /* Tablets: the same band, inset, at a readable size. */
@@ -186,7 +193,7 @@ const samp = proofs.samp;
   /* A phone held sideways: the headline sized by the screen's height, so the buttons stay on the first screen. */
   @media (max-height: 31.25em) and (orientation: landscape) {
     .cover__title {
-      font-size: min(var(--fs-display-fit), 13svh);
+      font-size: var(--fs-display-land);
     }
   }
 </style>

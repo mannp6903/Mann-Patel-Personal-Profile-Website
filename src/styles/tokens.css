@@ -156,6 +156,8 @@
      (37px at 360, 41px at 390, 102px at 1440). */
   --fs-display: clamp(2.5rem, 1.6rem + 5.6vw, 7.5rem);
   --fs-display-fit: min(var(--fs-display), 11.4cqi);
+  /* A phone held sideways: the cover's headline sized by the screen's height, so its buttons stay on the first screen. */
+  --fs-display-land: min(var(--fs-display-fit), 13svh);
   /* Page and section titles are serif from round 13; a serif at 400 needs more size than Geist at 600 for the same
      weight on the page, so both steps went up. */
   --fs-h1: clamp(2.75rem, 1.7rem + 4.4vw, 6rem); /* 44 → 96px: page titles */

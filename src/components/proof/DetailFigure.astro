@@ -1,0 +1,101 @@
+---
+/**
+ * DetailFigure (round 13 "Proof", docs/33-proof-redesign.md): the case-study opener's proof for a desktop screen. The
+ * customer's question, a fine lime leader down to one magnified detail of the real screen, and a plain caption. The
+ * same marks as the Home cover's crop, without the pull-back (the whole screen follows right after, in the gallery).
+ */
+import { Picture } from 'astro:assets';
+import type { Proof } from '../../data/captures';
+
+interface Props {
+  proof: Proof;
+  meta?: string;
+  class?: string;
+}
+const { proof, meta, class: cls } = Astro.props;
+const zoom = proof.detailPhone ?? { zoom: 1, align: 0 };
+const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<figure class:list={['df', cls]} style={`--df-zoom:${zoom.zoom};--df-align:${zoom.align}`}>
+  <p class="df__note serif">{proof.question}</p>
+  <span class="df__leader" aria-hidden="true"></span>
+  <div class="df__crop">
+    {
+      proof.detail && (
+        <Picture
+          src={proof.detail}
+          alt={proof.detailAlt ?? proof.alt}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[480, 720, proof.detail.width]}
+          sizes={`(min-width: 64em) 40vw, ${Math.round(100 * zoom.zoom)}vw`}
+          loading="eager"
+          fetchpriority="high"
+        />
+      )
+    }
+  </div>
+  <figcaption class="df__cap">
+    <span class="df__said">{proof.caption}</span>
+    <span class="df__meta">{meta ?? `Captured ${date}`}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .df {
+    margin: 0;
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+  }
+  .df__note {
+    font-size: var(--fs-h3);
+    line-height: 1.1;
+    max-width: 14ch;
+    margin-left: var(--s-4);
+  }
+  .df__leader {
+    width: 1px;
+    height: clamp(var(--s-7), 9vw, var(--s-10));
+    margin: var(--s-3) 0 0 var(--s-4);
+    background: var(--signal);
+  }
+  .df__crop {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+  .df__crop :global(img) {
+    width: 100%;
+  }
+  /* Phones: a wide detail is magnified to a readable size, keeping the part that answers the question in view. */
+  @media (max-width: 47.99em) {
+    .df__crop :global(img) {
+      width: calc(var(--df-zoom) * 100%);
+      max-width: none;
+      margin-left: calc((1 - var(--df-zoom)) * 100% * var(--df-align));
+    }
+  }
+  .df__cap {
+    display: grid;
+    gap: var(--s-1);
+    margin-top: var(--s-4);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    max-width: 52ch;
+  }
+  .df__said {
+    color: var(--text);
+  }
+  .df__meta {
+    color: var(--text-3);
+  }
+  @media (forced-colors: active) {
+    .df__leader {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+/**
+ * Samp Hair & Spa: the path from the booking button to a request (round 13 "Proof"). Three real steps of the preview's
+ * booking card, captured on a phone on 10 Dec 2026, with nothing sent: the capture stopped at step 3's empty form.
+ * A request is never a confirmed booking: the salon confirms by phone or email.
+ */
+import { Picture } from 'astro:assets';
+import { sampBookingPath } from '../../data/captures';
+---
+
+<section class="section section--rule bp" aria-labelledby="bp-title">
+  <div class="container">
+    <div class="bp__head">
+      <h2 id="bp-title">From the button to a request.</h2>
+      <p class="bp__lead">
+        Three steps on a phone. The last asks for a name and contact details, and the salon confirms by phone or email:
+        the site never claims a booking it can’t guarantee.
+      </p>
+    </div>
+    <ol class="bp__steps rail" role="list" aria-label="Booking steps" data-rail>
+      {
+        sampBookingPath.map((s, i) => (
+          <li class="bp__step">
+            <figure>
+              <div class="bp__shot">
+                <Picture src={s.src} alt={s.alt} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 700]} sizes="(min-width: 64em) 26vw, (min-width: 48em) 30vw, 80vw" />
+              </div>
+              <figcaption>
+                <span class="bp__n num">{i + 1}</span>
+                <span>
+                  <b>{s.title}</b> {s.note}
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="bp__meta">Preview site, captured on a phone (390 px) on 10 Dec 2026. Nothing was sent.</p>
+  </div>
+</section>
+
+<style>
+  .bp__head {
+    display: grid;
+    gap: var(--head-gap-2);
+    margin-bottom: var(--s-7);
+  }
+  .bp__head h2 {
+    max-width: 16ch;
+  }
+  .bp__lead {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 46ch;
+  }
+  .bp__steps {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .bp__step figure {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .bp__shot {
+    overflow: hidden;
+    border-radius: var(--r-md);
+    max-width: 22rem;
+  }
+  .bp__shot img {
+    width: 100%;
+  }
+  .bp__step figcaption {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--s-2);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    max-width: 34ch;
+  }
+  .bp__step b {
+    color: var(--text);
+  }
+  .bp__n {
+    color: var(--text-3);
+  }
+  .bp__meta {
+    margin-top: var(--s-6);
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  @media (min-width: 48em) {
+    .bp__steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64em) {
+    .bp__head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: end;
+    }
+    .bp__head h2 {
+      grid-column: 1 / span 6;
+    }
+    .bp__lead {
+      grid-column: 8 / -1;
+    }
+  }
+</style>
