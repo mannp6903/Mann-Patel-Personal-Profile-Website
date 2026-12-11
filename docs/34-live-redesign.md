@@ -142,7 +142,43 @@ All on the final build of this branch, 11 Dec 2026. See section 8 for what was e
 **Preview it yourself**: `npm install`, `npm run build`, then `npm run preview`. This runs the local Node server at
 http://127.0.0.1:4321/. Enquiries are written to `.data/enquiries.jsonl` instead of sent. Nothing is deployed.
 
-CHECKS
+| Check | Result |
+| --- | --- |
+| Production build (`npm run build`) | Passes |
+| Unit tests (`npm test`, vitest; tokens, contrast, type, motion, lime's allowed places, prices from one source) | 177 / 177 |
+| Browser tests (`npx playwright test --trace off`; Chromium; the file-delivery, no-delivery and consent builds) | 245 / 245 (11.8 min) |
+| WCAG 2.2 A/AA (axe) | No violations on every page at 375, 768 and 1440; again with the phone menu, the consent prompt and a question open; and on each page's own test with motion on |
+| Viewports | 320, 360, 375, 390, 414, 480, 600, 768, 900, 1024, 1280, 1440, 1680 and 1920 (no sideways scroll; the stage's light is clipped at the page's edge); 844 × 390 landscape (words and stage side by side) |
+| 200% zoom | 1280 × 900 at 200% (640 CSS px): nothing scrolls sideways, no two controls overlap |
+| Keyboard | Skip link, focus order, visible focus, the stage's three moments (links to their sections), the menu, the proof buttons, the work rows (the capture preview also shows on focus) |
+| Touch | Every control outside running text is at least 44 × 44 px at 320, 390 and 768 with touch emulation; the centre of the portrait is not a link |
+| Reduced motion | No running animation: the words, portrait, moments and scroll effects are still (checked on `.cover__w`, `.stage__img`, `.stage__me`, `.moment__link`) |
+| No JavaScript | Every page readable; the cover and stage are in their finished places; the proof shows its readable crop without the buttons |
+| Forced colours | Buttons keep an edge, focus rings show, chosen and current marks survive |
+| Console errors | None on any page (browser tests), and none in the 1440 and 390 captures |
+| First paint on a slow phone | 0 layout shift in 18 runs (6 each at 412 × 915, 390 × 844 and 1440 × 900) with a 4× slower processor, 1.6 Mbit/s and 150 ms latency. Before the fixes in section 5: up to 0.32 on phones, 0.017 at 1440 |
+| CLS (browser test and Lighthouse) | Under 0.01 at every tested width; 0 in all nine Lighthouse runs |
+
+**Lighthouse 13.8.0**, mobile preset with simulated throttling, three cold runs per page (a fresh Chrome each run),
+against the local production build:
+
+| Page | LCP, three runs | Median LCP | CLS | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Home (274 KB first load) | 1505, 1504, 1504 ms | **1504 ms** | 0 | 100 | 100 | 100 | 66 |
+| Samp Hair & Spa | 1227, 1289, 1242 ms | **1242 ms** | 0 | 100 | 100 | 100 | 66 |
+| Contact | 1240, 1282, 1246 ms | **1246 ms** | 0 | 100 | 100 | 100 | 63 |
+
+Home is faster than in round 13 (median 1882 ms, performance 99), although it now carries the portrait and three
+moments: the portrait is the cover's one priority image, sized to its place (320 to 1080px wide), and the Samp crop
+moved below the cover. The only SEO miss is "page is blocked from indexing": this build has `SITE_INDEXING=false`, so
+every page says `noindex` (as in round 13).
+
+**Captures** (`docs/captures/r14/`):
+
+- `home-{1440,390}-before-after.jpg`: the first screen of the live site (round 12), round 13 and this build.
+- `home-{1440,390}-scroll.jpg`: Samp, Nest & Rest, Krish and the services path, mid-scroll.
+- `home-live-{1440,390}.webm`: the entrance, then a slow scroll through every live section (and, at 1440, the work
+  previews on hover). About 30 seconds each.
 
 ## 8. Emulated, not physical
 
