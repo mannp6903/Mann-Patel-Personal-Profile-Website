@@ -166,7 +166,7 @@ Check each limit in the app before posting. Official limit pages could not be fe
 Mann Patel
 Websites, Google visibility & follow-up systems for small businesses
 Founder, Nest & Rest Cleaning · nestnrestcleaning.com
-[your domain]  ·  mannp6903claudeai@gmail.com (until a domain address is set up)  ·  [phone, if published]
+[your domain]  ·  info@mannpatel.me  ·  [phone, if published]
 ```
 
 Plain text only. No images (they get blocked, or attached as files), no quotes, no legal boilerplate. Fill the bracketed items once they are confirmed.

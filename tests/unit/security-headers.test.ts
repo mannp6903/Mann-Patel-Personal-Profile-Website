@@ -22,6 +22,9 @@ describe('security headers', () => {
       'Cross-Origin-Opener-Policy': 'same-origin',
     });
     expect(securityHeaders['Permissions-Policy']).toMatch(/camera=\(\), microphone=\(\), geolocation=\(\)/);
+    // FLoC's interest-cohort is gone (browsers log it as unrecognized); Topics is its successor.
+    expect(securityHeaders['Permissions-Policy']).toContain('browsing-topics=()');
+    expect(securityHeaders['Permissions-Policy']).not.toContain('interest-cohort');
   });
 
   it('the CSP allows inline scripts only by hash, never unsafe-inline or eval, and locks down the rest', () => {
@@ -36,7 +39,7 @@ describe('security headers', () => {
     expect(dir('frame-src')).toContain('https://challenges.cloudflare.com');
     expect(dir('img-src')).toContain('data:');
     for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"]) expect(csp).toContain(d);
-    // Ignored (with a console warning) in a report-only policy; HSTS covers it.
+    // Not needed: HSTS keeps visitors on https, and every outside host the policy allows is https.
     expect(csp).not.toContain('upgrade-insecure-requests');
   });
 
@@ -59,12 +62,12 @@ describe('security headers', () => {
     for (const name of Object.keys(securityHeaders)) expect(file, name).not.toMatch(new RegExp(`^\\s+${name}:`, 'm'));
   });
 
-  it('the build replaces the marker with every header and a report-only CSP hashed for the pages; no marker, no build', () => {
+  it('the build replaces the marker with every header and an enforced CSP hashed for the pages; no marker, no build', () => {
     const file = `/*\n  ${HEADERS_MARKER}\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
     const out = buildHeadersFile(file, ['<script>console.log(1)</script>']);
     expect(out).not.toContain(HEADERS_MARKER);
     for (const [k, v] of Object.entries(securityHeaders)) expect(out).toContain(`  ${k}: ${v}\n`);
-    expect(out).toMatch(/^  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-CihokcEcBW4atb\/CW\/XWsvWwbTjqwQlE9nj9ii5ww5M=' /m);
+    expect(out).toMatch(/^  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-CihokcEcBW4atb\/CW\/XWsvWwbTjqwQlE9nj9ii5ww5M=' /m);
     expect(out).toContain('/fonts/*\n  Cache-Control: public, max-age=31536000, immutable');
     expect(() => buildHeadersFile('/*\n', [])).toThrow(/no .* line/);
   });

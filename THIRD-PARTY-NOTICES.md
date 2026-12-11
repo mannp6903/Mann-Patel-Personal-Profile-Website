@@ -1,15 +1,15 @@
 # Third-party notices
 
-What this website uses that was made by others, and on what terms. Checked 8 November 2026.
+What this website uses that was made by others, and on what terms. Checked 8 November 2026; versions updated 6 December 2026.
 
 ## Shipped to visitors
 
 | What | Version / source | Licence | Notes |
 | --- | --- | --- | --- |
-| Astro (framework) and its runtime | `astro` 7.4.4 | MIT | Builds the pages; a small amount of its runtime runs on the server endpoint |
-| `@astrojs/cloudflare` | 14.4.3 | MIT | Production adapter (Cloudflare Workers) |
-| `@astrojs/node` | 11.1.9 | MIT | Local preview and tests only |
-| `@astrojs/sitemap` | 3.7.4 | MIT | Generates the sitemap |
+| Astro (framework) and its runtime | `astro` 7.4.14 | MIT | Builds the pages; a small amount of its runtime runs on the server endpoint |
+| `@astrojs/cloudflare` | 14.4.10 | MIT | Production adapter (Cloudflare Workers) |
+| `@astrojs/node` | 11.1.15 | MIT | Local preview and tests only |
+| `@astrojs/sitemap` | 3.7.7 | MIT | Generates the sitemap |
 | Geist (variable) | `geist` npm package 1.9.2 (font version 1.900), cut by `scripts/subset-fonts.py` | SIL OFL 1.1 | A Modified Version (subset). Notice and licence: `public/fonts/LICENSES.txt` |
 | Geist Mono | Fontsource latin subset, cut further | SIL OFL 1.1 | `public/fonts/LICENSES.txt` |
 | Geist (outlines in the MΛNN PΛTEL wordmark and monogram: `public/brand/`, `src/components/ui/Wordmark.astro`, `public/favicon.svg`) | Vercel, vercel/geist-font | SIL OFL 1.1 | `public/fonts/LICENSES.txt` |

@@ -30,6 +30,9 @@ jobs:
         with:
           # Full history: each page's sitemap <lastmod> is the last commit to its own files (scripts/sitemap-lastmod.mjs).
           fetch-depth: 0
+          # Don't leave the job's GitHub token in .git/config for the later steps (third-party actions included):
+          # nothing here pushes, and `git log` needs no token (security audit, 6 Dec 2026).
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
