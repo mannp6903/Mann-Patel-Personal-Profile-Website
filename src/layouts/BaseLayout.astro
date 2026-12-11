@@ -60,6 +60,9 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/geist-sans-wght.sub.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Round 14: every page's H1 is set in Instrument Serif (10 KB), so it is fetched with the first bytes and is
+        usually ready before the first paint; Home's headline words then never shift when it arrives. */}
+    <link rel="preload" href="/fonts/instrument-serif-400.sub.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
@@ -94,6 +97,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       })();
     </script>
     {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

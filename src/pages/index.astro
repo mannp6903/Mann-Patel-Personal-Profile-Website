@@ -60,6 +60,11 @@ const doing = [
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
 >
+  {/* Round 14: the first paint waits until the whole cover has arrived (a few KB; browsers without rel=expect ignore
+      it), so the cover is never drawn half-built and then rearranged on a slow connection. The target is the section
+      after the cover (#samp): Chrome lets the page paint as soon as the target's start tag is read, so pointing at
+      #hero itself let it paint with half of the cover. */}
+  <link slot="head" rel="expect" href="#samp" blocking="render" />
   <Cover />
 
   <PhoneSpread

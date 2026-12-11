@@ -74,9 +74,11 @@ const words = lines.map((line) => line.split(' ').map((w) => ({ w, i: n++ })));
 
 <style>
   /* The section's own padding is the section token (gate L2); the cover's smaller top space is the grid's. The stage's
-     light reaches past the page's edges, so the cover clips sideways (clip, not hidden: no scroll box). */
+     light reaches past the page's edges, so the cover clips sideways (clip, not hidden: no scroll box). The cover is
+     the container the phone stage's size is measured against (--stage, below). */
   .cover {
     padding-block: 0 var(--section-tight);
+    container-type: inline-size;
     overflow-x: clip;
     view-timeline-name: --cover;
     view-timeline-axis: block;
@@ -154,24 +156,40 @@ const words = lines.map((line) => line.split(' ').map((w) => ({ w, i: n++ })));
 
   /* Phones and tablets: the stage opens the cover, above the headline (the H1 still comes first to a screen reader
      and in the page's order). Its size gives way to the screen's height, so the headline and the free-check button
-     stay on the first screen (gate H4); on the shortest phones it is the portrait alone. */
+     stay on the first screen (gate H4); on the shortest phones it is the portrait alone.
+     Its row is sized here, not by the stage, so the words never move: on a slow connection the page can be drawn
+     before the stage's markup (which follows the words) has arrived, and the words must already sit where they end
+     up. --stage is the stage's width: 100cqi is the cover's width (.cover is the container), less the gutters. */
+  .cover__grid {
+    --stage: clamp(7.5rem, 100svh - 31rem, min(100cqi - 2 * var(--gutter) - 5.5rem, 22rem));
+    grid-template-rows: calc(var(--stage) + var(--s-3)) auto;
+  }
+  .cover__main {
+    grid-row: 2;
+  }
   .cover__grid :global(.cover__stage) {
-    order: -1;
-    --size: clamp(7.5rem, 100svh - 31rem, min(100% - 5.5rem, 22rem));
-    margin-bottom: var(--s-3);
+    grid-row: 1;
+    align-self: start;
+    --size: var(--stage);
   }
   @media (min-width: 48em) {
-    .cover__grid :global(.cover__stage) {
-      --size: clamp(12rem, 100svh - 33rem, 26rem);
+    .cover__grid {
+      --stage: clamp(12rem, 100svh - 33rem, 26rem);
     }
   }
   /* The shortest phones (under 600px tall, like a 320×568): the stage follows the prices, full size, so both buttons
      stay on the first screen and clear of the visit-counting prompt (gates H4 and H7). */
   @media (max-width: 47.99em) and (max-height: 37.49em) and (orientation: portrait) {
+    .cover__grid {
+      grid-template-rows: auto auto;
+    }
+    .cover__main {
+      grid-row: 1;
+    }
     .cover__grid :global(.cover__stage) {
-      order: 0;
+      grid-row: 2;
       --size: min(100% - 5.5rem, 22rem);
-      margin-block: var(--s-6) 0;
+      margin-top: var(--s-6);
     }
   }
 
@@ -180,12 +198,14 @@ const words = lines.map((line) => line.split(' ').map((w) => ({ w, i: n++ })));
   @media (min-width: 64em) {
     .cover__grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto;
       column-gap: var(--s-6);
       align-items: center;
       min-height: min(calc(100svh - var(--header-h) - var(--section-tight)), 54rem);
       padding-block: var(--s-5) var(--s-6);
     }
     .cover__main {
+      grid-row: 1;
       grid-column: 1 / span 8;
       row-gap: var(--s-6);
     }
@@ -193,10 +213,10 @@ const words = lines.map((line) => line.split(' ').map((w) => ({ w, i: n++ })));
       max-width: calc(6 / 8 * 100%);
     }
     .cover__grid :global(.cover__stage) {
-      order: 0;
+      grid-row: 1;
       grid-column: 9 / -1;
+      align-self: center;
       --size: min(100%, 100svh - var(--header-h) - 9rem);
-      margin-bottom: 0;
     }
   }
   /* A phone held sideways: the words and the stage side by side, the headline sized by the screen's height, and the
@@ -205,11 +225,13 @@ const words = lines.map((line) => line.split(' ').map((w) => ({ w, i: n++ })));
   @media (max-height: 31.25em) and (orientation: landscape) {
     .cover__grid {
       grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto;
       column-gap: var(--s-5);
       align-items: start;
       padding-top: var(--s-3);
     }
     .cover__main {
+      grid-row: 1;
       row-gap: var(--s-3);
     }
     .cover__title {
@@ -219,9 +241,10 @@ const words = lines.map((line) => line.split(' ').map((w) => ({ w, i: n++ })));
       font-size: var(--fs-base);
     }
     .cover__grid :global(.cover__stage) {
-      order: 0;
+      grid-row: 1;
+      align-self: start;
       --size: clamp(8rem, 100svh - 8rem, 40vw);
-      margin-bottom: 0;
+      margin-top: 0;
     }
   }
 

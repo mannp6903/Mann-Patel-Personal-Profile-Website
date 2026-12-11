@@ -543,6 +543,9 @@ test.describe('home interactions', () => {
         const full = fig.getByRole('button', { name: 'See the full screen' });
         const close = fig.getByRole('button', { name: 'Close up' });
         await full.scrollIntoViewIfNeeded();
+        // Round 14 "Live": on Home the phone rises with the scroll (src/styles/live.css), and scroll-linked motion is
+        // drawn on the next frame, so the corner is read once two frames have passed (no one can press sooner).
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         const at = async () =>
           fig.evaluate((f) => {
             const c = f.querySelector('.proof__corner')!.getBoundingClientRect();

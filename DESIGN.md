@@ -18,6 +18,9 @@
 >   `@supports (animation-timeline: view())`.
 > - **Lime** adds two jobs on Home: the light behind the portrait with its one tap ripple, and the path's dot (unit
 >   gate G5). Still never a surface other than the free-check button.
+> - **First paint**: nothing moves while Home arrives on a slow phone. The phone stage's row is sized from the screen
+>   (`--stage`), the serif is preloaded, and `<link rel="expect" href="#samp" blocking="render">` holds the first
+>   paint until the whole cover has been read. Keep the target on the section after the cover, not `#hero`.
 
 > **Round 13, "Proof" (10–11 Dec 2026; `docs/33-proof-redesign.md`). Overrides round 12 and every note below where
 > they differ.** The work is the evidence, so it comes first. Unchanged: the logo (SVG, spacing, the two lime Λ's),

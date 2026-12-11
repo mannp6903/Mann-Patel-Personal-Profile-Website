@@ -104,6 +104,17 @@ Nothing repeats.
   clear of the visit-counting prompt (gate H7).
 - **A phone held sideways**: the words and the stage sit side by side.
 
+**Nothing moves while the page arrives.** On a slow phone (4× slower processor, 1.6 Mbit/s, 150 ms latency) the first
+version of this cover shifted by up to 0.32: the browser painted the words before the stage's markup had arrived, then
+pushed them down. Three fixes, all on Home:
+
+- On phones and tablets the stage's row is sized from the screen (`--stage` in `Cover.astro`), not from the stage, so
+  the words are already where they end up before the photo has loaded.
+- The headline's serif is preloaded (`BaseLayout.astro`), so it does not swap in and nudge the words.
+- `<link rel="expect" href="#samp" blocking="render">`: the first paint waits until the whole cover has been read (a few
+  KB). It points at the section after the cover because Chrome lets the page paint as soon as the target's start tag
+  is read; pointing at `#hero` let it paint half a cover (0.017 shift at 1440). Browsers without it ignore it.
+
 ## 6. Gates changed, and why
 
 Every change is to a test's premise, not a loosening to get green:
@@ -121,6 +132,7 @@ Every change is to a test's premise, not a loosening to get green:
 | R3.1 | No lime surface, ring or border on the photo. The soft light behind it is allowed. | Mann asked for life. The light is a gradient, and his photo already has a green glow. One element (`.stage__glow`) to remove if he prefers. |
 | R6.2 | The sentence stays plain. Around the photo there are only the three moments (links) and one caption, and no controls. | New stage. |
 | Home copy tests | The portrait test, the hero's actions ("See the work"), the proof's section (`#samp`), the phone order (stage above the headline) and the no-JS test follow the new cover. | New structure; the hrefs, prices and the free check's one name are still checked. |
+| Proof corner (site test) | The corner is read two frames after the scroll, not one. | On Home the phone rises with the scroll, and scroll-linked motion is drawn on the next frame. Nobody can press sooner. |
 | Position budget | The work index at most 4,100px down on Home, from 3,200 (1440) and 3,400 (390). | `#samp` adds about one screen; measured 3,865 and 3,870. Home is still 10.97 screens at 390 × 844 (S4 allows 11). |
 
 ## 7. Checks run
