@@ -31,6 +31,17 @@ describe('validateEnquiry', () => {
     }
   });
 
+  it('rejects email addresses with display-name or list characters, and still accepts ordinary and accented ones', () => {
+    for (const email of ['a<b@c.de>', 'Zoe <zoe@example.ca>', 'zoe@example.ca,x', 'zoe@example.ca;x', '"zoe"@example.ca', 'zoe@[1.2.3.4]', 'zoe(x)@example.ca']) {
+      const r = validateEnquiry({ ...good, email });
+      expect(r.ok, email).toBe(false);
+    }
+    for (const email of ['first.last+tag@example.co.uk', "o'neil@example.ca", 'zoë@exämple.ca', 'a_b-c@sub.example.ca']) {
+      const r = validateEnquiry({ ...good, email });
+      expect(r.ok, email).toBe(true);
+    }
+  });
+
   it('rejects unknown service, budget and package ids', () => {
     const r = validateEnquiry({ ...good, services: ['hacking'], budget: 'a-million', packageId: 'gold' });
     expect(r.ok).toBe(false);

@@ -7,19 +7,23 @@
  * HSTS: one year, including subdomains (Nov 2026 audit fixes; it started at six months for this host only). Every
  * subdomain of mannpatel.me must answer over HTTPS from now on (www does: Cloudflare redirects it). Not `preload`,
  * which is hard to undo. The host is Cloudflare Workers: static pages get it from _headers, the Worker's own responses
- * from withSecurityHeaders() below. The Content Security
- * Policy ships as Content-Security-Policy-Report-Only first: Cloudflare can inject scripts into the live site (an
- * analytics beacon, email obfuscation) that a local build never shows. Inline scripts are allowed by their exact
+ * from withSecurityHeaders() below. The Content Security Policy is enforced (Content-Security-Policy; it shipped as
+ * -Report-Only until the 6 Dec 2026 security audit). Cloudflare can inject scripts into the live site that a local
+ * build never shows: Web Analytics and email obfuscation are allowed below, but keep Rocket Loader, Zaraz and other
+ * features that rewrite or add inline scripts off. Inline scripts are allowed by their exact
  * sha256 hash, computed from the built pages, never by 'unsafe-inline'. Styles need 'unsafe-inline' (the pages use
  * hundreds of style="--d:…" attributes for animation timing). The e2e suite enforces the built policy on every
- * page and expects no violations, so it can be switched to Content-Security-Policy once the live site is quiet.
+ * page and expects no violations. If the live site breaks, roll back the deploy or change the header name back to
+ * Content-Security-Policy-Report-Only in buildHeadersFile().
  */
 import { createHash } from 'node:crypto';
 
 export const securityHeaders: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  // browsing-topics replaced interest-cohort (security audit, 6 Dec 2026): FLoC was withdrawn, and Chrome logs an
+  // "Unrecognized feature" error for the old name. The Topics API is its successor.
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
   'X-Frame-Options': 'DENY',
   // One year, this host and every subdomain (Nov 2026 audit fixes; six months, this host only, until then).
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -74,7 +78,7 @@ export function buildHeadersFile(headersFile: string, pages: string[]): string {
   const csp = contentSecurityPolicy(inlineScriptHashes(pages));
   if (csp.length > MAX_HEADER_LENGTH)
     throw new Error(`The Content Security Policy is ${csp.length} characters, over Cloudflare's ${MAX_HEADER_LENGTH}-character limit`);
-  const lines = [...Object.entries(securityHeaders).map(([k, v]) => `  ${k}: ${v}`), `  Content-Security-Policy-Report-Only: ${csp}`];
+  const lines = [...Object.entries(securityHeaders).map(([k, v]) => `  ${k}: ${v}`), `  Content-Security-Policy: ${csp}`];
   return headersFile.replace(new RegExp(`^[ \\t]*${HEADERS_MARKER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]*$`, 'm'), lines.join('\n'));
 }
 

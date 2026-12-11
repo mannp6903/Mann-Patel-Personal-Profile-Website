@@ -89,6 +89,13 @@ describe('designed owner email', () => {
   it('never links a website that is not http(s)', () => {
     expect(ownerEmailHtml({ ...lead, website: 'javascript:alert(1)' }, 's')).not.toContain('href="javascript:');
   });
+
+  it('links the sender\'s address with "?" and "&" encoded, so it cannot add fields to the mailto link', () => {
+    const html = ownerEmailHtml({ ...lead, email: 'zoe@example.ca?bcc=x&body=hi' }, 's');
+    expect(html).toContain('href="mailto:zoe@example.ca%3Fbcc%3Dx%26body%3Dhi"');
+    expect(html).not.toContain('mailto:zoe@example.ca?bcc');
+    expect(ownerEmailHtml(lead, 's')).toContain('href="mailto:zoe@example.ca"');
+  });
 });
 
 describe('Cloudflare Email delivery', () => {
