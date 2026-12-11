@@ -1,34 +1,30 @@
 ---
 /**
- * Home (round 13 "Proof", 10 Dec 2026, docs/33-proof-redesign.md; round 14 "Live", 11 Dec 2026,
- * docs/34-live-redesign.md). Work first: the cover, with Mann's portrait in the light and three real moments from the
- * work around it; Samp Hair & Spa's booking button, close, pulling back to the whole phone screen; Nest & Rest's live
- * screen with its price magnified (wide); Krish Consultancy's quote pass and the message it writes (words); then a quiet
- * index of all three. After the work, round 12's plain answers keep their questions and anchors: what I do, what it
- * costs, who you work with, how it works, and three common questions. The last question, "Where do your customers get
- * stuck?", is the footer's. The scroll-driven motion is in src/styles/live.css, loaded by this page only.
+ * Home (round 15 "Day and night", 11 Dec 2026, docs/35-day-and-night.md). A portfolio page in the blueprint frame, by
+ * day: who I am and who I help, in one sentence; the work as cards; where I work; what I do, with prices; small parts of
+ * the real screens; three common questions. The close ("Currently taking new projects", the email and socials) is the
+ * footer's, so every page ends the same way.
  */
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Cover from '../components/home/Cover.astro';
-import PhoneSpread from '../components/proof/PhoneSpread.astro';
-import Spread from '../components/proof/Spread.astro';
-import Message from '../components/proof/Message.astro';
-import { proofs } from '../data/captures';
-import Ix from '../components/plain/Ix.astro';
-import PriceRows from '../components/plain/PriceRows.astro';
-import WorkRows from '../components/plain/WorkRows.astro';
-import Steps from '../components/plain/Steps.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import WorkCards from '../components/work/WorkCards.astro';
+import DetailStrip from '../components/home/DetailStrip.astro';
 import Faq from '../components/Faq.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { packageById, priceLabel } from '../data/packages';
 import { faqs } from '../data/faqs';
-import { cta, profile } from '../data/site';
+import { businesses, cta, profile } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
+import { visibleAreas } from '../lib/published';
+import { areaPath } from '../data/areas';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
-import '../styles/live.css';
+import face from '../assets/mann-patel-avatar.jpg';
 
 const launch = packageById('website-launch')!;
+const launchPrice = priceLabel(launch);
 // FAQPage for the questions this page shows.
 const HOME_FAQS = 3;
 const homeFaqs = faqs.slice(0, HOME_FAQS).filter((f) => !f.confirm);
@@ -37,21 +33,58 @@ const faqLd = {
   '@type': 'FAQPage',
   mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
-// Links shared before round 12 point at Home's old sections; they go to the section that answers the same question.
-const forward: Record<string, string> = { 'what-i-do': '#what', 'with-me': '#who', 'how-i-work': '#how', check: cta.checkHref };
+// Links shared before round 12 point at Home's old sections, and round 12–14 sections that moved off Home; each goes to
+// the place that answers the same question now.
+const forward: Record<string, string> = {
+  'what-i-do': '#what',
+  'with-me': '/about/',
+  who: '/about/',
+  'how-i-work': '/about/#process',
+  how: '/about/#process',
+  prices: '/pricing/',
+  samp: '/work/samp-hair-spa/',
+  'nest-and-rest': '/work/nest-and-rest-cleaning/',
+  krish: '/work/krish-consultancy/',
+  check: cta.checkHref,
+};
 for (const g of groups) {
   const page = servicePageForGroup(g.id);
   if (page) forward[g.id] = `/services/${page.slug}/`;
 }
 const description = `Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from ${priceLabel(launch).text} CAD. Free website check.`;
 
-// Round 14: in the order a customer meets them, found (Google), chosen (the website), booked, so the path drawn beside
-// the rows (src/styles/live.css) reads as the sentence above them.
+// In the order a customer meets them: found (Google), chosen (the website), booked.
+const price = (id: string, before: string) => {
+  const p = packageById(id);
+  const l = p && priceLabel(p);
+  return l && l.approved ? `${before} ${l.text}` : null;
+};
 const doing = [
-  { name: 'Google listings', text: 'Your business on Google and Maps, with the right details and real reviews.', href: '/services/local-visibility/' },
-  { name: 'Websites', text: 'A clear website that says what you do, where, and how to book.', href: '/services/web-design/' },
-  { name: 'Booking and replies', text: 'Online booking, and a quick reply to every message or call you miss.', href: '/services/enquiry-follow-up/' },
-];
+  {
+    icon: 'pin',
+    name: 'Google listings',
+    text: 'Your business on Google and Maps, with the right hours, photos and services, and a simple way to ask for reviews.',
+    price: price('local-visibility', 'Setup,'),
+    href: '/services/local-visibility/',
+  },
+  {
+    icon: 'layers',
+    name: 'Websites',
+    text: 'A clear, fast website that says what you do, where, and what it costs, with your phone number one tap away.',
+    price: price('website-launch', 'From'),
+    href: '/services/web-design/',
+  },
+  {
+    icon: 'calendar',
+    name: 'Booking and replies',
+    text: 'Online booking requests, and a quick reply to every message or call you miss, so a busy day doesn’t lose a customer.',
+    price: price('website-enquiry', 'With a website,'),
+    href: '/services/enquiry-follow-up/',
+  },
+] as const;
+const areas = visibleAreas();
+// "the live website" only while the Nest & Rest address loads (src/data/site.ts, siteLive).
+const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cleaning/')?.siteLive ?? false;
 ---
 
 <BaseLayout
@@ -60,91 +93,117 @@ const doing = [
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
 >
-  {/* Round 14: the first paint waits until the whole cover has arrived (a few KB; browsers without rel=expect ignore
-      it), so the cover is never drawn half-built and then rearranged on a slow connection. The target is the section
-      after the cover (#samp): Chrome lets the page paint as soon as the target's start tag is read, so pointing at
-      #hero itself let it paint with half of the cover. */}
-  <link slot="head" rel="expect" href="#samp" blocking="render" />
-  <Cover />
+  <section class="band band--open hero" id="hero" aria-labelledby="hero-title">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="container hero__in">
+      <h1 class="hero__h" id="hero-title">
+        Hi! I’m
+        <span class="hero__face" aria-hidden="true">
+          <Picture
+            src={face}
+            alt=""
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[96, 128, 192, 256]}
+            sizes="4.5rem"
+            quality={70}
+            loading="eager"
+            decoding="async"
+            data-src-w={face.width}
+          />
+        </span>
+        Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.
+      </h1>
+      <div class="hero__go">
+        <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
+        <p class="hero__note">
+          Free: I look at your website and Google listing, then reply myself.
+          {launchPrice.approved && <>Websites start at <span class="hero__price num">{launchPrice.text}</span>.</>}
+        </p>
+      </div>
+    </div>
+  </section>
 
-  <PhoneSpread
-    proof={proofs.samp}
-    id="samp"
-    name="Samp Hair & Spa"
-    status="Client website, Scarborough. In progress; preview not launched yet."
-    note="Right under the headline."
-    meta="Preview site, not launched yet. Captured 10 Dec 2026."
-    href="/work/samp-hair-spa/"
-    linkLabel="How I built Samp Hair & Spa"
-  />
-
-  <Spread
-    proof={proofs['nest-and-rest']}
-    id="nest-and-rest"
-    name="Nest & Rest Cleaning"
-    status="My own business. Website live; the business opens summer 2027."
-    href="/work/nest-and-rest-cleaning/"
-    linkLabel="How I built Nest & Rest"
-  />
-
-  <Message
-    proof={proofs.krish}
-    id="krish"
-    name="Krish Consultancy"
-    status="Client website, Nairobi. In progress; launch planned for 17 Dec 2026."
-    href="/work/krish-consultancy/"
-    linkLabel="How the quote pass works"
-    message={['Hi Krish Consultancy, please quote this flight:', 'Trip: Return', 'From: NAIROBI (NBO)', 'To: LONDON (LHR)', 'Depart: 12 Feb 2027', 'Travellers: 1', 'Cabin: Economy']}
-  />
-
-  <Ix q="Have you done this before?" id="work">
-    <p class="ix__say">Yes. Two client websites in progress, and the live website for my own cleaning business.</p>
-    <WorkRows quiet peek />
-    <p><a class="link link--tap" href="/work/">All work, and how I built each one</a></p>
-  </Ix>
-
-  <Ix q="What do you do?" id="what">
-    <p class="ix__say">I help small businesses get found, get chosen and get booked.</p>
-    <ul class="rows rows--path" role="list">
-      {
-        doing.map((d) => (
-          <li>
-            <a class="row" href={d.href}>
-              <span class="row__name">{d.name}</span>
-              <span class="row__text">{d.text}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p><a class="link link--tap" href="/services/">All services</a></p>
-  </Ix>
-
-  <Ix q="What does it cost?" id="prices">
-    <p class="ix__say">Fixed prices, written down before I start.</p>
-    <PriceRows check />
-    <p class="ix__note">
-      Canadian dollars, plus tax. For a website, you pay half at the start and half at launch.
-      <a class="link" href="/pricing/">What each price includes</a>
-    </p>
-  </Ix>
+  <section class="band" id="work" aria-labelledby="work-h">
+    <div class="container stack band__in">
+      <div class="band__head">
+        <h2 class="lbl" id="work-h">Recent work</h2>
+        <p class="say">Two client websites in progress, and the {nestLive ? 'live ' : ''}website for my own cleaning business.</p>
+      </div>
+      <WorkCards />
+      <p><a class="link link--tap" href="/work/">All projects, and how I built each one</a></p>
+    </div>
+  </section>
 
   <!-- Real client reviews only (src/data/reviews.ts); renders nothing until there are some. -->
   <ReviewsStrip />
 
-  <!-- One photo per page (Mann, 22 Nov 2026): his photo signs the hero, so this answer is words only. -->
-  <Ix q="Who will I work with?" id="who">
-    <p class="ix__say">Me. The person you talk to is the person who builds it.</p>
-    <p class="ix__note">
-      I’m {profile.name}, a web designer in {profile.location}. No account manager, no hand-off. Everything I set up is in
-      your name, and you keep it.
-    </p>
-    <p><a class="link link--tap" href="/about/">More about me</a></p>
-  </Ix>
+  {
+    areas.length > 0 && (
+      <section class="band" id="where" aria-labelledby="where-h">
+        <div class="container stack band__in">
+          <div class="band__head">
+            <h2 class="lbl" id="where-h">Where I work</h2>
+            <p class="say">
+              Based in {profile.location}. Websites and Google listings for businesses across {profile.serviceArea}.
+            </p>
+          </div>
+          <ul class="areas" role="list">
+            {areas.map((a) => (
+              <li>
+                <a class="areas__cell" href={areaPath(a)}>
+                  <span class="visually-hidden">Web design in </span>
+                  <span class="areas__name">{a.name}</span>
+                  {a.slug === 'scarborough' && <span class="tag areas__home">Based here</span>}
+                  <Icon name="arrow-ne" class="areas__go" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
-  <Ix q="How does it work?" id="how">
-    <Steps />
-  </Ix>
+  <section class="band" id="what" aria-labelledby="what-h">
+    <div class="container stack band__in">
+      <div class="band__head">
+        <h2 class="lbl" id="what-h">What I do</h2>
+        <p class="say">I help small businesses get found, get chosen and get booked.</p>
+      </div>
+      <ul class="svc" role="list">
+        {
+          doing.map((d) => (
+            <li class="svc__item">
+              <span class="svc__icon" aria-hidden="true">
+                <Icon name={d.icon} />
+              </span>
+              <h3 class="svc__name">
+                <a href={d.href}>{d.name}</a>
+              </h3>
+              <p class="svc__text">{d.text}</p>
+              {d.price && <p class="svc__price num">{d.price}</p>}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="svc__more">
+        <span class="svc__tax">Canadian dollars, plus tax.</span>
+        <a class="link link--tap" href="/services/">All services</a>
+        <a class="link link--tap" href="/pricing/">What each price includes</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="band details" id="details" aria-labelledby="details-h">
+    <div class="container band__in">
+      <div class="band__head">
+        <h2 class="lbl" id="details-h">Small details</h2>
+        <p class="say">Each one answers a question a customer has before they book. All from the real screens.</p>
+      </div>
+    </div>
+    <DetailStrip />
+  </section>
 
   <Faq limit={HOME_FAQS} more />
 
@@ -164,3 +223,236 @@ const doing = [
     })();
   </script>
 </BaseLayout>
+
+<style>
+  /* ── The opening: one sentence in the serif, a lime glow behind it like light through a window. ── */
+  .hero {
+    overflow: clip;
+    padding-block: var(--section) var(--section-tight);
+  }
+  .hero__glow {
+    position: absolute;
+    inset: -40% -10% auto;
+    height: 120%;
+    background: radial-gradient(48% 44% at 50% 22%, var(--glow), transparent 72%);
+    pointer-events: none;
+  }
+  .hero__in {
+    position: relative;
+    display: grid;
+    gap: var(--s-7);
+  }
+  .hero__h {
+    max-width: 23ch;
+    font-size: var(--fs-h1);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  /* Mann's face, set in the sentence beside his name like a word. */
+  .hero__face {
+    display: inline-block;
+    width: 0.92em;
+    height: 0.92em;
+    margin-inline: 0.04em 0.08em;
+    vertical-align: -0.12em;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--card-line);
+    rotate: -4deg;
+  }
+  .hero__face :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero__go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4) var(--s-5);
+  }
+  .hero__note {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    max-width: 34ch;
+  }
+  .hero__price {
+    color: var(--text);
+    font-weight: var(--w-ui);
+  }
+  /* A phone held sideways: the sentence follows the screen's height (--fs-display-land, still 1.25× the section titles,
+     gate H1) and takes the width, so it and the button fit the first screen (gate H4). */
+  @media (max-height: 31.25em) and (orientation: landscape) {
+    .hero {
+      padding-block: var(--section-tight);
+    }
+    .hero__in {
+      gap: var(--s-5);
+    }
+    .hero__h {
+      max-width: none;
+      font-size: var(--fs-display-land);
+    }
+  }
+
+  /* ── Every band: a quiet italic name and a grey sentence, then the content. ── */
+  .band__in {
+    --stack: var(--s-7);
+    padding-block: var(--section-tight) calc(var(--section-tight) * 1.25);
+  }
+  .band__head {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .details .band__in {
+    padding-bottom: 0;
+  }
+
+  /* ── Where I work: area names in a grid of hairline cells, like a sheet of labels. ── */
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--frame-line);
+    border-left: 1px solid var(--frame-line);
+  }
+  @media (min-width: 48em) {
+    .areas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .areas li {
+    border-right: 1px solid var(--frame-line);
+    border-bottom: 1px solid var(--frame-line);
+  }
+  .areas__cell {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: var(--s-2);
+    min-height: clamp(6.5rem, 4rem + 8vw, 9.5rem);
+    padding: var(--s-4);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+  .areas__name {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: 1.05;
+  }
+  .areas__home {
+    order: -1;
+  }
+  .areas__cell :global(.areas__go) {
+    position: absolute;
+    top: var(--s-4);
+    right: var(--s-4);
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--text-3);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .areas__cell:focus-visible {
+    outline-offset: -4px;
+    background: var(--card);
+  }
+  .areas__cell:focus-visible :global(.areas__go) {
+    color: var(--text);
+  }
+  @media (hover: hover) {
+    .areas__cell:hover {
+      background: var(--card);
+    }
+    .areas__cell:hover :global(.areas__go) {
+      transform: translate(2px, -2px);
+      color: var(--text);
+    }
+  }
+
+  /* ── What I do: three services, each with a drawn icon, a serif name and its price. ── */
+  .svc {
+    display: grid;
+    gap: var(--s-7) var(--s-6);
+  }
+  @media (min-width: 52em) {
+    .svc {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .svc__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+  }
+  .svc__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: var(--s-2);
+    border: 1px solid var(--card-line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+  }
+  .svc__icon :global(.icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .svc__name {
+    font-family: var(--font-display);
+    font-weight: var(--w-body);
+    font-size: var(--fs-h3);
+    letter-spacing: var(--track-display);
+    line-height: var(--lh-serif);
+  }
+  .svc__name a {
+    color: inherit;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--dur-2) var(--ease-out);
+  }
+  .svc__name a:focus-visible,
+  .svc__name a:hover {
+    text-decoration-color: currentColor;
+  }
+  .svc__text {
+    color: var(--text-2);
+    max-width: 38ch;
+  }
+  .svc__price {
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    color: var(--text);
+  }
+  .svc__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--s-6);
+  }
+  .svc__tax {
+    flex-basis: 100%;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  /* The services come into focus as they scroll in: the reference's soft blur, driven by the scroll itself (so it
+     never runs on its own clock, gate M2), with JavaScript (gate M6) and only where motion is welcome. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.js) .svc__item {
+        animation: svc-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes svc-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      translate: 0 1.25rem;
+    }
+  }
+</style>

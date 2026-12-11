@@ -11,6 +11,8 @@ scripts/make-images.mjs) and writes the smaller files the pages load:
     geist-mono-wght.sub.woff2     Geist Mono, from the Fontsource latin file
     instrument-serif-400.sub.woff2  Instrument Serif Regular (display, round 13 "Proof"), from the
                                   Fontsource latin file (@fontsource/instrument-serif, SIL OFL 1.1)
+    instrument-serif-400-italic.sub.woff2  Instrument Serif Italic (labels and captions, round 15), from
+                                  the Google Fonts latin file (SIL OFL 1.1)
 
 Geist has no Reserved Font Name, so the subsets keep their names. (Until Nov 2026 the site used
 Mona Sans, renamed "Signal Sans", and Instrument Serif Italic; see docs/20-tech-typography.md.)
@@ -35,6 +37,9 @@ JOBS = [
     ("geist-sans-wght.woff2", "geist-sans-wght.sub.woff2"),
     ("geist-mono-latin-wght.woff2", "geist-mono-wght.sub.woff2"),
     ("instrument-serif-latin-400.woff2", "instrument-serif-400.sub.woff2"),
+    # Round 15 "Day and night" (Dec 2026): the italic, for the Story page's section labels and photo captions. From
+    # Google Fonts' latin file (Instrument Serif v5, SIL OFL 1.1).
+    ("instrument-serif-latin-400-italic.woff2", "instrument-serif-400-italic.sub.woff2"),
 ]
 
 

@@ -1,0 +1,105 @@
+---
+/**
+ * Small parts of the real screens (round 15 "Day and night", 11 Dec 2026, docs/35-day-and-night.md): a strip of cards,
+ * each tipped a little, that a visitor swipes or scrolls sideways. Each card is a crop from a project, with one line on
+ * the customer question it answers, and links to that project. A card straightens while pointed at or focused. The
+ * rail script (src/scripts/motion.ts, [data-rail]) adds dots under it on phones.
+ */
+import MediaFrame from '../work/MediaFrame.astro';
+import { detailStrip } from '../../data/captures';
+
+// Tilts, in turn: small and uneven, so the strip reads as cards laid down by hand, not a pattern.
+const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
+---
+
+<ul class="ds" role="list" data-rail aria-label="Details from the projects">
+  {
+    detailStrip.map((d, i) => (
+      <li class="ds__item" style={`--tilt:${tilts[i % tilts.length]}deg`}>
+        <a class="ds__card" href={d.href}>
+          <MediaFrame
+            kind="plain"
+            class="ds__shot"
+            src={d.src}
+            alt={d.alt}
+            widths={[280, 400, 560]}
+            sizes="15rem"
+            quality={60}
+          />
+          <span class="ds__cap">{d.caption}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ds {
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    margin: 0;
+    padding: var(--s-6) var(--gutter) var(--s-7);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .ds::-webkit-scrollbar {
+    display: none;
+  }
+  .ds__item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  /* Wide screens: the cards laid out like a pinboard, in two loose rows, with nothing to scroll. */
+  @media (min-width: 64em) {
+    .ds {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: var(--s-6);
+      overflow: visible;
+      padding-top: var(--s-4);
+    }
+  }
+  .ds__card {
+    display: grid;
+    gap: var(--s-3);
+    width: 15rem;
+    padding: 8px 8px var(--s-3);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--card);
+    box-shadow: var(--shadow-media);
+    color: inherit;
+    text-decoration: none;
+    transform: rotate(var(--tilt));
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .ds__card :global(.ds__shot) {
+    border-radius: calc(var(--r-md) - 4px);
+  }
+  /* The caption in the serif's italic, as a note written under a photo. */
+  .ds__cap {
+    padding-inline: 4px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--fs-lead);
+    line-height: 1.2;
+    color: var(--text-2);
+  }
+  .ds__card:focus-visible {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .ds__card:hover {
+      transform: rotate(0) translateY(-4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds__card {
+      transition: none;
+    }
+  }
+</style>

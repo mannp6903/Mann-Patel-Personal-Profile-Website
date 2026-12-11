@@ -186,17 +186,39 @@ export const businesses: Business[] = [
 ];
 
 /**
- * Main menu (round 12 "Plain", 10 Dec 2026): four links in the order a new client reads (proof, what I do, what it
- * costs, who I am), with Contact beside them in the header. "Prices" is the plain word (the page stays /pricing/).
- * Header (desktop and phone menu) and footer read it through visibleNav() (src/lib/published.ts), which leaves out
+ * The site's pages in reading order (round 12 "Plain", 10 Dec 2026; relabelled in round 15: the projects page is
+ * "Projects", since "Work" is now Home, and About is "Story", the switch's word for it). The footer lists them; the
+ * header shows the switch and sideNav instead. Read through visibleNav() (src/lib/published.ts), which leaves out
  * Prices while no price is published.
  */
 export const nav = [
-  { href: '/work/', label: 'Work' },
+  { href: '/work/', label: 'Projects' },
   { href: '/services/', label: 'Services' },
   { href: '/pricing/', label: 'Prices' },
-  { href: '/about/', label: 'About' },
+  { href: '/about/', label: 'Story' },
 ] as const;
+
+/**
+ * Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the header's switch between the site's two lights.
+ * Work is Home, in the day theme (every page about the work is day); Story is About, in the night theme.
+ */
+export const lights = [
+  { href: '/', label: 'Work' },
+  { href: '/about/', label: 'Story' },
+] as const;
+
+/** Beside the switch on wide screens, and in the phone menu: the three pages a client looks for next. */
+export const sideNav = [
+  { href: '/services/', label: 'Services' },
+  { href: '/pricing/', label: 'Prices' },
+  { href: '/contact/', label: 'Contact' },
+] as const;
+
+/**
+ * Round 15: whether Mann is taking new projects. Shown above the email at the close of Home and Story ("Currently
+ * taking new projects"). Set to false (or change the words) when the diary is full; the email and the free check stay.
+ */
+export const availability = { open: true, text: 'Currently taking new projects in Toronto and the GTA' } as const;
 
 /**
  * Footer-only pages. Round 12: Guides moved here from the main menu (the footer shows it only while a guide is

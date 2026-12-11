@@ -26,7 +26,13 @@ html {
 }
 body {
   min-height: 100svh;
-  background: var(--bg);
+  /* Round 15: faint graph paper behind the page, in both lights. */
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-paper) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center top;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-base);
@@ -549,8 +555,10 @@ a.row:focus-visible {
 /* Round 12 "Plain" (10 Dec 2026, docs/32-plain-redesign.md): a plain pill with its label, no arrow, no label roll, no
    glow. Lime for the one main action; an outline for the rest. Hover and keyboard focus look the same (gate M8). */
 .btn {
-  --btn-bg: var(--signal);
-  --btn-fg: var(--on-signal);
+  /* Round 15 "Day and night": the main button is the theme's pill (lime at night, ink by day), raised with an inner
+     highlight and a soft shadow, as a printed key. */
+  --btn-bg: var(--pill-bg);
+  --btn-fg: var(--pill-fg);
   --btn-line: transparent;
   display: inline-flex;
   align-items: center;
@@ -562,6 +570,7 @@ a.row:focus-visible {
   border-radius: var(--r-pill);
   background: var(--btn-bg);
   color: var(--btn-fg);
+  box-shadow: var(--pill-shadow);
   font-size: var(--fs-ui);
   font-weight: var(--w-ui);
   letter-spacing: -0.01em;
@@ -578,13 +587,13 @@ a.row:focus-visible {
   -webkit-tap-highlight-color: transparent;
 }
 .btn:focus-visible {
-  --btn-bg: var(--signal-strong);
+  --btn-bg: var(--pill-hover);
   outline-offset: 4px;
   border-radius: var(--r-pill);
 }
 @media (hover: hover) {
   .btn:hover {
-    --btn-bg: var(--signal-strong);
+    --btn-bg: var(--pill-hover);
   }
 }
 .btn[disabled],
@@ -608,22 +617,24 @@ a.row:focus-visible {
   --btn-bg: transparent;
   --btn-fg: var(--text);
   --btn-line: var(--control);
+  box-shadow: none;
 }
 .btn--ghost:focus-visible {
   --btn-bg: var(--text);
-  --btn-fg: var(--ink);
+  --btn-fg: var(--bg);
   --btn-line: var(--text);
 }
 @media (hover: hover) {
   .btn--ghost:hover {
     --btn-bg: var(--text);
-    --btn-fg: var(--ink);
+    --btn-fg: var(--bg);
     --btn-line: var(--text);
   }
 }
 .btn--ink {
   --btn-bg: var(--ink);
   --btn-fg: var(--paper);
+  box-shadow: none;
 }
 .btn--ink:focus-visible {
   --btn-bg: var(--surface-2);
@@ -694,7 +705,7 @@ a.row:focus-visible {
   min-height: var(--tap);
 }
 .link--signal {
-  color: var(--signal);
+  color: var(--signal-ink);
 }
 /* Arrows after link text are gone (round 12); the north-east arrow stays where a link leaves the site. */
 .link-arrow .icon:not(.icon--arrow-ne) {
@@ -739,14 +750,14 @@ a.row:focus-visible {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--signal);
+  background: var(--signal-ink);
 }
 .status__dot::after {
   content: '';
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 1px solid var(--signal);
+  border: 1px solid var(--signal-ink);
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -830,8 +841,8 @@ a.row:focus-visible {
 .textarea:focus,
 .select:focus {
   outline: none;
-  border-color: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-wash), 0 0 0 1px var(--signal);
+  border-color: var(--signal-ink);
+  box-shadow: 0 0 0 3px var(--signal-wash), 0 0 0 1px var(--signal-ink);
   background: var(--surface);
 }
 .input[aria-invalid='true'],
@@ -1120,6 +1131,7 @@ fieldset > legend + * {
 
 /* ═══════════════ Toast (created by src/scripts/motion.ts) ═══════════════ */
 .toast {
+  /* Round 15: the theme's text colour as the toast, so it reads on paper and at night alike. */
   position: fixed;
   left: 50%;
   bottom: max(1.25rem, env(safe-area-inset-bottom));
@@ -1127,8 +1139,8 @@ fieldset > legend + * {
   max-width: calc(100% - 2rem);
   padding: 0.8rem 1.2rem;
   border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--text);
+  color: var(--bg);
   font-size: var(--fs-sm);
   font-weight: var(--w-head);
   box-shadow: var(--shadow-pop);
@@ -1192,6 +1204,11 @@ fieldset > legend + * {
 }
 ::view-transition-group(site-header) {
   animation-duration: 0s;
+}
+/* Round 15: the lit half of the Work | Story switch slides across to the page you chose. */
+::view-transition-group(dn-lit) {
+  animation-duration: var(--dur-page-in);
+  animation-timing-function: var(--ease-out);
 }
 ::view-transition-old(site-header) {
   display: none;
@@ -1289,4 +1306,218 @@ html[data-present] {
 }
 html[data-present] .hdr__clock {
   display: none;
+}
+
+/* ═══════════════ Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md) ═══════════════ */
+/* The blueprint frame: every page sits in one column with hairline edges that run the page's full height, over faint
+   graph paper. Bands inside it are split by hairlines that meet the edges at a small "+". The column is the container:
+   inside it, .container only pads (it no longer caps the width). */
+.page-frame {
+  position: relative;
+  width: min(100% - 2 * var(--frame-edge), var(--frame-max));
+  min-height: 100svh;
+  margin-inline: auto;
+  border-inline: 1px solid var(--frame-line);
+}
+.page-frame .container {
+  max-width: none;
+}
+/* The "+" where a band's top hairline meets the frame's edges. */
+.band,
+.ix {
+  position: relative;
+}
+.band {
+  border-top: 1px solid var(--frame-line);
+}
+.ix {
+  border-top-color: var(--frame-line);
+}
+.band::before,
+.band::after,
+.ix::before,
+.ix::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(var(--cross), var(--cross)) center / 1px 100% no-repeat,
+    linear-gradient(var(--cross), var(--cross)) center / 100% 1px no-repeat;
+  pointer-events: none;
+}
+.band::before,
+.ix::before {
+  left: -5px;
+}
+.band::after,
+.ix::after {
+  right: -5px;
+}
+.band--open {
+  border-top: 0;
+}
+.band--open::before,
+.band--open::after {
+  content: none;
+}
+:root {
+  --cross: color-mix(in oklab, var(--frame-line), var(--text) 30%);
+}
+
+/* A section's name, as the reference's quiet italic (Instrument Serif Italic): "How I got here", "What I do". */
+.lbl {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--w-body);
+  font-size: var(--fs-h3);
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--text-3);
+}
+/* The grey sentence that opens a band ("Currently taking new projects"). */
+.say {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--text-2);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+/* Tags on the work cards: the project's name in a light tag, what I did in dark ones. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.28em 0.62em;
+  border-radius: 7px;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  font-size: var(--fs-label);
+  font-weight: var(--w-ui);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.tag--lead {
+  background: var(--chip-lead-bg);
+  color: var(--chip-lead-fg);
+  box-shadow: 0 0 0 1px rgb(24 26 19 / 0.12);
+}
+/* A live or in-progress mark inside a tag: lime on the dark tag reads (13:1), so the lime stays lime here. In progress
+   is an open ring in the tag's own colour (no new colour, Mann's palette rule). */
+.tag__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--lime);
+}
+.tag__dot--progress {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* The email, in a box with a copy button beside it. */
+.mail {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1px solid var(--card-line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow-media);
+}
+.mail__addr {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem 0.5rem 1.1rem;
+  color: var(--text);
+  font-size: var(--fs-lead);
+  font-weight: var(--w-ui);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.mail__addr:hover,
+.mail__addr:focus-visible {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+.mail__copy {
+  display: inline-grid;
+  place-items: center;
+  min-width: 3.25rem;
+  border: 0;
+  border-left: 1px solid var(--card-line);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: transparent;
+  color: var(--text-2);
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.mail__copy:hover,
+.mail__copy:focus-visible {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.mail__copy.is-copied {
+  color: var(--signal-ink);
+}
+.mail__copy .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* The main pill's small play mark after its label, as on the reference's button. Drawn, so it's never read out. */
+.btn--go .btn__label::after {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 0.6em;
+  vertical-align: 0.06em;
+  border-block: 0.3em solid transparent;
+  border-left: 0.42em solid currentColor;
+  opacity: 0.75;
+}
+@media (forced-colors: active) {
+  .band::before,
+  .band::after,
+  .ix::before,
+  .ix::after {
+    forced-color-adjust: none;
+    background:
+      linear-gradient(CanvasText, CanvasText) center / 1px 100% no-repeat,
+      linear-gradient(CanvasText, CanvasText) center / 100% 1px no-repeat;
+  }
+  .tag {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* An index section named, not asked ("How I got here", "Where I stand"): the question set as the reference's italic. */
+.ix--lbl .ix__q {
+  font-style: italic;
+  color: var(--text-2);
+}
+/* The Story page's heading comes into focus as it loads, with JavaScript only (gate M6), never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal='blur'] {
+    animation: blur-in var(--dur-5) var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * var(--stagger));
+  }
+}
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+  }
 }

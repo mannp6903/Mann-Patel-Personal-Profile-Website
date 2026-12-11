@@ -30,8 +30,13 @@ interface Props {
   kinetic?: boolean;
   /** Which outline set: `regular` (20px tall and up) or `small` (under 20px, drawn from Geist Medium). */
   cut?: 'regular' | 'small';
+  /**
+   * Round 15 "Day and night": the Λ's in the theme's lime for small sizes (the brand's lime at night, the darker accent
+   * on paper, where lime that small doesn't read). The large footer wordmark keeps the brand's lime in both lights.
+   */
+  ink?: boolean;
 }
-const { class: className, height = 14, accent = true, kinetic = false, cut = 'regular' } = Astro.props;
+const { class: className, height = 14, accent = true, kinetic = false, cut = 'regular', ink = false } = Astro.props;
 
 type Letter = { d: string; c: number; lam?: boolean };
 /** One outline per letter, in reading order; `lam` marks the crossbar-less A's (two pieces each: the signal gap); `c` is
@@ -77,7 +82,7 @@ const mid = vx + vw / 2;
 ---
 
 <svg
-  class:list={['wm', className]}
+  class:list={['wm', ink && 'wm--ink', className]}
   width={width}
   height={height}
   viewBox={viewBox}
@@ -107,5 +112,8 @@ const mid = vx + vw / 2;
   }
   .wm[data-accent] [data-lam] {
     fill: var(--wm-accent, var(--signal));
+  }
+  .wm--ink {
+    --wm-accent: var(--signal-ink);
   }
 </style>

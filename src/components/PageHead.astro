@@ -26,7 +26,22 @@ const title = lines.join(' ');
 
 <style>
   .ph {
+    position: relative;
+    overflow: clip;
     padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
+  }
+  /* Round 15: the same lime glow as Home's opening, smaller, behind the heading. */
+  .ph::before {
+    content: '';
+    position: absolute;
+    inset: -50% -10% auto;
+    height: 110%;
+    background: radial-gradient(42% 40% at 30% 30%, var(--glow), transparent 72%);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .ph__inner {
+    position: relative;
   }
   .ph__inner {
     display: grid;

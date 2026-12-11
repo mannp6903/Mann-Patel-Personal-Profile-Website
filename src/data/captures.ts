@@ -29,6 +29,7 @@ import krishProofDetail from '../assets/work/krish-consultancy/detail-2026-12-10
 import sampStep1 from '../assets/work/samp-hair-spa/booking-2026-12-10-step1.png';
 import sampStep2 from '../assets/work/samp-hair-spa/booking-2026-12-10-step2.png';
 import sampStep3 from '../assets/work/samp-hair-spa/booking-2026-12-10-step3.png';
+import sampBook from '../assets/work/samp-hair-spa/moment-2026-12-10-book.png';
 
 export interface Shot {
   src: ImageMetadata;
@@ -269,5 +270,64 @@ export const sampBookingPath: { src: ImageMetadata; alt: string; title: string; 
     alt: 'Step 3 of 3: “A few details”, a summary reading “Haircut & styling · Friday, December 11, 2026 · 10:00 AM”, and empty fields for name, phone and email.',
     title: 'Leave a name and contact details.',
     note: 'The summary repeats the choice. The form sends a request; the salon confirms it.',
+  },
+];
+
+/**
+ * Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the picture on each project's card (Home and
+ * /work/), the first screen of the site on desktop. The card's tags name the project, so the picture is decoration there.
+ */
+export const cardShots: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadata> = {
+  samp: sampDesktop,
+  'nest-and-rest': nrProofShot,
+  krish: krishDesktop,
+};
+
+/**
+ * Round 15: small parts of the real screens, on Home's strip of tilted cards. Each answers a question a customer has
+ * before they book. All are crops of the captures above; none is mocked up.
+ */
+export const detailStrip: { src: ImageMetadata; alt: string; caption: string; href: string }[] = [
+  {
+    src: nrProofDetail,
+    alt: 'Nest & Rest’s price box: $116 for a first visit to a one-bedroom condo, regular price $145, about 2 hours on site.',
+    caption: 'The price on the first screen, before any form.',
+    href: '/work/nest-and-rest-cleaning/',
+  },
+  {
+    src: sampBook,
+    alt: 'Samp Hair & Spa’s dark “Book an appointment” button.',
+    caption: 'Book or call without scrolling.',
+    href: '/work/samp-hair-spa/',
+  },
+  {
+    src: krishProofDetail,
+    alt: 'Krish Consultancy’s name field and gold “Get my fare on WhatsApp” button.',
+    caption: 'The form writes the WhatsApp message for you.',
+    href: '/work/krish-consultancy/',
+  },
+  {
+    src: nrPostal,
+    alt: 'Nest & Rest’s postal-code check: “Do I come to you? Check your postal code”, with a Check button.',
+    caption: 'One box tells you if they come to you.',
+    href: '/work/nest-and-rest-cleaning/',
+  },
+  {
+    src: sampStep2,
+    alt: 'Step 2 of Samp Hair & Spa’s booking card: “When suits you?”, with the next few days and times as buttons.',
+    caption: 'A day and a time, in two taps.',
+    href: '/work/samp-hair-spa/',
+  },
+  {
+    src: krishLandmark,
+    alt: 'Krish Consultancy’s OCI services page: the heading over a night sky and a domed landmark at sunrise.',
+    caption: 'Each service page has its own landmark.',
+    href: '/work/krish-consultancy/',
+  },
+  {
+    src: nrOwner,
+    alt: 'Nest & Rest: Mann’s photo beside “Every clean is done by Mann Patel, the owner.”',
+    caption: 'The owner’s name and face, where you decide.',
+    href: '/work/nest-and-rest-cleaning/',
   },
 ];

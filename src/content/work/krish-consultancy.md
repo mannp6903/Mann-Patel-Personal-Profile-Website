@@ -8,6 +8,7 @@ year: '2026'
 summary: 'A new website for Krish Consultancy, a travel and documentation service run by Dhruv Patel in Nairobi, Kenya: flight bookings, visa help for six countries, OCI applications and holidays. The preview is online and the launch is planned for 17 December 2026.'
 role: I'm designing and building it for the owner, Dhruv Patel, with a layout based on a reference site he chose, his own logo and a written list of what has to be checked before launch.
 serviceIds: [websites, seo, enquiry-workflows]
+tags: [Website, WhatsApp quotes]
 highlights:
   - Every enquiry form writes a ready-to-send WhatsApp message, so the site stores nothing and takes no payment
   - One page for each visa country and each OCI service, with the official links and the date they were last read

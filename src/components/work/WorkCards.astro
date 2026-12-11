@@ -1,0 +1,220 @@
+---
+/**
+ * Projects as cards (round 15 "Day and night", 11 Dec 2026, docs/35-day-and-night.md), on Home and /work/. Each card is
+ * a rounded frame around the first screen of the project's website, with tags along its foot: the project's name in a
+ * light tag, then what I built and the website's status in dark ones. Below the card, one line on what the project is.
+ * After the projects, an open card for the next one. Words come from the case studies (src/content/work/*.md); a
+ * paused address shows its paused status (src/lib/work.ts).
+ */
+import { getCollection } from 'astro:content';
+import MediaFrame from './MediaFrame.astro';
+import { cardShots } from '../../data/captures';
+import { cta } from '../../data/site';
+import { projectSite } from '../../lib/work';
+
+interface Props {
+  /** The first card's picture is the page's main image. */
+  eager?: boolean;
+  /** Heading level of each project's name (the tags are the visible name; the heading is for screen readers' lists). */
+  level?: 'h2' | 'h3';
+  /** Leave out the open card for the next project. */
+  closed?: boolean;
+  /** /work/: under each card, the problem the project solves and the website's status, in full. */
+  detail?: boolean;
+}
+const { eager = false, level = 'h3', closed = false, detail = false } = Astro.props;
+const Heading = level;
+const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<ul class="wcs" role="list">
+  {
+    items.map((p, i) => {
+      const site = projectSite(p.data);
+      const shot = cardShots[p.data.scene];
+      return (
+        <li class="wc" id={detail ? p.id : undefined}>
+          <a class="wc__link" href={`/work/${p.id}/`}>
+            {/* The tags name the project, so the screen is decoration for the link. */}
+            <div class="wc__shot" aria-hidden="true">
+              <MediaFrame
+                kind="plain"
+                class="wc__media"
+                src={shot}
+                alt=""
+                widths={[480, 640, 800, 960, 1120, 1280, 1440]}
+                sizes="(min-width: 64em) 40rem, (min-width: 48em) 52vw, 160vw"
+                priority={eager && i === 0}
+              />
+            </div>
+            <div class="tags wc__tags">
+              <Heading class="tag tag--lead wc__name">{p.data.title}</Heading>
+              {p.data.tags.map((t) => <span class="tag">{t}</span>)}
+              <span class="tag">
+                <span class:list={['tag__dot', !site.live && 'tag__dot--progress']} aria-hidden="true" />
+                {site.live ? 'Live' : site.paused ? 'Live link paused' : 'In progress'}
+              </span>
+            </div>
+          </a>
+          <p class="wc__line">{p.data.kind}</p>
+          {detail && (
+            <div class="wc__detail">
+              <p>{p.data.problem}</p>
+              <p class="wc__status">{site.websiteStatus}. {p.data.result}</p>
+              <p>
+                <a class="link link--tap" href={`/work/${p.id}/`}>Read the case study</a>
+              </p>
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+  {
+    !closed && (
+      <li class="wc wc--next">
+        <div class="wc__open">
+          <p class="wc__open-q">Your business could be next.</p>
+          <p class="wc__open-say">Tell me what isn’t working. I’ll look at your website and Google listing for free.</p>
+          <a class="link link--tap wc__open-go" href={cta.checkHref}>{cta.check}</a>
+        </div>
+      </li>
+    )
+  }
+</ul>
+
+<style>
+  .wcs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7) var(--s-5);
+  }
+  @media (min-width: 48em) {
+    .wcs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .wc {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  /* The card: a white frame (the reference's soft card), the screen inside with a smaller radius. */
+  .wc__link {
+    position: relative;
+    display: block;
+    padding: 6px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    box-shadow: var(--shadow-media);
+    color: inherit;
+    text-decoration: none;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  /* The screen, in the site's one frame (MediaFrame.astro), cut to the card's shape. */
+  .wc__link :global(.wc__media) {
+    position: relative;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: var(--r-card-in);
+  }
+  /* The screen fills the frame's height and keeps its proportions, so a phone sees the left of the page (the
+     headline) and the image's drawn width is its real width (gates G1 and G2 measure it). */
+  .wc__link :global(.wc__media img) {
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    min-width: 100%;
+    transition: transform var(--dur-4) var(--ease-out);
+    transform-origin: 0 0;
+  }
+  @media (min-width: 48em) {
+    .wc__link :global(.wc__media) {
+      aspect-ratio: 16 / 10;
+    }
+  }
+  .wc__tags {
+    position: absolute;
+    left: calc(6px + var(--s-3));
+    right: calc(6px + var(--s-3));
+    bottom: calc(6px + var(--s-3));
+    margin: 0;
+  }
+  .wc__name {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--fs-label);
+    font-weight: var(--w-ui);
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  .wc__line {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    padding-inline: var(--s-2);
+    max-width: 48ch;
+  }
+  .wc__detail {
+    display: grid;
+    gap: var(--s-2);
+    padding-inline: var(--s-2);
+    max-width: 52ch;
+  }
+  .wc__detail p:first-child {
+    color: var(--text);
+  }
+  .wc__status {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .wc__link:focus-visible {
+    outline-offset: 4px;
+    border-radius: var(--r-card);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .wc__link:hover {
+      transform: translateY(-3px);
+    }
+    .wc__link:hover :global(.wc__media img),
+    .wc__link:focus-visible :global(.wc__media img) {
+      transform: scale(1.02);
+    }
+  }
+
+  /* The open card: the same frame, dashed and empty, with words where the screen would be. */
+  .wc__open {
+    display: grid;
+    align-content: end;
+    gap: var(--s-3);
+    min-height: 16rem;
+    padding: var(--s-6);
+    border: 1px dashed color-mix(in oklab, var(--frame-line), var(--text) 25%);
+    border-radius: var(--r-card);
+  }
+  @media (min-width: 48em) {
+    .wc--next {
+      align-content: stretch;
+    }
+  }
+  .wc__open-q {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    line-height: var(--lh-serif);
+    color: var(--text);
+  }
+  .wc__open-say {
+    color: var(--text-2);
+    max-width: 34ch;
+  }
+  .wc__open-go {
+    justify-self: start;
+  }
+  @media (forced-colors: active) {
+    .wc__link {
+      border-color: CanvasText;
+    }
+  }
+</style>

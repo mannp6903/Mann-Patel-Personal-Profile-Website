@@ -377,41 +377,64 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 
 ## Colour
 
-Dark only (`color-scheme: dark`). Text contrast measured against `--bg`.
+Night (`color-scheme: dark`) below; day is in "Round 15" after this table. Text contrast measured against `--bg`.
 
 | Token | Value | Role | Contrast |
 | --- | --- | --- | --- |
-| `--bg` | `#0B0B0A` | Page background ("night"); warmed 22 Nov 2026 (upgrade report R4.1), as are the five below | — |
-| `--bg-2` | `#121211` | Alternate sections, form fields | — |
-| `--surface` | `#1A1A17` | Raised panels, menus, phone screens | — |
-| `--surface-2` | `#222220` | Hover on surfaces | — |
-| `--line` | `#2D2D29` | Hairlines and dividers (decorative only) | — |
-| `--control` | `#74746C` | Borders of inputs, checkboxes, outline buttons | 4.2:1 (≥ 3:1 for UI) |
-| `--text` | `#F2F1EC` | Headings and body text | 17.4:1 |
-| `--text-2` | `#B3B2AB` | Secondary text, descriptions | 9.3:1 |
-| `--text-3` | `#8D8C86` | Labels, captions, metadata | 5.8:1 |
+| `--bg` | `#0B0B0A` | Page background ("night"); warmed 22 Nov 2026 (upgrade report R4.1), as are the five below. Day (round 15): `#f2f1ec`. | — |
+| `--bg-2` | `#121211` | Alternate sections, form fields. Day (round 15): `color-mix(in oklab, #f2f1ec 94%, #181a13)`. | — |
+| `--surface` | `#1A1A17` | Raised panels, menus, phone screens. Day (round 15): `color-mix(in oklab, #f2f1ec 45%, #ffffff)`. | — |
+| `--surface-2` | `#222220` | Hover on surfaces. Day (round 15): `color-mix(in oklab, #f2f1ec 88%, #181a13)`. | — |
+| `--line` | `#2D2D29` | Hairlines and dividers (decorative only). Day (round 15): `color-mix(in oklab, #f2f1ec 84%, #181a13)`. | — |
+| `--control` | `#74746C` | Borders of inputs, checkboxes, outline buttons. Day (round 15): `#7a7b70`. | 4.2:1 (≥ 3:1 for UI) |
+| `--text` | `#F2F1EC` | Headings and body text. Day (round 15): `#181a13`. | 17.4:1 |
+| `--text-2` | `#B3B2AB` | Secondary text, descriptions. Day (round 15): `#43473b`. | 9.3:1 |
+| `--text-3` | `#8D8C86` | Labels, captions, metadata. Day (round 15): `#575a50`. | 5.8:1 |
 | `--signal` | `#D4F84A` | The one accent: the primary button, focus ring, the wordmark's Λ's, live states (round 12: nothing else) | 16.2:1 |
 | `--signal-strong` | `#E4FF73` | The footer wordmark's Λ's as they light near the pointer | — |
 | `--on-signal` | `#0B0B0C` | Text and icons on `--signal` | 16.2:1 |
-| `--signal-wash` | `rgb(212 248 74 / 0.12)` | Selected chips, soft highlights | — |
-| `--signal-*` (alphas) | `rgb(212 248 74 / 0.6)` (`-a60`) | The lime-tipped rule (upgrade report R4.1: lifted out of the component) | — |
-| `--scrim`, `--scrim-*` | `rgb(11 11 10 / 0.72)`, soft `rgb(11 11 10 / 0.55)` | Behind the phone menu and the quick menu | — |
+| `--signal-wash` | `rgb(212 248 74 / 0.12)` | Selected chips, soft highlights. Day (round 15): `rgb(99 123 5 / 0.1)`. | — |
+| `--signal-*` (alphas) | `rgb(212 248 74 / 0.6)` (`-a60`) | The lime-tipped rule (upgrade report R4.1: lifted out of the component). Day (round 15): `rgb(99 123 5 / 0.6)`. | — |
+| `--scrim`, `--scrim-*` | `rgb(11 11 10 / 0.72)`, soft `rgb(11 11 10 / 0.55)` | Behind the phone menu and the quick menu. Day (round 15): `--scrim` `rgb(242 241 236 / 0.78)`, `--scrim-soft` `rgb(242 241 236 / 0.6)`. | — |
 | `--ink-*` (alphas) | `rgb(11 11 12 / 0.25)`, `rgb(11 11 12 / 0.4)` (`-a25`, `-a40`) | Ink hairlines on the lime band and the free-check receipt | — |
-| `--dot-*` | grid `rgb(255 255 255 / 0.07)`, field `rgb(242 241 236 / 0.13)` | The hero's dot grid and the signal field | — |
+| `--dot-*` | grid `rgb(255 255 255 / 0.07)`, field `rgb(242 241 236 / 0.13)` | The hero's dot grid and the signal field. Day (round 15): `--dot-grid` `rgb(24 26 19 / 0.07)`, `--dot-field` `rgb(24 26 19 / 0.12)`. | — |
 | `--focus` | `var(--signal)` | The focus ring; light surfaces set it to `--focus-on-light` | — |
 | `--focus-on-light` | `var(--ink)` (`#0B0B0C`) | The focus ring on light surfaces (the paper band, the free-check band), where lime is 1.2:1 | 17.4:1 on `--paper` |
 | `--accent-on-light` | `#637B05` | Lime-family text or icons on white, if one is ever needed (not used today) | 4.81:1 on white |
-| `--error` | `#FF6B57` | Errors and destructive notices | 7.0:1 |
-| `--error-wash` | `rgb(255 107 87 / 0.1)` | Behind error notices and a field in error | — |
-| `--warn` | `#F5C451` | "Not connected" and preview notes | 12.1:1 |
-| `--warn-wash` | `rgb(245 196 81 / 0.1)` | Behind warning notices | — |
+| `--error` | `#FF6B57` | Errors and destructive notices. Day (round 15): `#b3321c`. | 7.0:1 |
+| `--error-wash` | `rgb(255 107 87 / 0.1)` | Behind error notices and a field in error. Day (round 15): `rgb(179 50 28 / 0.08)`. | — |
+| `--warn` | `#F5C451` | "Not connected" and preview notes. Day (round 15): `#7d5800`. | 12.1:1 |
+| `--warn-wash` | `rgb(245 196 81 / 0.1)` | Behind warning notices. Day (round 15): `rgb(125 88 0 / 0.1)`. | — |
 | `--paper` / `--ink` | `#F2F1EC` / `#0B0B0C` | Inverted moments (rare): prose code, toasts | 17.4:1 |
 | `--paper-section` | `#F0F0E8` | The light Selected Work band | — |
 | `--paper-text` / `-2` / `-3` | `#181A13` / `#43473B` / `#575A50` | Text on the paper band | measured on `--paper-section` |
 | `--paper-line` | `#C7C8BA` | Hairlines on the paper band | — |
 | `--media-bg-1` / `-2` | `color-mix(in oklab, var(--paper-section) 80%, var(--surface))` / `color-mix(in oklab, var(--paper-section) 68%, var(--surface))` (about `#BFBFBA` / `#A3A3A0`) | Backdrops behind project mockups: two tints of the paper band toward the surface colour (Phase 3; were teal `#BFC9C9` and pink `#D5C4C9`) | — |
 | `--frame-*` | screen `#FFFFFF`, bar `#E9E9EC` (the services phone's chrome), bezel `#1C1C20` | Capture and phone frames (no drawn browser bar since 22 Nov 2026, upgrade report R2.2) | — |
-| `--graph-*` | mesh `#3A3E2C`, spokes `#5B6236`, nodes `#8D9A4A` | Lime-tinted greys for line art: the services scenes and phone (first drawn for the agent graph, removed 22 Nov 2026) | — |
+| `--graph-*` | mesh `#3A3E2C`, spokes `#5B6236`, nodes `#8D9A4A` | Lime-tinted greys for line art: the services scenes and phone (first drawn for the agent graph, removed 22 Nov 2026). Day (round 15): `--graph-mesh` `#c9cbbb`, `--graph-spoke` `#9aa07a`, `--graph-node` `#637b05`. | — |
+
+
+### Round 15 "Day and night" (11 Dec 2026)
+
+Two lights since round 15 (docs/35-day-and-night.md). Night is the table above, unchanged. Day (`:root[data-theme='day']`, Home, Work, services, prices, contact and the other pages) is warm paper with ink text; About and Vision stay at night. Each row above that changes by day gives its day value. The tokens below are new in round 15.
+
+| Token | Night | Day | Role |
+| --- | --- | --- | --- |
+| `--lime` | `#d4f84a` | `#d4f84a` | The brand lime as a fixed value, for light that stays lime by day: the live dot on a dark tag |
+| `--cream` | `#f2f1ec` | `#f2f1ec` | The brand cream as a fixed value: the paper of the Story page's prints |
+| `--signal-ink` | `var(--signal)` | `#637b05` | Lime where it must read as text or an icon: the brand lime at night, the darker accent on paper (the header wordmark's Λ's, links, focus on inputs) |
+| `--glow` | `rgb(212 248 74 / 0.16)` | `rgb(212 248 74 / 0.55)` | The light behind an opening heading (Home, inner pages) |
+| `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(24 26 19 / 0.045)` | The faint graph-paper lines behind every page |
+| `--frame-line` | `var(--line)` | `color-mix(in oklab, #f2f1ec 80%, #181a13)` | The blueprint frame: its edges and the hairlines between bands |
+| `--card` | `var(--surface)` | `color-mix(in oklab, #f2f1ec 45%, #ffffff)` | Card and email-box fill |
+| `--card-line` | `var(--line)` | `color-mix(in oklab, #f2f1ec 82%, #181a13)` | Card and email-box border |
+| `--pill-bg` | `var(--signal)` | `#181a13` | The main button: lime at night, ink by day |
+| `--pill-fg` | `var(--on-signal)` | `#f2f1ec` | The main button's label |
+| `--pill-hover` | `var(--signal-strong)` | `#2b2e22` | The main button, pointed at or focused |
+| `--chip-bg` | `rgb(11 11 10 / 0.78)` | `rgb(24 26 19 / 0.82)` | Dark tags on the work cards (what I built, the status) |
+| `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tags |
+| `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag with the project's name |
+| `--chip-lead-fg` | `#181a13` | `#181a13` | Text on the light tag |
 
 Every hex colour lives in `tokens.css`; components use the tokens (gate C2, `tests/unit/design-tokens.test.ts`).
 

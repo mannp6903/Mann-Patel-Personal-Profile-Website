@@ -8,6 +8,7 @@ year: '2026'
 summary: A new website for a neighbourhood hair salon and spa on Painted Post Drive in Scarborough, currently in progress.
 role: I'm building it with Lovable (an AI-assisted website builder), working from a brief I wrote using the salon's verified details.
 serviceIds: [websites, seo, enquiry-workflows]
+tags: [Website, Booking requests]
 highlights:
   - Built only from verified business facts, with no invented prices or reviews
   - Live “Open now” status worked out in Toronto time

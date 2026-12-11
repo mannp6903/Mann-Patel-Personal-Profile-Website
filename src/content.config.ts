@@ -23,6 +23,8 @@ const work = defineCollection({
     role: z.string(),
     roleConfirm: z.string().optional(),
     serviceIds: z.array(z.string()),
+    /** Round 15: what I built, in a customer's words, as the tags on the project's card (two at most). */
+    tags: z.array(z.string()).max(2).default([]),
     highlights: z.array(z.string()),
     /** Key of the project's capture set, see src/components/mocks/Scene.astro */
     scene: z.enum(['nest-and-rest', 'samp', 'krish']),

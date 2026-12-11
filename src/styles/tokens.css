@@ -35,6 +35,17 @@
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
 }
+/* Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the italic, for section labels ("How I got here")
+   and the photo captions on the Story page. The same subset as the roman (11 KB). */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-400-italic.sub.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
+    U+2026, U+2191-2193;
+}
 /* Times scaled to Instrument Serif's widths (82.5%, measured over the site's headlines with fontTools), so a headline
    keeps its line breaks while the serif loads. */
 @font-face {
@@ -239,6 +250,87 @@
      keeps both at or under 450ms. */
   --dur-page-out: 220ms;
   --dur-page-in: 420ms;
+}
+
+/* ═══════════════ Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md) ═══════════════
+   The site has two lights. Night is the palette above, unchanged: the Story pages (About, Vision). Day is the same
+   palette turned over: the cream (#f2f1ec) becomes the paper, the ink (#181a13, the paper band's text) the type, and the
+   lime stays lime, used as light (the glow over the first screen, the Λ's, a live dot), never as text on paper. Where
+   lime would be text or a stroke on paper, it is the darker accent (#637b05, 4.8:1). No new colour: every value is an
+   existing token or a mix of two. The header's Work / Story switch is the way between them. */
+:root {
+  /* Theme-independent names for the brand's two constants, for the few places that need the real lime or cream. */
+  --lime: #d4f84a;
+  --cream: #f2f1ec;
+  /* The blueprint frame (Home and every page): the page's column edges and the faint graph paper behind it. */
+  --frame-max: 76rem;
+  --frame-edge: clamp(0.5rem, 0.1rem + 1.6vw, 2rem);
+  --frame-line: var(--line);
+  --grid-paper: rgb(242 241 236 / 0.045);
+  --grid-size: 24px;
+  /* Cards that hold the work: a lighter surface than the page, a hairline, and the radius the reference's prints use. */
+  --card: var(--surface);
+  --card-line: var(--line);
+  --r-card: 22px;
+  --r-card-in: 14px;
+  /* The hero's light: a lime glow from the top of the first screen. Strength is per theme. */
+  --glow: rgb(212 248 74 / 0.16);
+  /* The main button: a raised pill. Night keeps the brand's lime; day turns it to ink (lime on paper is 1.2:1). */
+  --pill-bg: var(--signal);
+  --pill-fg: var(--on-signal);
+  --pill-hover: var(--signal-strong);
+  --pill-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 10px 24px -10px rgb(212 248 74 / 0.45);
+  /* Chips on the work cards. */
+  --chip-bg: rgb(11 11 10 / 0.78);
+  --chip-fg: #f2f1ec;
+  --chip-lead-bg: #f2f1ec;
+  --chip-lead-fg: #181a13;
+  /* Lime as a mark that must read on the theme's paper (a stroke, a dot with a label beside it). */
+  --signal-ink: var(--signal);
+}
+:root[data-theme='day'] {
+  color-scheme: light;
+  --bg: #f2f1ec;
+  --bg-2: color-mix(in oklab, #f2f1ec 94%, #181a13);
+  --surface: color-mix(in oklab, #f2f1ec 45%, #ffffff);
+  --surface-2: color-mix(in oklab, #f2f1ec 88%, #181a13);
+  --line: color-mix(in oklab, #f2f1ec 84%, #181a13);
+  --control: #7a7b70;
+  --text: #181a13;
+  --text-2: #43473b;
+  --text-3: #575a50;
+  /* Lime stays the brand's lime as a fill (the glow, the Λ's, dots); --signal-ink is the accent for lines and marks
+     that must stand out on paper. */
+  --signal-ink: #637b05;
+  --signal-wash: rgb(99 123 5 / 0.1);
+  --signal-a60: rgb(99 123 5 / 0.6);
+  --scrim: rgb(242 241 236 / 0.78);
+  --scrim-soft: rgb(242 241 236 / 0.6);
+  --dot-grid: rgb(24 26 19 / 0.07);
+  --dot-field: rgb(24 26 19 / 0.12);
+  --error: #b3321c;
+  --error-wash: rgb(179 50 28 / 0.08);
+  --warn: #7d5800;
+  --warn-wash: rgb(125 88 0 / 0.1);
+  --focus: var(--focus-on-light);
+  --graph-mesh: #c9cbbb;
+  --graph-spoke: #9aa07a;
+  --graph-node: #637b05;
+  --shadow-media: 0 18px 30px rgb(24 26 19 / 0.16);
+  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 24px 48px -20px rgb(24 26 19 / 0.28), 0 0 0 1px rgb(24 26 19 / 0.08);
+  --frame-line: color-mix(in oklab, #f2f1ec 80%, #181a13);
+  --grid-paper: rgb(24 26 19 / 0.045);
+  --card: color-mix(in oklab, #f2f1ec 45%, #ffffff);
+  --card-line: color-mix(in oklab, #f2f1ec 82%, #181a13);
+  --glow: rgb(212 248 74 / 0.55);
+  --pill-bg: #181a13;
+  --pill-fg: #f2f1ec;
+  --pill-hover: #2b2e22;
+  --pill-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 -2px 0 rgb(0 0 0 / 0.35) inset, 0 10px 20px -10px rgb(24 26 19 / 0.7);
+  --chip-bg: rgb(24 26 19 / 0.82);
+  --chip-fg: #f2f1ec;
+  --chip-lead-bg: #ffffff;
+  --chip-lead-fg: #181a13;
 }
 
 /* From 64em the Home headline shares the cover with the crop, and its column, not the slope, sets its size. */

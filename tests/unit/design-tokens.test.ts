@@ -20,8 +20,9 @@ import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const SCANNED_DIRS = ['src/components', 'src/pages', 'src/layouts'];
-// Round 14 "Live": live.css holds Home's scroll-driven motion, so it is held to the same rules as the components.
-const EXTRA_FILES = ['src/styles/global.css', 'src/styles/live.css'];
+// Round 14 "Live": live.css held Home's scroll-driven motion and was checked here too; round 15 "Day and night"
+// (docs/35-day-and-night.md) removed it with the Home it moved.
+const EXTRA_FILES = ['src/styles/global.css'];
 
 function walk(dir: string): string[] {
   return readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -208,7 +209,9 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     // One plain shadow, no spread, so it works in box-shadow and in drop-shadow() alike.
     expect(tokens).toMatch(/--shadow-media:\s*0 \d+px \d+px rgb\([^)]*\);/);
     const ring = /^(inset )?0 0 0 [\d.]+px [^,]+$/;
-    const tokenShadow = /^var\(--(shadow-media|shadow-pop|signal-glow)\)$/;
+    // Round 15 "Day and night" (docs/35-day-and-night.md): the main pill's raised shadow is one more token, so it can be
+    // lime-lit at night and ink by day.
+    const tokenShadow = /^var\(--(shadow-media|shadow-pop|signal-glow|pill-shadow)\)$/;
     const parts = (v: string) => v.split(/,(?![^(]*\))/).map((x) => x.trim());
     const boxOffenders = DECLS.filter((d) => d.prop === 'box-shadow' && d.value !== 'none')
       .filter((d) => !parts(d.value).every((p) => tokenShadow.test(p) || ring.test(p)))
@@ -251,6 +254,7 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   // crops, and the footer's rule that lines up with it.
   // Round 14 "Live" (docs/34-live-redesign.md) adds two, both on Home: the light behind Mann's portrait with the one tap
   // ripple on the booking moment (Stage.astro), and the dot that travels the found → chosen → booked path (live.css).
+  // Round 15 "Day and night" removed both with the round 14 Home.
   it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
     const ALLOWED_FILES = [
       'src/styles/global.css',
@@ -259,8 +263,6 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
       'src/components/proof/ProofFigure.astro',
       'src/components/proof/DetailFigure.astro',
       'src/components/Footer.astro',
-      'src/components/home/Stage.astro',
-      'src/styles/live.css',
     ];
     const lime = DECLS.filter((d) => /var\(--signal/.test(d.value));
     expect(lime.length).toBeGreaterThan(0);

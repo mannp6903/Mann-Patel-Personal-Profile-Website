@@ -7,7 +7,7 @@ import ContactActions from '../../components/ContactActions.astro';
 import Icon from '../../components/ui/Icon.astro';
 import BookingButton from '../../components/ui/BookingButton.astro';
 import { contact, emailHref } from '../../lib/contact';
-import { profile } from '../../data/site';
+import { availability, profile } from '../../data/site';
 import Crumbs from '../../components/Crumbs.astro';
 import { breadcrumbJsonLd, businessJsonLd } from '../../lib/seo';
 
@@ -34,9 +34,18 @@ const description = contact.phone
   <PageHead
     lines={['Tell me about your business.']}
     lead="Send a short brief or ask for the free check. I read every message myself and reply by email."
-  />
+  >
+    {
+      availability.open && (
+        <p class="status status--live" data-reveal="load" style="--d:2">
+          <span class="status__dot" aria-hidden="true" />
+          {availability.text}
+        </p>
+      )
+    }
+  </PageHead>
 
-  <section class="section contact" aria-label="Project brief, free check and direct contact">
+  <section class="section band contact" aria-label="Project brief, free check and direct contact">
     <div class="container contact__grid">
       <div class="contact__form">
         {/* Two ways in. Without JavaScript both forms show, one after the other. */}

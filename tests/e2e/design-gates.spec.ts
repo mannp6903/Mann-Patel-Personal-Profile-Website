@@ -238,27 +238,21 @@ test.describe('design gates: hero (Phase 2)', () => {
   // Round 14 "Live" (11 Dec 2026, docs/34-live-redesign.md): the fourth thing is the stage: Mann's portrait, lit, with
   // three real moments from the work around him (the proof crop moved to its own section, #samp, right after). Its
   // caption's live dot is a status mark (G5), not a surface.
-  test('H2 and H3: the hero holds four things, and only the free-check button is a lime surface', async ({ page }) => {
+  // Round 15 "Day and night" (docs/35-day-and-night.md): the hero is one sentence (with Mann's face in it) and the button
+  // with its note. By day the button is ink, so the hero has no lime surface at all: lime is only light there (the glow
+  // is a gradient, not a fill).
+  test('H2 and H3: the hero holds the sentence and the button with its note, and no lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const kids = await page.locator('.cover__main > *, .cover__grid > figure').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['cover__head', 'cover__intro', 'cover__actions', 'stage']);
-      // The proof's annotation is a 1px leader and tick (the brief's "single fine lime annotation"): hairlines, not
-      // surfaces, so they are left out here and counted by C1's exemption list.
+      const kids = await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
+      expect(kids).toEqual(['hero__h', 'hero__go']);
+      await expect(page.locator('#hero .hero__go [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
-        (els, lime) =>
-          els
-            .filter((e) => getComputedStyle(e).backgroundColor === lime)
-            .filter((e) => {
-              const r = e.getBoundingClientRect();
-              return !(e.closest('.proof') && Math.min(r.width, r.height) <= 1.5);
-            })
-            .filter((e) => !e.matches('.status__dot'))
-            .map((e) => (e.hasAttribute('data-hero-cta') ? 'cta' : e.className)),
+        (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.className),
         LIME,
       );
-      expect(lime, `${width}px`).toEqual(['cta']);
+      expect(lime, `${width}px`).toEqual([]);
     }
   });
 
@@ -266,7 +260,10 @@ test.describe('design gates: hero (Phase 2)', () => {
   // crop in the first viewport").
   // Round 14 "Live": the genuine crops on the first screen are now the stage's three moments (each a real crop of a
   // project, linking to its section); Mann's photo is the stage's portrait.
-  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the prices, Mann’s photo and the proof too', async ({ page }) => {
+  // Round 15 "Day and night": the opening is the sentence alone, as in the portfolio Mann chose; the work cards follow
+  // straight after it, so the proof crop leaves the first screen. Mann's face (in the sentence) and the published
+  // website price (in the button's note) stay on it.
+  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the price and Mann’s face too', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -274,20 +271,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await expect(page.locator('[data-hero-cta]'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
       // "From 375×812 up": every size except the two small phones and the phone held sideways.
       if (width < 375 || height < 500) continue;
-      await expect(page.locator('.cover__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
-      for (const m of await page.locator('#hero .moment__card').all())
-        await expect(m, `${width}x${height}: a real crop from the work`).toBeInViewport({ ratio: 0.3 });
-      const photo = await page.evaluate(() => {
-        const visible = (el: Element | null) => {
-          if (!el || !el.getClientRects().length || getComputedStyle(el).display === 'none') return 0;
-          const r = el.getBoundingClientRect();
-          const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
-          return r.height ? h / r.height : 0;
-        };
-        // Round 14: Mann's portrait is the stage.
-        return visible(document.querySelector('.stage__img'));
-      });
-      expect(photo, `${width}x${height}: share of the portrait on the first screen`).toBeGreaterThanOrEqual(0.3);
+      await expect(page.locator('#hero .hero__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#hero .hero__face'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     }
   });
 
@@ -307,6 +292,7 @@ test.describe('design gates: hero (Phase 2)', () => {
   // priority image (eager, fetchpriority high), which may outsize the H1 on a phone. Round 14 "Live": the portrait is
   // the stage's (.stage__img) and the proof crop is no longer in the cover. The scroll-linked parallax on the stage is
   // not part of the entrance (it only moves when the page scrolls), so only clock-driven animations count here.
+  // Round 15 "Day and night": the portrait is the small face inside the H1 (.hero__face), so the H1 covers both.
   test('H6: the H1, the hero portrait or the proof crop is the LCP element, nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       const ctx = await browser.newContext({ viewport: { width, height } });
@@ -328,7 +314,7 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.stage__img'))), cls: m.cls };
+        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1'))), cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
@@ -347,8 +333,9 @@ test.describe('design gates: hero (Phase 2)', () => {
         await page.waitForFunction(() => performance.now() >= 1800);
         if (open) await openConsent(page);
         // Round 13 "Proof": the second action is "View the project" (Samp Hair & Spa), whatever bookingUrl says. Round 14
-        // "Live": "See the work" (/work/), with the stage showing three projects.
-        for (const target of ['[data-hero-cta]', '.cover__more']) {
+        // "Live": "See the work" (/work/), with the stage showing three projects. Round 15 "Day and night": the hero has
+        // one button; the work follows straight after it.
+        for (const target of ['[data-hero-cta]']) {
           const hit = await page.locator(target).evaluate((el) => {
             const inView = () => {
               const r = el.getBoundingClientRect();
@@ -382,6 +369,8 @@ test.describe('design gates: hero (Phase 2)', () => {
   // "someone decides to book.") sized to fit their column, so no line is ever a single word left on its own.
   // Round 14 "Live": each word of the H1 settles into place on load (moved, never hidden), so the lines are read once
   // the entrance has finished.
+  // Round 15 "Day and night": the H1 is one sentence, balanced across its lines (text-wrap: balance), with Mann's face
+  // set in it like a word.
   test('H8: the Home H1 fits its column and, from 360px, never leaves one word alone on a line', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
@@ -421,28 +410,27 @@ test.describe('design gates: hero (Phase 2)', () => {
 });
 
 test.describe('design gates: header and consent (Phase 2)', () => {
-  test('U2 (D5): the header button is an outline while the page’s own main button is on screen, lime after, and never moves', async ({ page }) => {
+  // Round 15 "Day and night" (docs/35-day-and-night.md): the header has no button. D5's rule (never two main buttons
+  // on one first screen) now holds by construction: each page's own main button is the only one. The header's switch
+  // says which light you're on: Work (Home and the work pages, by day) or Story (About and Vision, at night).
+  test('U2 (round 15): the header has no button, and its Work | Story switch marks the light you are on', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    const header = page.locator('[data-hdr-cta]');
-    const state = () => header.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, box: JSON.stringify(el.getBoundingClientRect()) }));
-    const atTop = await state();
-    expect(atTop.bg).not.toBe(LIME);
-    await page.evaluate(() => window.scrollTo({ top: document.getElementById('work')!.offsetTop, behavior: 'instant' }));
-    await expect.poll(async () => (await state()).bg).toBe(LIME);
-    const scrolled = await state();
-    expect(JSON.parse(scrolled.box).width).toBe(JSON.parse(atTop.box).width);
-    expect(JSON.parse(scrolled.box).height).toBe(JSON.parse(atTop.box).height);
-    // Round 12 (10 Dec 2026): every page whose top has its own main button follows the same rule, so no first screen
-    // shows two lime buttons. A page without one (Contact) has a lime header button from the start.
-    for (const path of ['/services/', '/pricing/', '/about/', '/work/nest-and-rest-cleaning/', '/services/web-design/', '/websites-for-salons-and-spas/']) {
+    for (const [path, on, current] of [
+      ['/', '/', true],
+      ['/services/', '/', false],
+      ['/work/nest-and-rest-cleaning/', '/', false],
+      ['/about/', '/about/', true],
+      ['/vision/', '/about/', false],
+    ] as const) {
       await page.goto(path);
-      expect((await state()).bg, path).not.toBe(LIME);
-      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-      await expect.poll(async () => (await state()).bg, { message: path }).toBe(LIME);
+      // The site's header bar (page headings in <main> keep their own buttons).
+      await expect(page.locator('[data-header] .hdr__bar .btn, [data-hdr-cta]'), path).toHaveCount(0);
+      await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveCount(1);
+      await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveAttribute('href', on);
+      if (current) await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveAttribute('aria-current', 'page');
+      else await expect(page.locator('.dn [aria-current]'), path).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(on === '/' ? 'day' : 'night');
     }
-    await page.goto('/contact/');
-    expect((await state()).bg).toBe(LIME);
   });
 
   test('U3 and A2: the skip link is the first Tab stop, before the consent prompt, which is at most 72px tall on phones', async ({ page }) => {
@@ -511,10 +499,12 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // Samp's booking button) come two wide project compositions (Nest & Rest, Krish), then the quiet text index of all the
   // work; the owner's questions follow in round 12's order.
   // Round 14 "Live": Samp's booking crop, which was in the cover, has its own section (#samp) right after it.
-  test('S1: Home runs hero, three projects, the work index, what, prices, (reviews), who, how, questions; at most three lime-tipped rules', async ({ page }) => {
+  // Round 15 "Day and night": the portfolio's order: the opening, the work, where I work, what I do (with prices), small
+  // details from the real screens, then the questions. The close is the footer's.
+  test('S1: Home runs hero, work, (reviews), where, what, details, questions; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main > section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'samp', 'nest-and-rest', 'krish', 'work', 'what', 'prices', 'who', 'how', 'faq'];
+    const expected = ['hero', 'work', 'where', 'what', 'details', 'faq'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
     if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
@@ -543,28 +533,38 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   });
 
   for (const [width, height] of [MATRIX[2], MATRIX[4], MATRIX[7]]) {
-    test(`S3 at ${width}px: lime buttons on Home lead to the free check or /contact/, one on screen at a time`, async ({ page }) => {
+    // Round 15 "Day and night": the main button is the theme's pill (--pill-bg), ink on Home by day.
+    test(`S3 at ${width}px: main buttons on Home lead to the free check or /contact/, one on screen at a time`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const all = await page.locator('main a, main button, footer a, footer button').evaluateAll(
-        (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.getAttribute('href')),
-        LIME,
+      const PILL = await page.evaluate(() => {
+        const probe = document.createElement('i');
+        probe.style.background = 'var(--pill-bg)';
+        document.body.append(probe);
+        const c = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return c;
+      });
+      const all = await page.locator('main a.btn, main button.btn, footer a.btn, footer button.btn').evaluateAll(
+        (els, pill) => els.filter((e) => getComputedStyle(e).backgroundColor === pill).map((e) => e.getAttribute('href')),
+        PILL,
       );
+      expect(all.length).toBeGreaterThan(0);
       for (const href of all) expect(['/contact/?package=check-up#check', '/contact/']).toContain(href);
       const screens = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight / innerHeight));
       const report: string[] = [];
       for (let i = 0; i < screens; i++) {
         await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), i * height);
-        // The sticky header's button follows gate U2 (D5), as in C1.
+        // The header has no button since round 15 (gate U2).
         const shown = await page.locator('main a.btn, main button.btn, footer a.btn, footer button.btn').evaluateAll(
-          (els, lime) =>
+          (els, pill) =>
             els
               .filter((e) => {
                 const r = e.getBoundingClientRect();
-                return getComputedStyle(e).backgroundColor === lime && r.bottom > 0 && r.top < innerHeight && r.width > 0;
+                return getComputedStyle(e).backgroundColor === pill && r.bottom > 0 && r.top < innerHeight && r.width > 0;
               })
               .map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim()),
-          LIME,
+          PILL,
         );
         if (shown.length > 1) report.push(`screen ${i + 1}: ${shown.join(' + ')}`);
       }
@@ -584,8 +584,8 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     // Round 12 "Plain" (10 Dec 2026): every section's question stays in view beside its answer from 64em; the questions'
-    // section is checked, as before.
-    for (const head of ['#faq .ix__q', '#what .ix__q'])
+    // section is checked, as before. Round 15: "What I do" is a band of three services, not an index section.
+    for (const head of ['#faq .ix__q'])
       expect(await page.locator(head).evaluate((e) => getComputedStyle(e).position), head).toBe('sticky');
   });
 
@@ -614,27 +614,38 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
 
 test.describe('design gates: navigation and buttons (Phase 3)', () => {
   // 22 Nov 2026 (upgrade report R7.2): the button is the free check's short form, "Free check" (it was "Contact").
-  test('U1: the main menu has at most five links plus the Free check button', async ({ page }) => {
+  // Round 15 "Day and night": the header has no button (gate U2); the Work | Story switch is not counted as menu links.
+  test('U1: the main menu has at most five links, and the header no button', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     expect(await page.locator('.hdr__nav a').count()).toBeLessThanOrEqual(5);
-    await expect(page.locator('[data-hdr-cta]')).toHaveAttribute('href', '/contact/?package=check-up#check');
-    await expect(page.locator('[data-hdr-cta]')).toHaveText('Free check');
+    await expect(page.locator('[data-hdr-cta]')).toHaveCount(0);
   });
 
-  test('U4: every public page shows a lime main button within its first two screens at 390×844', async ({ page }) => {
+  // Round 15 "Day and night": the main button is the theme's pill (--pill-bg): lime at night, ink by day.
+  test('U4: every public page shows its main button (the theme’s pill) within its first two screens at 390×844', async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 390, height: 844 });
     // Mann's choice (17 Nov 2026): the legal pages are exempt; the 404 page is not a destination.
     const EXEMPT = ['/privacy/', '/terms/'];
     for (const path of builtPages().filter((p) => !EXEMPT.includes(p))) {
       await page.goto(path);
-      const top = await page.evaluate((lime) => {
-        const ys = [...document.querySelectorAll('main a, main button, header a')]
-          .filter((e) => getComputedStyle(e).backgroundColor === lime && e.getClientRects().length && !e.closest('dialog'))
+      const top = await page.evaluate(() => {
+        const pill = pillColour();
+        const ys = [...document.querySelectorAll('main a.btn, main button.btn')]
+          .filter((e) => getComputedStyle(e).backgroundColor === pill && e.getClientRects().length && !e.closest('dialog'))
           .map((e) => e.getBoundingClientRect().bottom + scrollY);
         return ys.length ? Math.min(...ys) : Infinity;
-      }, LIME);
+
+        function pillColour() {
+          const probe = document.createElement('i');
+          probe.style.background = 'var(--pill-bg)';
+          document.body.append(probe);
+          const c = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return c;
+        }
+      });
       expect(top, path).toBeLessThanOrEqual(2 * 844);
     }
   });
@@ -749,9 +760,10 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(running, `${path} at ${width}px: running animations`).toBe(0);
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
+      // Round 15: Mann's photo is the face in the H1 (.hero__face).
       await page.goto('/');
-      await expect(page.locator('.stage__img')).toBeVisible();
-      expect(await page.locator('.stage__img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await expect(page.locator('#hero .hero__face img')).toBeVisible();
+      expect(await page.locator('#hero .hero__face img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });

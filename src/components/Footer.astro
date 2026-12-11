@@ -1,16 +1,15 @@
 ---
 /**
- * Footer (round 12 "Plain", 10 Dec 2026; the opening part rebuilt in round 13 "Proof"). Three parts:
- * 1. "Where do your customers get stuck?": one large plain question, then the free website check and the direct ways to
- *    reach Mann, all visible (left out on the contact page, which is that answer in full, and on short utility pages).
+ * Footer (round 12 "Plain", 10 Dec 2026; the opening part rebuilt in round 15 "Day and night", 11 Dec 2026). Three parts:
+ * 1. The close: whether I'm taking new projects, my email in a box with a copy button, the other ways to start and my
+ *    profiles (left out on the contact page, which is that answer in full, and on short utility pages).
  * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
  * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
  */
-import { profile, businesses, footerPages, bookingUrl, cta as labels } from '../data/site';
+import { profile, businesses, footerPages, bookingUrl, availability, cta as labels } from '../data/site';
 import { groups } from '../data/services';
 import { moreServicePages, servicePageForGroup } from '../data/service-pages';
 import { contact, emailHref } from '../lib/contact';
-import Button from './ui/Button.astro';
 import BookingButton from './ui/BookingButton.astro';
 import Icon from './ui/Icon.astro';
 import SocialLinks from './SocialLinks.astro';
@@ -45,56 +44,56 @@ const services = [
 <footer class="ftr">
   {
     cta && (
-      <section class="ftr__start" aria-labelledby="ftr-start-q">
-        <div class="container ftr__startgrid">
-          <h2 class="ftr__q" id="ftr-start-q">Where do your customers get stuck?</h2>
-          <div class="ftr__left">
-            <p class="ftr__say">Tell me what isn’t working, and I’ll tell you where to start. I reply myself, by email.</p>
-            <ul class="ftr__reach" role="list" aria-label="Or reach me directly">
-              {mail && (
-                <li>
-                  <a class="link link--tap" href={mail} data-contact="email">
-                    <Icon name="mail" />
-                    {contact.email}
-                  </a>
-                </li>
-              )}
-              {contact.phone && (
-                <li>
-                  <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
-                    <Icon name="phone" />
-                    <span class="visually-hidden">Call </span>
-                    {contact.phone.display}
-                  </a>
-                </li>
-              )}
-              {contact.phone && (
-                <li>
-                  <a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
-                    <Icon name="whatsapp" />
-                    WhatsApp
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
-          <div class="ftr__right">
-            {/* The fine lime rule starts on the same column line as the Home cover's annotation, and reaches the button
-                on hover or focus. Only the rule moves; the button and its label stay put. */}
-            <div class="ftr__go">
-              <span class="ftr__rule" aria-hidden="true"></span>
-              <Button href={labels.checkHref} class="ftr__check">{labels.check}</Button>
+      <section class="band ftr__close" aria-labelledby="ftr-close-h">
+        <div class="container ftr__closein">
+          {/* One line says whether I'm taking projects: the dot is its status (lime while open). */}
+          <h2 class:list={['ftr__q', availability.open ? 'status--live' : 'status--progress']} id="ftr-close-h">
+            <span class="status__dot ftr__dot" aria-hidden="true" />
+            {availability.text}
+          </h2>
+          <p class="say ftr__say">Tell me what isn’t working, and I’ll tell you where to start. I reply myself, by email.</p>
+          {mail && (
+            <div class="mail ftr__mail">
+              <a class="mail__addr" href={mail} data-contact="email">{contact.email}</a>
+              <button class="mail__copy" type="button" data-copy={contact.email} aria-label={`Copy ${contact.email}`}>
+                <Icon name="copy" />
+              </button>
             </div>
-            <p class="ftr__or">
-              {bookingUrl ? <BookingButton /> : <a class="link link--tap" href={labels.briefHref}>{labels.brief}</a>}
-            </p>
-          </div>
+          )}
+          <ul class="ftr__reach" role="list" aria-label="Other ways to start">
+            <li>
+              <a class="link link--tap" href={labels.checkHref}>{labels.check}</a>
+            </li>
+            {contact.phone && (
+              <li>
+                <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
+                  <Icon name="phone" />
+                  <span class="visually-hidden">Call </span>
+                  {contact.phone.display}
+                </a>
+              </li>
+            )}
+            {contact.phone && (
+              <li>
+                <a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
+                  <Icon name="whatsapp" />
+                  WhatsApp
+                </a>
+              </li>
+            )}
+            {bookingUrl && (
+              <li>
+                <BookingButton />
+              </li>
+            )}
+          </ul>
+          <SocialLinks compact label="Find me elsewhere" class="ftr__social-top" />
         </div>
       </section>
     )
   }
 
-  <div class="ftr__links">
+  <div class="band ftr__links">
     <div class="container ftr__grid">
       <nav class="ftr__col" aria-label="Footer">
         <p class="ftr__h">Pages</p>
@@ -120,7 +119,8 @@ const services = [
       }
       <div class="ftr__col">
         <p class="ftr__h">Elsewhere</p>
-        <SocialLinks class="ftr__social" />
+        {/* With the close above, the profiles are already there as icons. */}
+        {!cta && <SocialLinks class="ftr__social" />}
         <p class="ftr__line">
           <a href={businessHref(nest)} rel={nest.siteLive ? 'noopener' : undefined}>{nest.name}</a>, my cleaning business
         </p>
@@ -151,34 +151,34 @@ const services = [
     margin-top: auto;
     overflow: clip;
   }
-  /* ── The opening part ── */
-  .ftr__start {
-    border-top: 1px solid var(--line);
-    padding-block: var(--section) var(--section-tight);
-  }
-  .ftr__startgrid {
+  /* ── The close: centred, like the end of a letter. ── */
+  .ftr__closein {
     display: grid;
-    gap: var(--s-6);
+    justify-items: center;
+    gap: var(--s-5);
+    padding-block: var(--section) var(--section-tight);
+    text-align: center;
+  }
+  .ftr__dot {
+    display: inline-block;
+    vertical-align: 0.3em;
+    margin-right: 0.45em;
   }
   .ftr__q {
     font-size: var(--fs-h2);
-    max-width: 13ch;
+    max-width: 18ch;
     text-wrap: balance;
   }
   .ftr__say {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 36ch;
+    max-width: 38ch;
   }
-  .ftr__left {
-    display: grid;
-    gap: var(--s-4);
-    align-content: start;
+  .ftr__mail {
+    margin-top: var(--s-3);
   }
   .ftr__reach {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0 var(--s-6);
   }
   .ftr__reach :global(.icon) {
@@ -186,64 +186,14 @@ const services = [
     height: 1rem;
     color: var(--text-3);
   }
-  .ftr__right {
+  .ftr__closein :global(.ftr__social-top) {
     display: grid;
+    justify-items: center;
     gap: var(--s-2);
-    align-content: start;
-  }
-  .ftr__go {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-  }
-  .ftr__rule {
-    flex: 1;
-    min-width: var(--s-6);
-    height: 1px;
-    background: var(--signal);
-    transform: scaleX(0.18);
-    transform-origin: 0 50%;
-    transition: transform var(--dur-4) var(--ease-out);
-  }
-  .ftr__go:has(.ftr__check:focus-visible) .ftr__rule {
-    transform: scaleX(1);
-  }
-  @media (hover: hover) {
-    .ftr__go:has(.ftr__check:hover) .ftr__rule {
-      transform: scaleX(1);
-    }
-  }
-  .ftr__or {
-    justify-self: end;
-  }
-  @media (forced-colors: active) {
-    .ftr__rule {
-      forced-color-adjust: none;
-      background: CanvasText;
-    }
-  }
-  /* Wide screens: the question across ten columns; below it, the words and direct contact on the left, and from the
-     ninth column (the Home cover's proof column) the rule and the free check. */
-  @media (min-width: 64em) {
-    .ftr__startgrid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--s-6);
-      row-gap: var(--s-7);
-    }
-    .ftr__q {
-      grid-column: 1 / span 10;
-      max-width: none;
-    }
-    .ftr__left {
-      grid-column: 1 / span 6;
-    }
-    .ftr__right {
-      grid-column: 9 / -1;
-    }
+    margin-top: var(--s-3);
   }
 
   .ftr__links {
-    border-top: 1px solid var(--line);
     padding-block: var(--section-tight);
   }
   .ftr__grid {

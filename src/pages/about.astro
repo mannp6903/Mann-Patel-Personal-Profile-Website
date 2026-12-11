@@ -8,6 +8,9 @@ import LiquidLogo from '../components/LiquidLogo.astro';
 import { profile, businesses, gbp, social, cta } from '../data/site';
 import { businessHref } from '../lib/work';
 import Crumbs from '../components/Crumbs.astro';
+import Icon from '../components/ui/Icon.astro';
+import nestPhone from '../assets/work/nest-and-rest/live-2026-11-08-mobile.png';
+import sampPhone from '../assets/work/samp-hair-spa/preview-2026-12-10-mobile.png';
 import { breadcrumbJsonLd, personJsonLd } from '../lib/seo';
 
 const nest = businesses[0];
@@ -59,6 +62,24 @@ const chapters = [
     text: 'Today I work overnight at Walmart Canada, with a second role as a modular associate. I was trained on power equipment within my first 45 days, and I’ve been trusted as acting lead for the dairy and frozen department. I still learn something new every day.',
   },
 ];
+// Round 15 "Day and night": three photos stacked like prints on a table; a tap (or the button) moves the top one to the
+// back. Captions are short and in the serif's italic, as if written on the print.
+const prints = [
+  ...(profile.portrait ? [{ src: profile.portrait.src, alt: profile.portrait.alt, caption: 'Me, Mann Patel', fit: 'cover' }] : []),
+  {
+    src: nestPhone,
+    alt: 'Nest & Rest Cleaning’s home page on a phone: “We clean. You rest.” and the first-visit price.',
+    caption: 'Nest & Rest, my own business',
+    fit: 'top',
+  },
+  {
+    src: sampPhone,
+    alt: 'Samp Hair & Spa’s home page on a phone: “Where beauty meets calm.” and a Book an appointment button.',
+    caption: 'Samp Hair & Spa, a client site',
+    fit: 'top',
+  },
+];
+const tilts = [-3, 4, -6];
 // The page about Mann himself is the profile page; the home page carries the WebSite (src/lib/seo.ts).
 const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd() };
 // SEO report follow-up (19 Nov 2026): a breadcrumb, as on the service, area and guide pages.
@@ -73,92 +94,50 @@ const crumbs = breadcrumbJsonLd([
   fullTitle="About Mann Patel | Website Designer in Toronto"
   description="Mann Patel is an independent website designer in Toronto. What he delivers, how the work is checked, and his story from Palana, Gujarat to Toronto."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
+  theme="night"
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
-  <header class="ab">
+  <header class="band band--open ab">
     <div class="container ab__grid">
       <div class="ab__text">
-        <h1 class="ab__title" data-reveal="load">I’m Mann Patel. I build websites for small businesses in Toronto.</h1>
-        <p class="ab__lead" data-reveal="load" style="--d:1">
-          I live in {profile.location}. I’m also opening my own home-cleaning business, {nest.name}, in summer 2027.
+        <h1 class="ab__title" data-reveal="blur">Hi, I’m Mann. I build websites for small businesses in Toronto, and I’m opening one of my own.</h1>
+        <p class="ab__lead" data-reveal="load" style="--d:2">
+          I live in {profile.location}. My home-cleaning business, {nest.name}, opens in summer 2027.
         </p>
-        <div class="btn-row" data-reveal="load" style="--d:2">
-          <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+        <div class="btn-row" data-reveal="load" style="--d:3">
+          <Button href={cta.checkHref} class="btn--go" data-head-cta>{cta.check}</Button>
           <Button href="#story" variant="ghost">Read my story</Button>
         </div>
       </div>
-      {
-        profile.portrait && (
-          <div class="ab__photo" data-reveal="load" style="--d:1">
-            <Picture
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              formats={['avif']}
-              fallbackFormat="webp"
-              widths={[320, 400, 480, 560, 680, 800]}
-              data-src-w={profile.portrait.src.width}
-              sizes="(min-width: 64em) 400px, 80vw"
-              priority
-            />
-          </div>
-        )
-      }
+      <div class="pol" data-pol data-reveal="load-media" style="--d:1">
+        {
+          prints.map((ph, i) => (
+            <figure class="pol__card" style={`--i:${i};--r:${tilts[i % tilts.length]}deg`} data-pol-card>
+              <div class:list={['pol__img', `pol__img--${ph.fit}`]}>
+                <Picture
+                  src={ph.src}
+                  alt={ph.alt}
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  widths={[...new Set([320, 400, 480, 560, 640].map((w) => Math.min(w, ph.src.width)))]}
+                  data-src-w={ph.src.width}
+                  sizes="(min-width: 64em) 19rem, 72vw"
+                  quality={60}
+                  priority={i === 0 || undefined}
+                />
+              </div>
+              <figcaption class="pol__cap">{ph.caption}</figcaption>
+            </figure>
+          ))
+        }
+        <button class="pol__next" type="button" data-pol-next aria-label="Show the next photo">
+          <Icon name="arrow" />
+        </button>
+      </div>
     </div>
   </header>
 
-  <Ix q="At a glance" id="glance">
-    <dl class="ab__dl">
-      {
-        glance.map((g) => (
-          <div class="row">
-            <dt class="row__name">{g.t}</dt>
-            <dd class="row__text">
-              {g.d}
-              {g.href && (
-                <>
-                  {' '}
-                  <a class="link" href={g.href}>
-                    {g.link}
-                  </a>
-                </>
-              )}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Ix>
-
-  <Ix q="How I work" id="rules">
-    <dl class="ab__dl">
-      {
-        principles.map((p) => (
-          <div class="row">
-            <dt class="row__name">{p.title}</dt>
-            <dd class="row__text">{p.text}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Ix>
-
-  <Ix q="How a project works" id="process">
-    <Steps />
-  </Ix>
-
-  <Ix q="Where I’m going" id="vision">
-    <div class="ab__vision">
-      <div>
-        <p class="ix__say">To be the person Toronto’s small-business owners call to set up their Google listing, website and replies properly, and explain them plainly.</p>
-        <p class="ix__note">At the same time, I’m growing {nest.name} into a business that proves this works.</p>
-        <p><a class="link link--tap" href="/vision/">What I’m building</a></p>
-      </div>
-      {/* 9 Dec 2026 (Mann's request): the mark in liquid metal (src/components/LiquidLogo.astro, tools/liquid-logo). */}
-      <LiquidLogo class="ab__mark" />
-    </div>
-  </Ix>
-
-  <Ix q="My story" id="story">
+  <Ix q="How I got here" id="story" class="ix--lbl">
     <ol class="ab__story" role="list" aria-label="My story, in six chapters">
       {
         chapters.map((c) => (
@@ -191,6 +170,58 @@ const crumbs = breadcrumbJsonLd([
     </div>
   </Ix>
 
+  <Ix q="Where I stand" id="rules" class="ix--lbl">
+    <dl class="ab__dl">
+      {
+        principles.map((p) => (
+          <div class="row">
+            <dt class="row__name">{p.title}</dt>
+            <dd class="row__text">{p.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Ix>
+
+  <Ix q="At a glance" id="glance">
+    <dl class="ab__dl">
+      {
+        glance.map((g) => (
+          <div class="row">
+            <dt class="row__name">{g.t}</dt>
+            <dd class="row__text">
+              {g.d}
+              {g.href && (
+                <>
+                  {' '}
+                  <a class="link" href={g.href}>
+                    {g.link}
+                  </a>
+                </>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Ix>
+
+  <Ix q="How a project works" id="process">
+    <Steps />
+  </Ix>
+
+  <Ix q="Where I’m going" id="vision">
+    <div class="ab__vision">
+      <div>
+        <p class="ix__say">To be the person Toronto’s small-business owners call to set up their Google listing, website and replies properly, and explain them plainly.</p>
+        <p class="ix__note">At the same time, I’m growing {nest.name} into a business that proves this works.</p>
+        <p><a class="link link--tap" href="/vision/">What I’m building</a></p>
+      </div>
+      {/* 9 Dec 2026 (Mann's request): the mark in liquid metal (src/components/LiquidLogo.astro, tools/liquid-logo). */}
+      <LiquidLogo class="ab__mark" />
+    </div>
+  </Ix>
+
   <Ix q="My business" id="businesses">
     <p class="ix__say">{nest.name}</p>
     <p class="ix__note">{nest.description}</p>
@@ -220,9 +251,24 @@ const crumbs = breadcrumbJsonLd([
   </Ix>
 </BaseLayout>
 
+<script>
+  // The print stack: the top print goes to the back, on a tap of the stack or the button.
+  document.querySelectorAll<HTMLElement>('[data-pol]').forEach((pol) => {
+    const cards = [...pol.querySelectorAll<HTMLElement>('[data-pol-card]')];
+    const next = () =>
+      cards.forEach((c) => {
+        const i = Number(c.style.getPropertyValue('--i'));
+        c.style.setProperty('--i', String((i - 1 + cards.length) % cards.length));
+      });
+    pol.querySelector('[data-pol-next]')?.addEventListener('click', next);
+    cards.forEach((c) => c.addEventListener('click', next));
+  });
+</script>
+
 <style>
   .ab {
     padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
+    overflow: clip;
   }
   .ab__grid {
     display: grid;
@@ -253,18 +299,86 @@ const crumbs = breadcrumbJsonLd([
     color: var(--text-2);
     max-width: 46ch;
   }
-  .ab__photo {
-    width: min(25rem, 80%);
+  /* The prints: cream paper with a wide bottom margin, stacked and tipped. --i is the place in the stack (0 on top). */
+  .pol {
+    position: relative;
+    width: min(19rem, 72vw);
+    aspect-ratio: 0.84;
+    margin: var(--s-5) auto var(--s-6);
   }
   @media (min-width: 64em) {
-    .ab__photo {
-      width: auto;
+    .pol {
+      margin: 0 var(--s-6) 0 auto;
     }
   }
-  .ab__photo :global(img) {
+  .pol__card {
+    position: absolute;
+    inset: 0;
+    z-index: calc(10 - var(--i));
+    margin: 0;
+    padding: 10px 10px 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--chip-lead-fg);
+    box-shadow: var(--shadow-pop);
+    transform: translate(calc(var(--i) * 10px), calc(var(--i) * -6px)) rotate(var(--r));
+    transition: transform var(--dur-4) var(--ease-out);
+  }
+  .pol__img {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--frame-screen);
+  }
+  .pol__img :global(img) {
     width: 100%;
-    height: auto;
-    border-radius: var(--r-md);
+    height: 100%;
+    object-fit: cover;
+  }
+  .pol__img--top :global(img) {
+    object-position: 50% 0;
+  }
+  .pol__cap {
+    display: grid;
+    place-items: center;
+    padding: 0 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--fs-lead);
+    line-height: 1.15;
+    text-align: center;
+  }
+  /* The button to move the top print to the back: with JavaScript only, round, on the stack's corner. */
+  .pol__next {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    right: -0.75rem;
+    bottom: -0.75rem;
+    width: var(--tap);
+    height: var(--tap);
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+  }
+  :global(.js) .pol__next {
+    display: inline-grid;
+  }
+  :global(.js) .pol__card {
+    cursor: pointer;
+  }
+  .pol__next :global(.icon) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pol__card {
+      transition: none;
+    }
   }
   .ab__dl > div + div,
   .ab__story > li + li {

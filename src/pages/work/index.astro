@@ -1,22 +1,19 @@
 ---
 /**
- * Work (round 12 "Plain", 10 Dec 2026): one section per project, named by the project. A capture, one sentence on the
- * problem, four plain facts and a link to the case study. Everything comes from the case studies
+ * Work (round 12 "Plain", 10 Dec 2026; round 15 "Day and night", 11 Dec 2026): the projects as cards (the first screen
+ * of each website, with tags), each with one sentence on the problem, its status and a link to the case study. Everything comes from the case studies
  * (src/content/work/*.md); a paused address shows its paused status (src/lib/work.ts).
  */
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Button from '../../components/ui/Button.astro';
 import Ix from '../../components/plain/Ix.astro';
-import ProjectMedia from '../../components/work/ProjectMedia.astro';
+import WorkCards from '../../components/work/WorkCards.astro';
 import { breadcrumbJsonLd } from '../../lib/seo';
-import { projectSite } from '../../lib/work';
 import { industryPages } from '../../data/industry-pages';
 import { cta } from '../../data/site';
 
-const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
   { name: 'Work', path: '/work/' },
@@ -38,38 +35,11 @@ const crumbs = breadcrumbJsonLd([
     </div>
   </PageHead>
 
-  {
-    work.map((w, i) => {
-      const site = projectSite(w.data);
-      const facts = [
-        { t: 'What', d: w.data.kind },
-        { t: 'Where', d: w.data.location },
-        { t: 'Status', d: site.websiteStatus },
-        { t: 'Result', d: w.data.result },
-      ].filter((f): f is { t: string; d: string } => Boolean(f.d));
-      return (
-        <Ix q={w.data.title} id={w.id}>
-          <a class="wk__shot" href={`/work/${w.id}/`} tabindex="-1" aria-hidden="true">
-            <ProjectMedia scene={w.data.scene} eager={i === 0} sizes="(min-width: 76em) 750px, (min-width: 64em) 62vw, 82vw" phoneSizes="(min-width: 64em) 166px, 20vw" />
-          </a>
-          <p class="ix__say">{w.data.problem}</p>
-          <dl class="wk__facts">
-            {facts.map((f) => (
-              <div>
-                <dt>{f.t}</dt>
-                <dd>{f.d}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            <a class="link link--tap" href={`/work/${w.id}/`}>
-              Read the {w.data.title.replace(/ & /g, ' & ')} case study
-            </a>
-          </p>
-        </Ix>
-      );
-    })
-  }
+  <section class="band" aria-label="Projects">
+    <div class="container wk">
+      <WorkCards eager level="h2" detail />
+    </div>
+  </section>
 
   <Ix q="By trade" id="trades">
     <ul class="rows" role="list">
@@ -88,24 +58,7 @@ const crumbs = breadcrumbJsonLd([
 </BaseLayout>
 
 <style>
-  .wk__shot {
-    display: block;
-    max-width: 52rem;
-  }
-  .wk__facts {
-    display: grid;
-    gap: var(--s-2);
-    max-width: 60ch;
-  }
-  .wk__facts > div {
-    display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
-    gap: var(--s-4);
-  }
-  .wk__facts dt {
-    color: var(--text-3);
-  }
-  .wk__facts dd {
-    color: var(--text-2);
+  .wk {
+    padding-block: var(--section-tight) var(--section);
   }
 </style>

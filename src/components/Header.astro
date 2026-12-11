@@ -1,38 +1,42 @@
 ---
 /**
- * Header (round 12 "Plain", 10 Dec 2026; masthead and menu retyped in round 13 "Proof"): the MΛNN PΛTEL wordmark with
- * a one-line masthead beside it on wide screens, five links and the free-check button. Phones keep Prices in the bar
- * beside Menu, so the price is one tap from any first screen. D5 (17 Nov 2026) stays: on Home the button is an outline
- * while the hero's own free-check button is on screen, then lime; lime from the start on other pages.
- * Phones: a "Menu" button opens the same links full screen (native <dialog>: focus is contained, Esc closes, focus
- * returns). Without JavaScript the links show as a plain row instead.
+ * Header. Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the MΛNN PΛTEL wordmark, and the site's
+ * two lights as a switch: Work (day: Home and every page about the work) and Story (night: About). On wide screens the
+ * three pages a client looks for next (Services, Prices, Contact) sit beside the switch; on phones they are in the Menu
+ * (a native <dialog>: focus is contained, Esc closes, focus returns). The switch's lit half moves between the two
+ * places as the page changes (a view transition), so the click reads as turning the light.
+ * Round 12's "Free check" button left the bar: the first screen of every page has its own main button.
  */
-import { primaryCta, profile } from '../data/site';
+import { primaryCta, profile, sideNav, lights } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
 import { visibleNav } from '../lib/published';
 import Icon from './ui/Icon.astro';
 import Button from './ui/Button.astro';
 import Wordmark from './ui/Wordmark.astro';
 
+interface Props {
+  theme?: 'day' | 'night';
+}
+const { theme = 'day' } = Astro.props;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const nav = await visibleNav();
-const showPrices = nav.some((item) => item.href === '/pricing/');
-const sheetLinks = [{ href: '/', label: 'Home' }, ...nav, { href: '/contact/', label: 'Contact' }];
+// Beside the switch on wide screens: Services, Prices (while a price is published) and Contact.
+const side = sideNav.filter((item) => item.href !== '/pricing/' || nav.some((n) => n.href === '/pricing/'));
+const sheetLinks = [lights[0], { href: '/work/', label: 'Projects' }, ...side.filter((s) => s.href !== '/contact/'), lights[1], { href: '/contact/', label: 'Contact' }];
 const mail = emailHref();
 ---
 
 <header class="hdr" data-header>
   <div class="hdr__bar container">
     <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>
-      <Wordmark class="wordmark__logo" cut="small" />
+      <Wordmark class="wordmark__logo" cut="small" ink />
     </a>
-    <p class="hdr__mast">Web design, {profile.location}</p>
 
     <nav class="hdr__nav" aria-label="Main">
       <ul role="list">
         {
-          nav.map((item) => (
+          side.map((item) => (
             <li>
               <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
@@ -40,23 +44,27 @@ const mail = emailHref();
             </li>
           ))
         }
-        <li>
-          <a href="/contact/" aria-current={isCurrent('/contact/') ? 'page' : undefined}>Contact</a>
-        </li>
       </ul>
     </nav>
 
-    <Button href={primaryCta.href} size="sm" class="hdr__cta" data-hdr-cta>{primaryCta.short}</Button>
+    {/* The two lights. The lit half follows the page's theme (day for every page about the work); aria-current marks
+        only the page itself. */}
+    <nav class="dn" aria-label="Work and story">
+      {
+        lights.map((l, i) => {
+          const on = (i === 0 && theme === 'day') || (i === 1 && theme === 'night');
+          return (
+            <a class:list={['dn__opt', on && 'is-on']} href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+              <Icon name={i === 0 ? 'sun' : 'moon'} />
+              <span>{l.label}</span>
+            </a>
+          );
+        })
+      }
+    </nav>
 
-    {
-      showPrices && (
-        <a class="hdr__prices" href="/pricing/" aria-current={isCurrent('/pricing/') ? 'page' : undefined}>
-          Prices
-        </a>
-      )
-    }
-    <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false">
-      Menu
+    <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Menu">
+      <Icon name="menu" />
     </button>
   </div>
 
@@ -65,8 +73,8 @@ const mail = emailHref();
     <template data-menu-content>
       <div class="sheet__inner container">
         <div class="sheet__top">
-          <Wordmark class="sheet__wm" cut="small" />
-          <button class="menu-btn" type="button" data-menu-close>Close</button>
+          <Wordmark class="sheet__wm" cut="small" ink />
+          <button class="menu-btn menu-btn--close" type="button" data-menu-close>Close</button>
         </div>
         <nav aria-label="Menu">
           <ul class="sheet__links" role="list">
@@ -132,32 +140,8 @@ const mail = emailHref();
       // The logo row and the contact block close only from their own controls.
       if (target.closest('[data-menu-close], a') || !target.closest('.sheet__top, .sheet__foot')) sheet.close();
     });
-    // Wider than a phone? The menu is not needed.
-    matchMedia('(min-width: 48em)').addEventListener('change', (e) => e.matches && sheet.open && sheet.close());
-
-    // D5: on a page whose top has its own main (lime) button, marked data-hero-cta on Home and data-head-cta elsewhere
-    // (every page but Contact and the legal pages), the header button is an outline while that button is on screen
-    // (below the header), then turns lime, so a first screen never shows two lime buttons. The CSS draws the outline from the
-    // first paint (:has), and this only adds .is-loud once that button has scrolled away. Same box either way (both have
-    // a 1px border), so nothing moves. The header's height is read in an idle moment, once the page is laid out (gate M7).
-    const hdrCta = header.querySelector<HTMLElement>('[data-hdr-cta]');
-    const ownCta = document.querySelector<HTMLElement>('[data-hero-cta], [data-head-cta]');
-    const watch = () => {
-      if (!('IntersectionObserver' in window) || !hdrCta || !ownCta) return;
-      const below = { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` };
-      // The swap is instant: a colour fade that runs on its own, with no hover or tap, would break the rule that only
-      // transform and opacity animate. Reading the style commits the swap before the button's hover fades come back.
-      const set = (loud: boolean) => {
-        if (hdrCta.classList.contains('is-loud') === loud) return;
-        hdrCta.style.transition = 'none';
-        hdrCta.classList.toggle('is-loud', loud);
-        void getComputedStyle(hdrCta).backgroundColor;
-        hdrCta.style.transition = '';
-      };
-      new IntersectionObserver(([e]) => set(!e.isIntersecting), below).observe(ownCta);
-    };
-    if ('requestIdleCallback' in window) requestIdleCallback(watch, { timeout: 1000 });
-    else setTimeout(watch, 1);
+    // Wide enough for the links in the bar? The menu is not needed.
+    matchMedia('(min-width: 64em)').addEventListener('change', (e) => e.matches && sheet.open && sheet.close());
   }
 </script>
 
@@ -170,40 +154,45 @@ const mail = emailHref();
     container: hdr / inline-size;
     height: var(--header-h);
     background: var(--bg);
+    border-bottom: 1px solid var(--frame-line);
     view-transition-name: site-header;
   }
-  /* A hairline under the bar once the page scrolls. It fades in (opacity only, like every animation here). */
+  /* The frame's "+" where the header's hairline meets its edges. */
+  .hdr::before,
   .hdr::after {
     content: '';
     position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--line);
-    opacity: 0;
-    transition: opacity var(--dur-3) var(--ease-out);
+    bottom: -5px;
+    width: 9px;
+    height: 9px;
+    background:
+      linear-gradient(var(--cross), var(--cross)) center / 1px 100% no-repeat,
+      linear-gradient(var(--cross), var(--cross)) center / 100% 1px no-repeat;
     pointer-events: none;
   }
-  .hdr.is-scrolled::after {
-    opacity: 1;
+  .hdr::before {
+    left: -5px;
+  }
+  .hdr::after {
+    right: -5px;
   }
   @media (forced-colors: active) {
-    .hdr::after {
-      forced-color-adjust: none;
-      background: CanvasText;
+    .hdr {
+      border-bottom-color: CanvasText;
     }
   }
   .hdr__bar {
     height: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--s-5);
+    gap: var(--s-3);
   }
 
   .wordmark {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
+    margin-right: auto;
     color: var(--text);
     text-decoration: none;
     flex: none;
@@ -218,26 +207,13 @@ const mail = emailHref();
     }
   }
 
-  /* The masthead: what and where, beside the wordmark, on wide screens only. */
-  .hdr__mast {
+  .hdr__nav {
     display: none;
-    margin-left: var(--s-2);
-    padding-left: var(--s-5);
-    border-left: 1px solid var(--line);
-    font-size: var(--fs-sm);
-    line-height: 1.2;
-    color: var(--text-3);
-    white-space: nowrap;
-  }
-  @container hdr (min-width: 75em) {
-    .hdr__mast {
-      display: block;
-    }
   }
   .hdr__nav ul {
     display: flex;
     align-items: center;
-    gap: clamp(var(--s-4), 2.2vw, var(--s-6));
+    gap: clamp(var(--s-3), 1.6vw, var(--s-5));
   }
   .hdr__nav a {
     display: inline-flex;
@@ -245,6 +221,7 @@ const mail = emailHref();
     justify-content: center;
     min-height: var(--tap);
     min-width: var(--tap);
+    padding-inline: var(--s-1);
     font-size: var(--fs-sm);
     font-weight: var(--w-ui);
     color: var(--text-2);
@@ -266,67 +243,92 @@ const mail = emailHref();
       color: var(--text);
     }
   }
-  .hdr__nav {
-    margin-left: auto;
-  }
-  /* The one button in the bar: wide screens only (phones have the Menu and the hero's own button). */
-  .hdr__bar :global(.hdr__cta) {
-    display: none;
-    flex: none;
-  }
-  @container hdr (min-width: 48em) {
-    .hdr__bar :global(.hdr__cta) {
-      display: inline-flex;
-    }
-  }
-  /* D5: the outline state, the same as .btn--ghost (colours only; the size never changes). Only on a page whose top has
-     its own main button, and only until the script marks the header button .is-loud (that button scrolled away). */
-  :global(body:has([data-hero-cta], [data-head-cta])) .hdr__bar :global(.hdr__cta:not(.is-loud)) {
-    --btn-bg: transparent;
-    --btn-fg: var(--text);
-    --btn-line: var(--control);
-  }
-  :global(body:has([data-hero-cta], [data-head-cta])) .hdr__bar :global(.hdr__cta:not(.is-loud):focus-visible) {
-    --btn-line: var(--text);
-  }
-  @media (hover: hover) {
-    :global(body:has([data-hero-cta], [data-head-cta])) .hdr__bar :global(.hdr__cta:not(.is-loud):hover) {
-      --btn-line: var(--text);
+  @container hdr (min-width: 52em) {
+    .hdr__nav {
+      display: block;
+      margin-right: var(--s-2);
     }
   }
 
-  .hdr__prices {
-    display: none;
+  /* The switch: one rounded track, two 44px-tall halves; the lit half is a raised pill (an inset ring of the track's
+     colour gives it its margin without shrinking the tap area). */
+  .dn {
+    display: inline-flex;
+    flex: none;
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--card);
+    --dn-track: var(--card);
+  }
+  .dn__opt {
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    gap: 0.4em;
     min-height: var(--tap);
-    padding-inline: var(--s-3);
-    margin-left: auto;
+    padding-inline: 0.85rem 0.95rem;
+    border-radius: var(--r-md);
+    color: var(--text-3);
     font-size: var(--fs-sm);
     font-weight: var(--w-ui);
-    color: var(--text);
-    text-decoration: underline 1px;
-    text-decoration-color: var(--control);
-    text-underline-offset: 0.35em;
-    transition: text-decoration-color var(--dur-1) var(--ease-out);
+    line-height: 1;
+    text-decoration: none;
+    transition: color var(--dur-1) var(--ease-out);
   }
-  .hdr__prices:focus-visible {
-    text-decoration-color: var(--text);
+  .dn__opt :global(.icon) {
+    width: 1.05rem;
+    height: 1.05rem;
+    stroke-width: 2;
+  }
+  .dn__opt.is-on {
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: inset 0 0 0 3px var(--dn-track);
+    view-transition-name: dn-lit;
+  }
+  .dn__opt:not(.is-on):focus-visible {
+    color: var(--text);
   }
   @media (hover: hover) {
-    .hdr__prices:hover {
-      text-decoration-color: var(--text);
+    .dn__opt:not(.is-on):hover {
+      color: var(--text);
     }
   }
+  @media (forced-colors: active) {
+    .dn__opt.is-on {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  /* Phones: the labels only, so the wordmark, the switch and the Menu fit on one line from 360px. */
+  @container hdr (max-width: 24em) {
+    .dn__opt {
+      padding-inline: 0.7rem;
+    }
+    .dn__opt :global(.icon) {
+      display: none;
+    }
+  }
+
   .menu-btn {
     display: none;
+    align-items: center;
+    justify-content: center;
+    flex: none;
     min-height: var(--tap);
-    padding-inline: var(--s-4);
-    border: 1px solid var(--control);
-    border-radius: var(--r-pill);
-    background: transparent;
+    min-width: var(--tap);
+    padding-inline: var(--s-3);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--card);
     font-size: var(--fs-sm);
     font-weight: var(--w-ui);
     color: var(--text);
+  }
+  .menu-btn :global(.icon) {
+    width: 1.15rem;
+    height: 1.15rem;
   }
   .menu-btn:focus-visible {
     border-color: var(--text);
@@ -336,29 +338,11 @@ const mail = emailHref();
       border-color: var(--text);
     }
   }
-
-  /* Phones: the Menu button, with JavaScript. Without it the links stay a plain row (they wrap). */
-  @container hdr (max-width: 47.99em) {
-    :global(.js) .hdr__nav {
-      display: none;
-    }
-    :global(.js) .menu-btn,
-    :global(.js) .hdr__prices {
+  /* Below the width that shows the links: the Menu, with JavaScript. A 320px phone has room for the wordmark and the
+     switch only; its links are in the footer, as on every page. */
+  @container hdr (max-width: 51.99em) and (min-width: 20.5em) {
+    :global(.js) .menu-btn {
       display: inline-flex;
-      align-items: center;
-    }
-    :global(.js) .hdr__bar {
-      gap: var(--s-2);
-    }
-    :global(html:not(.js)) .hdr__nav ul {
-      flex-wrap: wrap;
-      column-gap: var(--s-4);
-    }
-  }
-  /* Below 360px the Prices link would sit inside the wordmark's clear space (gate C4); Prices stays in the menu. */
-  @container hdr (max-width: 22.49em) {
-    :global(.js) .hdr__prices {
-      display: none;
     }
   }
 
@@ -392,7 +376,6 @@ const mail = emailHref();
   }
   .sheet__top .menu-btn {
     display: inline-flex;
-    align-items: center;
   }
   .sheet__top :global(.sheet__wm) {
     height: 14px;
