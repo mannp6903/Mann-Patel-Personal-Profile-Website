@@ -24,14 +24,15 @@
     }
 
     /* Samp: the phone rises into place as the section arrives, then the lime leader draws up from the held corner to
-       the note. */
+       the note. Both ranges are measured from the phone's top edge in fixed distances, not in shares of its height:
+       "See the full screen" makes the phone taller, and the held corner must not move when it does. */
     .js-motion #samp .proof__stage {
       animation-name: lv-rise;
-      animation-range: entry 0% cover 38%;
+      animation-range: cover 0px cover 55vh;
     }
     .js-motion #samp .proof__leader {
       animation-name: lv-draw-up;
-      animation-range: entry 70% cover 48%;
+      animation-range: cover 30vh cover 70vh;
     }
 
     /* Nest & Rest: the live screen tips up from the table to face you, and its price lifts off it, magnified. */

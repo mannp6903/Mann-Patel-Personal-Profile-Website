@@ -592,6 +592,8 @@ test.describe('home interactions', () => {
   });
 
   // Round 12 "Plain": "What do you do?" names the three core services in plain words, each a row linking to its page.
+  // Round 14 "Live": in the order a customer meets them, as the sentence above says (get found, get chosen, get
+  // booked), so the path drawn beside the rows reads the same way.
   test('"What do you do?" names the three core services and links to each focused page', async ({ page }) => {
     await page.goto('/');
     const what = page.locator('#what');
@@ -599,8 +601,8 @@ test.describe('home interactions', () => {
     const rows = what.locator('.rows .row');
     await expect(rows).toHaveCount(3);
     for (const [i, [slug, name]] of [
-      ['web-design', 'Websites'],
       ['local-visibility', 'Google listings'],
+      ['web-design', 'Websites'],
       ['enquiry-follow-up', 'Booking and replies'],
     ].entries()) {
       await expect(rows.nth(i)).toHaveAttribute('href', `/services/${slug}/`);
