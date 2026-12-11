@@ -1,0 +1,111 @@
+---
+/**
+ * A phone project spread (round 14 "Live", 11 Dec 2026, docs/34-live-redesign.md): the customer's question, the design
+ * choice in one sentence, and the real phone crop that pulls back to the whole screen (ProofFigure). Home uses it for
+ * Samp Hair & Spa, right under the cover, where round 13 had the crop beside the headline. Like the other project
+ * sections, it links to its case study (the cover's second button now leads to all the work, gate S2).
+ * Wide screens: the words in six columns, the phone in the last four. Phones: the words, then the band edge to edge.
+ */
+import type { Proof } from '../../data/captures';
+import ProofFigure from './ProofFigure.astro';
+
+interface Props {
+  proof: Proof;
+  id: string;
+  name: string;
+  status: string;
+  /** What the lime corner points at (the section's heading already asks the question). */
+  note: string;
+  meta: string;
+  /** The case study, and what the link says. */
+  href: string;
+  linkLabel: string;
+}
+const { proof, id, name, status, note, meta, href, linkLabel } = Astro.props;
+---
+
+<section class="pspread" id={id} aria-labelledby={`${id}-q`}>
+  <div class="container pspread__grid">
+    <div class="pspread__words">
+      <div class="pspread__head">
+        <p class="pspread__name">{name}</p>
+        <p class="pspread__status">{status}</p>
+        <h2 class="pspread__q" id={`${id}-q`}>{proof.question}</h2>
+      </div>
+      <div class="pspread__say">
+        <p>{proof.sentence}</p>
+        <p><a class="link link--tap" href={href}>{linkLabel}</a></p>
+      </div>
+    </div>
+    <ProofFigure class="pspread__proof" proof={proof} note={note} meta={meta} priority={false} />
+  </div>
+</section>
+
+<style>
+  .pspread {
+    border-top: 1px solid var(--line);
+    padding-block: var(--section-tight) var(--section);
+  }
+  .pspread__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .pspread__words {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .pspread__head {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .pspread__name {
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+    color: var(--text);
+  }
+  .pspread__status {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .pspread__q {
+    margin-top: var(--head-gap-2);
+    max-width: 16ch;
+  }
+  .pspread__say {
+    display: grid;
+    gap: var(--s-3);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 38ch;
+  }
+
+  /* Phones: the band from edge to edge. Tablets: the same band, inset, at a readable size. */
+  @media (max-width: 47.99em) {
+    .pspread__grid :global(.pspread__proof) {
+      margin-inline: calc(var(--gutter) * -1);
+    }
+  }
+  @media (min-width: 48em) and (max-width: 63.99em) {
+    .pspread__grid :global(.pspread__proof) {
+      --band-pad: var(--s-5);
+      width: min(100%, 34rem);
+    }
+  }
+  @media (min-width: 64em) {
+    .pspread__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .pspread__words {
+      grid-column: 1 / span 6;
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-6));
+      align-self: start;
+    }
+    .pspread__grid :global(.pspread__proof) {
+      grid-column: 8 / span 4;
+    }
+  }
+</style>

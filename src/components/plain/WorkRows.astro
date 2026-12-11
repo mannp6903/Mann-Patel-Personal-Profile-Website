@@ -16,8 +16,13 @@ interface Props {
   eager?: boolean;
   /** Round 13: a quiet text index (no captures), for Home after the project proofs. */
   quiet?: boolean;
+  /**
+   * Round 14 "Live": on wide screens, a quiet row shows its capture while it is pointed at or focused, tipped in beside
+   * the status. Decoration (the row's text names the project); phones never load it.
+   */
+  peek?: boolean;
 }
-const { limit, eager = false, quiet = false } = Astro.props;
+const { limit, eager = false, quiet = false, peek = false } = Astro.props;
 const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const items = typeof limit === 'number' ? all.slice(0, limit) : all;
 ---
@@ -47,6 +52,11 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
               <span class="row__text">{p.data.kind}</span>
             </span>
             <span class:list={['wr__status', site.live && 'is-live']}>{site.websiteStatus}</span>
+            {quiet && peek && (
+              <span class="wr__peek" aria-hidden="true">
+                <MediaFrame kind="browser" src={shot.src} alt="" widths={[256, 384, 512]} sizes="16rem" />
+              </span>
+            )}
           </a>
         </li>
       );
@@ -97,5 +107,39 @@ const items = typeof limit === 'number' ? all.slice(0, limit) : all;
   }
   .wr__status.is-live {
     color: var(--text);
+  }
+
+  .wr__peek {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .wr--quiet .wr__row {
+      position: relative;
+    }
+    .wr__peek {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      right: 13rem;
+      top: 50%;
+      width: 16rem;
+      margin-top: -5rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(0.75rem) rotate(-4deg) scale(0.86);
+      transition:
+        opacity var(--dur-2) var(--ease-out),
+        transform var(--dur-4) var(--ease-out);
+    }
+    .wr__row:focus-visible .wr__peek {
+      opacity: 1;
+      transform: rotate(-2deg);
+    }
+  }
+  @media (min-width: 64em) and (hover: hover) {
+    .wr__row:hover .wr__peek {
+      opacity: 1;
+      transform: rotate(-2deg);
+    }
   }
 </style>

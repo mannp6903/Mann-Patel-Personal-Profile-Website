@@ -32,9 +32,17 @@ interface Props {
   zoomPhone?: number;
   meta?: string;
   class?: string;
+  /**
+   * Round 14: the words on the annotation. Defaults to the customer's question; where the section's own heading already
+   * asks it (Home's Samp section), the annotation names what the corner points at instead.
+   */
+  note?: string;
+  /** Round 14: the page's first image (the case opener) loads first; further down a page it waits its turn. */
+  priority?: boolean;
 }
 
-const { proof, full = 0.62, fullPhone = 0.7, zoomPhone = 1.29, meta, class: cls } = Astro.props;
+const { proof, full = 0.62, fullPhone = 0.7, zoomPhone = 1.29, meta, class: cls, note, priority = true } = Astro.props;
+const said = note ?? proof.question;
 const { w, h } = proof.screen;
 const anchor = proof.anchor!;
 const crop = proof.crop!;
@@ -103,9 +111,9 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
   </div>
 
   {/* Below 64em the question sits above the band, its leader landing on the held corner; only one copy shows. */}
-  <p class="proof__q serif">{proof.question}</p>
+  <p class="proof__q serif">{said}</p>
   <div class="proof__stage">
-    <p class="proof__note serif">{proof.question}</p>
+    <p class="proof__note serif">{said}</p>
     <span class="proof__leader" aria-hidden="true"></span>
     <div class="proof__window">
       <Picture
@@ -117,8 +125,8 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
         fallbackFormat="webp"
         widths={[520, 820, proof.shot.width]}
         sizes="(min-width: 64em) 42vw, 130vw"
-        loading="eager"
-        fetchpriority="high"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
       />
     </div>
     <svg class="proof__corner" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

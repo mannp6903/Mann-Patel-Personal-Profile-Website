@@ -55,7 +55,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
       }
       <figure class="msg__fig">
         <figcaption class="msg__label">What the owner receives on WhatsApp, for a sample trip</figcaption>
-        <pre class="msg__text">{message.join('\n')}</pre>
+        <pre class="msg__text">{message.map((line, i) => <span class="msg__ln" style={`--i:${i}`}>{line}</span>)}</pre>
       </figure>
     </div>
   </div>
@@ -145,6 +145,12 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     max-width: 34rem;
+  }
+  /* One line of the message per block (round 14: Home writes them out one after another as the section scrolls in,
+     src/styles/live.css). */
+  .msg__ln {
+    display: block;
+    position: relative;
   }
 
   @media (min-width: 64em) {

@@ -1,4 +1,23 @@
-# DESIGN.md · "Proof" (round 13, Dec 2026), over "Plain" (round 12), on the "Signal" tokens (round 5)
+# DESIGN.md · "Live" (round 14) over "Proof" (round 13, Dec 2026), "Plain" (round 12) and the "Signal" tokens (round 5)
+
+> **Round 14, "Live" (11 Dec 2026; `docs/34-live-redesign.md`). Home only; overrides round 13 where they differ.**
+> Mann asked for a site that feels live, with motion and his photo on Home. Unchanged: the logo, every colour token,
+> routes, anchors (plus `#samp`), titles, structured data, the forms.
+> - **The stage** (`src/components/home/Stage.astro`): Mann's portrait, large, edges faded, in a soft lime light, with
+>   three real moments cut from the project captures (Krish's WhatsApp button, Nest & Rest's $116 price, Samp's
+>   booking button), each a link to its section, and his town and local time. Beside the words from 64em (eight
+>   columns of words, four of stage); above the headline on tablets and phones; after the prices on phones under 600px
+>   tall. The hero's second button is "See the work" (`/work/`).
+> - **Home order**: cover, `#samp` (the round 13 crop that pulls back to the full screen, `PhoneSpread.astro`),
+>   Nest & Rest, Krish, the work index (with a capture preview on hover or focus from 64em), then the questions;
+>   "What do you do?" runs found → chosen → booked.
+> - **Motion**: one entrance (words settle, light, portrait, moments, one tap, caption; done by about 1.5 s, tokens
+>   only), then scroll-driven only (`src/styles/live.css`): parallax on the stage, Samp's phone rising, Nest & Rest's
+>   screen tipping up, Krish's message writing itself, a dot travelling the services path, hairlines beside answers.
+>   Nothing loops. Behind `.js-motion`, `prefers-reduced-motion: no-preference` and
+>   `@supports (animation-timeline: view())`.
+> - **Lime** adds two jobs on Home: the light behind the portrait with its one tap ripple, and the path's dot (unit
+>   gate G5). Still never a surface other than the free-check button.
 
 > **Round 13, "Proof" (10–11 Dec 2026; `docs/33-proof-redesign.md`). Overrides round 12 and every note below where
 > they differ.** The work is the evidence, so it comes first. Unchanged: the logo (SVG, spacing, the two lime Λ's),

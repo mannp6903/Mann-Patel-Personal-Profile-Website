@@ -346,7 +346,7 @@ test.describe('layout', () => {
       const cta = hero.getByRole('link', { name: 'Get a free website check' });
       await expect(cta).toBeInViewport();
       await expect(cta).toHaveAttribute('href', '/contact/?package=check-up#check');
-      await expect(hero.getByRole('link', { name: 'View the project' })).toHaveAttribute('href', '/work/samp-hair-spa/');
+      await expect(hero.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '/work/');
       // The prices stay in the open, and "Prices" leads to the full page.
       const price = hero.locator('.cover__price');
       await expect(price).toContainText('Websites $1,950');
@@ -361,18 +361,21 @@ test.describe('layout', () => {
         await expect(page.locator(`#what a[href="${href}"]`)).toHaveCount(1);
       await expect(page.locator('#work a[href="/work/samp-hair-spa/"]').first()).toBeAttached();
       await expect(page.locator('#work a[href="/work/nest-and-rest-cleaning/"]').first()).toBeAttached();
-      // The two actions sit side by side, in this order: the free check, then the project the crop comes from.
+      // The two actions sit side by side, in this order: the free check, then the work (round 14: all of it, as the
+      // stage shows three projects; round 13 linked the one project its crop came from).
       const actions = await hero.locator('.cover__actions .btn-row a').evaluateAll((els) => els.map((e) => e.textContent!.replace(/\s+/g, ' ').trim()));
-      expect(actions).toEqual(['Get a free website check', 'View the project']);
+      expect(actions).toEqual(['Get a free website check', 'See the work']);
     });
   }
 
   // Acceptance targets from the 8 Nov 2026 audit: real work comes soon after a compact hero. Round 13 "Proof" (10 Dec
   // 2026): Home leads with the work, so the first project (the cover's own crop aside) starts right after the cover, and
   // the whole work index is reached before the owner's questions.
+  // Round 14 "Live" (docs/34-live-redesign.md): Samp's crop left the cover for a section of its own (#samp, about one
+  // screen), so the index comes one section later: 3,865px at 1440×900 and 3,870px at 390×844 on 11 Dec 2026.
   for (const [w, h, maxProject, maxIndex] of [
-    [1440, 900, 1000, 3200],
-    [390, 844, 1200, 3400],
+    [1440, 900, 1000, 4100],
+    [390, 844, 1200, 4100],
   ]) {
     test(`selected work starts by y=${maxProject} at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
@@ -500,21 +503,28 @@ test.describe('navigation', () => {
 });
 
 test.describe('home interactions', () => {
-  // Round 12 "Plain" (10 Dec 2026): Mann's photo signs the hero. Round 13 "Proof": it opens the sentence that names him
-  // ("I’m Mann Patel, a web designer in Scarborough…"), 48px on phones and 64px from 64em. The halftone print, the
-  // scroll depth effect and the large framed portrait stay gone.
-  test('Mann’s real photo signs the hero, beside his name, with nothing drawn around it', async ({ page }) => {
-    for (const [w, h, size] of [[390, 844, 48], [1440, 900, 64]]) {
+  // Round 12 "Plain" (10 Dec 2026): Mann's photo signs the hero. Round 13 "Proof": it opens the sentence that names him,
+  // 48px on phones and 64px from 64em. Round 14 "Live" (11 Dec 2026, docs/34-live-redesign.md; Mann: "add this image in
+  // the home page"): the photo is the hero's stage, large, with three real moments from the work around it, each a link
+  // to its project's section. The halftone print, the agent graph and the old framed portrait stay gone.
+  test('Mann’s real photo is the hero’s stage, large, with three real moments from the work around it', async ({ page }) => {
+    for (const [w, h, min] of [[390, 844, 240], [1440, 900, 400]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      const photo = page.locator('#hero .cover__intro .cover__face');
+      const photo = page.locator('#hero .stage__img');
       await expect(photo).toBeVisible();
       await expect(photo).toHaveAttribute('alt', /Mann Patel smiling/);
       await expect(photo).toHaveAttribute('loading', 'eager');
-      await page.waitForFunction(() => (document.querySelector('.cover__face') as HTMLImageElement).naturalWidth > 0);
-      expect(Math.round((await photo.boundingBox())!.width)).toBe(size);
-      await expect(page.locator('.cover__intro')).toContainText('Mann Patel');
-      await expect(page.locator('.cover__intro :is(svg, button, figcaption)')).toHaveCount(0);
+      await page.waitForFunction(() => (document.querySelector('.stage__img') as HTMLImageElement).naturalWidth > 0);
+      expect((await photo.boundingBox())!.width, `${w}px`).toBeGreaterThanOrEqual(min);
+      // The moments: real crops (decoration, alt=""), each named in the link's text and leading down to its section.
+      const moments = page.locator('#hero .moment__link');
+      expect(await moments.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['#krish', '#nest-and-rest', '#samp']);
+      for (const name of ['Krish Consultancy', 'Nest & Rest Cleaning', 'Samp Hair & Spa'])
+        await expect(page.locator('#hero').getByRole('link', { name: new RegExp(name) })).toHaveCount(1);
+      await expect(page.locator('#hero .moment img:not([alt=""])')).toHaveCount(0);
+      // Nothing on the portrait itself takes a tap.
+      await expect(page.locator('.stage__me :is(a, button)')).toHaveCount(0);
     }
     await expect(page.locator('[data-agent-graph], [data-ag-toggle], [data-tune], [data-signal-sculpture], [data-hero-portrait], .hp__print')).toHaveCount(0);
   });
@@ -563,8 +573,9 @@ test.describe('home interactions', () => {
     // The project link does not depend on the demo.
     const page = await browser.newPage();
     await page.goto('/');
-    await expect(page.locator('#hero').getByRole('link', { name: 'View the project' })).toHaveAttribute('href', '/work/samp-hair-spa/');
-    await expect(page.locator('#hero .proof a')).toHaveCount(0);
+    // Round 14 "Live": the proof is in its own section, #samp, which links its case study beside it.
+    await expect(page.locator('#samp').getByRole('link', { name: 'How I built Samp Hair & Spa' })).toHaveAttribute('href', '/work/samp-hair-spa/');
+    await expect(page.locator('#samp .proof a')).toHaveCount(0);
     await page.close();
   });
 
@@ -573,8 +584,9 @@ test.describe('home interactions', () => {
       const ctx = await browser.newContext({ ...opts, viewport: { width: 390, height: 844 } });
       const page = await ctx.newPage();
       await page.goto('/');
-      await expect(page.locator('.cover__face')).toBeVisible();
-      expect(await page.locator('.cover__intro').evaluate((e) => getComputedStyle(e).animationName), JSON.stringify(opts)).toBe('none');
+      await expect(page.locator('.stage__img')).toBeVisible();
+      for (const sel of ['.stage__img', '.stage__me', '.moment__link', '.cover__w'])
+        expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName), `${sel} ${JSON.stringify(opts)}`).toBe('none');
       await ctx.close();
     }
   });
@@ -653,7 +665,9 @@ test.describe('home interactions', () => {
 
   // Round 13 "Proof": the proof crop follows the buttons on phones, edge to edge; Prices joins Menu in the header where
   // there is room for it beside the wordmark's clear space (it is in the cover's price line and the menu everywhere).
-  test('phones: the header has no Contact or free-check button, and the proof follows the buttons', async ({ page }) => {
+  // Round 14 "Live": on phones the stage (Mann's portrait) opens the cover, above the headline, and the proof crop is
+  // in the next section, #samp, still edge to edge.
+  test('phones: the header has no Contact or free-check button, the stage opens the cover and the proof is edge to edge', async ({ page }) => {
     for (const [w, h] of [[360, 800], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
@@ -662,10 +676,11 @@ test.describe('home interactions', () => {
       await expect(page.locator('[data-hdr-cta]')).toBeHidden();
       await expect(page.locator('[data-menu-open]')).toBeVisible();
       const r = await page.evaluate(() => {
-        const proof = document.querySelector('#hero .proof')!.getBoundingClientRect();
-        return { gap: proof.top - document.querySelector('.cover__actions')!.getBoundingClientRect().bottom, left: proof.left, right: innerWidth - proof.right };
+        const stage = document.querySelector('#hero .stage')!.getBoundingClientRect();
+        const proof = document.querySelector('#samp .proof')!.getBoundingClientRect();
+        return { gap: document.getElementById('hero-title')!.getBoundingClientRect().top - stage.bottom, left: proof.left, right: innerWidth - proof.right };
       });
-      expect(r.gap, `${w}px`).toBeGreaterThanOrEqual(0);
+      expect(r.gap, `${w}px: the stage sits above the headline`).toBeGreaterThanOrEqual(0);
       expect(r.gap, `${w}px`).toBeLessThan(60);
       expect([r.left, r.right], `${w}px: edge to edge`).toEqual([0, 0]);
     }
@@ -705,10 +720,11 @@ test.describe('home interactions', () => {
     await page.goto('/');
     await expect(page.locator('.hdr__nav').getByRole('link', { name: 'Services' })).toBeVisible();
     await expect(page.locator('[data-menu-open]')).toBeHidden();
-    await expect(page.locator('.cover__face')).toBeVisible();
+    await expect(page.locator('.stage__img')).toBeVisible();
     // Without JavaScript the proof shows its readable crop, and the two buttons (which need a script) are not offered.
-    await expect(page.locator('#hero .proof__window')).toBeVisible();
-    await expect(page.locator('#hero .proof__ctrl')).toBeHidden();
+    await page.locator('#samp .proof').scrollIntoViewIfNeeded();
+    await expect(page.locator('#samp .proof__window')).toBeVisible();
+    await expect(page.locator('#samp .proof__ctrl')).toBeHidden();
     await ctx.close();
   });
 });
@@ -1702,7 +1718,7 @@ test.describe('motion (restrained in round 7)', () => {
     await page.mouse.move(400, 400);
     await page.waitForTimeout(1200);
     await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('.cover__face')).toBeVisible();
+    await expect(page.locator('.stage__img')).toBeVisible();
     await expect(page.locator('[data-scramble] [aria-hidden="true"]')).toHaveCount(0);
     await ctx.close();
   });
@@ -1737,8 +1753,10 @@ test.describe('motion (restrained in round 7)', () => {
     await page.goto('/');
     await expect(page.locator('#hero [data-scramble]')).toHaveCount(0);
     // Round 13 "Proof": the sentence beside the photo is plain text, and the headline's two lines are plain spans.
+    // Round 14 "Live": each word is its own plain span (for the entrance), with no hidden copies of the text.
     expect(await page.locator('.cover__say').evaluate((e) => e.children.length)).toBe(0);
-    expect(await page.locator('#hero-title .cover__line').evaluateAll((els) => els.map((e) => e.children.length))).toEqual([0, 0]);
+    expect(await page.locator('#hero-title .cover__line').evaluateAll((els) => els.map((e) => [...e.children].every((c) => c.matches('.cover__w') && !c.children.length)))).toEqual([true, true]);
+    await expect(page.locator('#hero-title [aria-hidden], #hero-title .visually-hidden')).toHaveCount(0);
   });
 
   // Round 12 "Plain" (10 Dec 2026): the reading line is gone; once the page scrolls, a still hairline fades in under the
@@ -2002,9 +2020,9 @@ test.describe('audit of 11 Nov 2026', () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
     const page = await context.newPage();
     await page.goto('/');
-    // Round 12 "Plain" (10 Dec 2026): a small round photo beside Mann's name (48px on phones since round 13).
-    const photo = page.locator('.cover__face');
-    await page.waitForFunction(() => (document.querySelector('.cover__face') as HTMLImageElement).complete);
+    // Round 12 "Plain" (10 Dec 2026): a small round photo beside Mann's name. Round 14 "Live": the stage's portrait.
+    const photo = page.locator('.stage__img');
+    await page.waitForFunction(() => (document.querySelector('.stage__img') as HTMLImageElement).complete);
     // The width of the file the browser chose, from the srcset entry it loaded, against the drawn width.
     const [chosen, drawn] = await photo.evaluate((img: HTMLImageElement) => {
       const pic = img.closest('picture')!;
@@ -2016,8 +2034,14 @@ test.describe('audit of 11 Nov 2026', () => {
       return [entry ? parseInt(entry[1], 10) : 0, img.getBoundingClientRect().width * devicePixelRatio];
     });
     expect(chosen).toBeGreaterThanOrEqual(drawn);
-    // The photo is decoration beside the name: nothing on it takes a tap.
-    await expect(page.locator('.cover__intro :is(button, a)')).toHaveCount(0);
+    // Nothing on the portrait takes a tap: its middle is the photo itself, not one of the moments' links.
+    await expect(page.locator('.stage__me :is(button, a)')).toHaveCount(0);
+    expect(
+      await photo.evaluate((img) => {
+        const r = img.getBoundingClientRect();
+        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a, button') ?? null;
+      }),
+    ).toBeNull();
     await context.close();
   });
 
@@ -2697,12 +2721,15 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
 
   // Round 12: the portrait is a small photo beside his name (the 420px framed portrait of R3.1 is gone with the frame);
   // still one per page, and still no lime behind it.
-  test('R3.1: one portrait on Home, in the hero, with no lime behind it', async ({ page }) => {
+  // Round 14 "Live" (docs/34-live-redesign.md): the portrait is large again and stands in a soft light of the brand's
+  // lime (a radial gradient at most 24% strong, .stage__glow), on purpose. Still one per page; the photo itself has no
+  // lime surface, ring or border.
+  test('R3.1: one portrait on Home, in the hero, with no lime surface or ring on the photo', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.locator('main img[alt*="Mann Patel smiling"]')).toHaveCount(1);
     await expect(page.locator('#hero img[alt*="Mann Patel smiling"]')).toBeVisible();
-    const around = await page.locator('.cover__intro').evaluate((e) => {
+    const around = await page.locator('.stage__me').evaluate((e) => {
       const out: string[] = [];
       for (const el of [e, ...e.querySelectorAll('*')]) {
         const cs = getComputedStyle(el);
@@ -2714,11 +2741,16 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   });
 
   // Round 13 "Proof": the photo opens the sentence that names him; nothing else sits around it.
-  test('R6.2: no caption, labels or controls around the hero photo: just the sentence that names him', async ({ page }) => {
+  // Round 14 "Live": the sentence stays plain; the photo moved to the stage, where three moments (links to the project
+  // sections) and one caption (where Mann is, and his time there) sit around it, and no controls.
+  test('R6.2: the sentence that names him is plain; around the photo only the three moments and one caption', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.locator('.cover__intro')).toBeVisible();
-    await expect(page.locator('.cover__intro :is(figcaption, button, svg, a)')).toHaveCount(0);
+    await expect(page.locator('.cover__intro :is(figcaption, button, svg, a, img)')).toHaveCount(0);
+    await expect(page.locator('.stage button')).toHaveCount(0);
+    await expect(page.locator('.stage a')).toHaveCount(3);
+    await expect(page.locator('.stage figcaption')).toHaveText(/^In Scarborough/);
     expect((await page.locator('.cover__intro').innerText()).replace(/\s+/g, ' ').trim()).toBe(
       'I’m Mann Patel, a web designer in Scarborough. I build websites and booking flows for Toronto businesses.',
     );

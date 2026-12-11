@@ -235,12 +235,15 @@ test.describe('design gates: hero (Phase 2)', () => {
   // Round 13 "Proof" (10 Dec 2026, docs/33-proof-redesign.md): the cover holds four things: the H1, one sentence with
   // Mann's photo, the actions with the prices, and the proof (a real crop of Samp's booking button). Round 12 held the
   // H1, a sentence, the actions and "who" (photo, name and role); the name and place are in the sentence now.
+  // Round 14 "Live" (11 Dec 2026, docs/34-live-redesign.md): the fourth thing is the stage: Mann's portrait, lit, with
+  // three real moments from the work around him (the proof crop moved to its own section, #samp, right after). Its
+  // caption's live dot is a status mark (G5), not a surface.
   test('H2 and H3: the hero holds four things, and only the free-check button is a lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const kids = await page.locator('.cover__main > *, .cover__grid > figure').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['cover__head', 'cover__intro', 'cover__actions', 'proof']);
+      expect(kids).toEqual(['cover__head', 'cover__intro', 'cover__actions', 'stage']);
       // The proof's annotation is a 1px leader and tick (the brief's "single fine lime annotation"): hairlines, not
       // surfaces, so they are left out here and counted by C1's exemption list.
       const lime = await page.locator('#hero, #hero *').evaluateAll(
@@ -251,6 +254,7 @@ test.describe('design gates: hero (Phase 2)', () => {
               const r = e.getBoundingClientRect();
               return !(e.closest('.proof') && Math.min(r.width, r.height) <= 1.5);
             })
+            .filter((e) => !e.matches('.status__dot'))
             .map((e) => (e.hasAttribute('data-hero-cta') ? 'cta' : e.className)),
         LIME,
       );
@@ -260,6 +264,8 @@ test.describe('design gates: hero (Phase 2)', () => {
 
   // Round 13 "Proof": from 375×812 up, the proof crop shows on the first screen too (the brief: "one genuine interface
   // crop in the first viewport").
+  // Round 14 "Live": the genuine crops on the first screen are now the stage's three moments (each a real crop of a
+  // project, linking to its section); Mann's photo is the stage's portrait.
   test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the prices, Mann’s photo and the proof too', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
@@ -269,7 +275,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       // "From 375×812 up": every size except the two small phones and the phone held sideways.
       if (width < 375 || height < 500) continue;
       await expect(page.locator('.cover__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('#hero .proof__window'), `${width}x${height}: the proof crop`).toBeInViewport({ ratio: 0.3 });
+      for (const m of await page.locator('#hero .moment__card').all())
+        await expect(m, `${width}x${height}: a real crop from the work`).toBeInViewport({ ratio: 0.3 });
       const photo = await page.evaluate(() => {
         const visible = (el: Element | null) => {
           if (!el || !el.getClientRects().length || getComputedStyle(el).display === 'none') return 0;
@@ -277,8 +284,8 @@ test.describe('design gates: hero (Phase 2)', () => {
           const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
           return r.height ? h / r.height : 0;
         };
-        // Round 13: Mann's photo opens the sentence that names him.
-        return visible(document.querySelector('.cover__face'));
+        // Round 14: Mann's portrait is the stage.
+        return visible(document.querySelector('.stage__img'));
       });
       expect(photo, `${width}x${height}: share of the portrait on the first screen`).toBeGreaterThanOrEqual(0.3);
     }
@@ -297,7 +304,9 @@ test.describe('design gates: hero (Phase 2)', () => {
   });
 
   // 22 Nov 2026: the largest paint is the H1 or the hero portrait. Round 13 "Proof": or the proof crop, the cover's one
-  // priority image (eager, fetchpriority high), which may outsize the H1 on a phone.
+  // priority image (eager, fetchpriority high), which may outsize the H1 on a phone. Round 14 "Live": the portrait is
+  // the stage's (.stage__img) and the proof crop is no longer in the cover. The scroll-linked parallax on the stage is
+  // not part of the entrance (it only moves when the page scrolls), so only clock-driven animations count here.
   test('H6: the H1, the hero portrait or the proof crop is the LCP element, nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       const ctx = await browser.newContext({ viewport: { width, height } });
@@ -310,13 +319,16 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.goto('/');
       await page.waitForFunction(() => performance.now() >= 1700);
       const running = await page.evaluate(
-        () => document.getAnimations().filter((a) => a.playState === 'running' && (a.effect as KeyframeEffect)?.target?.closest?.('.hero')).length,
+        () =>
+          document
+            .getAnimations()
+            .filter((a) => a.timeline === document.timeline && a.playState === 'running' && (a.effect as KeyframeEffect)?.target?.closest?.('#hero')).length,
       );
       expect(running, `${width}px: hero entrance still running at 1.7 s`).toBe(0);
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.cover__face, .proof__img'))), cls: m.cls };
+        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.stage__img'))), cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
@@ -334,7 +346,8 @@ test.describe('design gates: hero (Phase 2)', () => {
         // The steady state: after the hero's entrance (finished by 1.7 s, gate H6).
         await page.waitForFunction(() => performance.now() >= 1800);
         if (open) await openConsent(page);
-        // Round 13 "Proof": the second action is "View the project" (Samp Hair & Spa), whatever bookingUrl says.
+        // Round 13 "Proof": the second action is "View the project" (Samp Hair & Spa), whatever bookingUrl says. Round 14
+        // "Live": "See the work" (/work/), with the stage showing three projects.
         for (const target of ['[data-hero-cta]', '.cover__more']) {
           const hit = await page.locator(target).evaluate((el) => {
             const inView = () => {
@@ -367,10 +380,15 @@ test.describe('design gates: hero (Phase 2)', () => {
 
   // Typesetting (26 Nov 2026; round 13 "Proof", 10 Dec 2026): the H1 is two set lines ("I design the moment",
   // "someone decides to book.") sized to fit their column, so no line is ever a single word left on its own.
+  // Round 14 "Live": each word of the H1 settles into place on load (moved, never hidden), so the lines are read once
+  // the entrance has finished.
   test('H8: the Home H1 fits its column and, from 360px, never leaves one word alone on a line', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
+      await page.waitForFunction(() =>
+        document.getAnimations().every((a) => a.timeline !== document.timeline || a.playState !== 'running' || !(a.effect as KeyframeEffect)?.target?.closest?.('#hero-title')),
+      );
       const r = await page.evaluate(() => {
         const h1 = document.getElementById('hero-title')!;
         const words: { text: string; top: number; right: number }[] = [];
@@ -492,10 +510,11 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // Round 13 "Proof" (10 Dec 2026, docs/33-proof-redesign.md): Home leads with the work. After the cover (a close crop of
   // Samp's booking button) come two wide project compositions (Nest & Rest, Krish), then the quiet text index of all the
   // work; the owner's questions follow in round 12's order.
-  test('S1: Home runs hero, two projects, the work index, what, prices, (reviews), who, how, questions; at most three lime-tipped rules', async ({ page }) => {
+  // Round 14 "Live": Samp's booking crop, which was in the cover, has its own section (#samp) right after it.
+  test('S1: Home runs hero, three projects, the work index, what, prices, (reviews), who, how, questions; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main > section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'nest-and-rest', 'krish', 'work', 'what', 'prices', 'who', 'how', 'faq'];
+    const expected = ['hero', 'samp', 'nest-and-rest', 'krish', 'work', 'what', 'prices', 'who', 'how', 'faq'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
     if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
@@ -731,8 +750,8 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
       await page.goto('/');
-      await expect(page.locator('.cover__face')).toBeVisible();
-      expect(await page.locator('.cover__face').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await expect(page.locator('.stage__img')).toBeVisible();
+      expect(await page.locator('.stage__img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });

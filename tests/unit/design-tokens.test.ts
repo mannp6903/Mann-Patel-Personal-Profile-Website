@@ -20,7 +20,8 @@ import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const SCANNED_DIRS = ['src/components', 'src/pages', 'src/layouts'];
-const EXTRA_FILES = ['src/styles/global.css'];
+// Round 14 "Live": live.css holds Home's scroll-driven motion, so it is held to the same rules as the components.
+const EXTRA_FILES = ['src/styles/global.css', 'src/styles/live.css'];
 
 function walk(dir: string): string[] {
   return readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -248,6 +249,8 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   // status dot and the preview-only draft note. Everything else is cream, grey or a hairline.
   // Round 13 "Proof" adds one more: the fine annotation (a 1px leader, the held corner, the caption tick) on the proof
   // crops, and the footer's rule that lines up with it.
+  // Round 14 "Live" (docs/34-live-redesign.md) adds two, both on Home: the light behind Mann's portrait with the one tap
+  // ripple on the booking moment (Stage.astro), and the dot that travels the found → chosen → booked path (live.css).
   it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
     const ALLOWED_FILES = [
       'src/styles/global.css',
@@ -256,6 +259,8 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
       'src/components/proof/ProofFigure.astro',
       'src/components/proof/DetailFigure.astro',
       'src/components/Footer.astro',
+      'src/components/home/Stage.astro',
+      'src/styles/live.css',
     ];
     const lime = DECLS.filter((d) => /var\(--signal/.test(d.value));
     expect(lime.length).toBeGreaterThan(0);

@@ -1,13 +1,16 @@
 ---
 /**
- * Home (round 13 "Proof", 10 Dec 2026, docs/33-proof-redesign.md). Work first: a typographic cover with a real crop of
- * Samp Hair & Spa's booking button (close), Nest & Rest's live screen with its price magnified (wide), Krish
- * Consultancy's quote pass and the message it writes (words), then a quiet index of all three. After the work, round
- * 12's plain answers keep their questions and anchors: what I do, what it costs, who you work with, how it works, and
- * three common questions. The last question, "Where do your customers get stuck?", is the footer's.
+ * Home (round 13 "Proof", 10 Dec 2026, docs/33-proof-redesign.md; round 14 "Live", 11 Dec 2026,
+ * docs/34-live-redesign.md). Work first: the cover, with Mann's portrait in the light and three real moments from the
+ * work around it; Samp Hair & Spa's booking button, close, pulling back to the whole phone screen; Nest & Rest's live
+ * screen with its price magnified (wide); Krish Consultancy's quote pass and the message it writes (words); then a quiet
+ * index of all three. After the work, round 12's plain answers keep their questions and anchors: what I do, what it
+ * costs, who you work with, how it works, and three common questions. The last question, "Where do your customers get
+ * stuck?", is the footer's. The scroll-driven motion is in src/styles/live.css, loaded by this page only.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cover from '../components/home/Cover.astro';
+import PhoneSpread from '../components/proof/PhoneSpread.astro';
 import Spread from '../components/proof/Spread.astro';
 import Message from '../components/proof/Message.astro';
 import { proofs } from '../data/captures';
@@ -23,6 +26,7 @@ import { cta, profile } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
+import '../styles/live.css';
 
 const launch = packageById('website-launch')!;
 // FAQPage for the questions this page shows.
@@ -41,9 +45,11 @@ for (const g of groups) {
 }
 const description = `Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from ${priceLabel(launch).text} CAD. Free website check.`;
 
+// Round 14: in the order a customer meets them, found (Google), chosen (the website), booked, so the path drawn beside
+// the rows (src/styles/live.css) reads as the sentence above them.
 const doing = [
-  { name: 'Websites', text: 'A clear website that says what you do, where, and how to book.', href: '/services/web-design/' },
   { name: 'Google listings', text: 'Your business on Google and Maps, with the right details and real reviews.', href: '/services/local-visibility/' },
+  { name: 'Websites', text: 'A clear website that says what you do, where, and how to book.', href: '/services/web-design/' },
   { name: 'Booking and replies', text: 'Online booking, and a quick reply to every message or call you miss.', href: '/services/enquiry-follow-up/' },
 ];
 ---
@@ -54,7 +60,18 @@ const doing = [
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
 >
-  <Cover proof={proofs.samp} />
+  <Cover />
+
+  <PhoneSpread
+    proof={proofs.samp}
+    id="samp"
+    name="Samp Hair & Spa"
+    status="Client website, Scarborough. In progress; preview not launched yet."
+    note="Right under the headline."
+    meta="Preview site, not launched yet. Captured 10 Dec 2026."
+    href="/work/samp-hair-spa/"
+    linkLabel="How I built Samp Hair & Spa"
+  />
 
   <Spread
     proof={proofs['nest-and-rest']}
@@ -77,13 +94,13 @@ const doing = [
 
   <Ix q="Have you done this before?" id="work">
     <p class="ix__say">Yes. Two client websites in progress, and the live website for my own cleaning business.</p>
-    <WorkRows quiet />
+    <WorkRows quiet peek />
     <p><a class="link link--tap" href="/work/">All work, and how I built each one</a></p>
   </Ix>
 
   <Ix q="What do you do?" id="what">
     <p class="ix__say">I help small businesses get found, get chosen and get booked.</p>
-    <ul class="rows" role="list">
+    <ul class="rows rows--path" role="list">
       {
         doing.map((d) => (
           <li>
