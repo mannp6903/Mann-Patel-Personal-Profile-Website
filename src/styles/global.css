@@ -14,7 +14,7 @@
   display: none !important;
 }
 html {
-  /* Instrument Serif has one weight: never fake a bolder one where a component still asks for 500 or 600. */
+  /* The display serif (Newsreader) has one weight here: never fake a bolder one where a component still asks for 500 or 600. */
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -125,7 +125,8 @@ h4 {
   text-wrap: balance;
 }
 
-/* Round 13 "Proof" (docs/33-proof-redesign.md): page and section titles are Instrument Serif at its one weight. H3 and
+/* Round 13 "Proof" (docs/33-proof-redesign.md): page and section titles are the display serif at its one weight
+   (Instrument Serif, then Newsreader from round 15). H3 and
    below stay Geist, so item names, prices and labels keep the engineered face of the wordmark. */
 h1,
 h2,
@@ -876,7 +877,8 @@ a.row:focus-visible {
   margin-top: 0.12em;
   border-radius: 50%;
   background: var(--error);
-  color: var(--ink);
+  /* Round 15: the page colour, so the mark reads on both lights' error red. */
+  color: var(--bg);
   font-size: var(--fs-label);
   font-weight: var(--w-head);
 }
@@ -1367,7 +1369,7 @@ html[data-present] .hdr__clock {
   --cross: color-mix(in oklab, var(--frame-line), var(--text) 30%);
 }
 
-/* A section's name, as the reference's quiet italic (Instrument Serif Italic): "How I got here", "What I do". */
+/* A section's name, as the reference's quiet italic (Newsreader Italic): "How I got here", "What I do". */
 .lbl {
   font-family: var(--font-display);
   font-style: italic;
@@ -1456,8 +1458,9 @@ html[data-present] .hdr__clock {
   display: inline-grid;
   place-items: center;
   min-width: 3.25rem;
-  border: 0;
-  border-left: 1px solid var(--card-line);
+  /* Transparent on three sides, so forced colours draw the button's whole edge (gate A5). */
+  border: 1px solid transparent;
+  border-left-color: var(--card-line);
   border-radius: 0 var(--r-md) var(--r-md) 0;
   background: transparent;
   color: var(--text-2);
@@ -1508,16 +1511,17 @@ html[data-present] .hdr__clock {
   font-style: italic;
   color: var(--text-2);
 }
-/* The Story page's heading comes into focus as it loads, with JavaScript only (gate M6), never with reduced motion. */
+/* The Story page's heading fades up into place as it loads, with JavaScript only (gate M6), never with reduced motion.
+   Opacity and movement only: the reference's blur repaints every frame (the motion test allows transform and opacity). */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal='blur'] {
-    animation: blur-in var(--dur-5) var(--ease-out) both;
+  .js [data-reveal='soft'] {
+    animation: soft-in var(--dur-5) var(--ease-out) both;
     animation-delay: calc(var(--d, 0) * var(--stagger));
   }
 }
-@keyframes blur-in {
+@keyframes soft-in {
   from {
     opacity: 0;
-    filter: blur(14px);
+    translate: 0 0.35em;
   }
 }

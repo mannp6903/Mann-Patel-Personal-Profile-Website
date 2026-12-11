@@ -1,8 +1,9 @@
 ---
 /**
  * Footer (round 12 "Plain", 10 Dec 2026; the opening part rebuilt in round 15 "Day and night", 11 Dec 2026). Three parts:
- * 1. The close: whether I'm taking new projects, my email in a box with a copy button, the other ways to start and my
- *    profiles (left out on the contact page, which is that answer in full, and on short utility pages).
+ * 1. The close: whether I'm taking new projects, my email in a box with a copy button and the other ways to start, then
+ *    my profiles in a band of their own (both left out on the contact page, which is that answer in full, and on short
+ *    utility pages).
  * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
  * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
  */
@@ -44,52 +45,58 @@ const services = [
 <footer class="ftr">
   {
     cta && (
-      <section class="band ftr__close" aria-labelledby="ftr-close-h">
-        <div class="container ftr__closein">
-          {/* One line says whether I'm taking projects: the dot is its status (lime while open). */}
-          <h2 class:list={['ftr__q', availability.open ? 'status--live' : 'status--progress']} id="ftr-close-h">
-            <span class="status__dot ftr__dot" aria-hidden="true" />
-            {availability.text}
-          </h2>
-          <p class="say ftr__say">Tell me what isn’t working, and I’ll tell you where to start. I reply myself, by email.</p>
-          {mail && (
-            <div class="mail ftr__mail">
-              <a class="mail__addr" href={mail} data-contact="email">{contact.email}</a>
-              <button class="mail__copy" type="button" data-copy={contact.email} aria-label={`Copy ${contact.email}`}>
-                <Icon name="copy" />
-              </button>
-            </div>
-          )}
-          <ul class="ftr__reach" role="list" aria-label="Other ways to start">
-            <li>
-              <a class="link link--tap" href={labels.checkHref}>{labels.check}</a>
-            </li>
-            {contact.phone && (
-              <li>
-                <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
-                  <Icon name="phone" />
-                  <span class="visually-hidden">Call </span>
-                  {contact.phone.display}
-                </a>
-              </li>
+      <>
+        <section class="band ftr__close" aria-labelledby="ftr-close-h">
+          <div class="container ftr__closein">
+            {/* One quiet line says whether I'm taking projects: the dot is its status (lime while open). */}
+            <h2 class:list={['ftr__q', availability.open ? 'status--live' : 'status--progress']} id="ftr-close-h">
+              <span class="status__dot ftr__dot" aria-hidden="true" />
+              {availability.text}
+            </h2>
+            {mail && (
+              <div class="mail ftr__mail">
+                <a class="mail__addr" href={mail} data-contact="email">{contact.email}</a>
+                <button class="mail__copy" type="button" data-copy={contact.email} aria-label={`Copy ${contact.email}`}>
+                  <Icon name="copy" />
+                </button>
+              </div>
             )}
-            {contact.phone && (
+            <ul class="ftr__reach" role="list" aria-label="Other ways to start">
               <li>
-                <a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
-                  <Icon name="whatsapp" />
-                  WhatsApp
-                </a>
+                <a class="link link--tap" href={labels.checkHref}>{labels.check}</a>
               </li>
-            )}
-            {bookingUrl && (
-              <li>
-                <BookingButton />
-              </li>
-            )}
-          </ul>
-          <SocialLinks compact label="Find me elsewhere" class="ftr__social-top" />
+              {contact.phone && (
+                <li>
+                  <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
+                    <Icon name="phone" />
+                    <span class="visually-hidden">Call </span>
+                    {contact.phone.display}
+                  </a>
+                </li>
+              )}
+              {contact.phone && (
+                <li>
+                  <a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
+                    <Icon name="whatsapp" />
+                    WhatsApp
+                  </a>
+                </li>
+              )}
+              {bookingUrl && (
+                <li>
+                  <BookingButton />
+                </li>
+              )}
+            </ul>
+          </div>
+        </section>
+        {/* The profiles in a band of their own, as square buttons (the reference's "Connect on socials"). */}
+        <div class="band ftr__else">
+          <div class="container ftr__elsein">
+            <SocialLinks compact label="Find me elsewhere" class="ftr__social-top" />
+          </div>
         </div>
-      </section>
+      </>
     )
   }
 
@@ -151,34 +158,30 @@ const services = [
     margin-top: auto;
     overflow: clip;
   }
-  /* ── The close: centred, like the end of a letter. ── */
+  /* ── The close (round 15, after the reference): left-aligned and quiet. A grey line with the status dot, the email
+     in its box, the other ways to start; then the profiles in a band of their own. ── */
   .ftr__closein {
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: var(--s-5);
-    padding-block: var(--section) var(--section-tight);
-    text-align: center;
+    padding-block: var(--section-tight);
   }
   .ftr__dot {
     display: inline-block;
-    vertical-align: 0.3em;
-    margin-right: 0.45em;
+    vertical-align: 0.1em;
+    margin-right: 0.5em;
   }
   .ftr__q {
-    font-size: var(--fs-h2);
-    max-width: 18ch;
-    text-wrap: balance;
-  }
-  .ftr__say {
-    max-width: 38ch;
-  }
-  .ftr__mail {
-    margin-top: var(--s-3);
+    font-family: var(--font-sans);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-body);
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--text-2);
   }
   .ftr__reach {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0 var(--s-6);
   }
   .ftr__reach :global(.icon) {
@@ -186,11 +189,27 @@ const services = [
     height: 1rem;
     color: var(--text-3);
   }
-  .ftr__closein :global(.ftr__social-top) {
-    display: grid;
-    justify-items: center;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
+  .ftr__elsein {
+    padding-block: var(--section-tight);
+  }
+  .ftr__elsein :global(.sl__label) {
+    font-family: var(--font-sans);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-body);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-2);
+  }
+  .ftr__elsein :global(.sl__list) {
+    gap: var(--s-3);
+  }
+  /* Rounded squares on the card colour, like app icons. */
+  .ftr__elsein :global(.sl__btn) {
+    width: 3rem;
+    height: 3rem;
+    border-color: var(--card-line);
+    border-radius: 12px;
+    background: var(--card);
   }
 
   .ftr__links {

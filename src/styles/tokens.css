@@ -23,37 +23,37 @@
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
 }
-/* Round 13 "Proof" (10 Dec 2026, docs/33-proof-redesign.md): Instrument Serif Regular for display type only (page
-   titles, section titles, the Home headline, the footer question, the menu). One weight, no italic, the same character
-   subset as Geist (10 KB). It has no tabular figures, so price columns stay in Geist. */
+/* Display serif, round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): Newsreader, fixed at its 16pt
+   optical size (wide, quiet contrast, a large x-height) for page titles, section titles, the Home headline and the
+   footer close. It replaced Instrument Serif (round 13 "Proof"), which was condensed and sharper than the reference's
+   headline type. One weight; the same character subset as Geist (13 KB). Price columns stay in Geist. */
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Newsreader';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/instrument-serif-400.sub.woff2') format('woff2');
+  src: url('/fonts/newsreader-400.sub.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
 }
-/* Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the italic, for section labels ("How I got here")
-   and the photo captions on the Story page. The same subset as the roman (11 KB). */
+/* The italic, for section labels ("How I got here") and the photo captions on the Story page (15 KB). */
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Newsreader';
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/instrument-serif-400-italic.sub.woff2') format('woff2');
+  src: url('/fonts/newsreader-400-italic.sub.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
 }
-/* Times scaled to Instrument Serif's widths (82.5%, measured over the site's headlines with fontTools), so a headline
-   keeps its line breaks while the serif loads. */
+/* Times scaled to Newsreader's widths (104.7%, measured over the site's headlines with fontTools), so a headline keeps
+   its line breaks while the serif loads. Ascent and descent are Newsreader's (0.735 and 0.265 em) over that scale. */
 @font-face {
-  font-family: 'Instrument Serif Fallback';
+  font-family: 'Newsreader Fallback';
   src: local('Times New Roman'), local('Times'), local('Liberation Serif');
-  size-adjust: 82.5%;
-  ascent-override: 120%;
-  descent-override: 37.6%;
+  size-adjust: 104.7%;
+  ascent-override: 70.2%;
+  descent-override: 25.3%;
   line-gap-override: 0%;
 }
 /* Metric-adjusted fallback keeps layout steady while Geist loads (Arial scaled to Geist's widths). */
@@ -148,7 +148,7 @@
   /* ── Type ── */
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
+  --font-display: 'Newsreader', 'Newsreader Fallback', ui-serif, Georgia, serif;
 
   /* Type scale (design upgrade Phase 1, 17 Nov 2026; DESIGN_AUDIT.md → Typography). Fluid from 375 to 1440px.
      A component picks one of these, never a raw size (tests/unit/design-tokens.test.ts, gate T1). The hierarchy holds at
@@ -162,7 +162,7 @@
      --fs-h2, so the headline takes two lines and the buttons stay above the consent prompt (gate H7). The one place the
      hero is below --fs-h1 (about 48px at 844 × 390, where --fs-h1 is 57px). */
   --fs-hero-short: max(calc(var(--fs-h2) + 0.25rem), 11svh);
-  /* Round 13 "Proof": the Home headline, in Instrument Serif. --fs-display-fit holds it to two lines in its column at
+  /* Round 13 "Proof": the Home headline, in the display serif (Instrument Serif then). --fs-display-fit holds it to two lines in its column at
      every width: its longest line, "someone decides to book.", is 8.6em wide, so 11.4cqi of the column leaves room
      (37px at 360, 41px at 390, 101px at 1440). Below 64em the column is the page's width, so the slope is gentler:
      the headline then grows without a step down where the crop moves beside it (71px at 1023 and 1024, gate R2).
@@ -172,6 +172,9 @@
   /* A phone held sideways: the cover's headline sized by the screen's height, so its buttons stay on the first screen,
      above the consent prompt (47px at 844 × 390). */
   --fs-display-land: min(var(--fs-display-fit), 12svh);
+  /* Round 15 video pass: an opening statement (Home, Story) on a short phone, sized by the screen's height so its button
+     stays on the first screen, above the consent prompt (39px at 320 × 568; --fs-h1 from about 650px tall). */
+  --fs-h1-short: min(var(--fs-h1), 6.8svh);
   /* Page and section titles are serif from round 13; a serif at 400 needs more size than Geist at 600 for the same
      weight on the page, so both steps went up. */
   --fs-h1: clamp(2.75rem, 1.7rem + 4.4vw, 6rem); /* 44 → 96px: page titles */
@@ -195,7 +198,7 @@
   --track-hero: -0.035em; /* H1s */
   --track-head: -0.025em; /* H2, H3 */
   --track-label: 0.08em; /* mono uppercase labels */
-  --track-display: -0.015em; /* Instrument Serif at display sizes */
+  --track-display: -0.015em; /* the display serif at display sizes */
   /* Three weights (gate T3): body, UI and emphasis, headings. Mono text is always --w-ui. */
   --w-body: 400;
   --w-ui: 500;
@@ -273,13 +276,17 @@
   --card-line: var(--line);
   --r-card: 22px;
   --r-card-in: 14px;
-  /* The hero's light: a lime glow from the top of the first screen. Strength is per theme. */
+  /* The hero's light: a lime glow from the top of the first screen, strongest at its core (Home's opening pours it in
+     from the top edge, as the reference's yellow does). Strength is per theme. */
   --glow: rgb(212 248 74 / 0.16);
-  /* The main button: a raised pill. Night keeps the brand's lime; day turns it to ink (lime on paper is 1.2:1). */
-  --pill-bg: var(--signal);
-  --pill-fg: var(--on-signal);
-  --pill-hover: var(--signal-strong);
-  --pill-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 10px 24px -10px rgb(212 248 74 / 0.45);
+  --glow-core: rgb(212 248 74 / 0.3);
+  /* The main button: a raised pill. Night (the Story pages) turns it to cream, as the reference's Story page does (it was
+     lime until 11 Dec 2026: set these four back to the --signal ones to return to lime); day turns it to ink (lime on
+     paper is 1.2:1). */
+  --pill-bg: var(--cream);
+  --pill-fg: var(--ink);
+  --pill-hover: #ffffff;
+  --pill-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 -2px 0 rgb(0 0 0 / 0.14) inset, 0 10px 24px -10px rgb(0 0 0 / 0.9);
   /* Chips on the work cards. */
   --chip-bg: rgb(11 11 10 / 0.78);
   --chip-fg: #f2f1ec;
@@ -323,6 +330,7 @@
   --card: color-mix(in oklab, #f2f1ec 45%, #ffffff);
   --card-line: color-mix(in oklab, #f2f1ec 82%, #181a13);
   --glow: rgb(212 248 74 / 0.55);
+  --glow-core: rgb(212 248 74 / 0.92);
   --pill-bg: #181a13;
   --pill-fg: #f2f1ec;
   --pill-hover: #2b2e22;

@@ -52,9 +52,9 @@ this round, in both lights: `--lime`, `--cream`, `--signal-ink`, `--glow`, `--gr
 `--card-line`, `--pill-*` (the main button: lime at night, ink by day, raised with `--pill-shadow`), `--chip-*` (the
 work cards' tags), plus sizes `--frame-max`, `--frame-edge`, `--grid-size`, `--r-card` and `--r-card-in`.
 
-Type: Instrument Serif now has its italic (`public/fonts/instrument-serif-400-italic.sub.woff2`, subset by
-`scripts/subset-fonts.py`, OFL; `public/fonts/LICENSES.txt`). It sets section names ("Recent work", "How I got here"),
-the captions on the details strip and the Story page's prints. Nothing else changed in the type scale.
+Type: the display serif gained an italic. It sets section names ("How I got here"), the captions on the details strip
+and the Story page's prints. Nothing else changed in the type scale. (Instrument Serif at first; Newsreader since the
+video pass, section 7.)
 
 `BaseLayout` takes `theme` (`'day'` by default); About and Vision pass `'night'`. The theme sets `data-theme` on
 `<html>`, the `theme-color` and the `color-scheme`.
@@ -136,3 +136,85 @@ Removed (they served only the round 14 Home, and stay in git): `home/Cover.astro
   then says so.
 - **Reply time**: still yours to write (`replyTime`); nothing on the site promises one.
 - **The reference**: if you want closer or looser borrowing of its layout, say which parts.
+
+## 7. The video pass (11 Dec 2026, the same day)
+
+Mann sent a second screen recording of the reference on his phone and said "Look at the video". This pass brings the
+look closer to the recording, frame by frame, while keeping his words, photos, projects, prices and brand. It overrides
+sections 3 and 4 where they differ. Again nothing was copied: no words, images, illustrations, logos or code.
+
+**Type.** The display serif is now Newsreader (OFL, Production Type), instanced with fontTools at its 16 pt optical
+size: wider, calmer letters, closer to the recording's text serif than Instrument Serif's tall headline cut. Files:
+`public/fonts/newsreader-latin-400-opsz16.woff2` and `…-italic-opsz16.woff2` (the sources), subset by
+`scripts/subset-fonts.py` to `newsreader-400.sub.woff2` (13 KB, preloaded) and `newsreader-400-italic.sub.woff2`
+(15 KB). A metric-matched Times fallback (`'Newsreader Fallback'` in `tokens.css`) keeps the swap from moving the page.
+Instrument Serif's files are removed (they stay in git); `public/fonts/LICENSES.txt` lists Newsreader.
+
+**Home** (`src/pages/index.astro`):
+
+- *Opening*: the first screen is the light and the sentence. The lime light pours from the top edge (`--glow-core`, a
+  new token, then `--glow`), and the headline with Mann's face and its one button sit at the foot of the screen, as in
+  the recording. The button stands alone.
+- *The sentence below it* (it peeks above the fold on a phone): "Websites start at $1,950. The website check is free: I
+  look at your website and Google listing, then reply myself." The price stays on the first screen from 375×812.
+- *Recent work*: the cards are bare, with the label only for screen readers; the one line under each card is gone on
+  Home (the cards' tags say what each is) and stays on `/work/`. Phone cards are taller (7:8), as in the recording. The
+  open card is a solid bezel with "Your business could be next." in grey serif and the free-check link.
+- *Where I work*: the area names in a full-width sheet of hairline cells (two columns on phones, three from 48em), each
+  with a pin; Scarborough says "Based here".
+- *What I do*: the three services stacked on phones with large icon tiles; three columns with hairlines from 52em. The
+  label is for screen readers. Each still has its sentence and its price.
+- *Small details*: the heading is a statement, "Small details that help people book".
+
+**Footer close**: left-aligned like the recording: the availability line as a quiet heading with its dot, the email in
+its box, then the other ways to reach Mann. The profiles get a band of their own ("Find me elsewhere") as rounded
+square buttons.
+
+**Story** (`/about/`): the opening is the statement and one light button, at the foot of a first screen lit from the
+top. The three prints moved to a band of their own after "How I got here". When the stack comes into view it deals
+through once (each print flies off to the right and returns to the back, every 2.6 s) and then stops; a tap or the
+round button moves on by one. Never with reduced motion, and nothing moves 15 s after load (gate M2).
+
+**The night pill is cream** (`--pill-bg: var(--cream)` at night), as the recording's dark page has a light button. It
+is one change in `tokens.css`: set `--pill-bg`, `--pill-fg`, `--pill-hover` and `--pill-shadow` back to their
+`--signal` values to make it lime again. By day it stays ink.
+
+**Short phones**: the wider serif runs the opening statements (Home and Story) to nine lines at 320 × 568, so below
+48em they follow the screen's height (`--fs-h1-short`, 39px there; `--fs-h1` again from about 650px tall), and the
+button stays on the first screen above the consent prompt (gates H4, H7).
+
+**Header on phones**: at 360–390px the switch shows its icons only (☀ ☾), each half a full 44px square, with a
+narrower gap before the Menu, so the wordmark keeps its clear space; at 320px the Menu takes the switch's place (both
+lights are in the menu).
+
+**No lone last words**: the wider serif wraps differently, so Home's headline keeps "and booked." together and a case
+study's title keeps an ampersand with its neighbours ("Hair & Spa"), with no-break spaces (gates H8, R6). The opening
+leaves 8rem of the next band in view (as Story does), so on a laptop the first work card starts by y = 1000 at
+1440 × 900.
+
+**Image sizes**: the page frame narrowed the columns, so the `sizes` of the case-study, proof, detail, logo and industry
+images were measured again and corrected, and the work cards use widths of their own, so the browser cannot reuse a
+larger file cached for another page (gate G1). Story's prints gain a 720px file, so a wide screen gets twice their
+shown width (gate G2).
+
+**Motion**: the blur entrances (`filter`) became `[data-reveal='soft']`, a fade with a small rise, since motion moves
+only transform and opacity.
+
+**Kept different from the recording, on purpose**: the wordmark and the menu button (Mann's brand); his face in the
+headline; the published prices; the three common questions; the footer's link columns; lime instead of the
+recording's yellow (Mann's palette rule); one round of the photo stack instead of an endless carousel; no copied
+illustrations or client logos; the serif italic for captions instead of handwriting.
+
+**Tests changed**, each with a "Round 15" note:
+
+- `design-gates.spec.ts`: H4 finds the price in the sentence under the opening (`.intro__price`); M5/M7 checks the
+  prices under each service in "What I do"; L3 skips a section heading that is for screen readers only (it is not
+  drawn, so it has no edge).
+- `site.spec.ts`: the copy map has Home's current H1; the hero test reads the free-check sentence and price from
+  `.intro__say`; "What I do" and the quotable-Home test no longer expect a grey lead sentence per section (the areas
+  sheet and each service's sentence are checked instead); the details heading is the statement; the phone header test
+  checks the headline is the first words in the page and fully on screen, instead of its distance from the header;
+  without JavaScript a phone shows the Work | Story switch and no Menu, and the footer reaches every page; the email
+  is in `.ftr__mail`; the header's hairline is its own bottom edge, with a still "+" mark at each end; focus rings
+  are ink by day and lime at night; the Story phone test checks the opening and the stack's new place.
+

@@ -310,6 +310,29 @@ const mail = emailHref();
       display: none;
     }
   }
+  /* Phones up to 390px: the sun and the moon alone, the words kept for screen readers, so the wordmark keeps its clear
+     space (gate C4) and the Menu still fits. */
+  @container hdr (max-width: 22.5em) {
+    /* Each half a full 44px square (gate R4); the bar's gap gives back the width, so the clear space holds. */
+    .hdr__bar {
+      gap: var(--s-2);
+    }
+    .dn__opt {
+      min-width: var(--tap);
+      padding-inline: 0;
+    }
+    .dn__opt :global(.icon) {
+      display: block;
+    }
+    .dn__opt span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
 
   .menu-btn {
     display: none;
@@ -338,11 +361,17 @@ const mail = emailHref();
       border-color: var(--text);
     }
   }
-  /* Below the width that shows the links: the Menu, with JavaScript. A 320px phone has room for the wordmark and the
-     switch only; its links are in the footer, as on every page. */
-  @container hdr (max-width: 51.99em) and (min-width: 20.5em) {
+  /* Below the width that shows the links: the Menu, with JavaScript. On the narrowest phones (320px) the bar has room
+     for the wordmark, its clear space and one control, so the Menu (which lists Work and Story too) takes the switch's
+     place; without JavaScript the switch stays, since the Menu needs a script. */
+  @container hdr (max-width: 51.99em) {
     :global(.js) .menu-btn {
       display: inline-flex;
+    }
+  }
+  @container hdr (max-width: 18.5em) {
+    :global(.js) .dn {
+      display: none;
     }
   }
 

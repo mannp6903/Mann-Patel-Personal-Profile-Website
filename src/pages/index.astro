@@ -105,33 +105,37 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
             formats={['avif']}
             fallbackFormat="webp"
             widths={[96, 128, 192, 256]}
-            sizes="4.5rem"
+            sizes="(min-width: 80em) 5.5rem, (min-width: 48em) 4.25rem, 2.75rem"
             quality={70}
             loading="eager"
             decoding="async"
             data-src-w={face.width}
           />
         </span>
-        Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.
+        Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and&nbsp;booked.
       </h1>
       <div class="hero__go">
         <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
-        <p class="hero__note">
-          Free: I look at your website and Google listing, then reply myself.
-          {launchPrice.approved && <>Websites start at <span class="hero__price num">{launchPrice.text}</span>.</>}
-        </p>
       </div>
     </div>
   </section>
 
+  {/* The grey sentence under the opening, as in the reference: its first line (the price) peeks above the fold. */}
+  <div class="band intro">
+    <div class="container intro__in">
+      <p class="say intro__say">
+        {launchPrice.approved && <>Websites start at <span class="intro__price num" data-price>{launchPrice.text}</span>. </>}
+        The website check is free: I look at your website and Google listing, then reply myself.
+      </p>
+    </div>
+  </div>
+
   <section class="band" id="work" aria-labelledby="work-h">
-    <div class="container stack band__in">
-      <div class="band__head">
-        <h2 class="lbl" id="work-h">Recent work</h2>
-        <p class="say">Two client websites in progress, and the {nestLive ? 'live ' : ''}website for my own cleaning business.</p>
-      </div>
+    <div class="container band__in">
+      {/* The cards name themselves (their tags), so the section's name is for screen readers and the outline. */}
+      <h2 class="visually-hidden" id="work-h">Recent work</h2>
       <WorkCards />
-      <p><a class="link link--tap" href="/work/">All projects, and how I built each one</a></p>
+      <p class="work__all"><a class="link link--tap" href="/work/">All projects, and how I built each one</a></p>
     </div>
   </section>
 
@@ -140,55 +144,50 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 
   {
     areas.length > 0 && (
-      <section class="band" id="where" aria-labelledby="where-h">
-        <div class="container stack band__in">
-          <div class="band__head">
-            <h2 class="lbl" id="where-h">Where I work</h2>
-            <p class="say">
-              Based in {profile.location}. Websites and Google listings for businesses across {profile.serviceArea}.
-            </p>
-          </div>
-          <ul class="areas" role="list">
-            {areas.map((a) => (
-              <li>
-                <a class="areas__cell" href={areaPath(a)}>
-                  <span class="visually-hidden">Web design in </span>
-                  <span class="areas__name">{a.name}</span>
-                  {a.slug === 'scarborough' && <span class="tag areas__home">Based here</span>}
-                  <Icon name="arrow-ne" class="areas__go" />
-                </a>
-              </li>
-            ))}
-          </ul>
+      <section class="band where" id="where" aria-labelledby="where-h">
+        <div class="container where__head">
+          <h2 class="where__h" id="where-h">Where I work</h2>
         </div>
+        {/* A sheet of names, the way the reference lists the companies it helped: hairline cells across the frame. */}
+        <ul class="areas" role="list">
+          {areas.map((a) => (
+            <li>
+              <a class="areas__cell" href={areaPath(a)}>
+                <span class="areas__name">
+                  <Icon name="pin" class="areas__pin" />
+                  <span class="visually-hidden">Web design in </span>
+                  {a.name}
+                </span>
+                {a.slug === 'scarborough' && <span class="areas__home">Based here</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     )
   }
 
-  <section class="band" id="what" aria-labelledby="what-h">
-    <div class="container stack band__in">
-      <div class="band__head">
-        <h2 class="lbl" id="what-h">What I do</h2>
-        <p class="say">I help small businesses get found, get chosen and get booked.</p>
-      </div>
-      <ul class="svc" role="list">
-        {
-          doing.map((d) => (
-            <li class="svc__item">
-              <span class="svc__icon" aria-hidden="true">
-                <Icon name={d.icon} />
-              </span>
-              <h3 class="svc__name">
-                <a href={d.href}>{d.name}</a>
-              </h3>
-              <p class="svc__text">{d.text}</p>
-              {d.price && <p class="svc__price num">{d.price}</p>}
-            </li>
-          ))
-        }
-      </ul>
-      <p class="svc__more">
-        <span class="svc__tax">Canadian dollars, plus tax.</span>
+  <section class="band what" id="what" aria-labelledby="what-h">
+    <h2 class="visually-hidden" id="what-h">What I do</h2>
+    <ul class="svc" role="list">
+      {
+        doing.map((d) => (
+          <li class="svc__item">
+            <span class="svc__icon" aria-hidden="true">
+              <Icon name={d.icon} />
+            </span>
+            <h3 class="svc__name">
+              <a href={d.href}>{d.name}</a>
+            </h3>
+            <p class="svc__text">{d.text}</p>
+            {d.price && <p class="svc__price num" data-price>{d.price}</p>}
+          </li>
+        ))
+      }
+    </ul>
+    <div class="container svc__more">
+      <p class="svc__tax">Canadian dollars, plus tax.</p>
+      <p class="svc__links">
         <a class="link link--tap" href="/services/">All services</a>
         <a class="link link--tap" href="/pricing/">What each price includes</a>
       </p>
@@ -197,10 +196,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 
   <section class="band details" id="details" aria-labelledby="details-h">
     <div class="container band__in">
-      <div class="band__head">
-        <h2 class="lbl" id="details-h">Small details</h2>
-        <p class="say">Each one answers a question a customer has before they book. All from the real screens.</p>
-      </div>
+      <h2 class="details__h" id="details-h">Small details that help people book</h2>
     </div>
     <DetailStrip />
   </section>
@@ -225,27 +221,33 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 </BaseLayout>
 
 <style>
-  /* ── The opening: one sentence in the serif, a lime glow behind it like light through a window. ── */
+  /* ── The opening (round 15, after the reference): the sentence and the button at the foot of the first screen, a
+     lime light pouring in from the top, and the next band's first line peeking below. ── */
   .hero {
     overflow: clip;
-    padding-block: var(--section) var(--section-tight);
+    display: grid;
+    /* The first screen, less the header and about three lines of the sentence below (the price, gate H4), so the first
+       work card starts within a screen and a tenth on a laptop (y ≤ 1000 at 1440 × 900). Story uses the same 8rem. */
+    min-height: min(calc(100svh - var(--header-h) - 8rem), 60rem);
+    padding-block: var(--section-tight);
   }
   .hero__glow {
     position: absolute;
-    inset: -40% -10% auto;
-    height: 120%;
-    background: radial-gradient(48% 44% at 50% 22%, var(--glow), transparent 72%);
+    inset: 0 0 auto;
+    height: 70%;
+    background: radial-gradient(85% 90% at 50% 0%, var(--glow-core), var(--glow) 45%, transparent 88%);
     pointer-events: none;
   }
   .hero__in {
     position: relative;
     display: grid;
-    gap: var(--s-7);
+    align-content: end;
+    gap: var(--s-6);
   }
   .hero__h {
     max-width: 23ch;
     font-size: var(--fs-h1);
-    line-height: 1.02;
+    line-height: 1.04;
     text-wrap: balance;
   }
   /* Mann's face, set in the sentence beside his name like a word. */
@@ -267,24 +269,20 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   }
   .hero__go {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-4) var(--s-5);
   }
-  .hero__note {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-    max-width: 34ch;
-  }
-  .hero__price {
-    color: var(--text);
-    font-weight: var(--w-ui);
+  /* Short phones (320×568, 360×640): the wider text serif runs the sentence to nine lines there, so it follows the
+     screen's height, and the button stays on the first screen clear of the consent prompt (gates H4, H7). Taller
+     phones keep --fs-h1. */
+  @media (max-width: 47.99em) {
+    .hero__h {
+      font-size: var(--fs-h1-short);
+    }
   }
   /* A phone held sideways: the sentence follows the screen's height (--fs-display-land, still 1.25× the section titles,
      gate H1) and takes the width, so it and the button fit the first screen (gate H4). */
   @media (max-height: 31.25em) and (orientation: landscape) {
     .hero {
-      padding-block: var(--section-tight);
+      min-height: 0;
     }
     .hero__in {
       gap: var(--s-5);
@@ -295,117 +293,158 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     }
   }
 
-  /* ── Every band: a quiet italic name and a grey sentence, then the content. ── */
-  .band__in {
-    --stack: var(--s-7);
-    padding-block: var(--section-tight) calc(var(--section-tight) * 1.25);
+  /* ── The grey sentence: the published price and the free check. ── */
+  .intro__in {
+    padding-block: var(--s-5) var(--section-tight);
   }
-  .band__head {
+  .intro__say {
+    max-width: 46ch;
+  }
+  .intro__price {
+    color: var(--text);
+    font-weight: var(--w-ui);
+  }
+
+  /* ── The work: the cards, then the way to every project. ── */
+  .band__in {
     display: grid;
-    gap: var(--s-2);
+    gap: var(--s-6);
+    padding-block: var(--section-tight) calc(var(--section-tight) * 1.25);
   }
   .details .band__in {
     padding-bottom: 0;
   }
 
-  /* ── Where I work: area names in a grid of hairline cells, like a sheet of labels. ── */
+  /* ── Where I work: a small grey label, then the names in hairline cells across the frame, centred like logos. ── */
+  .where__head {
+    padding-block: var(--section-tight) var(--s-5);
+  }
+  .where__h {
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    font-weight: var(--w-body);
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--text-2);
+  }
   .areas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .areas li {
     border-top: 1px solid var(--frame-line);
-    border-left: 1px solid var(--frame-line);
+  }
+  .areas li:nth-child(2n + 1) {
+    border-right: 1px solid var(--frame-line);
   }
   @media (min-width: 48em) {
     .areas {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-  .areas li {
-    border-right: 1px solid var(--frame-line);
-    border-bottom: 1px solid var(--frame-line);
+    .areas li:nth-child(n) {
+      border-right: 1px solid var(--frame-line);
+    }
+    .areas li:nth-child(3n) {
+      border-right: 0;
+    }
   }
   .areas__cell {
-    position: relative;
     display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: var(--s-2);
-    min-height: clamp(6.5rem, 4rem + 8vw, 9.5rem);
-    padding: var(--s-4);
+    place-content: center;
+    justify-items: center;
+    gap: var(--s-1);
+    min-height: clamp(6.25rem, 4.75rem + 4.5vw, 9.5rem);
+    padding: var(--s-4) var(--s-3);
     color: var(--text);
+    text-align: center;
     text-decoration: none;
     transition: background-color var(--dur-2) var(--ease-out);
   }
   .areas__name {
-    font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    line-height: 1.05;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: var(--fs-lead);
+    font-weight: var(--w-head);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .areas__cell :global(.areas__pin) {
+    flex: none;
+    width: 1em;
+    height: 1em;
   }
   .areas__home {
-    order: -1;
-  }
-  .areas__cell :global(.areas__go) {
-    position: absolute;
-    top: var(--s-4);
-    right: var(--s-4);
-    width: 1.1rem;
-    height: 1.1rem;
+    font-size: var(--fs-label);
     color: var(--text-3);
-    transition: transform var(--dur-2) var(--ease-out);
   }
   .areas__cell:focus-visible {
     outline-offset: -4px;
     background: var(--card);
   }
-  .areas__cell:focus-visible :global(.areas__go) {
-    color: var(--text);
-  }
   @media (hover: hover) {
     .areas__cell:hover {
       background: var(--card);
     }
-    .areas__cell:hover :global(.areas__go) {
-      transform: translate(2px, -2px);
-      color: var(--text);
-    }
   }
 
-  /* ── What I do: three services, each with a drawn icon, a serif name and its price. ── */
+  /* ── What I do: each service in its own hairline band (three columns on wide screens), a large icon tile, the
+     serif name, a grey sentence and its price. ── */
   .svc {
     display: grid;
-    gap: var(--s-7) var(--s-6);
-  }
-  @media (min-width: 52em) {
-    .svc {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
   .svc__item {
     display: grid;
     align-content: start;
     gap: var(--s-3);
+    padding: var(--section-tight) var(--gutter);
+  }
+  .svc__item + .svc__item {
+    border-top: 1px solid var(--frame-line);
+  }
+  @media (min-width: 52em) {
+    .svc {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr auto;
+    }
+    /* One row per part across the three, so the names, sentences and prices line up. */
+    .svc__item {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    .svc__item + .svc__item {
+      border-top: 0;
+      border-left: 1px solid var(--frame-line);
+    }
   }
   .svc__icon {
     display: inline-grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: var(--s-2);
+    justify-self: start;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: var(--s-4);
     border: 1px solid var(--card-line);
-    border-radius: 12px;
-    background: var(--card);
+    border-radius: 20px;
+    background: linear-gradient(var(--card), color-mix(in oklab, var(--card), var(--text) 6%));
     color: var(--text);
   }
   .svc__icon :global(.icon) {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 2rem;
+    height: 2rem;
+    stroke-width: 1.5;
   }
   .svc__name {
     font-family: var(--font-display);
     font-weight: var(--w-body);
-    font-size: var(--fs-h3);
+    font-size: var(--fs-q);
     letter-spacing: var(--track-display);
     line-height: var(--lh-serif);
+  }
+  @media (min-width: 52em) {
+    .svc__name {
+      font-size: var(--fs-h3);
+    }
   }
   .svc__name a {
     color: inherit;
@@ -427,18 +466,23 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     color: var(--text);
   }
   .svc__more {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--s-6);
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-5) var(--section-tight);
+    border-top: 1px solid var(--frame-line);
   }
   .svc__tax {
-    flex-basis: 100%;
     font-size: var(--fs-sm);
     color: var(--text-2);
   }
-  /* The services come into focus as they scroll in: the reference's soft blur, driven by the scroll itself (so it
-     never runs on its own clock, gate M2), with JavaScript (gate M6) and only where motion is welcome. */
+  .svc__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-6);
+  }
+  /* The services come into view as they scroll in, driven by the scroll itself (so it never runs on its own clock, gate
+     M2), with JavaScript (gate M6) and only where motion is welcome. Opacity and movement only (the reference's blur
+     would repaint every frame). */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       :global(.js) .svc__item {
@@ -451,8 +495,13 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   @keyframes svc-in {
     from {
       opacity: 0;
-      filter: blur(10px);
       translate: 0 1.25rem;
     }
+  }
+
+  /* ── Small details: a statement in the serif, then the strip of real screens. ── */
+  .details__h {
+    max-width: 18ch;
+    text-wrap: balance;
   }
 </style>

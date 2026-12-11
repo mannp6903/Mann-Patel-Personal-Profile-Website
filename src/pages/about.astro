@@ -97,42 +97,14 @@ const crumbs = breadcrumbJsonLd([
   theme="night"
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+  {/* Round 15, after the reference's Story page: the statement at the foot of the first screen and one light button;
+      the photos follow the story, in a band of their own. */}
   <header class="band band--open ab">
-    <div class="container ab__grid">
-      <div class="ab__text">
-        <h1 class="ab__title" data-reveal="blur">Hi, I’m Mann. I build websites for small businesses in Toronto, and I’m opening one of my own.</h1>
-        <p class="ab__lead" data-reveal="load" style="--d:2">
-          I live in {profile.location}. My home-cleaning business, {nest.name}, opens in summer 2027.
-        </p>
-        <div class="btn-row" data-reveal="load" style="--d:3">
-          <Button href={cta.checkHref} class="btn--go" data-head-cta>{cta.check}</Button>
-          <Button href="#story" variant="ghost">Read my story</Button>
-        </div>
-      </div>
-      <div class="pol" data-pol data-reveal="load-media" style="--d:1">
-        {
-          prints.map((ph, i) => (
-            <figure class="pol__card" style={`--i:${i};--r:${tilts[i % tilts.length]}deg`} data-pol-card>
-              <div class:list={['pol__img', `pol__img--${ph.fit}`]}>
-                <Picture
-                  src={ph.src}
-                  alt={ph.alt}
-                  formats={['avif']}
-                  fallbackFormat="webp"
-                  widths={[...new Set([320, 400, 480, 560, 640].map((w) => Math.min(w, ph.src.width)))]}
-                  data-src-w={ph.src.width}
-                  sizes="(min-width: 64em) 19rem, 72vw"
-                  quality={60}
-                  priority={i === 0 || undefined}
-                />
-              </div>
-              <figcaption class="pol__cap">{ph.caption}</figcaption>
-            </figure>
-          ))
-        }
-        <button class="pol__next" type="button" data-pol-next aria-label="Show the next photo">
-          <Icon name="arrow" />
-        </button>
+    <div class="ab__glow" aria-hidden="true"></div>
+    <div class="container ab__in">
+      <h1 class="ab__title" data-reveal="soft">Hi, I’m Mann. I build websites for small businesses in Toronto, and I’m opening one of my own.</h1>
+      <div class="ab__go" data-reveal="load" style="--d:2">
+        <Button href={cta.checkHref} class="btn--go" data-head-cta>{cta.check}</Button>
       </div>
     </div>
   </header>
@@ -169,6 +141,37 @@ const crumbs = breadcrumbJsonLd([
       </p>
     </div>
   </Ix>
+
+  {/* The prints, stacked and tipped on the table. A tap, or the button, sends the top one away to the back; with motion
+      welcome, the stack goes round once by itself the first time it comes into view, then waits. */}
+  <div class="band pols">
+    <div class="container pols__in">
+      <div class="pol" data-pol role="group" aria-label="Three photos: me, and two websites I built">
+        {
+          prints.map((ph, i) => (
+            <figure class="pol__card" style={`--i:${i};--r:${tilts[i % tilts.length]}deg`} data-pol-card>
+              <div class:list={['pol__img', `pol__img--${ph.fit}`]}>
+                <Picture
+                  src={ph.src}
+                  alt={ph.alt}
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  widths={[...new Set([320, 400, 480, 560, 640, 720].map((w) => Math.min(w, ph.src.width)))]}
+                  data-src-w={ph.src.width}
+                  sizes="(min-width: 27.65em) 19.75rem, 71vw"
+                  quality={60}
+                />
+              </div>
+              <figcaption class="pol__cap">{ph.caption}</figcaption>
+            </figure>
+          ))
+        }
+        <button class="pol__next" type="button" data-pol-next aria-label="Show the next photo">
+          <Icon name="arrow" />
+        </button>
+      </div>
+    </div>
+  </div>
 
   <Ix q="Where I stand" id="rules" class="ix--lbl">
     <dl class="ab__dl">
@@ -252,64 +255,113 @@ const crumbs = breadcrumbJsonLd([
 </BaseLayout>
 
 <script>
-  // The print stack: the top print goes to the back, on a tap of the stack or the button.
+  // The print stack: the top print flies off and slides in at the back, on a tap of the stack or the button. With
+  // motion welcome, the stack goes round once by itself the first time it is mostly in view (one print every 2.6 s),
+  // then stops for good; a tap stops it too. Nothing runs while it is out of view.
   document.querySelectorAll<HTMLElement>('[data-pol]').forEach((pol) => {
     const cards = [...pol.querySelectorAll<HTMLElement>('[data-pol-card]')];
-    const next = () =>
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let busy = false;
+    const order = () =>
       cards.forEach((c) => {
         const i = Number(c.style.getPropertyValue('--i'));
         c.style.setProperty('--i', String((i - 1 + cards.length) % cards.length));
       });
-    pol.querySelector('[data-pol-next]')?.addEventListener('click', next);
-    cards.forEach((c) => c.addEventListener('click', next));
+    const next = () => {
+      if (busy) return;
+      const top = cards.find((c) => c.style.getPropertyValue('--i') === '0');
+      if (reduce || !top) return order();
+      busy = true;
+      top.classList.add('is-out');
+      window.setTimeout(() => {
+        order();
+        top.classList.remove('is-out');
+        busy = false;
+      }, 420);
+    };
+    let left = reduce ? 0 : cards.length;
+    let timer = 0;
+    const stop = () => {
+      left = 0;
+      window.clearInterval(timer);
+    };
+    if (left > 0 && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        ([e]) => {
+          window.clearInterval(timer);
+          if (!e.isIntersecting || left <= 0) return;
+          timer = window.setInterval(() => {
+            if (left-- <= 0) return stop();
+            next();
+          }, 2600);
+        },
+        { threshold: 0.6 },
+      );
+      io.observe(pol);
+    }
+    const byHand = () => {
+      stop();
+      next();
+    };
+    pol.querySelector('[data-pol-next]')?.addEventListener('click', byHand);
+    cards.forEach((c) => c.addEventListener('click', byHand));
   });
 </script>
 
 <style>
+  /* The opening fills the first screen, less the crumbs and the next band's first line. */
   .ab {
-    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
+    display: grid;
+    min-height: min(calc(100svh - var(--header-h) - 8rem), 56rem);
+    padding-block: var(--section-tight);
     overflow: clip;
   }
-  .ab__grid {
-    display: grid;
-    gap: var(--s-7);
-    align-items: end;
+  .ab__glow {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 70%;
+    background: radial-gradient(60% 90% at 50% 0%, var(--glow-core), var(--glow) 40%, transparent 85%);
+    opacity: 0.55;
+    pointer-events: none;
   }
-  @media (min-width: 64em) {
-    .ab__grid {
-      grid-template-columns: minmax(0, 1fr) 25rem;
-    }
-  }
-  .ab__text {
+  .ab__in {
+    position: relative;
     display: grid;
-    gap: var(--s-5);
+    align-content: end;
     justify-items: start;
+    gap: var(--s-6);
   }
   .ab__title {
     font-size: var(--fs-h1);
     font-weight: var(--w-body);
-    line-height: var(--lh-serif);
+    line-height: 1.04;
     letter-spacing: var(--track-display);
-    max-width: 16ch;
+    max-width: 17ch;
     text-wrap: balance;
   }
-  .ab__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 46ch;
+  /* Short phones: the statement follows the screen's height, as Home's does, so its button is on the first screen. */
+  @media (max-width: 47.99em) {
+    .ab__title {
+      font-size: var(--fs-h1-short);
+    }
   }
-  /* The prints: cream paper with a wide bottom margin, stacked and tipped. --i is the place in the stack (0 on top). */
+  @media (max-height: 31.25em) and (orientation: landscape) {
+    .ab {
+      min-height: 0;
+    }
+  }
+
+  /* The prints: cream paper with a wide bottom margin, stacked and tipped, centred in their band. --i is the place in
+     the stack (0 on top). */
+  .pols__in {
+    display: grid;
+    justify-items: center;
+    padding-block: var(--section-tight) calc(var(--section-tight) * 1.5);
+  }
   .pol {
     position: relative;
-    width: min(19rem, 72vw);
+    width: min(21rem, 76vw);
     aspect-ratio: 0.84;
-    margin: var(--s-5) auto var(--s-6);
-  }
-  @media (min-width: 64em) {
-    .pol {
-      margin: 0 var(--s-6) 0 auto;
-    }
   }
   .pol__card {
     position: absolute;
@@ -324,7 +376,17 @@ const crumbs = breadcrumbJsonLd([
     color: var(--chip-lead-fg);
     box-shadow: var(--shadow-pop);
     transform: translate(calc(var(--i) * 10px), calc(var(--i) * -6px)) rotate(var(--r));
-    transition: transform var(--dur-4) var(--ease-out);
+    transition:
+      transform var(--dur-4) var(--ease-out),
+      opacity var(--dur-3) var(--ease-out);
+  }
+  /* The top print on its way to the back: thrown up and to the right, fading as it goes. */
+  .pol__card.is-out {
+    opacity: 0;
+    transform: translate(62%, -22%) rotate(16deg);
+    transition:
+      transform var(--dur-3) var(--ease-in),
+      opacity var(--dur-3) var(--ease-in);
   }
   .pol__img {
     aspect-ratio: 1;
@@ -376,7 +438,8 @@ const crumbs = breadcrumbJsonLd([
     height: 1.1rem;
   }
   @media (prefers-reduced-motion: reduce) {
-    .pol__card {
+    .pol__card,
+    .pol__card.is-out {
       transition: none;
     }
   }

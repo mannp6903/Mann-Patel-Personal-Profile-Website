@@ -30,7 +30,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
           formats={['avif']}
           fallbackFormat="webp"
           widths={[480, 720, proof.detail.width]}
-          sizes={`(min-width: 64em) 40vw, ${Math.round(100 * zoom.zoom)}vw`}
+          sizes={`(min-width: 80em) 454px, (min-width: 64em) calc(37vw - 1rem), (min-width: 48em) 640px, ${Math.round(88 * zoom.zoom)}vw`}
           loading="eager"
           fetchpriority="high"
         />

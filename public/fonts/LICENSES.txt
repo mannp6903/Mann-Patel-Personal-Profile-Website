@@ -6,8 +6,8 @@ Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 Geist Mono (geist-mono-latin-wght.woff2)
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 
-Instrument Serif (instrument-serif-latin-400.woff2, instrument-serif-latin-400-italic.woff2)
-Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+Newsreader (newsreader-latin-400-opsz16.woff2, newsreader-latin-400-italic-opsz16.woff2)
+Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
 Source files: geist-sans-wght.woff2 is the unmodified variable Geist from the geist npm package
 (1.9.2, font version 1.900); geist-mono-latin-wght.woff2 is the unmodified latin subset from
@@ -17,15 +17,14 @@ The pages load smaller Modified Versions made from them by scripts/subset-fonts.
 characters the site uses, hinting removed):
 - geist-sans-wght.sub.woff2: a Modified Version of Geist.
 - geist-mono-wght.sub.woff2: a Modified Version of Geist Mono.
-- instrument-serif-400.sub.woff2: a Modified Version of Instrument Serif (Regular), from the
-  unmodified latin file in @fontsource/instrument-serif 5.3.0. Instrument Serif has no Reserved
-  Font Name.
-- instrument-serif-400-italic.sub.woff2: a Modified Version of Instrument Serif (Italic), from the
-  unmodified latin file Google Fonts serves (Instrument Serif v5), added 11 Dec 2026 for round 15.
+- newsreader-400.sub.woff2 and newsreader-400-italic.sub.woff2: Modified Versions of Newsreader
+  (Regular and Italic, version 1.003), from the latin variable files Google Fonts serves
+  (Newsreader v26). The source files in this folder are already modified: fixed at the 16pt optical
+  size (opsz 16) with fontTools' instancer. Newsreader has no Reserved Font Name.
 
 Until 10 Nov 2026 the site also used Mona Sans (renamed "Signal Sans") and Instrument Serif; those
-files were removed with the switch to Geist. Instrument Serif (Regular only) returned on 10 Dec 2026
-as the display face of round 13 "Proof".
+files were removed with the switch to Geist. Instrument Serif returned on 10 Dec 2026 as the display
+face of round 13 "Proof", and was replaced by Newsreader on 11 Dec 2026 (round 15 "Day and night").
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

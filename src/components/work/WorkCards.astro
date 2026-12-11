@@ -2,8 +2,8 @@
 /**
  * Projects as cards (round 15 "Day and night", 11 Dec 2026, docs/35-day-and-night.md), on Home and /work/. Each card is
  * a rounded frame around the first screen of the project's website, with tags along its foot: the project's name in a
- * light tag, then what I built and the website's status in dark ones. Below the card, one line on what the project is.
- * After the projects, an open card for the next one. Words come from the case studies (src/content/work/*.md); a
+ * light tag, then what I built and the website's status in dark ones. On /work/, lines below each card say what the
+ * project is and what it solves; Home shows the cards bare. After the projects, an open card for the next one. Words come from the case studies (src/content/work/*.md); a
  * paused address shows its paused status (src/lib/work.ts).
  */
 import { getCollection } from 'astro:content';
@@ -42,13 +42,16 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
                 class="wc__media"
                 src={shot}
                 alt=""
-                widths={[480, 640, 800, 960, 1120, 1280, 1440]}
+                // None of these is a width the case study's gallery uses (400, 560, 720, 960, 1280, 1440), so a phone that
+                // opened /work/ never reuses a card's larger file for the smaller gallery picture (gate G1).
+                widths={[480, 640, 800, 1120, 1360]}
                 sizes="(min-width: 64em) 40rem, (min-width: 48em) 52vw, 160vw"
                 priority={eager && i === 0}
               />
             </div>
             <div class="tags wc__tags">
               <Heading class="tag tag--lead wc__name">{p.data.title}</Heading>
+              {!detail && <span class="visually-hidden">{p.data.kind}.</span>}
               {p.data.tags.map((t) => <span class="tag">{t}</span>)}
               <span class="tag">
                 <span class:list={['tag__dot', !site.live && 'tag__dot--progress']} aria-hidden="true" />
@@ -56,7 +59,8 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
               </span>
             </div>
           </a>
-          <p class="wc__line">{p.data.kind}</p>
+          {/* Home shows the cards bare, as the reference does; /work/ adds what each project is. */}
+          {detail && <p class="wc__line">{p.data.kind}</p>}
           {detail && (
             <div class="wc__detail">
               <p>{p.data.problem}</p>
@@ -74,9 +78,10 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
     !closed && (
       <li class="wc wc--next">
         <div class="wc__open">
-          <p class="wc__open-q">Your business could be next.</p>
-          <p class="wc__open-say">Tell me what isn’t working. I’ll look at your website and Google listing for free.</p>
-          <a class="link link--tap wc__open-go" href={cta.checkHref}>{cta.check}</a>
+          <div class="wc__open-in">
+            <p class="wc__open-q">Your business could be next.</p>
+            <a class="link link--tap wc__open-go" href={cta.checkHref}>{cta.check}</a>
+          </div>
         </div>
       </li>
     )
@@ -115,7 +120,8 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
   /* The screen, in the site's one frame (MediaFrame.astro), cut to the card's shape. */
   .wc__link :global(.wc__media) {
     position: relative;
-    aspect-ratio: 1;
+    /* Taller than wide on phones, like the reference's prints. */
+    aspect-ratio: 7 / 8;
     border: 0;
     border-radius: var(--r-card-in);
   }
@@ -184,33 +190,39 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
     }
   }
 
-  /* The open card: the same frame, dashed and empty, with words where the screen would be. */
+  /* The open card: the same frame with nothing in it yet, and a quiet line in the serif where the screen would be (the
+     reference's "More projects coming soon"). */
   .wc__open {
     display: grid;
-    align-content: end;
-    gap: var(--s-3);
-    min-height: 16rem;
-    padding: var(--s-6);
-    border: 1px dashed color-mix(in oklab, var(--frame-line), var(--text) 25%);
+    padding: 6px;
+    border: 1px solid var(--card-line);
     border-radius: var(--r-card);
+    background: var(--card);
+    box-shadow: var(--shadow-media);
+  }
+  .wc__open-in {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--s-4);
+    aspect-ratio: 7 / 8;
+    padding: var(--s-6);
+    border: 1px solid color-mix(in oklab, var(--card-line), transparent 40%);
+    border-radius: var(--r-card-in);
+    text-align: center;
   }
   @media (min-width: 48em) {
-    .wc--next {
-      align-content: stretch;
+    .wc__open-in {
+      aspect-ratio: 16 / 10;
     }
   }
   .wc__open-q {
+    max-width: 12ch;
     font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    line-height: var(--lh-serif);
-    color: var(--text);
-  }
-  .wc__open-say {
-    color: var(--text-2);
-    max-width: 34ch;
-  }
-  .wc__open-go {
-    justify-self: start;
+    font-size: var(--fs-q);
+    line-height: 1.1;
+    color: var(--text-3);
+    text-wrap: balance;
   }
   @media (forced-colors: active) {
     .wc__link {

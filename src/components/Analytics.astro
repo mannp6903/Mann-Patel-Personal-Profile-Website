@@ -124,7 +124,8 @@ import { PUBLIC_GA4_ID } from 'astro:env/client';
   /* Lime budget: the hero's button stays the only lime one on screen, so "Allow" is a white pill. */
   .consent__allow {
     --btn-bg: var(--text);
-    --btn-fg: var(--ink);
+    /* The page colour on the text colour: reads in both lights (round 15). */
+    --btn-fg: var(--bg);
   }
   @media (max-width: 22.5em) {
     /* 320px phones: four short lines still fit in 72px. */

@@ -124,7 +124,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
         formats={['avif']}
         fallbackFormat="webp"
         widths={[520, 820, proof.shot.width]}
-        sizes="(min-width: 64em) 42vw, 130vw"
+        sizes="(min-width: 80em) 494px, (min-width: 64em) calc(42vw - 2.25rem), (min-width: 35.5em) 702px, 124vw"
         loading={priority ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : 'auto'}
       />
@@ -317,7 +317,8 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
   }
   .proof__btn[aria-pressed='true'] {
     background: var(--text);
-    color: var(--ink);
+    /* The page colour on the text colour: reads in both lights (round 15). */
+    color: var(--bg);
   }
   .proof__btn[aria-pressed='false']:focus-visible {
     color: var(--text);

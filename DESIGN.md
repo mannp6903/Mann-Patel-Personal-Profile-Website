@@ -25,7 +25,7 @@
 > **Round 13, "Proof" (10–11 Dec 2026; `docs/33-proof-redesign.md`). Overrides round 12 and every note below where
 > they differ.** The work is the evidence, so it comes first. Unchanged: the logo (SVG, spacing, the two lime Λ's),
 > every colour token, routes, anchors, titles, structured data, the forms and their endpoint.
-> - **Type**: Instrument Serif Regular (one weight) for display only: the Home headline, page and section titles, the
+> - **Type** (Newsreader since round 15's video pass; see Typography): Instrument Serif Regular (one weight) for display only: the Home headline, page and section titles, the
 >   footer question and the menu. Geist does everything else, and every price stays in Geist's tabular figures.
 >   Tokens: `--font-display`, `--fs-display` / `--fs-display-fit` (the Home headline, two set lines that fit their
 >   column), `--fs-h1` 44→96px, `--fs-h2` 26→68px, `--fs-q` 24→44px; `--track-display` −0.015em, `--lh-serif`.
@@ -424,13 +424,14 @@ Two lights since round 15 (docs/35-day-and-night.md). Night is the table above, 
 | `--cream` | `#f2f1ec` | `#f2f1ec` | The brand cream as a fixed value: the paper of the Story page's prints |
 | `--signal-ink` | `var(--signal)` | `#637b05` | Lime where it must read as text or an icon: the brand lime at night, the darker accent on paper (the header wordmark's Λ's, links, focus on inputs) |
 | `--glow` | `rgb(212 248 74 / 0.16)` | `rgb(212 248 74 / 0.55)` | The light behind an opening heading (Home, inner pages) |
+| `--glow-core` | `rgb(212 248 74 / 0.3)` | `rgb(212 248 74 / 0.92)` | The core of Home's opening light, at the top edge of the first screen |
 | `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(24 26 19 / 0.045)` | The faint graph-paper lines behind every page |
 | `--frame-line` | `var(--line)` | `color-mix(in oklab, #f2f1ec 80%, #181a13)` | The blueprint frame: its edges and the hairlines between bands |
 | `--card` | `var(--surface)` | `color-mix(in oklab, #f2f1ec 45%, #ffffff)` | Card and email-box fill |
 | `--card-line` | `var(--line)` | `color-mix(in oklab, #f2f1ec 82%, #181a13)` | Card and email-box border |
-| `--pill-bg` | `var(--signal)` | `#181a13` | The main button: lime at night, ink by day |
-| `--pill-fg` | `var(--on-signal)` | `#f2f1ec` | The main button's label |
-| `--pill-hover` | `var(--signal-strong)` | `#2b2e22` | The main button, pointed at or focused |
+| `--pill-bg` | `var(--cream)` | `#181a13` | The main button: cream at night (lime until 11 Dec 2026), ink by day |
+| `--pill-fg` | `var(--ink)` | `#f2f1ec` | The main button's label |
+| `--pill-hover` | `#ffffff` | `#2b2e22` | The main button, pointed at or focused |
 | `--chip-bg` | `rgb(11 11 10 / 0.78)` | `rgb(24 26 19 / 0.82)` | Dark tags on the work cards (what I built, the status) |
 | `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tags |
 | `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag with the project's name |
@@ -475,6 +476,13 @@ reads as the plain Λ there; it shows from the header wordmark up.
 - **Minimum size:** 12px tall for the small cut, 20px for the regular cut. Below 12px, use the favicon's stacked mark.
 
 ## Typography
+
+**Round 15 video pass (11 Dec 2026; `docs/35-day-and-night.md`, section 7).** The display serif is **Newsreader**
+Regular and Italic (OFL, Production Type), instanced at its 16 pt optical size so the letters are wider and calmer than
+a headline cut, as in the portfolio Mann sent. Served subsets: `newsreader-400.sub.woff2` (13 KB, preloaded) and
+`newsreader-400-italic.sub.woff2` (15 KB), with a metric-matched Times fallback (`'Newsreader Fallback'`), so the
+swap does not move the page. It replaces Instrument Serif in the same jobs (`--font-display`); Geist still sets
+everything else, and every price stays in Geist's tabular figures.
 
 | Family | File | Use |
 | --- | --- | --- |

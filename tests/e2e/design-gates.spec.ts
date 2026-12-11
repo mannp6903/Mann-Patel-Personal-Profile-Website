@@ -271,7 +271,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await expect(page.locator('[data-hero-cta]'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
       // "From 375×812 up": every size except the two small phones and the phone held sideways.
       if (width < 375 || height < 500) continue;
-      await expect(page.locator('#hero .hero__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+      // Round 15 video pass (11 Dec 2026): the price is in the sentence that peeks below the opening (".intro__price").
+      await expect(page.locator('.intro__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
       await expect(page.locator('#hero .hero__face'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     }
   });
@@ -599,9 +600,11 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
         const edge = c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft);
         // (22 Nov 2026: plain labels inside cards, .eyebrow--plain, are not section eyebrows. A section that leads with a
         // photo, "You work with me", puts the photo on the edge and its heading beside it: the photo is checked instead.)
+        // (Round 15 video pass, 11 Dec 2026: "Recent work" and "What I do" are named for screen readers only, as the
+        // video's sections have no visible label. A heading that is not drawn has no edge to line up, so it is skipped.)
         const lead = s.querySelector('[data-lead-media]');
         for (const el of lead ? [lead] : [s.querySelector('.eyebrow:not(.eyebrow--plain), .fc__label'), s.querySelector('h1, h2')]) {
-          if (!el) continue;
+          if (!el || el.classList.contains('visually-hidden')) continue;
           const left = el.getBoundingClientRect().left;
           if (Math.abs(left - edge) > 1) out.push(`${s.id || s.className.split(' ')[0]} ${el.tagName.toLowerCase()}: ${Math.round(left)} vs ${Math.round(edge)}`);
         }
@@ -1556,10 +1559,12 @@ test.describe('launch motion (22 Nov 2026), removed in round 12 "Plain" (10 Dec 
     page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await page.locator('#prices').scrollIntoViewIfNeeded();
+    // Round 15 "Day and night" (11 Dec 2026): Home's prices are under each service in "What I do" (the full list is on
+    // /pricing/), and they are still plain text.
+    await page.locator('#what').scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     await expect(page.locator('.ssp, [data-scene-tile], .pt-odo, [data-odometer]')).toHaveCount(0);
     expect(scripts.filter((u) => /odometer|service-phone/i.test(u))).toEqual([]);
-    expect(await page.locator('#prices [data-price]').allInnerTexts()).toEqual(['$1,950', '$650', '$3,350', '$450–$850', '$149 a month']);
+    expect(await page.locator('#what [data-price]').allInnerTexts()).toEqual(['Setup, $650', 'From $1,950', 'With a website, $3,350']);
   });
 });

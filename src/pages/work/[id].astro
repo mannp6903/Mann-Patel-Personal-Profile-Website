@@ -41,11 +41,12 @@ const crumbs = breadcrumbJsonLd([
   { name: d.title, path: `/work/${entry.id}/` },
 ]);
 const gallery = [c.desktop, c.mobile, ...(c.earlier ? [c.earlier] : [])];
-// How wide each capture is drawn (measured 320–1920 px, Nov 2026 audit fixes), so phones never download desktop files.
+// How wide each capture is drawn (measured 320–1920 px, Nov 2026 audit fixes; again on 11 Dec 2026 inside round 15's
+// page frame, which caps the content at 76rem), so phones never download desktop files.
 // Phones: a sideways rail. From 64em: the main capture beside an 18rem phone column; the earlier one at most 40rem.
-const railSizes = '(min-width: 48em) 93vw, (min-width: 28em) 352px, 78vw';
+const railSizes = '(min-width: 48em) calc(91vw - 1rem), (min-width: 28em) 352px, 75vw';
 const gallerySizes = {
-  main: `(min-width: 90em) 1030px, (min-width: 64em) calc(100vw - 25rem), ${railSizes}`,
+  main: `(min-width: 79em) 812px, (min-width: 64em) calc(91vw - 21rem), ${railSizes}`,
   earlier: `(min-width: 64em) 640px, ${railSizes}`,
   phone: '(min-width: 48em) 276px, 52vw',
 };
@@ -109,7 +110,7 @@ const workLd = {
             <span class="subtle small">{d.kind} · {d.year}</span>
           </div>
           {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-          <h1 class="cs-title" data-reveal="load">{d.title}</h1>
+          <h1 class="cs-title" data-reveal="load">{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
           <p class="lead" data-reveal="load" style="--d:2">{d.summary}</p>
           {site.note && <p class="cs-paused small" data-reveal="load" style="--d:3">{site.note}</p>}
           <p class="cs-choice" data-reveal="load" style="--d:3">
@@ -263,7 +264,7 @@ const workLd = {
                     src={x.src}
                     alt={x.alt}
                     widths={[320, 400, 480, 640, 800, 960, 1320]}
-                    sizes="(min-width: 90em) 660px, (min-width: 56em) 46vw, 90vw"
+                    sizes="(min-width: 80em) 548px, (min-width: 56em) calc(46vw - 1.75rem), 87vw"
                   />
                   <figcaption>
                     <span class="num closer__n">{i + 1}</span>

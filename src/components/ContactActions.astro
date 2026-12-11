@@ -114,7 +114,8 @@ const channels = [
   .ca__btn:focus-visible {
     background: var(--text);
     border-color: var(--text);
-    color: var(--ink);
+    /* The page colour on the text colour: reads in both lights (round 15). */
+    color: var(--bg);
   }
   /* Movement only when the visitor allows it (Website Playbook, 16 Nov 2026); colour feedback stays. */
   @media (prefers-reduced-motion: no-preference) {
