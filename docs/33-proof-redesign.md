@@ -77,8 +77,16 @@ without the demo.
   the move is compositor-only and the layout never shifts (CLS 0).
 - Timing: 520ms (`--dur-4`) for the pull-back, and the caption's tick draws in 320ms (`--dur-3`) once it lands;
   presses answer in 160ms (`--dur-1`).
+- Below 64em the crop is a band that grows downward to the whole screen, and the two buttons sit above the question,
+  as they do on wide screens, so the band grows away from them. (Found in the final pass, 11 Dec 2026: with the
+  buttons under the band, "See the full screen" pushed "Close up" off a 390px screen.)
 - Reduced motion: the states switch without movement. No JavaScript: the readable crop shows and the buttons are not
   offered.
+- Tested by "the proof: …" in `tests/e2e/site.spec.ts` at 1440 and 390, on Home and the Samp case, with and without
+  reduced motion: state, `aria-pressed`, caption, the held corner (from 64em), the buttons not moving, and the project
+  link independent of the demo.
+- Recordings: `docs/captures/r13/proof-interaction-1440.webm` and `-390.webm` (Playwright, Chromium, local
+  production build).
 
 ### Rhythm
 
@@ -155,6 +163,7 @@ Every change is to a test's premise, not a loosening to get green:
 | S2 | The work index is left out of "no project linked from two sections". | The index lists every project by design (close → wide → index). |
 | R5 | Content wholly clipped by an overflow box is not compared for overlap. | The folded part of a phone write-up was counted as overlapping the next section. |
 | Phone budgets | Samp 7.75 → 9.5 screens, Nest & Rest 7.75 → 8.25. | The brief's case openers (+0.6) and Samp's booking path (+1.2). |
+| New: the proof | "See the full screen" / "Close up" at 1440 and 390, Home and Samp, with and without reduced motion. | The signature interaction had no test; it caught the phone bug above. |
 | Home copy tests | The H1, sentence, portrait size (48/64px), actions ("View the project") and footer actions follow the new cover. | New copy and structure; prices, hrefs and the free check's one name are still checked. |
 
 ## 8. Checks run

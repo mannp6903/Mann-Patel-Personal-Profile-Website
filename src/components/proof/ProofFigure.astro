@@ -12,7 +12,9 @@
  *   the question and its leader live in that room while the crop shows, and the leader retracts into the corner as the
  *   full screen settles. The caption below never moves.
  * - Below 64em (an edge-to-edge band on phones): the band grows downward to fit the whole screen, so the corner moves
- *   down with it (there is no room above it without covering the introduction); the lime corner rides along.
+ *   down with it (there is no room above it without covering the introduction); the lime corner rides along. The two
+ *   buttons sit above the question, as they do on wide screens, so the band grows away from them and "Close up" stays
+ *   under the thumb that pressed "See the full screen" (11 Dec 2026: below the band, it was pushed off a 390px screen).
  * Without JavaScript the crop and caption show and the two buttons stay hidden. Under reduced motion the switch is
  * instant (the duration tokens are 0). The pictured button is evidence, not a control: only the two buttons here and
  * the page's own links act.
@@ -330,7 +332,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
   /* ── Below 64em: a band. Edge to edge on phones, the crop alone; the band grows for the full screen. ── */
   @media (max-width: 63.99em) {
     .proof__ctrl {
-      order: 3;
+      order: -1;
     }
     .proof__cap {
       order: 2;

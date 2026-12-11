@@ -519,6 +519,55 @@ test.describe('home interactions', () => {
     await expect(page.locator('[data-agent-graph], [data-ag-toggle], [data-tune], [data-signal-sculpture], [data-hero-portrait], .hp__print')).toHaveCount(0);
   });
 
+  // Round 13 "Proof" (docs/33-proof-redesign.md §4): the signature interaction. "See the full screen" pulls the crop of
+  // Samp's booking button back to the whole phone screen with its corner held still (from 64em); the caption says what
+  // shows; "Close up" returns and stays where it was pressed (on phones the band grows away from it). The project link
+  // is separate from the demo.
+  test('the proof: "See the full screen" and "Close up" switch the crop, hold the corner and stay under the pointer', async ({ browser }) => {
+    for (const [width, height, path] of [[1440, 900, '/'], [390, 844, '/'], [390, 844, '/work/samp-hair-spa/']] as const) {
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion });
+        const page = await ctx.newPage();
+        await page.goto(path);
+        const fig = page.locator('.proof').first();
+        const full = fig.getByRole('button', { name: 'See the full screen' });
+        const close = fig.getByRole('button', { name: 'Close up' });
+        await full.scrollIntoViewIfNeeded();
+        const at = async () =>
+          fig.evaluate((f) => {
+            const c = f.querySelector('.proof__corner')!.getBoundingClientRect();
+            const b = f.querySelector('.proof__ctrl')!.getBoundingClientRect();
+            return { corner: [Math.round(c.left), Math.round(c.top + scrollY)], ctrl: [Math.round(b.top), Math.round(b.bottom)], url: location.pathname };
+          });
+        const before = await at();
+        await expect(close).toHaveAttribute('aria-pressed', 'true');
+        const said = await fig.locator('[data-said]').innerText();
+        await full.click();
+        await expect(fig).toHaveAttribute('data-state', 'full');
+        await expect(full).toHaveAttribute('aria-pressed', 'true');
+        await expect(fig.locator('[data-said]')).not.toHaveText(said);
+        await page.waitForTimeout(800);
+        const after = await at();
+        const tag = `${path} at ${width}px, ${reducedMotion}`;
+        expect(after.url, tag).toBe(path);
+        if (width >= 1024) expect(after.corner, `${tag}: the held corner`).toEqual(before.corner);
+        expect(after.ctrl, `${tag}: the buttons did not move`).toEqual(before.ctrl);
+        expect(after.ctrl[1], `${tag}: "Close up" on screen`).toBeLessThanOrEqual(height);
+        if (reducedMotion === 'reduce') expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), tag).toBe(0);
+        await close.click();
+        await expect(fig).toHaveAttribute('data-state', 'detail');
+        await expect(fig.locator('[data-said]')).toHaveText(said);
+        await ctx.close();
+      }
+    }
+    // The project link does not depend on the demo.
+    const page = await browser.newPage();
+    await page.goto('/');
+    await expect(page.locator('#hero').getByRole('link', { name: 'View the project' })).toHaveAttribute('href', '/work/samp-hair-spa/');
+    await expect(page.locator('#hero .proof a')).toHaveCount(0);
+    await page.close();
+  });
+
   test('reduced motion and no JavaScript: the hero photo shows, still', async ({ browser }) => {
     for (const opts of [{ reducedMotion: 'reduce' as const }, { javaScriptEnabled: false }]) {
       const ctx = await browser.newContext({ ...opts, viewport: { width: 390, height: 844 } });
