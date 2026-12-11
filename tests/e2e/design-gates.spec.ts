@@ -98,7 +98,10 @@ test.describe('design gates: colour (Phase 1)', () => {
           // and Λ glyphs, the free-check band, a headline's lime full stop, and live markers. 22 Nov 2026: the phone action
           // bar too, the header button's phone counterpart (upgrade report R7.3; its own test checks it leaves before the
           // footer's lime button arrives). The agent graph was exempt until it was replaced by the portrait (no lime).
-          const EXEMPT = '.hdr, .abar, .wm, .fc, .status__dot, .sw__state--live, h1 .stop, h2 .stop';
+          // Round 13 "Proof" (docs/33-proof-redesign.md): the brief's one fine lime annotation on the proof crops (the
+          // question's leader, the held corner, the caption tick) and the footer's rule that lines up with it. Hairlines,
+          // not fills: the free-check button is still the only lime surface on a screen.
+          const EXEMPT = '.hdr, .abar, .wm, .fc, .status__dot, .sw__state--live, h1 .stop, h2 .stop, .proof, .df, .ftr__rule';
           const inView = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width * r.height > 4;
           const ownText = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
           const hits: Element[] = [];
@@ -229,23 +232,35 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  // Round 12 "Plain" (10 Dec 2026): the hero holds four things: the H1, one plain sentence, the actions with the prices,
-  // and who (photo, name and role). It held five before (a hello line and a place line, now in the sentence and "who").
-  test('H2 and H3: the hero holds four things, and only the free-check button is lime', async ({ page }) => {
+  // Round 13 "Proof" (10 Dec 2026, docs/33-proof-redesign.md): the cover holds four things: the H1, one sentence with
+  // Mann's photo, the actions with the prices, and the proof (a real crop of Samp's booking button). Round 12 held the
+  // H1, a sentence, the actions and "who" (photo, name and role); the name and place are in the sentence now.
+  test('H2 and H3: the hero holds four things, and only the free-check button is a lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const kids = await page.locator('.hero__inner > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['hero__title', 'hero__say', 'hero__actions', 'hero__who']);
-      const lime = await page.locator('.hero, .hero *').evaluateAll(
-        (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => (e.hasAttribute('data-hero-cta') ? 'cta' : e.className)),
+      const kids = await page.locator('.cover__main > *, .cover__grid > figure').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
+      expect(kids).toEqual(['cover__head', 'cover__intro', 'cover__actions', 'proof']);
+      // The proof's annotation is a 1px leader and tick (the brief's "single fine lime annotation"): hairlines, not
+      // surfaces, so they are left out here and counted by C1's exemption list.
+      const lime = await page.locator('#hero, #hero *').evaluateAll(
+        (els, lime) =>
+          els
+            .filter((e) => getComputedStyle(e).backgroundColor === lime)
+            .filter((e) => {
+              const r = e.getBoundingClientRect();
+              return !(e.closest('.proof') && Math.min(r.width, r.height) <= 1.5);
+            })
+            .map((e) => (e.hasAttribute('data-hero-cta') ? 'cta' : e.className)),
         LIME,
       );
       expect(lime, `${width}px`).toEqual(['cta']);
     }
   });
 
-  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the prices and Mann’s photo too', async ({ page }) => {
+  // Round 13 "Proof": from 375×812 up, the proof crop shows on the first screen too (the brief: "one genuine interface
+  // crop in the first viewport").
+  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the prices, Mann’s photo and the proof too', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -253,7 +268,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await expect(page.locator('[data-hero-cta]'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
       // "From 375×812 up": every size except the two small phones and the phone held sideways.
       if (width < 375 || height < 500) continue;
-      await expect(page.locator('.hero__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.cover__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#hero .proof__window'), `${width}x${height}: the proof crop`).toBeInViewport({ ratio: 0.3 });
       const photo = await page.evaluate(() => {
         const visible = (el: Element | null) => {
           if (!el || !el.getClientRects().length || getComputedStyle(el).display === 'none') return 0;
@@ -261,8 +277,8 @@ test.describe('design gates: hero (Phase 2)', () => {
           const h = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
           return r.height ? h / r.height : 0;
         };
-        // 10 Dec 2026 (round 12): Mann's photo signs the hero, beside his name.
-        return visible(document.querySelector('.hero__photo'));
+        // Round 13: Mann's photo opens the sentence that names him.
+        return visible(document.querySelector('.cover__face'));
       });
       expect(photo, `${width}x${height}: share of the portrait on the first screen`).toBeGreaterThanOrEqual(0.3);
     }
@@ -280,9 +296,9 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  // 22 Nov 2026: the largest paint is the H1 or the hero portrait, which is the hero's one priority image and is painted
-  // from the first frame (its halftone print only covers it for the entrance).
-  test('H6: the H1 or the hero portrait is the LCP element, nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
+  // 22 Nov 2026: the largest paint is the H1 or the hero portrait. Round 13 "Proof": or the proof crop, the cover's one
+  // priority image (eager, fetchpriority high), which may outsize the H1 on a phone.
+  test('H6: the H1, the hero portrait or the proof crop is the LCP element, nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       const ctx = await browser.newContext({ viewport: { width, height } });
       await ctx.addInitScript(() => {
@@ -300,7 +316,7 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.hero__photo'))), cls: m.cls };
+        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1') || m.lcp.matches('.cover__face, .proof__img'))), cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
@@ -318,8 +334,8 @@ test.describe('design gates: hero (Phase 2)', () => {
         // The steady state: after the hero's entrance (finished by 1.7 s, gate H6).
         await page.waitForFunction(() => performance.now() >= 1800);
         if (open) await openConsent(page);
-        // The second action is "See prices" until bookingUrl is set, then "Book a 15-minute call" (22 Nov 2026).
-        for (const target of ['[data-hero-cta]', '.hero__more']) {
+        // Round 13 "Proof": the second action is "View the project" (Samp Hair & Spa), whatever bookingUrl says.
+        for (const target of ['[data-hero-cta]', '.cover__more']) {
           const hit = await page.locator(target).evaluate((el) => {
             const inView = () => {
               const r = el.getBoundingClientRect();
@@ -349,9 +365,8 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  // Typesetting (26 Nov 2026; round 12 "Plain", 10 Dec 2026): the H1's phrases ("Web design and", "Google listings",
-  // "for Toronto", "small businesses.") hold together from 360px, so no line is a single word left on its own. At 320
-  // the phrases are wider than the column and may break (as before, when "small" and "businesses." had a line each).
+  // Typesetting (26 Nov 2026; round 13 "Proof", 10 Dec 2026): the H1 is two set lines ("I design the moment",
+  // "someone decides to book.") sized to fit their column, so no line is ever a single word left on its own.
   test('H8: the Home H1 fits its column and, from 360px, never leaves one word alone on a line', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
@@ -474,22 +489,28 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // Round 12 "Plain" (10 Dec 2026, docs/32-plain-redesign.md): Home answers a client's questions in their order: what
   // do you do, what does it cost, have you done this before, (reviews), who will I work with, how does it work, other
   // questions. The free-check band moved to the footer's "How do we start?".
-  test('S1: Home runs hero, what, prices, work, (reviews), who, how, questions; at most three lime-tipped rules', async ({ page }) => {
+  // Round 13 "Proof" (10 Dec 2026, docs/33-proof-redesign.md): Home leads with the work. After the cover (a close crop of
+  // Samp's booking button) come two wide project compositions (Nest & Rest, Krish), then the quiet text index of all the
+  // work; the owner's questions follow in round 12's order.
+  test('S1: Home runs hero, two projects, the work index, what, prices, (reviews), who, how, questions; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main > section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'what', 'prices', 'work', 'who', 'how', 'faq'];
+    const expected = ['hero', 'nest-and-rest', 'krish', 'work', 'what', 'prices', 'who', 'how', 'faq'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
     if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
     expect(await page.locator('.rule-signal').count()).toBeLessThanOrEqual(3);
   });
 
-  test('S2: no project is linked from two different Home sections above the questions', async ({ page }) => {
+  // Round 13 "Proof": the quiet index (#work) lists every project by design (the brief's close crop → wide composition →
+  // text index), so it is left out; no two other sections may share a project.
+  test('S2: no project is linked from two different Home sections above the questions, the work index aside', async ({ page }) => {
     await page.goto('/');
     const bySection = await page.evaluate(() => {
       const out: Record<string, string[]> = {};
       for (const s of document.querySelectorAll('main > section[id]')) {
         if (s.id === 'faq') break;
+        if (s.id === 'work') continue;
         out[s.id] = [...new Set([...s.querySelectorAll('a[href^="/work/"]')].map((a) => a.getAttribute('href')!).filter((h) => h !== '/work/'))];
       }
       return out;
@@ -710,8 +731,8 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
       await page.goto('/');
-      await expect(page.locator('.hero__photo')).toBeVisible();
-      expect(await page.locator('.hero__photo').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await expect(page.locator('.cover__face')).toBeVisible();
+      expect(await page.locator('.cover__face').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });
@@ -818,7 +839,8 @@ async function imagesOn(page: Page) {
         raster: /\.(webp|avif|png|jpe?g)$/.test(path),
         avif: Boolean(avif),
         fallback: path ? (i.src.match(/\.(\w+)$/)?.[1] ?? '') : '',
-        shown: i.offsetWidth,
+        // Drawn width: the proof crops (round 13) are magnified with a transform, which offsetWidth leaves out.
+        shown: Math.max(i.offsetWidth, i.getBoundingClientRect().width),
         drawn: i.getClientRects().length > 0,
         chosen: own.find((c) => c.path === path)?.w ?? null,
         widths: [...new Set(own.map((c) => c.w))].sort((a, b) => a - b),
@@ -1000,9 +1022,22 @@ test.describe('design gates: responsiveness (Phase 6)', () => {
               if (/fixed|sticky/.test(getComputedStyle(a).position)) return true;
             return false;
           };
+          // 11 Dec 2026 (round 13): wholly clipped away by a box that hides its overflow, so not drawn: the folded part of
+          // a phone write-up (its "Read the full case study" button shows it, and so does keyboard focus).
+          const clippedAway = (e: Element) => {
+            const r = e.getBoundingClientRect();
+            for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+              const cs = getComputedStyle(a);
+              if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+              const c = a.getBoundingClientRect();
+              if (r.bottom <= c.top || r.top >= c.bottom || r.right <= c.left || r.left >= c.right) return true;
+            }
+            return false;
+          };
           const els = [...document.querySelectorAll<HTMLElement>(sel)].filter(
             (e) =>
               !e.closest('[aria-hidden="true"], dialog:not([open]), .visually-hidden, .sr-only, .skip-link') &&
+              !clippedAway(e) &&
               // Drawn at all: not inside a closed accordion, whose content Chrome keeps laid out but unseen.
               e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) &&
               e.offsetWidth > 1 &&

@@ -39,10 +39,11 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
         <Picture
           src={proof.shot}
           alt={proof.alt}
+          data-src-w={proof.shot.width}
           formats={['avif']}
           fallbackFormat="webp"
-          widths={[480, 720, 960, 1280, 1600]}
-          sizes="(min-width: 64em) 66vw, 100vw"
+          widths={[480, 720, 960, 1280, 1600, proof.shot.width]}
+          sizes="(min-width: 64em) 66vw, 92vw"
         />
       </div>
       {
@@ -51,6 +52,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
             <Picture
               src={proof.detail}
               alt={proof.detailAlt ?? ''}
+              data-src-w={proof.detail?.width}
               formats={['avif']}
               fallbackFormat="webp"
               widths={[400, 600, 854]}

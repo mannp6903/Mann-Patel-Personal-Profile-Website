@@ -26,6 +26,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
         <Picture
           src={proof.detail}
           alt={proof.detailAlt ?? proof.alt}
+          data-src-w={proof.detail.width}
           formats={['avif']}
           fallbackFormat="webp"
           widths={[480, 720, proof.detail.width]}

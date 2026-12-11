@@ -7,7 +7,7 @@
  * Phones: a "Menu" button opens the same links full screen (native <dialog>: focus is contained, Esc closes, focus
  * returns). Without JavaScript the links show as a plain row instead.
  */
-import { footerPages, primaryCta, profile } from '../data/site';
+import { primaryCta, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
 import { visibleNav } from '../lib/published';
 import Icon from './ui/Icon.astro';
@@ -74,17 +74,6 @@ const mail = emailHref();
               sheetLinks.map((item) => (
                 <li>
                   <a href={item.href} aria-current={isCurrent(item.href) && (item.href !== '/' || path === '/') ? 'page' : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-          <ul class="sheet__more" role="list">
-            {
-              footerPages.map((item) => (
-                <li>
-                  <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                     {item.label}
                   </a>
                 </li>
@@ -366,6 +355,12 @@ const mail = emailHref();
       column-gap: var(--s-4);
     }
   }
+  /* Below 360px the Prices link would sit inside the wordmark's clear space (gate C4); Prices stays in the menu. */
+  @container hdr (max-width: 22.49em) {
+    :global(.js) .hdr__prices {
+      display: none;
+    }
+  }
 
   /* The full-screen menu. */
   .sheet {
@@ -421,33 +416,6 @@ const mail = emailHref();
     color: var(--text-2);
     text-decoration: none;
     transition: color var(--dur-1) var(--ease-out);
-  }
-  .sheet__more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-5);
-    margin-top: var(--s-4);
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--line);
-  }
-  .sheet__more a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-size: var(--fs-ui);
-    font-weight: var(--w-ui);
-    color: var(--text-2);
-    text-decoration: none;
-    transition: color var(--dur-1) var(--ease-out);
-  }
-  .sheet__more a[aria-current='page'],
-  .sheet__more a:focus-visible {
-    color: var(--text);
-  }
-  @media (hover: hover) {
-    .sheet__more a:hover {
-      color: var(--text);
-    }
   }
   .sheet__links a[aria-current='page'] {
     color: var(--text);

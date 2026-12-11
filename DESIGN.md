@@ -1,4 +1,29 @@
-# DESIGN.md · "Plain" (round 12, Dec 2026), on the "Signal" tokens (round 5)
+# DESIGN.md · "Proof" (round 13, Dec 2026), over "Plain" (round 12), on the "Signal" tokens (round 5)
+
+> **Round 13, "Proof" (10–11 Dec 2026; `docs/33-proof-redesign.md`). Overrides round 12 and every note below where
+> they differ.** The work is the evidence, so it comes first. Unchanged: the logo (SVG, spacing, the two lime Λ's),
+> every colour token, routes, anchors, titles, structured data, the forms and their endpoint.
+> - **Type**: Instrument Serif Regular (one weight) for display only: the Home headline, page and section titles, the
+>   footer question and the menu. Geist does everything else, and every price stays in Geist's tabular figures.
+>   Tokens: `--font-display`, `--fs-display` / `--fs-display-fit` (the Home headline, two set lines that fit their
+>   column), `--fs-h1` 44→96px, `--fs-h2` 26→68px, `--fs-q` 24→44px; `--track-display` −0.015em, `--lh-serif`.
+> - **Home**: a typographic cover (`src/components/home/Cover.astro`): "I design the moment / someone decides to
+>   book.", one sentence with Mann's 48px photo (64px from 64em) that names him, the trade and the place, the free
+>   check and "View the project", and the prices in the open. Beside it from 64em (under the buttons, edge to edge, on
+>   phones) is the proof: a real crop of Samp's booking button with one fine lime annotation from the customer's
+>   question, and "See the full screen", which pulls back to the whole phone screen with one corner held still
+>   (`src/components/proof/ProofFigure.astro`). Then close → wide → index: Nest & Rest's live screen with its price
+>   magnified (`Spread.astro`), Krish's quote pass and the message it writes (`Message.astro`), the quiet work index,
+>   then round 12's plain answers.
+> - **Lime** still marks only the main action, the focus ring, the wordmark's Λ's, selection and live dots, plus one
+>   new job: the 1px annotation on the proof crops (`ProofFigure`, `DetailFigure`) and the footer rule that starts on
+>   the same column line (unit gate G5). Hairlines, never fills.
+> - **Case studies** open with the customer's question, one magnified detail and "The design choice" in one sentence
+>   (`DetailFigure.astro`); Samp adds its three booking steps (`BookingPath.astro`), Krish an inert quote demo with
+>   sample data (`QuoteDemo.astro`).
+> - **Footer**: "Where do your customers get stuck?", the free check with its rule, email, phone and WhatsApp.
+> - **Motion**: presses 160ms, the pull-back 520ms, compositor-only; text is on screen from the first paint; reduced
+>   motion switches states without movement.
 
 > **Round 12, "Plain" (10 Dec 2026; `docs/32-plain-redesign.md`). Overrides every note below where they differ.**
 > Mann asked for a complete, simpler version of the site, with less text and plain words, after Nick Velten's personal

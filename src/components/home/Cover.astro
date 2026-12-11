@@ -24,10 +24,11 @@ const launch = packageById('website-launch')!;
 const local = packageById('local-visibility')!;
 ---
 
-<section class="cover" aria-labelledby="cover-title">
+<section class="cover" id="hero" aria-labelledby="hero-title">
   <div class="container cover__grid">
+    <div class="cover__main">
     <div class="cover__head">
-      <h1 class="cover__title" id="cover-title">
+      <h1 class="cover__title" id="hero-title">
         <span class="cover__line">{lines[0]}</span>
         <span class="cover__line">{lines[1]}</span>
       </h1>
@@ -39,11 +40,12 @@ const local = packageById('local-visibility')!;
           <Picture
             class="cover__face"
             src={profile.portrait.src}
-            alt=""
+            alt={profile.portrait.alt}
+            data-src-w={profile.portrait.src.width}
             formats={['avif']}
             fallbackFormat="webp"
             widths={[64, 96, 144]}
-            sizes="48px"
+            sizes="(min-width: 64em) 64px, 48px"
             loading="eager"
           />
         )
@@ -53,12 +55,10 @@ const local = packageById('local-visibility')!;
       </p>
     </div>
 
-    <ProofFigure class="cover__proof" proof={proof} meta="Preview site, not launched yet. Captured 10 Dec 2026." />
-
     <div class="cover__actions">
       <div class="btn-row">
         <Button href={cta.checkHref} data-hero-cta>{cta.check}</Button>
-        <Button href="/work/samp-hair-spa/" variant="ghost">View the project</Button>
+        <Button href="/work/samp-hair-spa/" variant="ghost" class="cover__more">View the project</Button>
       </div>
       <p class="cover__price">
         <a class="cover__prices" href="/pricing/">Prices</a>
@@ -67,17 +67,29 @@ const local = packageById('local-visibility')!;
         <span>CAD, plus tax</span>
       </p>
     </div>
+    </div>
+
+    <ProofFigure class="cover__proof" proof={proof} meta="Preview site, not launched yet. Captured 10 Dec 2026." />
   </div>
 </section>
 
 <style>
+  /* The section's own padding is the section token (gate L2); the cover's smaller top space is the grid's. */
   .cover {
-    padding-block: clamp(var(--s-5), 1rem + 2.4vw, var(--s-8)) var(--section-tight);
+    padding-block: 0 var(--section-tight);
   }
   .cover__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--s-5);
+    padding-top: clamp(var(--s-5), 1rem + 2.4vw, var(--s-8));
+  }
+  /* Headline, introduction and actions: one column, so on phones the buttons come before the proof and are on the
+     first screen with the crop under them. */
+  .cover__main {
+    display: grid;
+    row-gap: var(--s-5);
+    min-width: 0;
   }
   .cover__head {
     container-type: inline-size;
@@ -126,7 +138,11 @@ const local = packageById('local-visibility')!;
   .cover__price .num {
     color: var(--text);
   }
+  /* A 44px tap target without moving the line: the padding is taken back by the margin. */
   .cover__prices {
+    display: inline-block;
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
     color: var(--text);
     font-weight: var(--w-ui);
     text-decoration: underline 1px;
@@ -143,14 +159,9 @@ const local = packageById('local-visibility')!;
     }
   }
 
-  /* Phones: the buttons come before the proof, so both are on the first screen with the crop under them; the proof
-     is a band from edge to edge. */
+  /* Phones: the proof is a band from edge to edge, under the buttons. */
   @media (max-width: 47.99em) {
-    .cover__actions {
-      order: 1;
-    }
     .cover__grid :global(.cover__proof) {
-      order: 2;
       margin-inline: calc(var(--gutter) * -1);
       margin-top: var(--s-3);
     }
@@ -168,32 +179,43 @@ const local = packageById('local-visibility')!;
     .cover__grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--s-6);
-      row-gap: var(--s-6);
-      grid-template-rows: auto 1fr auto auto;
-    }
-    .cover__head {
-      grid-column: 1 / span 8;
-      grid-row: 1;
     }
     /* The introduction and the actions sit at the foot of the cover, level with the crop, so the headline has the
        space above them to itself. */
+    .cover__main {
+      grid-column: 1 / span 8;
+      grid-template-rows: auto 1fr auto auto;
+      row-gap: var(--s-6);
+    }
     .cover__intro {
-      grid-column: 1 / span 6;
       grid-row: 3;
+      max-width: calc(6 / 8 * 100%);
+    }
+    .cover__intro :global(.cover__face) {
+      width: 4rem;
+      height: 4rem;
     }
     .cover__actions {
-      grid-column: 1 / span 7;
       grid-row: 4;
     }
     .cover__grid :global(.cover__proof) {
       grid-column: 9 / -1;
-      grid-row: 1 / span 4;
     }
   }
-  /* A phone held sideways: the headline sized by the screen's height, so the buttons stay on the first screen. */
+  /* A phone held sideways: the headline sized by the screen's height, and the cover's spaces and sentence a step
+     smaller, so the buttons stay on the first screen and above the consent prompt (gates H4 and H7). */
   @media (max-height: 31.25em) and (orientation: landscape) {
+    .cover__grid {
+      padding-top: var(--s-3);
+    }
+    .cover__main {
+      row-gap: var(--s-3);
+    }
     .cover__title {
       font-size: var(--fs-display-land);
+    }
+    .cover__say {
+      font-size: var(--fs-base);
     }
   }
 </style>

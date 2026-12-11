@@ -110,6 +110,7 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
         class="proof__img"
         src={proof.shot}
         alt={proof.alt}
+        data-src-w={proof.shot.width}
         formats={['avif']}
         fallbackFormat="webp"
         widths={[520, 820, proof.shot.width]}
@@ -291,7 +292,8 @@ const date = new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB',
   .proof__btn {
     min-height: var(--tap);
     padding: 0.375rem 1rem;
-    border: 0;
+    /* Transparent, so it shows only in forced colours, where a button needs a visible edge. */
+    border: 1px solid transparent;
     border-radius: var(--r-pill);
     background: transparent;
     color: var(--text-2);

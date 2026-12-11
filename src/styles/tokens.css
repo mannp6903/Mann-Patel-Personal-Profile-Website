@@ -153,16 +153,20 @@
   --fs-hero-short: max(calc(var(--fs-h2) + 0.25rem), 11svh);
   /* Round 13 "Proof": the Home headline, in Instrument Serif. --fs-display-fit holds it to two lines in its column at
      every width: its longest line, "someone decides to book.", is 8.6em wide, so 11.4cqi of the column leaves room
-     (37px at 360, 41px at 390, 102px at 1440). */
-  --fs-display: clamp(2.5rem, 1.6rem + 5.6vw, 7.5rem);
+     (37px at 360, 41px at 390, 101px at 1440). Below 64em the column is the page's width, so the slope is gentler:
+     the headline then grows without a step down where the crop moves beside it (71px at 1023 and 1024, gate R2).
+     The 6.3rem cap keeps it from shrinking past 1600, where the gutter grows faster than the column. */
+  --fs-display: clamp(2.5rem, 1.37rem + 4.8vw, 6.3rem);
   --fs-display-fit: min(var(--fs-display), 11.4cqi);
-  /* A phone held sideways: the cover's headline sized by the screen's height, so its buttons stay on the first screen. */
-  --fs-display-land: min(var(--fs-display-fit), 13svh);
+  /* A phone held sideways: the cover's headline sized by the screen's height, so its buttons stay on the first screen,
+     above the consent prompt (47px at 844 × 390). */
+  --fs-display-land: min(var(--fs-display-fit), 12svh);
   /* Page and section titles are serif from round 13; a serif at 400 needs more size than Geist at 600 for the same
      weight on the page, so both steps went up. */
   --fs-h1: clamp(2.75rem, 1.7rem + 4.4vw, 6rem); /* 44 → 96px: page titles */
-  --fs-h2: clamp(2.125rem, 1.45rem + 2.85vw, 4.25rem); /* 34 → 68px: section titles, never above --fs-h1 */
-  --fs-q: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem); /* 28 → 44px: serif questions that open an index section, prose H2 */
+  /* Section titles start small: on a 320px phone the Home H1 is 33px and stays 1.25× the largest H2 (gate H1). */
+  --fs-h2: clamp(1.625rem, 0.9rem + 3.4vw, 4.25rem); /* 26 → 68px: section titles, never above --fs-h1 */
+  --fs-q: clamp(1.5rem, 1.2rem + 1.5vw, 2.75rem); /* 24 → 44px: serif questions that open an index section, prose H2 */
   --fs-h3: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem); /* 22 → 30px: item titles, project names, prices */
   --fs-lead: clamp(1.125rem, 1.04rem + 0.38vw, 1.375rem); /* 18 → 22px: intros, sublines */
   --fs-base: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem); /* 17 → 18px: body */
@@ -235,6 +239,20 @@
      keeps both at or under 450ms. */
   --dur-page-out: 220ms;
   --dur-page-in: 420ms;
+}
+
+/* From 64em the Home headline shares the cover with the crop, and its column, not the slope, sets its size. */
+@media (min-width: 64em) {
+  :root {
+    --fs-display: clamp(2.5rem, 1.6rem + 5.6vw, 6.3rem);
+  }
+}
+/* A phone held sideways: section titles follow the screen's height as the Home headline does (--fs-display-land), so
+   the headline stays 1.25× the largest of them (gate H1): 35px at 844 × 390, under a 47px headline. */
+@media (max-height: 31.25em) and (orientation: landscape) {
+  :root {
+    --fs-h2: min(clamp(1.625rem, 0.9rem + 3.4vw, 4.25rem), 9svh);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -23,7 +23,7 @@ import { sampBookingPath } from '../../data/captures';
           <li class="bp__step">
             <figure>
               <div class="bp__shot">
-                <Picture src={s.src} alt={s.alt} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 700]} sizes="(min-width: 64em) 26vw, (min-width: 48em) 30vw, 80vw" />
+                <Picture src={s.src} alt={s.alt} data-src-w={s.src.width} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 700]} sizes="(min-width: 64em) 26vw, (min-width: 48em) 30vw, 80vw" />
               </div>
               <figcaption>
                 <span class="bp__n num">{i + 1}</span>
