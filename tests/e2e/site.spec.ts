@@ -2752,7 +2752,7 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     await expect(page.locator('.cover__intro :is(figcaption, button, svg, a, img)')).toHaveCount(0);
     await expect(page.locator('.stage button')).toHaveCount(0);
     await expect(page.locator('.stage a')).toHaveCount(3);
-    await expect(page.locator('.stage figcaption')).toHaveText(/^In Scarborough/);
+    await expect(page.locator('.stage figcaption')).toHaveText(/^\s*In Scarborough\b/);
     expect((await page.locator('.cover__intro').innerText()).replace(/\s+/g, ' ').trim()).toBe(
       'I’m Mann Patel, a web designer in Scarborough. I build websites and booking flows for Toronto businesses.',
     );
