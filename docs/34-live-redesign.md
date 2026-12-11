@@ -192,3 +192,18 @@ Mann should scroll Home on his own iPhone before launch: the stage, the Krish me
 
 - The Jake Sinclair reference (section 1).
 - Everything round 13 lists as not verified (`docs/33-proof-redesign.md` §11) still stands.
+
+## 10. Going live (11 Dec 2026)
+
+Mann asked for rounds 13 and 14 to go live on 11 Dec 2026 ("Push everything and make it live").
+
+- The production branch (`ccr-96e3375f-xynmc5`) had moved on: the security audit fixes (PR #81: the enforced Content
+  Security Policy, the enquiry API guards, safe JSON-LD, dependency updates) were merged into this branch first.
+  One conflict, in `BaseLayout.astro`: both the escaped JSON-LD and Home's head slot were kept.
+- Rerun on the merge: unit tests 187 / 187 (the audit added ten), the preview build, the full browser suite against
+  the enforced policy, and `npm run build:cloudflare` (pre-launch check: 0 errors; the two warnings are the email
+  secrets, which live in Cloudflare and a build cannot see).
+- Published by pushing this branch to `ccr-96e3375f-xynmc5`. Cloudflare's Workers Builds builds it with
+  `npm run build:cloudflare` and deploys mannpatel.me (`docs/05-launch-and-integrations.md` §4).
+- **Rollback**: Cloudflare → *Workers & Pages* → `mann-patel-website` → *Deployments* → the previous version →
+  *Rollback* (instant). In git: revert the merge on the production branch and push.
