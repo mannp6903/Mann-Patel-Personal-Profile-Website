@@ -168,11 +168,57 @@ Every change is to a test's premise, not a loosening to get green:
 
 ## 8. Checks run
 
-Filled in from the final runs (see the end of this document).
+All on the final build of this branch, 11 Dec 2026.
+
+**Preview it yourself**: `npm install`, `npm run build`, then `npm run preview` (the local Node server at
+http://127.0.0.1:4321/, enquiries written to `.data/enquiries.jsonl` instead of sent). Nothing is deployed.
+
+| Check | Result |
+| --- | --- |
+| Production build (`npm run build`) | Passes |
+| Unit tests (`npm test`, vitest; tokens, contrast, type, motion, prices from one source) | 177 / 177 |
+| Browser tests (`npx playwright test --trace off`; Chromium; the file-delivery, no-delivery and consent builds) | 245 / 245 |
+| WCAG 2.2 A/AA (axe) | No violations on every page at 375, 768 and 1440; again with the phone menu, the consent prompt and a question open; and on each page's own test with motion on |
+| Viewports | 320, 360, 375, 390, 414, 480, 600, 768, 900, 1024, 1280, 1440, 1680 and 1920 (no sideways scroll); 844 × 390 landscape (cover, headline ratio, consent prompt) |
+| 200% zoom | 1280 × 900 at 200% (640 CSS px): nothing scrolls sideways, no two controls overlap |
+| Keyboard | Skip link, focus order, visible focus, the menu (Escape closes it, focus returns to Menu), the proof buttons, the swipe rows |
+| Touch | Every control outside running text is at least 44 × 44 px at 320, 390 and 768 with touch emulation |
+| Reduced motion | No running animation; the proof switches without movement; hover and press change colour only |
+| No JavaScript | Every page readable; the proof shows its readable crop without the buttons; phone buttons fall back to the contact page |
+| Forced colours | Buttons keep an edge, focus rings show, chosen and current marks survive |
+| Console errors | None on any page |
+| CLS | Under 0.01 at every tested width (browser test); 0 in all nine Lighthouse runs |
+| Contact flows | `/contact/?package=check-up#check` opens the free check; `/contact/#brief` the full brief; answers kept on Back and on errors; the check accepts a business name alone (recorded once) or a website alone (accepted with a fixture); the email-app fallback says the email app should open and nothing is sent until the visitor presses send there, and posts nothing; success only after the server's acknowledgement |
+
+**Lighthouse 13.8.0**, mobile preset with simulated throttling, three cold runs per page (a fresh Chrome each run),
+against the local production build:
+
+| Page | LCP, three runs | Median LCP | CLS | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Home | 1888, 1879, 1882 ms | **1882 ms** | 0 | 99 | 100 | 100 | 66 |
+| Samp Hair & Spa (heaviest project, 242 KB first load) | 1246, 1282, 1232 ms | **1246 ms** | 0 | 100 | 100 | 100 | 66 |
+| Contact | 1297, 1288, 1238 ms | **1288 ms** | 0 | 100 | 100 | 100 | 63 |
+
+The only SEO miss is "page is blocked from indexing": this build has `SITE_INDEXING=false` (from `.env.example`), so
+every page says `noindex`. A production build with `SITE_INDEXING=true` and `PUBLIC_SITE_URL` set allows indexing. The LCP element is the proof image on Home, the design-choice sentence on Samp and the lead
+paragraph on Contact.
+
+**Before and after** (first screens, the live round 12 site on 10 Dec 2026 against this build):
+`docs/captures/r13/{home,work,work_samp-hair-spa,pricing,contact}-{1440,390}-before-after.jpg`.
 
 ## 9. Brand comparison
 
-Filled in from the final runs.
+The live site (mannpatel.me, round 12) and this build, captured at 2× pixel density at 1440 and 390:
+
+- **Wordmark element**: the same box (1440: 171.14 × 16 px at 45.91, 26; 390: 149.75 × 14 px at 16.52, 27), the same
+  viewBox (`86 0 7595 710`), the same paths, the same fills (`rgb(242, 241, 236)` letters, `rgb(212, 248, 74)` on the
+  two Λ) on `rgb(11, 11, 10)`. `src/components/ui/Wordmark.astro` has no diff.
+- **Logo pixels**: the wordmark crops from both sites differ in 0.00% of pixels, largest channel difference 0
+  (`docs/captures/r13/brand-logo-pair-{1440,390}.png`).
+- **Logo covered**: with the wordmark blacked out, the first screens differ in 19.3% of pixels at 1440 and 38.9% at
+  390 (`docs/captures/r13/brand-covered-pair-{1440,390}.jpg`): the page changed, the logo did not.
+- **Colour tokens**, read from the computed styles of both sites: `--bg #0b0b0a`, `--text #f2f1ec`,
+  `--signal #d4f84a`, `--control #74746c`, `--text-2 #b3b2ab`, `--text-3 #8d8c86`. All the same.
 
 ## 10. Resources and licences
 
