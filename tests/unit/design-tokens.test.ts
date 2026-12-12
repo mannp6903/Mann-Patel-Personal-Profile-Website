@@ -255,6 +255,10 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   // Round 14 "Live" (docs/34-live-redesign.md) adds two, both on Home: the light behind Mann's portrait with the one tap
   // ripple on the booking moment (Stage.astro), and the dot that travels the found → chosen → booked path (live.css).
   // Round 15 "Day and night" removed both with the round 14 Home.
+  // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): Mann asked for the site's third colour to appear in the
+  // price calculator and the Samp booking demo, so those two components may use lime for what is chosen (the package,
+  // the day and time), the answer's total and top edge, the progress bar and the done tick. It is still the same lime:
+  // --signal as a fill, --signal-ink (the darker lime on paper) as a line or text. No new colour.
   it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
     const ALLOWED_FILES = [
       'src/styles/global.css',
@@ -263,6 +267,8 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
       'src/components/proof/ProofFigure.astro',
       'src/components/proof/DetailFigure.astro',
       'src/components/Footer.astro',
+      'src/components/plain/PriceCalculator.astro',
+      'src/components/proof/SampDemo.astro',
     ];
     const lime = DECLS.filter((d) => /var\(--signal/.test(d.value));
     expect(lime.length).toBeGreaterThan(0);

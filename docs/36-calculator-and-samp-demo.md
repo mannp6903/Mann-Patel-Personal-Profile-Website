@@ -33,6 +33,19 @@ to a request"):
   booking, the salon confirms by phone or email. Nothing is sent or saved; the form asks visitors not to type real details.
 - Needs JavaScript; without it the real captured screens above show the same path.
 
+## The third colour (12 Dec 2026)
+
+Mann asked that the site's third colour, the lime, appear in these two pieces, so they do not read as only white and
+black. It is the existing lime, no new colour, and it follows the day/night rule: `--signal` as a fill (lit, with ink on
+top), `--signal-ink` (the darker lime on paper) for lines and text.
+
+- Calculator: the chosen package has a lime edge and a faint lime face; the total is lime; the answer card has a 3px lime
+  top edge.
+- Samp demo: the chosen service, day and time take the same lime edge and face; a lime bar under "Step n of 3" fills a
+  third, two thirds, all; the done screen opens with a lime tick.
+- The main buttons stay cream (day: ink), as set on 11 Dec 2026.
+- Unit gate G5 lists the two components as allowed to use lime; DESIGN.md says so.
+
 ## Tests
 
 - New `tests/e2e/round16.spec.ts` (11 tests): the calculator's numbers and rules for each package, Care, keyboard use, 44px

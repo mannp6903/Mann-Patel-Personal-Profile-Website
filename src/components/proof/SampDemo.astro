@@ -27,7 +27,7 @@ const days = [0, 1, 2, 3, 4];
     </div>
 
     <div class="sd__phone" role="group" aria-label="Booking card demonstration">
-      <p class="sd__count" data-sd-count aria-hidden="true">Step 1 of 3</p>
+      <p class="sd__count" data-sd-count data-n="1" aria-hidden="true">Step 1 of 3</p>
 
       <!-- Step 1 -->
       <div class="sd__step" data-sd-step="1">
@@ -114,6 +114,7 @@ const days = [0, 1, 2, 3, 4];
 
       <!-- Done -->
       <div class="sd__step" data-sd-step="4" hidden>
+        <span class="sd__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         <h3 class="sd__q" tabindex="-1">That’s the request.</h3>
         <p class="sd__sum" data-sd-sum2></p>
         <p class="sd__done">
@@ -162,6 +163,7 @@ const days = [0, 1, 2, 3, 4];
       steps.forEach((s) => (s.hidden = s.dataset.sdStep !== String(n)));
       count.hidden = n === 4;
       count.textContent = `Step ${Math.min(n, 3)} of 3`;
+      count.dataset.n = String(Math.min(n, 3));
       if (n === 3) root.querySelector<HTMLElement>('[data-sd-sum]')!.textContent = summary();
       if (n === 4) root.querySelector<HTMLElement>('[data-sd-sum2]')!.textContent = summary();
       steps[n - 1].querySelector<HTMLElement>('.sd__q')!.focus();
@@ -236,6 +238,39 @@ const days = [0, 1, 2, 3, 4];
     font-size: var(--fs-sm);
     color: var(--text-3);
   }
+  /* A lime bar under the count shows how far along the request is: a third, two thirds, all. */
+  .sd__count::after {
+    content: '';
+    display: block;
+    height: 3px;
+    margin-top: var(--s-2);
+    border-radius: var(--r-pill);
+    background: linear-gradient(var(--signal-ink), var(--signal-ink)) left / 33.34% 100% no-repeat, var(--card-line);
+  }
+  .sd__count[data-n='2']::after {
+    background-size: 66.67% 100%;
+  }
+  .sd__count[data-n='3']::after {
+    background-size: 100% 100%;
+  }
+  .sd__tick {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--signal);
+    color: var(--on-signal);
+  }
+  .sd__tick svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   .sd__step {
     display: grid;
     gap: var(--s-4);
@@ -282,7 +317,7 @@ const days = [0, 1, 2, 3, 4];
   .sd__day input,
   .sd__time input {
     margin: 0;
-    accent-color: var(--text);
+    accent-color: var(--signal-ink);
   }
   /* Days and times read as chips: the radio sits under the label and is only for keyboards and screen readers. */
   .sd__day,
@@ -331,9 +366,11 @@ const days = [0, 1, 2, 3, 4];
     color: var(--text-3);
     text-decoration: line-through;
   }
+  /* The chosen service, day or time takes the lime, as the calculator's package does. */
   :is(.sd__opt, .sd__day, .sd__time):has(input:checked) {
-    border-color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--text);
+    border-color: var(--signal-ink);
+    box-shadow: inset 0 0 0 1px var(--signal-ink);
+    background: linear-gradient(var(--signal-wash), var(--signal-wash)), var(--card);
   }
   :is(.sd__opt, .sd__day, .sd__time):has(input:focus-visible) {
     outline: 2px solid var(--focus);

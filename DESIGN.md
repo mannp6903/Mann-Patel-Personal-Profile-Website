@@ -54,7 +54,9 @@
 >   (`--text-3`) in the first three of 12 columns (sticky from 64em), and its answer in the other nine. Lists are rows
 >   split by one hairline (`.rows`, `.row`), with a shared column template so names, lines and prices align.
 > - **Lime marks only the main action**: the primary button, the focus ring, the wordmark's Λ's, text selection and a
->   live status dot (unit gate G5). Links are cream with a grey underline. No lime ticks, washes, rules or numbers.
+>   live status dot (unit gate G5). Links are cream with a grey underline. No lime ticks, washes, rules or numbers, except in the
+>   price calculator and the Samp booking demo (round 16, at Mann's request, 12 Dec 2026): there lime marks what is chosen,
+>   the answer's total and top edge, the progress bar and the done tick.
 > - **Type**: Geist only, headings at weight 500, one colour. No mono labels, eyebrows, capitals, middle-dot meta
 >   lines, arrows after link text or two-tone headlines (`.accent` and `.stop` now inherit).
 > - **Motion**: only the first screen rises once on load (`data-reveal="load"`). Gone: scroll reveals, the WebGL dot
