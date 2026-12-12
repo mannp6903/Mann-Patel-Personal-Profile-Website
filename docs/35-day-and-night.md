@@ -218,3 +218,18 @@ illustrations or client logos; the serif italic for captions instead of handwrit
   is in `.ftr__mail`; the header's hairline is its own bottom edge, with a still "+" mark at each end; focus rings
   are ink by day and lime at night; the Story phone test checks the opening and the stack's new place.
 
+
+## 8. Going live (12 Dec 2026)
+
+Mann asked for round 15 to go live on 12 Dec 2026 ("Push and make it live").
+
+- Checked before publishing: unit tests 187 / 187, the full browser suite 245 / 245 (twice: after the fixes for the
+  wider serif, and again on the final build), and `npm run build:cloudflare` (pre-launch check: 0 errors; the two
+  warnings are `ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, which live in Cloudflare and a build cannot see).
+- The production branch (`ccr-96e3375f-xynmc5`) had not moved since round 14, so this branch was pushed to it as a
+  fast-forward (28f9a3b → 22e6cfd). Cloudflare's Workers Builds built it with `npm run build:cloudflare` and deployed
+  mannpatel.me (build `550c78ef`, version `d65056b7`).
+- GitHub's automatic "pages build and deployment" run fails on this branch, as it did on round 14's commit. The site is
+  not served from GitHub Pages; turning Pages off in the repository's settings would stop that run.
+- **Rollback**: Cloudflare → *Workers & Pages* → `mann-patel-website` → *Deployments* → the previous version
+  (round 14) → *Rollback* (instant). In git: `git revert 22e6cfd a09815b` on the production branch and push.
