@@ -11,6 +11,7 @@ import Button from '../components/ui/Button.astro';
 import BookingButton from '../components/ui/BookingButton.astro';
 import Ix from '../components/plain/Ix.astro';
 import PriceRows from '../components/plain/PriceRows.astro';
+import PriceCalculator from '../components/plain/PriceCalculator.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { packages, checkUp, pricesPublished, packageById, priceLabel, upgradeNote } from '../data/packages';
 import { cta } from '../data/site';
@@ -117,6 +118,8 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
   <Ix q="All prices" id="list">
     <PriceRows check anchorBase="#pkg-" />
   </Ix>
+
+  <PriceCalculator />
 
   {
     list.map((p) => {

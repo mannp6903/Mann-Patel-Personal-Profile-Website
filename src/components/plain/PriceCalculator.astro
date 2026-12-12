@@ -1,0 +1,307 @@
+---
+/**
+ * "Work out your cost" (round 16, 12 Dec 2026, docs/36-calculator-and-samp-demo.md): pick a package, add Website Care,
+ * and see what you would pay and when. Every number and rule comes from src/data/packages.ts and the site's own payment
+ * terms (FAQ "How do payments work?"): a website is half at the start and half when the agreed checks pass; a Website
+ * Fix is paid once the fix works; Website Care is monthly and can stop any month. The Google Listing Setup has no stated
+ * split, so the estimate says its dates are set in the written scope. Prices are in Canadian dollars, plus tax; no tax
+ * is calculated here. It is an estimate, not a quote: the written scope is the price.
+ * Needs JavaScript; without it the section is hidden and the price list above says the same numbers.
+ */
+import Button from '../ui/Button.astro';
+import { packageById, priceLabel } from '../../data/packages';
+
+const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+const care = packageById('care')!;
+const careText = priceLabel(care).text;
+
+type Terms = 'half' | 'done' | 'scope';
+const choices: { id: string; terms: Terms }[] = [
+  { id: 'website-launch', terms: 'half' },
+  { id: 'website-enquiry', terms: 'half' },
+  { id: 'local-visibility', terms: 'scope' },
+  { id: 'website-fix', terms: 'done' },
+];
+const options = choices
+  .map(({ id, terms }) => ({ p: packageById(id)!, terms }))
+  .filter(({ p }) => p && p.price.amount !== null)
+  .map(({ p, terms }) => {
+    const total = priceLabel(p).text;
+    const half = terms === 'half' ? cad.format(p.price.amount! / 2) : '';
+    return {
+      id: p.id,
+      name: p.name,
+      total,
+      terms,
+      half,
+      // Website Care keeps a website working, so it is offered with the two website packages.
+      care: terms === 'half',
+      href: `/contact/?package=${p.id}#brief`,
+    };
+  });
+const first = options[0];
+const rows = (o: (typeof options)[number]) =>
+  o.terms === 'half'
+    ? [
+        ['To start', o.half],
+        ['When the agreed checks pass', o.half],
+      ]
+    : o.terms === 'done'
+      ? [
+          ['To start', 'Nothing'],
+          ['Once the fix works', o.total],
+        ]
+      : [['Payment dates', 'Set in your written scope, before I start']];
+---
+
+<section class="ix calc" id="calculator" aria-labelledby="calculator-q" data-calc>
+  <div class="container ix__grid">
+    <h2 class="ix__q" id="calculator-q">Work out your cost</h2>
+    <div class="ix__a">
+      <p class="ix__say">Pick what you need and see what you would pay, and when. It’s an estimate: the written scope is the price.</p>
+
+      <form class="calc__form">
+        <fieldset class="calc__set">
+          <legend class="calc__legend">What do you need?</legend>
+          <div class="calc__opts">
+            {
+              options.map((o, i) => (
+                <label class="calc__opt">
+                  <input
+                    type="radio"
+                    name="package"
+                    value={o.id}
+                    checked={i === 0}
+                    data-name={o.name}
+                    data-total={o.total}
+                    data-terms={o.terms}
+                    data-half={o.half}
+                    data-care={o.care ? 'yes' : 'no'}
+                    data-href={o.href}
+                  />
+                  <span class="calc__name">{o.name}</span>
+                  <span class="calc__price num">{o.total}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="calc__care" data-calc-care>
+          <label class="calc__opt calc__opt--care">
+            <input type="checkbox" name="care" />
+            <span class="calc__name">Add Website Care</span>
+            <span class="calc__price num">{careText}</span>
+          </label>
+          <p class="calc__hint">A monthly check, up to 30 minutes of edits and a short note. Stop any month.</p>
+        </div>
+      </form>
+
+      <div class="calc__out" aria-live="polite" data-calc-out>
+        <p class="calc__pkg" data-calc-pkg>{first.name}</p>
+        <p class="calc__total num" data-calc-total>{first.total}</p>
+        <dl class="calc__rows" data-calc-rows>
+          {
+            rows(first).map(([k, v]) => (
+              <div class="calc__row">
+                <dt>{k}</dt>
+                <dd class="num">{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="calc__care-line" data-calc-care-line hidden>
+          Then <span class="num">{careText}</span> for Website Care. You can stop any month.
+        </p>
+        <p class="calc__fine">Canadian dollars, plus tax. Domain, hosting and tools are paid to each company, in your name.</p>
+        <div class="btn-row">
+          <Button href={first.href} data-calc-cta aria-label={`Ask for a quote for ${first.name}`}>Ask for a quote</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-calc]')) {
+    const form = root.querySelector('form')!;
+    const careBox = form.querySelector<HTMLInputElement>('input[name="care"]')!;
+    const careWrap = root.querySelector<HTMLElement>('[data-calc-care]')!;
+    const careLine = root.querySelector<HTMLElement>('[data-calc-care-line]')!;
+    const rowsEl = root.querySelector<HTMLElement>('[data-calc-rows]')!;
+    const cta = root.querySelector<HTMLAnchorElement>('[data-calc-cta]')!;
+    const set = (sel: string, text: string) => (root.querySelector<HTMLElement>(sel)!.textContent = text);
+    const row = (k: string, v: string) => {
+      const div = document.createElement('div');
+      div.className = 'calc__row';
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.className = 'num';
+      dd.textContent = v;
+      div.append(dt, dd);
+      return div;
+    };
+    const update = () => {
+      const r = form.querySelector<HTMLInputElement>('input[name="package"]:checked')!;
+      const d = r.dataset as Record<string, string>;
+      set('[data-calc-pkg]', d.name);
+      set('[data-calc-total]', d.total);
+      const rows =
+        d.terms === 'half'
+          ? [row('To start', d.half), row('When the agreed checks pass', d.half)]
+          : d.terms === 'done'
+            ? [row('To start', 'Nothing'), row('Once the fix works', d.total)]
+            : [row('Payment dates', 'Set in your written scope, before I start')];
+      rowsEl.replaceChildren(...rows);
+      const canCare = d.care === 'yes';
+      careWrap.hidden = !canCare;
+      if (!canCare) careBox.checked = false;
+      careLine.hidden = !(canCare && careBox.checked);
+      cta.href = d.href;
+      cta.setAttribute('aria-label', `Ask for a quote for ${d.name}`);
+    };
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('change', update);
+    update();
+  }
+</script>
+
+<style>
+  /* Without a script the calculator has nothing to do, and the price list above already says the numbers. */
+  .calc {
+    display: none;
+  }
+  :global(.js) .calc {
+    display: block;
+  }
+  .calc__form {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+  }
+  .calc__set {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .calc__legend {
+    padding: 0;
+    margin-bottom: var(--s-3);
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .calc__opts {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .calc__opt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-md);
+    background: var(--card);
+    cursor: pointer;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+  .calc__opt input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--text);
+  }
+  .calc__opt:has(input:checked) {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+  .calc__opt:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .calc__opt:hover {
+      border-color: var(--text-3);
+    }
+  }
+  .calc__opt:focus-within {
+    border-color: var(--text-3);
+  }
+  .calc__name {
+    font-weight: var(--w-ui);
+    color: var(--text);
+  }
+  .calc__price {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .calc__care[hidden] {
+    display: none;
+  }
+  .calc__care {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .calc__hint {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .calc__out {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+    padding: var(--s-5);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    max-width: 34rem;
+  }
+  .calc__pkg {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .calc__total {
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    line-height: 1.05;
+    color: var(--text);
+  }
+  .calc__rows {
+    display: grid;
+    margin: 0;
+  }
+  /* The rows are rebuilt by the script, so they carry no scope attribute: reach them through the list. */
+  .calc__rows :global(.calc__row) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-top: 1px solid var(--card-line);
+    font-size: var(--fs-base);
+  }
+  .calc__rows :global(dt) {
+    color: var(--text-2);
+  }
+  .calc__rows :global(dd) {
+    margin: 0;
+    text-align: right;
+    color: var(--text);
+  }
+  .calc__care-line {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .calc__fine {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  @media (forced-colors: active) {
+    .calc__opt:has(input:checked) {
+      outline: 2px solid Highlight;
+    }
+  }
+</style>

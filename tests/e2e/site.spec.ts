@@ -776,7 +776,9 @@ test.describe('phones: short pages', () => {
     // magnified detail and the design-choice sentence (about 0.6 screens at 390). Samp adds the three-step path to a
     // booking request (a swipe row, about 1.2 screens). Measured 8.07 and 9.32. Were 7.75.
     '/work/nest-and-rest-cleaning/': 8.25,
-    '/work/samp-hair-spa/': 9.5,
+    // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): + the hands-on booking card, one phone-sized panel
+    // (about a screen; 10.31 measured). Was 9.5. /pricing/ gains the calculator and measures 15.25, inside its 16.
+    '/work/samp-hair-spa/': 10.5,
     // 14 Nov 2026 (SEO audit): "Based in Scarborough…" stays visible in the phone footer (+1 line on every page).
     // + the five-step process with your part and mine, moved from the old /services/ (SEO audit Phase 2).
     // 16 Nov 2026 (competitor gap work): + "Find me elsewhere", the profiles that are set.

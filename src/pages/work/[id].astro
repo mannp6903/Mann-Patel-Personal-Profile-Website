@@ -13,6 +13,7 @@ import ProofFigure from '../../components/proof/ProofFigure.astro';
 import DetailFigure from '../../components/proof/DetailFigure.astro';
 import BookingPath from '../../components/proof/BookingPath.astro';
 import QuoteDemo from '../../components/proof/QuoteDemo.astro';
+import SampDemo from '../../components/proof/SampDemo.astro';
 import { servicePageForGroup, serviceHref, type ServicePage } from '../../data/service-pages';
 import { breadcrumbJsonLd, personRef } from '../../lib/seo';
 import { absoluteUrl } from '../../lib/mode';
@@ -173,6 +174,7 @@ const workLd = {
     </section>
 
     {d.scene === 'samp' && <BookingPath />}
+    {d.scene === 'samp' && <SampDemo />}
     {d.scene === 'krish' && <QuoteDemo />}
 
     <section class="section cs-body-wrap" aria-label="Case study">

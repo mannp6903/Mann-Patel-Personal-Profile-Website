@@ -1,0 +1,395 @@
+---
+/**
+ * Samp Hair & Spa: the booking card, as an inert demonstration (round 16, 12 Dec 2026,
+ * docs/36-calculator-and-samp-demo.md). It follows the preview's three steps and wording as captured on 10 Dec 2026
+ * (BookingPath above it shows the real screens): pick a service, pick a day and time (Sundays struck through as closed),
+ * leave a name and contact details. The service names are the salon's own; the days are the next five in Toronto time and
+ * the times are a short sample list, not the salon's hours. Nothing is sent and nothing is stored: the last screen says
+ * what the real card does (prepares an email; the salon confirms by phone or email). Needs JavaScript; without it the
+ * section is hidden and the real screens above show the same path.
+ */
+import Button from '../ui/Button.astro';
+
+const services = ['Haircut & styling', 'Hair colour & highlights', 'Hair treatment', 'Eyebrow threading', 'Face threading'];
+const times = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM'];
+const days = [0, 1, 2, 3, 4];
+---
+
+<section class="section section--rule sd" id="samp-demo" aria-labelledby="sd-title" data-sd>
+  <div class="container sd__grid">
+    <div class="sd__head">
+      <h2 id="sd-title">Try the booking card.</h2>
+      <p class="sd__lead">
+        The same three steps as the preview, in the salon’s own words. Pick a service, a day and a time. Here nothing is
+        sent and nothing is saved.
+      </p>
+      <p class="sd__tag">Demonstration with sample times</p>
+    </div>
+
+    <div class="sd__phone" role="group" aria-label="Booking card demonstration">
+      <p class="sd__count" data-sd-count aria-hidden="true">Step 1 of 3</p>
+
+      <!-- Step 1 -->
+      <div class="sd__step" data-sd-step="1">
+        <h3 class="sd__q" tabindex="-1">What would you like?</h3>
+        <fieldset class="sd__set">
+          <legend class="visually-hidden">Service</legend>
+          {
+            services.map((s) => (
+              <label class="sd__opt">
+                <input type="radio" name="sd-service" value={s} />
+                <span>{s}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <p class="sd__ask" data-sd-ask hidden role="status">Choose a service to continue.</p>
+        <div class="sd__nav">
+          <Button type="button" data-sd-next>Continue</Button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="sd__step" data-sd-step="2" hidden>
+        <h3 class="sd__q" tabindex="-1">When suits you?</h3>
+        <fieldset class="sd__set">
+          <legend class="sd__legend">Day</legend>
+          <div class="sd__days">
+            {
+              days.map((i) => (
+                <label class="sd__day" data-sd-day={i}>
+                  <input type="radio" name="sd-day" value={i} />
+                  <span class="sd__dow"></span>
+                  <span class="sd__dom num"></span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <p class="sd__long" data-sd-long aria-live="polite"></p>
+        <fieldset class="sd__set">
+          <legend class="sd__legend">Time</legend>
+          <div class="sd__times">
+            {
+              times.map((t) => (
+                <label class="sd__time">
+                  <input type="radio" name="sd-time" value={t} />
+                  <span class="num">{t}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <p class="sd__ask" data-sd-ask hidden role="status">Choose a day and a time to continue.</p>
+        <div class="sd__nav">
+          <Button type="button" variant="ghost" data-sd-back>Back</Button>
+          <Button type="button" data-sd-next>Continue</Button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="sd__step" data-sd-step="3" hidden>
+        <h3 class="sd__q" tabindex="-1">A few details</h3>
+        <p class="sd__sum" data-sd-sum></p>
+        <div class="sd__fields">
+          <div class="field">
+            <label class="label" for="sd-name">Name</label>
+            <input class="input" id="sd-name" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="label" for="sd-phone">Phone</label>
+            <input class="input" id="sd-phone" inputmode="tel" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="label" for="sd-email">Email</label>
+            <input class="input" id="sd-email" inputmode="email" autocomplete="off" />
+          </div>
+        </div>
+        <p class="sd__ask">Demonstration: please don’t type real details. They stay on this page and aren’t sent anywhere.</p>
+        <div class="sd__nav">
+          <Button type="button" variant="ghost" data-sd-back>Back</Button>
+          <Button type="button" data-sd-next>Request this time</Button>
+        </div>
+      </div>
+
+      <!-- Done -->
+      <div class="sd__step" data-sd-step="4" hidden>
+        <h3 class="sd__q" tabindex="-1">That’s the request.</h3>
+        <p class="sd__sum" data-sd-sum2></p>
+        <p class="sd__done">
+          On the real card, this step prepares an email to the salon. It is a request, not a booking: the salon confirms by
+          phone or email, and calling is always one tap away. Here, nothing was sent.
+        </p>
+        <div class="sd__nav">
+          <Button type="button" variant="ghost" data-sd-again>Try it again</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const zone = 'America/Toronto';
+  const parts = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: zone, ...opts }).format(d);
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sd]')) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-sd-step]')];
+    const count = root.querySelector<HTMLElement>('[data-sd-count]')!;
+    const long = root.querySelector<HTMLElement>('[data-sd-long]')!;
+    let at = 1;
+
+    // The next five days in Toronto time, Sundays struck through as closed (as the preview shows them).
+    const now = new Date();
+    const dayText: string[] = [];
+    root.querySelectorAll<HTMLElement>('[data-sd-day]').forEach((el, i) => {
+      const d = new Date(now.getTime() + i * 86_400_000);
+      el.querySelector('.sd__dow')!.textContent = parts(d, { weekday: 'short' });
+      el.querySelector('.sd__dom')!.textContent = parts(d, { day: 'numeric' });
+      const closed = parts(d, { weekday: 'long' }) === 'Sunday';
+      const input = el.querySelector('input')!;
+      input.disabled = closed;
+      el.classList.toggle('is-closed', closed);
+      dayText[i] = parts(d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      input.setAttribute('aria-label', closed ? `${dayText[i]}, closed` : dayText[i]);
+    });
+
+    const chosen = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+    const summary = () => {
+      const day = chosen('sd-day');
+      return `${chosen('sd-service')?.value} · ${dayText[Number(day?.value)]} · ${chosen('sd-time')?.value}`;
+    };
+    const show = (n: number) => {
+      at = n;
+      steps.forEach((s) => (s.hidden = s.dataset.sdStep !== String(n)));
+      count.hidden = n === 4;
+      count.textContent = `Step ${Math.min(n, 3)} of 3`;
+      if (n === 3) root.querySelector<HTMLElement>('[data-sd-sum]')!.textContent = summary();
+      if (n === 4) root.querySelector<HTMLElement>('[data-sd-sum2]')!.textContent = summary();
+      steps[n - 1].querySelector<HTMLElement>('.sd__q')!.focus();
+    };
+    const ask = (on: boolean) => (steps[at - 1].querySelector<HTMLElement>('[data-sd-ask]')!.hidden = !on);
+
+    root.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'sd-day') long.textContent = dayText[Number(t.value)];
+      if (at <= 2) ask(false);
+    });
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!b) return;
+      if ('sdNext' in b.dataset) {
+        if (at === 1 && !chosen('sd-service')) return ask(true);
+        if (at === 2 && !(chosen('sd-day') && chosen('sd-time'))) return ask(true);
+        show(at + 1);
+      } else if ('sdBack' in b.dataset) show(at - 1);
+      else if ('sdAgain' in b.dataset) {
+        root.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((i) => (i.checked = false));
+        root.querySelectorAll<HTMLInputElement>('.sd__fields input').forEach((i) => (i.value = ''));
+        long.textContent = '';
+        show(1);
+      }
+    });
+  }
+</script>
+
+<style>
+  /* Without a script there is nothing to try; the real screens above show the same path. */
+  .sd {
+    display: none;
+  }
+  :global(.js) .sd {
+    display: block;
+  }
+  .sd__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .sd__head {
+    display: grid;
+    gap: var(--head-gap-2);
+    align-content: start;
+  }
+  .sd__head h2 {
+    max-width: 12ch;
+  }
+  .sd__lead {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 40ch;
+  }
+  .sd__tag {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .sd__phone {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    width: min(100%, 24rem);
+    padding: var(--s-5);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    box-shadow: var(--shadow-media);
+  }
+  .sd__count {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .sd__step {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .sd__step[hidden],
+  .sd__ask[hidden] {
+    display: none;
+  }
+  .sd__q {
+    font-family: var(--font-display);
+    font-weight: var(--w-body);
+    font-size: var(--fs-q);
+    line-height: 1.1;
+    outline: none;
+  }
+  .sd__set {
+    display: grid;
+    gap: var(--s-2);
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .sd__legend {
+    padding: 0;
+    margin-bottom: var(--s-1);
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .sd__opt,
+  .sd__day,
+  .sd__time {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+  .sd__opt input,
+  .sd__day input,
+  .sd__time input {
+    margin: 0;
+    accent-color: var(--text);
+  }
+  /* Days and times read as chips: the radio sits under the label and is only for keyboards and screen readers. */
+  .sd__day,
+  .sd__time {
+    justify-content: center;
+  }
+  .sd__day input,
+  .sd__time input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sd__day {
+    position: relative;
+    flex-direction: column;
+    gap: 0;
+    padding-block: var(--s-2);
+  }
+  .sd__time {
+    position: relative;
+  }
+  .sd__days,
+  .sd__times {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .sd__days {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .sd__times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sd__dow {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .sd__dom {
+    color: var(--text);
+    font-weight: var(--w-ui);
+  }
+  .sd__day.is-closed {
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+  .sd__day.is-closed .sd__dom {
+    color: var(--text-3);
+    text-decoration: line-through;
+  }
+  :is(.sd__opt, .sd__day, .sd__time):has(input:checked) {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+  :is(.sd__opt, .sd__day, .sd__time):has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    :is(.sd__opt, .sd__day, .sd__time):not(.is-closed):hover {
+      border-color: var(--text-3);
+    }
+  }
+  :is(.sd__opt, .sd__day, .sd__time):not(.is-closed):focus-within {
+    border-color: var(--text-3);
+  }
+  .sd__long,
+  .sd__sum {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .sd__long:empty {
+    display: none;
+  }
+  .sd__sum {
+    padding: var(--s-3);
+    border-radius: var(--r-md);
+    background: var(--bg-2);
+  }
+  .sd__fields {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .sd__ask,
+  .sd__done {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .sd__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  @media (forced-colors: active) {
+    :is(.sd__opt, .sd__day, .sd__time):has(input:checked) {
+      outline: 2px solid Highlight;
+    }
+  }
+  @media (min-width: 64em) {
+    .sd__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .sd__head {
+      grid-column: 1 / span 5;
+    }
+    .sd__phone {
+      grid-column: 7 / span 5;
+    }
+  }
+</style>
