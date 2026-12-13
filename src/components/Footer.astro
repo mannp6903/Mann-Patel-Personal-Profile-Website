@@ -179,11 +179,11 @@ const services = [
     line-height: 1.4;
     color: var(--text-2);
   }
-  /* Round 17 "Colour": the email box carries the four tones along its top edge, the site's colours in one line. */
+  /* The email box's top edge: the page's ink with lime in its second quarter (round 17's line of tones, cut to the
+     site's three colours in round 19). */
   .ftr__mail {
     background:
-      linear-gradient(90deg, var(--sky) 0 25%, var(--lime) 25% 50%, var(--coral) 50% 75%, var(--lilac) 75%) top / 100% 5px
-        no-repeat border-box,
+      linear-gradient(90deg, var(--text) 0 25%, var(--lime) 25% 50%, var(--text) 50%) top / 100% 5px no-repeat border-box,
       var(--card);
   }
   .ftr__reach {
@@ -210,8 +210,8 @@ const services = [
   .ftr__elsein :global(.sl__list) {
     gap: var(--s-3);
   }
-  /* Rounded squares like app icons, each on a soft face of a tone with its icon in the tone (round 17, the four in turn);
-     pointed at or focused, the square fills with the tone. */
+  /* Rounded squares like app icons, each on a soft face of its tone with its icon in the tone (round 17; since round
+     19 lime once in every four, black and white otherwise); pointed at or focused, the square fills with the tone. */
   .ftr__elsein :global(.sl__btn) {
     width: 3rem;
     height: 3rem;
@@ -224,31 +224,21 @@ const services = [
   .ftr__elsein :global(.sl__btn:focus-visible) {
     border-color: var(--tone-ink);
     background: var(--tone);
-    color: var(--ink);
+    color: var(--tone-on);
   }
-  .ftr__elsein :global(.sl__list > li:nth-child(4n + 1)),
-  .ftr__grid > .ftr__col:nth-child(4n + 1) {
-    --tone: var(--sky);
-    --tone-ink: var(--sky-ink);
-    --tone-wash: var(--sky-wash);
+  .ftr__elsein :global(.sl__list > li),
+  .ftr__grid > .ftr__col {
+    --tone: var(--text);
+    --tone-on: var(--bg);
+    --tone-ink: var(--text);
+    --tone-wash: var(--mono-wash);
   }
   .ftr__elsein :global(.sl__list > li:nth-child(4n + 2)),
   .ftr__grid > .ftr__col:nth-child(4n + 2) {
     --tone: var(--lime);
+    --tone-on: var(--ink);
     --tone-ink: var(--lime-ink);
     --tone-wash: var(--lime-wash);
-  }
-  .ftr__elsein :global(.sl__list > li:nth-child(4n + 3)),
-  .ftr__grid > .ftr__col:nth-child(4n + 3) {
-    --tone: var(--coral);
-    --tone-ink: var(--coral-ink);
-    --tone-wash: var(--coral-wash);
-  }
-  .ftr__elsein :global(.sl__list > li:nth-child(4n + 4)),
-  .ftr__grid > .ftr__col:nth-child(4n + 4) {
-    --tone: var(--lilac);
-    --tone-ink: var(--lilac-ink);
-    --tone-wash: var(--lilac-wash);
   }
 
   .ftr__links {

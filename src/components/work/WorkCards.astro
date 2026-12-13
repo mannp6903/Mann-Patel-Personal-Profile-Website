@@ -178,7 +178,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     border-radius: 50%;
     aspect-ratio: 1;
   }
-  /* A disc of the project's tone, lit from the top left: the sun behind Krish's plane, Samp's plum, Nest & Rest's sky. */
+  /* A disc of the project's tone, lit from the top left: lime behind the dark screens (Krish, Nest & Rest), black behind
+     Samp's light one (round 19; src/data/tones.ts → projectTone). */
   .wc__stage::before {
     right: 3%;
     top: 58%;
@@ -270,12 +271,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
     letter-spacing: 0.06em;
     color: var(--text-3);
   }
-  /* The project's number on a short bar of its tone. */
+  /* The project's number on a short black bar (white at night). Never lime: the lime discs are the scenes' colour,
+     and Home keeps one lime mark a screen (gate C1). */
   .wc__no .num {
     padding: 0.2em 0.6em;
     border-radius: var(--r-pill);
-    background: var(--tone);
-    color: var(--ink);
+    background: var(--text);
+    color: var(--bg);
   }
   .wc__name {
     margin: 0;
@@ -376,7 +378,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
   }
 
-  /* The next project: an empty frame, lit by all four tones, one from each corner. */
+  /* The next project: an empty frame, lit lime from one corner and grey from the opposite one (round 19). */
   .wc--next {
     display: block;
   }
@@ -388,10 +390,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     border: 1.5px dashed var(--line);
     border-radius: var(--r-lg);
     background:
-      radial-gradient(circle at 0% 0%, var(--sky-wash), transparent 55%),
-      radial-gradient(circle at 100% 0%, var(--coral-wash), transparent 55%),
       radial-gradient(circle at 0% 100%, var(--lime-wash), transparent 55%),
-      radial-gradient(circle at 100% 100%, var(--lilac-wash), transparent 55%);
+      radial-gradient(circle at 100% 0%, var(--mono-wash), transparent 55%);
     text-align: center;
   }
   .wc__open-no {

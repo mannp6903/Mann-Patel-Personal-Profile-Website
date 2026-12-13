@@ -1,5 +1,8 @@
 # Round 17 "Colour" (13 Dec 2026)
 
+> **Superseded in part by round 19** (`docs/39-black-white-lime.md`): Mann asked for three colours only, black, white
+> and lime. Sky, coral and lilac are gone; lime keeps the places it has here, and everything else is black and white.
+
 Mann asked: "make my website live and colours". The site was already live (round 16 deployed to mannpatel.me on
 12 Dec 2026, Cloudflare build at 18:17), but by day it read as cream and black, with lime only in the opening light and
 the footer's Λ's. Asked which kind of colour he wanted, he chose **lime plus a few friendly colours**: lime stays the

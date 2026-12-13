@@ -79,7 +79,8 @@ const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
     transition: transform var(--dur-3) var(--ease-out);
     position: relative;
   }
-  /* Round 17 "Colour": a strip of see-through tape in the card's tone holds it to the board (the four in turn). */
+  /* Round 17 "Colour": a strip of see-through tape holds each card to the board, lime once in every four and clear grey
+     otherwise (round 19). */
   .ds__card::before {
     content: '';
     position: absolute;
@@ -89,7 +90,7 @@ const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
     width: 4.5rem;
     height: 1.2rem;
     border-radius: 2px;
-    background: color-mix(in oklab, var(--tone), transparent 28%);
+    background: color-mix(in oklab, var(--tone-mark), transparent 28%);
     translate: -50% 0;
     rotate: calc(var(--tilt) * -1.5);
     pointer-events: none;

@@ -98,8 +98,10 @@
   --dot-field: rgb(242 241 236 / 0.13);
   --error: #ff6b57;
   --error-wash: rgb(255 107 87 / 0.1);
-  --warn: #f5c451;
-  --warn-wash: rgb(245 196 81 / 0.1);
+  /* Round 19 (docs/39-black-white-lime.md): three colours only, so "in progress", "waiting" and notes are the page's own
+     ink on a grey face, not amber. Lime still means live; red stays for a form field that needs fixing. */
+  --warn: #f2f1ec;
+  --warn-wash: rgb(242 241 236 / 0.08);
   --paper: #f2f1ec;
   --ink: #0b0b0c;
   --focus: var(--signal);
@@ -317,8 +319,8 @@
   --dot-field: rgb(24 26 19 / 0.12);
   --error: #b3321c;
   --error-wash: rgb(179 50 28 / 0.08);
-  --warn: #7d5800;
-  --warn-wash: rgb(125 88 0 / 0.1);
+  --warn: #181a13;
+  --warn-wash: rgb(24 26 19 / 0.06);
   --focus: var(--focus-on-light);
   --graph-mesh: #c9cbbb;
   --graph-spoke: #9aa07a;
@@ -341,61 +343,42 @@
   --chip-lead-fg: #181a13;
 }
 
-/* ═══════════════ Round 17 "Colour" (13 Dec 2026, docs/37-colour.md) ═══════════════
-   Mann asked for the site to be colourful, not only cream and black: lime stays the brand's colour, and three friendly
-   colours join it. Each tone is a colour code, not decoration: a service keeps its tone everywhere it appears (Google
-   listings sky, Websites lime, Booking and replies coral, Website Fix and Website Care lilac), and a list of places or
-   chapters takes the four in turn. Every tone has three parts:
-   - the fill (--lime, --sky, --coral, --lilac): a surface with ink on it (8.5:1 or better), or light at night;
-   - --*-ink: the tone as text, a line or an icon stroke on the page (4.5:1 or better on paper, card and wash by day;
-     the fill itself at night, 7.5:1 or better on the night surfaces);
-   - --*-wash: a soft face for a card or a cell (paper mixed with 24% of the fill by day, the fill at 14% at night).
-   Components set .tone-* on an element and read --tone, --tone-ink and --tone-wash; the few lists that take the four in
-   turn by position (the footer's columns and profiles, the next-project card's corners) name the tone tokens. Gate C7
-   (tests/unit/design-tokens.test.ts) checks the contrast of every pair. */
+/* ═══════════════ Round 17 "Colour" (13 Dec 2026, docs/37-colour.md), cut to three colours in round 19 ═══════════════
+   Round 17 added sky, coral and lilac beside lime as a code for the services. Round 19 (13 Dec 2026,
+   docs/39-black-white-lime.md): Mann asked for three colours only, black, white and lime. Lime keeps every place it had;
+   what was sky, coral or lilac is now "mono", the page's own ink (black by day, the cream white at night). A tone has:
+   - --tone, the fill: lime, or the text colour;
+   - --tone-on: text or an icon on the fill (ink on lime, the page colour on mono);
+   - --tone-ink: the tone as text, a line or an icon stroke on the page (4.5:1 or better on paper, card and wash by day,
+     and on the night surfaces);
+   - --tone-wash: a soft face for a card or a cell;
+   - --tone-mark: a highlighter under text (lime, or a light grey under mono, so the text stays readable).
+   Components set .tone-* on an element and read these. Gate C7 (tests/unit/design-tokens.test.ts) checks the pairs. */
 :root {
-  --sky: #8ec5ff;
-  --coral: #ff9a7a;
-  --lilac: #c8aaff;
   --lime-ink: #d4f84a;
-  --sky-ink: #8ec5ff;
-  --coral-ink: #ff9a7a;
-  --lilac-ink: #c8aaff;
   --lime-wash: rgb(212 248 74 / 0.14);
-  --sky-wash: rgb(142 197 255 / 0.14);
-  --coral-wash: rgb(255 154 122 / 0.14);
-  --lilac-wash: rgb(200 170 255 / 0.14);
+  --mono-wash: rgb(242 241 236 / 0.08);
+  --mono-mark: color-mix(in oklab, var(--text) 18%, transparent);
 }
 :root[data-theme='day'] {
   --lime-ink: #526505;
-  --sky-ink: #1d5c9c;
-  --coral-ink: #a8340f;
-  --lilac-ink: #6a44b6;
   --lime-wash: #ebf3c5;
-  --sky-wash: #dae6f1;
-  --coral-wash: #f5dcd1;
-  --lilac-wash: #e8e0f1;
+  --mono-wash: #e6e5de;
 }
 /* The tone scopes: an element with one of these, and everything inside it, reads its tone from --tone*. */
 .tone-lime {
   --tone: var(--lime);
+  --tone-on: var(--ink);
   --tone-ink: var(--lime-ink);
   --tone-wash: var(--lime-wash);
+  --tone-mark: var(--lime);
 }
-.tone-sky {
-  --tone: var(--sky);
-  --tone-ink: var(--sky-ink);
-  --tone-wash: var(--sky-wash);
-}
-.tone-coral {
-  --tone: var(--coral);
-  --tone-ink: var(--coral-ink);
-  --tone-wash: var(--coral-wash);
-}
-.tone-lilac {
-  --tone: var(--lilac);
-  --tone-ink: var(--lilac-ink);
-  --tone-wash: var(--lilac-wash);
+.tone-mono {
+  --tone: var(--text);
+  --tone-on: var(--bg);
+  --tone-ink: var(--text);
+  --tone-wash: var(--mono-wash);
+  --tone-mark: var(--mono-mark);
 }
 
 /* From 64em the Home headline shares the cover with the crop, and its column, not the slope, sets its size. */

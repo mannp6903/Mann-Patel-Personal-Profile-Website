@@ -1786,12 +1786,13 @@ test.describe('motion (restrained in round 7)', () => {
     // Round 14 "Live": each word is its own plain span (for the entrance), with no hidden copies of the text.
     // Round 15 "Day and night": the headline is plain text around one hidden element, the face (a picture, no text).
     // Round 17 "Colour" (docs/37-colour.md): "found", "chosen" and "booked" are each a plain span with a highlighter in
-    // its tone; each holds its own word and nothing else.
+    // its tone; each holds its own word and nothing else. Round 19 (docs/39-black-white-lime.md): three colours only, so
+    // "chosen" keeps its lime highlighter and "found" and "booked" are underlined in black.
     expect(await page.locator('#hero-title').evaluate((e) => [...e.children].map((c) => c.className))).toEqual([
       'hero__face',
-      'hl tone-sky',
+      'hl tone-mono',
       'hl tone-lime',
-      'hl tone-coral',
+      'hl tone-mono',
     ]);
     expect(await page.locator('#hero-title .hl').allInnerTexts()).toEqual(['found', 'chosen', 'booked']);
     expect(await page.locator('#hero-title .hero__face').innerText()).toBe('');

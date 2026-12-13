@@ -383,7 +383,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     flex: none;
     width: 1em;
     height: 1em;
-    /* Round 17 "Colour": each place's pin in its tone (the four in turn). */
+    /* Round 17 "Colour": each place's pin in its tone (lime once in every four, black otherwise, since round 19). */
     color: var(--tone-ink);
   }
   .areas__home {
@@ -405,8 +405,8 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   .svc {
     display: grid;
   }
-  /* Round 17 "Colour": each service on a soft face of its tone (Google listings sky, Websites lime, Booking and replies
-     coral), its icon on the tone itself, and its price in a white tag in the tone's ink. */
+  /* Round 17 "Colour": each service on a soft face of its tone, its icon on the tone itself, and its price in a white tag
+     in the tone's ink. Round 19: Websites lime, Google listings and Booking and replies black and white. */
   .svc__item {
     display: grid;
     align-content: start;
@@ -442,7 +442,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     border: 1px solid color-mix(in oklab, var(--tone-ink) 35%, transparent);
     border-radius: 20px;
     background: var(--tone);
-    color: var(--ink);
+    color: var(--tone-on);
   }
   .svc__icon :global(.icon) {
     width: 2rem;

@@ -52,7 +52,7 @@ body{width:1200px;height:630px;background:#0b0b0c;color:#f2f1ec;font-family:Sans
 h1{font-weight:600;font-size:76px;line-height:.95;letter-spacing:-.045em}
 .tags{display:flex;gap:10px;flex-wrap:wrap}
 .tags span{font-family:Mono;font-size:17px;padding:7px 14px;border:1px solid #2a2a2f;border-radius:999px;color:#b3b2ab;display:flex;align-items:center;gap:9px}
-.tags b{width:9px;height:9px;border-radius:50%;background:${live ? '#d4f84a' : '#f5c451'}}
+.tags b{width:9px;height:9px;border-radius:50%;${live ? 'background:#d4f84a' : 'border:2px solid #b3b2ab'}}
 .shot{position:absolute;left:64px;right:64px;top:300px;height:380px;border-radius:18px 18px 0 0;overflow:hidden;border:1px solid #2a2a2f;border-bottom:0;background:#fff}
 .shot img{width:100%;display:block}
 .url{position:absolute;right:64px;top:62px;font-family:Mono;font-size:17px;color:#8d8c86}

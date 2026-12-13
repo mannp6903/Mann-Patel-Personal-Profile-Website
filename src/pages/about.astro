@@ -321,12 +321,11 @@ const crumbs = breadcrumbJsonLd([
     position: absolute;
     inset: 0 0 auto;
     height: 70%;
-    /* Round 17 "Colour": at night the light is all four tones, lime at the centre with sky, coral and lilac around it. */
+    /* Round 19: lime at the centre with a soft white light around it (round 17 had sky, coral and lilac there). */
     background:
       radial-gradient(40% 80% at 50% 0%, var(--glow-core), var(--glow) 40%, transparent 80%),
-      radial-gradient(38% 75% at 15% 0%, color-mix(in oklab, var(--sky), transparent 76%), transparent 75%),
-      radial-gradient(38% 75% at 80% 0%, color-mix(in oklab, var(--coral), transparent 78%), transparent 75%),
-      radial-gradient(30% 60% at 100% 25%, color-mix(in oklab, var(--lilac), transparent 78%), transparent 75%);
+      radial-gradient(38% 75% at 15% 0%, color-mix(in oklab, var(--cream), transparent 90%), transparent 75%),
+      radial-gradient(38% 75% at 85% 0%, color-mix(in oklab, var(--cream), transparent 92%), transparent 75%);
     opacity: 0.85;
     pointer-events: none;
   }
@@ -465,7 +464,8 @@ const crumbs = breadcrumbJsonLd([
   .ab__story .row__text {
     max-width: 60ch;
   }
-  /* Round 17 "Colour": each chapter's place with a dot in its tone (the four in turn), lit at night. */
+  /* Round 17 "Colour": each chapter's place with a dot in its tone, lit at night (lime once in every four, white
+     otherwise, since round 19). */
   .ab__story .row__name::before {
     content: '';
     display: inline-block;

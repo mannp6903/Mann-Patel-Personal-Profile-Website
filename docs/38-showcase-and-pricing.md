@@ -1,5 +1,8 @@
 # Round 18 "Showcase and prices" (13 Dec 2026)
 
+> **Colours changed in round 19** (`docs/39-black-white-lime.md`): the scenes' discs are now lime (Krish, Nest & Rest)
+> and black (Samp), and the price cards lime (Website, the free check) or black (the rest).
+
 Mann asked, the same day round 17 went live: "Make sure you make a proper arrangement of pricing and also I didn't like
 the websites showcase in that box structure can you please make it creative and make my work show in a good way. And
 grab the current version of krish consultancy and change it in the showcase".

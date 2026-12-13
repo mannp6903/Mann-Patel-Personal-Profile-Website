@@ -13,8 +13,8 @@
 //   M8: every :hover rule has a :focus-visible (or :focus-within / :focus) twin, apart from Phase 4's hover-only list.
 //   C6: DESIGN.md → Colour lists every colour token in tokens.css with its value.
 // Round 17 "Colour" (13 Dec 2026, docs/37-colour.md):
-//   C7: the four tones (lime, sky, coral, lilac) each have a fill, an ink and a wash in both lights, and every pair a
-//       visitor reads passes 4.5:1.
+//   C7: the two tones (lime, and mono since round 19) set a fill, the colour on it, an ink, a wash and a mark, and
+//       every pair a visitor reads passes 4.5:1.
 // "CSS" here is every .css file and every <style> block and style="" attribute in .astro files under src/components,
 // src/pages and src/layouts, plus src/styles/global.css. Comments are ignored.
 import { describe, expect, it } from 'vitest';
@@ -264,7 +264,8 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   // --signal as a fill, --signal-ink (the darker lime on paper) as a line or text. No new colour.
   // Round 17 "Colour" (13 Dec 2026, docs/37-colour.md): Mann asked for the whole site to be colourful. Lime and three
   // friendly colours became a code for the services (gate C7), read through --tone*, --lime* and the other tone tokens.
-  // This gate still holds for --signal*: the brand lime of the main action, focus, the wordmark and live status.
+  // Round 19 (docs/39-black-white-lime.md) cut them to black, white and lime. This gate still holds for --signal*: the
+  // brand lime of the main action, focus, the wordmark and live status.
   it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
     const ALLOWED_FILES = [
       'src/styles/global.css',
@@ -352,7 +353,7 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     }
     expect(missing).toEqual([]);
   });
-  it('C7: the four tones have a fill, an ink and a wash in both lights, and every pair a visitor reads passes 4.5:1', () => {
+  it('C7: the two tones (lime, and mono since round 19) set every part, and every pair a visitor reads passes 4.5:1', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     // The values a token takes at night (the first :root that sets it) and by day (the day block that sets it).
     const blocks = [...tokens.matchAll(/(:root(?:\[data-theme='day'\])?)\s*\{([^}]*)\}/g)];
@@ -384,28 +385,38 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     const ink = hex('#181a13');
     const fails: string[] = [];
     const need = (label: string, r: number) => r >= 4.5 || fails.push(`${label}: ${r.toFixed(2)}:1`);
-    for (const t of ['lime', 'sky', 'coral', 'lilac']) {
-      const fill = t === 'lime' ? value('--lime', false) : value(`--${t}`, false);
-      expect(fill, `--${t}`).toMatch(/^#[0-9a-f]{6}$/i);
-      for (const part of ['ink', 'wash']) {
-        expect(value(`--${t}-${part}`, false), `--${t}-${part} at night`).toBeTruthy();
-        expect(value(`--${t}-${part}`, true), `--${t}-${part} by day`).toBeTruthy();
-      }
-      expect(tokens, `.tone-${t}`).toMatch(new RegExp(`\\.tone-${t}\\s*\\{[^}]*--tone:[^}]*--tone-ink:[^}]*--tone-wash:`));
-      // Ink on the fill (an icon tile, a highlighted word).
-      need(`ink on --${t}`, ratio(ink, hex(fill!)));
-      // By day: the tone's ink on the paper and on its own wash.
-      const dayInk = hex(value(`--${t}-ink`, true)!);
-      const dayWash = rgb(value(`--${t}-wash`, true)!, paper);
-      need(`--${t}-ink on paper`, ratio(dayInk, paper));
-      need(`--${t}-ink on --${t}-wash`, ratio(dayInk, dayWash));
-      need(`text on --${t}-wash`, ratio(ink, dayWash));
-      // At night: the tone's ink on the page, the surface and its own wash.
-      const nightInk = hex(value(`--${t}-ink`, false)!);
-      need(`--${t}-ink on the night page`, ratio(nightInk, night));
-      need(`--${t}-ink on the night surface`, ratio(nightInk, nightSurface));
-      need(`--${t}-ink on its night wash`, ratio(nightInk, rgb(value(`--${t}-wash`, false)!, night)));
+    // Round 19 (docs/39-black-white-lime.md): three colours only. Sky, coral and lilac are gone for good.
+    expect(tokens).not.toMatch(/--(sky|coral|lilac)\b|\.tone-(sky|coral|lilac)\b/);
+    for (const t of ['lime', 'mono']) {
+      expect(tokens, `.tone-${t}`).toMatch(
+        new RegExp(`\\.tone-${t}\\s*\\{[^}]*--tone:[^}]*--tone-on:[^}]*--tone-ink:[^}]*--tone-wash:[^}]*--tone-mark:`),
+      );
     }
+    // Lime: ink on the fill (an icon tile, a highlighted word); by day its ink on the paper and on its wash, and text on
+    // the wash; at night its ink on the page, the surface and its wash.
+    const lime = value('--lime', false);
+    expect(lime, '--lime').toMatch(/^#[0-9a-f]{6}$/i);
+    need('ink on --lime', ratio(ink, hex(lime!)));
+    const dayInk = hex(value('--lime-ink', true)!);
+    const dayWash = rgb(value('--lime-wash', true)!, paper);
+    need('--lime-ink on paper', ratio(dayInk, paper));
+    need('--lime-ink on --lime-wash', ratio(dayInk, dayWash));
+    need('text on --lime-wash', ratio(ink, dayWash));
+    const nightInk = hex(value('--lime-ink', false)!);
+    need('--lime-ink on the night page', ratio(nightInk, night));
+    need('--lime-ink on the night surface', ratio(nightInk, nightSurface));
+    need('--lime-ink on its night wash', ratio(nightInk, rgb(value('--lime-wash', false)!, night)));
+    // Mono is the page's own text colour: the page colour on it (a number pill, an icon tile), and the text on its wash
+    // by day and at night, and on its highlighter (18% of the text colour, mixed here in sRGB as an estimate).
+    const cream = hex('#f2f1ec');
+    need('the day page on the mono fill', ratio(paper, ink));
+    need('the night page on the mono fill', ratio(night, cream));
+    need('text on --mono-wash by day', ratio(ink, rgb(value('--mono-wash', true)!, paper)));
+    need('text on --mono-wash at night', ratio(cream, rgb(value('--mono-wash', false)!, night)));
+    need('text on --mono-wash on the night surface', ratio(cream, rgb(value('--mono-wash', false)!, nightSurface)));
+    const mark = (text: number[], page: number[]) => text.map((c, k) => c * 0.18 + page[k] * 0.82);
+    need('text on the mono mark by day', ratio(ink, mark(ink, paper)));
+    need('text on the mono mark at night', ratio(cream, mark(cream, night)));
     expect(fails).toEqual([]);
   });
 });

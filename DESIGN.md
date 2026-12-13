@@ -405,8 +405,8 @@ Night (`color-scheme: dark`) below; day is in "Round 15" after this table. Text 
 | `--accent-on-light` | `#637B05` | Lime-family text or icons on white, if one is ever needed (not used today) | 4.81:1 on white |
 | `--error` | `#FF6B57` | Errors and destructive notices. Day (round 15): `#b3321c`. | 7.0:1 |
 | `--error-wash` | `rgb(255 107 87 / 0.1)` | Behind error notices and a field in error. Day (round 15): `rgb(179 50 28 / 0.08)`. | — |
-| `--warn` | `#F5C451` | "Not connected" and preview notes. Day (round 15): `#7d5800`. | 12.1:1 |
-| `--warn-wash` | `rgb(245 196 81 / 0.1)` | Behind warning notices. Day (round 15): `rgb(125 88 0 / 0.1)`. | — |
+| `--warn` | `#f2f1ec` | "In progress", "waiting", "Not connected" and preview notes. Amber (`#F5C451`, day `#7d5800`) until round 19; now the page's own ink, so the site keeps to black, white and lime. Day: `#181a13`. | 17.4:1 (15.5:1 by day) |
+| `--warn-wash` | `rgb(242 241 236 / 0.08)` | Behind those notices: a grey face. Day: `rgb(24 26 19 / 0.06)`. | — |
 | `--paper` / `--ink` | `#F2F1EC` / `#0B0B0C` | Inverted moments (rare): prose code, toasts | 17.4:1 |
 | `--paper-section` | `#F0F0E8` | The light Selected Work band | — |
 | `--paper-text` / `-2` / `-3` | `#181A13` / `#43473B` / `#575A50` | Text on the paper band | measured on `--paper-section` |
@@ -439,27 +439,30 @@ Two lights since round 15 (docs/35-day-and-night.md). Night is the table above, 
 | `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag (`.tag--lead`); unused on the work cards since round 18 |
 | `--chip-lead-fg` | `#181a13` | `#181a13` | Text on the light tag; the Story page's prints still use it for their captions |
 
-### Round 17 "Colour" (13 Dec 2026)
+### Round 19 "Black, white and lime" (13 Dec 2026), over round 17 "Colour"
 
-Mann asked for the site to be colourful, not only cream and black (`docs/37-colour.md`). Lime stays the brand's colour
-and three friendly colours join it, as a code: a service keeps its tone everywhere (Google listings sky, Websites lime,
-Booking and replies coral, Website Fix and Website Care lilac; the free check lime), and lists of places, chapters and
-details take the four in turn (sky, lime, coral, lilac; `src/data/tones.ts`). Each tone has a fill, an ink and a wash;
-components set `.tone-*` and read `--tone`, `--tone-ink` and `--tone-wash`. Gate C7 checks every pair's contrast.
+Round 17 made the site colourful with lime and three friendly colours (sky, coral, lilac) as a code for the services
+(`docs/37-colour.md`). The same day Mann asked for three colours only: **black, white and lime**
+(`docs/39-black-white-lime.md`). Lime keeps every place it had (Websites, the free check, Home's "chosen", the second
+of every four in a list); everything that was sky, coral or lilac is now **mono**, the page's own ink: black by day,
+the cream white at night. Each project's scene stands in front of a lime or a black disc, alternating. The mechanism is
+round 17's: components set `.tone-*` and read the parts below; gate C7 checks the pairs and that the old colours are
+gone.
 
 | Token | Night | Day | Role |
 | --- | --- | --- | --- |
-| `--sky` | `#8ec5ff` | `#8ec5ff` | The sky fill: a surface with ink on it (9.7:1), a dot, a highlighter |
-| `--coral` | `#ff9a7a` | `#ff9a7a` | The coral fill (ink on it 8.5:1) |
-| `--lilac` | `#c8aaff` | `#c8aaff` | The lilac fill (ink on it 8.9:1) |
+| `--tone` | `var(--lime)` or `var(--text)` | the same | The tone's fill: lime, or the page's text colour (mono) |
+| `--tone-on` | `var(--ink)` on lime, `var(--bg)` on mono | the same | Text or an icon on the fill: ink on lime, the page colour on black (or on white at night) |
+| `--tone-ink` | `var(--lime-ink)` or `var(--text)` | the same | The tone as text, a line or an icon stroke |
+| `--tone-wash` | `var(--lime-wash)` or `var(--mono-wash)` | the same | A soft face for a card or a cell |
+| `--tone-mark` | `var(--lime)` or `var(--mono-mark)` | the same | A highlighter under text; a word marked in mono is underlined instead (`.hl.tone-mono`) |
 | `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon: the fill at night, a darker lime on paper (5.8:1; `--signal-ink`, `#637b05`, is 4.3:1 on paper and stays for its old marks) |
-| `--sky-ink` | `#8ec5ff` | `#1d5c9c` | Sky as text or a stroke (day 6.1:1 on paper, 5.4:1 on its wash) |
-| `--coral-ink` | `#ff9a7a` | `#a8340f` | Coral as text or a stroke (day 5.9:1 on paper, 5.1:1 on its wash) |
-| `--lilac-ink` | `#c8aaff` | `#6a44b6` | Lilac as text or a stroke (day 6.0:1 on paper, 5.3:1 on its wash) |
 | `--lime-wash` | `rgb(212 248 74 / 0.14)` | `#ebf3c5` | A soft lime face for a card or a cell (paper with 24% of the fill by day) |
-| `--sky-wash` | `rgb(142 197 255 / 0.14)` | `#dae6f1` | A soft sky face |
-| `--coral-wash` | `rgb(255 154 122 / 0.14)` | `#f5dcd1` | A soft coral face |
-| `--lilac-wash` | `rgb(200 170 255 / 0.14)` | `#e8e0f1` | A soft lilac face |
+| `--mono-wash` | `rgb(242 241 236 / 0.08)` | `#e6e5de` | A soft grey face: white at 8% at night, a warm light grey by day (text on it 13.9:1 by day) |
+| `--mono-mark` | `color-mix(in oklab, var(--text) 18%, transparent)` | the same | The grey highlighter under a mono price (text on it about 10.7:1) |
+
+Removed in round 19: `--sky`, `--coral`, `--lilac`, their `-ink` and `-wash` tokens, and `.tone-sky`, `.tone-coral`,
+`.tone-lilac`.
 
 ### Round 18 "Showcase and prices" (13 Dec 2026)
 
@@ -467,14 +470,15 @@ Mann didn't like the work shown in boxes and asked for the prices to be arranged
 (`docs/38-showcase-and-pricing.md`). No new colour tokens.
 
 - **The work** (`components/work/WorkCards.astro`, Home `#work` and `/work/`): each project is an open scene with no
-  box. A desktop screen and a phone screen of the real site stand in front of a disc of the project's tone (Krish
-  coral, Samp lilac, Nest & Rest sky; `projectTone` in `data/tones.ts`), with a thin orbit ring behind; the words sit
-  beside it. Scenes alternate sides from 64em; on phones the picture comes first. Pointing at or focusing a project
+  box. A desktop screen and a phone screen of the real site stand in front of a disc of the project's tone (since
+  round 19: Krish and Nest & Rest lime, Samp black; `projectTone` in `data/tones.ts`), with a thin orbit ring behind;
+  the words sit beside it. Scenes alternate sides from 64em; on phones the picture comes first. Pointing at or focusing a project
   lifts the two screens and straightens the phone (only when motion is welcome). The whole scene is one link.
-  "Your business could be next" closes the list as an open card with a dashed edge.
+  "Your business could be next" closes the list as an open card with a dashed edge, lime in one corner and grey in
+  the other.
 - **Prices** (`components/plain/PriceCards.astro`, `/pricing/` `#list`): six cards, three to a row from wide screens,
   in two rows with a label each ("New website or Google listing", then "Fixes, monthly care and the free check").
-  Each card has a 6px strip and a soft wash of its service's tone, the step it helps with, the price large in the
+  Each card has a 6px strip and a soft wash of its service's tone (lime for Website and the free check, black for the rest), the step it helps with, the price large in the
   display serif (the unit, such as "a month", smaller beside it), when it is paid, what's included, the fine print
   folded away, and a quote button. The free check is the sixth card, with a dashed edge. The anchors `#pkg-*` are
   unchanged.
