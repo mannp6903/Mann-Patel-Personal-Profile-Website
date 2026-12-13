@@ -263,7 +263,7 @@ test.describe('design gates: hero (Phase 2)', () => {
   // Round 15 "Day and night": the opening is the sentence alone, as in the portfolio Mann chose; the work cards follow
   // straight after it, so the proof crop leaves the first screen. Mann's face (in the sentence) and the published
   // website price (in the button's note) stay on it.
-  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the price and Mann’s face too', async ({ page }) => {
+  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the price too', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -273,7 +273,6 @@ test.describe('design gates: hero (Phase 2)', () => {
       if (width < 375 || height < 500) continue;
       // Round 15 video pass (11 Dec 2026): the price is in the sentence that peeks below the opening (".intro__price").
       await expect(page.locator('.intro__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('#hero .hero__face'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     }
   });
 
@@ -765,10 +764,11 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(running, `${path} at ${width}px: running animations`).toBe(0);
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
-      // Round 15: Mann's photo is the face in the H1 (.hero__face).
+      // Dec 2026: Mann's photo is the framed print after the opening (.meet__print), not a face in the H1.
       await page.goto('/');
-      await expect(page.locator('#hero .hero__face img')).toBeVisible();
-      expect(await page.locator('#hero .hero__face img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await page.locator('.meet__print').scrollIntoViewIfNeeded();
+      await expect(page.locator('.meet__print img')).toBeVisible();
+      expect(await page.locator('.meet__print img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });
