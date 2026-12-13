@@ -246,7 +246,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const kids = await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['hero__h', 'hero__go']);
+      // 13 Dec 2026 (Mann): his portrait opens the hero, above the sentence.
+      expect(kids).toEqual(['hero__photo', 'hero__h', 'hero__go']);
       await expect(page.locator('#hero .hero__go [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
         (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.className),
@@ -273,7 +274,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       if (width < 375 || height < 500) continue;
       // Round 15 video pass (11 Dec 2026): the price is in the sentence that peeks below the opening (".intro__price").
       await expect(page.locator('.intro__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('#hero .hero__face'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+      // 13 Dec 2026: Mann's portrait replaced the face in the sentence.
+      await expect(page.locator('#hero .hero__photo'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     }
   });
 
@@ -294,6 +296,7 @@ test.describe('design gates: hero (Phase 2)', () => {
   // the stage's (.stage__img) and the proof crop is no longer in the cover. The scroll-linked parallax on the stage is
   // not part of the entrance (it only moves when the page scrolls), so only clock-driven animations count here.
   // Round 15 "Day and night": the portrait is the small face inside the H1 (.hero__face), so the H1 covers both.
+  // 13 Dec 2026: the portrait is its own figure again (.hero__photo), so it may be the LCP element too.
   test('H6: the H1, the hero portrait or the proof crop is the LCP element, nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       const ctx = await browser.newContext({ viewport: { width, height } });
@@ -315,7 +318,7 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1'))), cls: m.cls };
+        return { inH1: Boolean(m.lcp && m.lcp.closest('h1, .hero__photo')), cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
@@ -765,10 +768,10 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(running, `${path} at ${width}px: running animations`).toBe(0);
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
-      // Round 15: Mann's photo is the face in the H1 (.hero__face).
+      // 13 Dec 2026: Mann's photo is the portrait in the hero (.hero__photo).
       await page.goto('/');
-      await expect(page.locator('#hero .hero__face img')).toBeVisible();
-      expect(await page.locator('#hero .hero__face img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await expect(page.locator('#hero .hero__photo img')).toBeVisible();
+      expect(await page.locator('#hero .hero__photo img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });
