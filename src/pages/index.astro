@@ -319,11 +319,24 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   }
   @media (min-width: 48em) {
     .meet__print {
-      width: 9rem;
-      padding: 7px 7px 0;
+      width: 7.5rem;
+      padding: 6px 6px 0;
     }
     .meet__cap {
       font-size: var(--fs-base);
+    }
+  }
+  /* Wide screens: the right of the opening is empty, so the print rests there, just above the intro, and adds no height. */
+  @media (min-width: 80em) {
+    .intro__in {
+      position: relative;
+    }
+    .meet__print {
+      position: absolute;
+      right: var(--gutter, 2rem);
+      bottom: calc(100% + 1.5rem);
+      width: 11rem;
+      padding: 8px 8px 0;
     }
   }
   .hero__go {
