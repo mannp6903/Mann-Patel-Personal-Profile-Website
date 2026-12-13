@@ -1,75 +1,116 @@
 ---
 /**
- * Projects as cards (round 15 "Day and night", 11 Dec 2026, docs/35-day-and-night.md), on Home and /work/. Each card is
- * a rounded frame around the first screen of the project's website, with tags along its foot: the project's name in a
- * light tag, then what I built and the website's status in dark ones. On /work/, lines below each card say what the
- * project is and what it solves; Home shows the cards bare. After the projects, an open card for the next one. Words come from the case studies (src/content/work/*.md); a
- * paused address shows its paused status (src/lib/work.ts).
+ * The work showcase, on Home and /work/.
+ * Round 18 "Showcase" (13 Dec 2026, docs/38-showcase-and-pricing.md): Mann didn't like the projects in boxes, so each
+ * project is now an open scene with no card around it: the website's first screen on desktop, the same site on a phone
+ * standing in front of it, both lit by the project's own tone (src/data/tones.ts → projectTone), and the project's
+ * number, name, what it is, what I built and its status beside them. The scenes alternate sides on wide screens. The
+ * name is the one link; it stretches over the whole scene, so the pictures, the words and the "See the project" cue all
+ * open the case study. On /work/, the problem each project solves and its status follow, in full. After the projects, an
+ * empty frame for the next one. Words come from the case studies (src/content/work/*.md); a paused address shows its
+ * paused status (src/lib/work.ts).
+ * Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md) had a 2×2 grid of framed cards with the tags over
+ * the screen.
  */
 import { getCollection } from 'astro:content';
 import MediaFrame from './MediaFrame.astro';
-import { cardShots } from '../../data/captures';
+import { cardShots, cardPhones } from '../../data/captures';
 import { cta } from '../../data/site';
+import { projectTone, toneClass } from '../../data/tones';
 import { projectSite } from '../../lib/work';
 
 interface Props {
-  /** The first card's picture is the page's main image. */
+  /** The first project's desktop screen is the page's main image. */
   eager?: boolean;
-  /** Heading level of each project's name (the tags are the visible name; the heading is for screen readers' lists). */
+  /** Heading level of each project's name. */
   level?: 'h2' | 'h3';
-  /** Leave out the open card for the next project. */
+  /** Leave out the empty frame for the next project. */
   closed?: boolean;
-  /** /work/: under each card, the problem the project solves and the website's status, in full. */
+  /** /work/: the problem the project solves and the website's status, in full. */
   detail?: boolean;
 }
 const { eager = false, level = 'h3', closed = false, detail = false } = Astro.props;
 const Heading = level;
 const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <ul class="wcs" role="list">
   {
     items.map((p, i) => {
       const site = projectSite(p.data);
-      const shot = cardShots[p.data.scene];
+      const scene = p.data.scene;
       return (
-        <li class="wc" id={detail ? p.id : undefined}>
-          <a class="wc__link" href={`/work/${p.id}/`}>
-            {/* The tags name the project, so the screen is decoration for the link. */}
-            <div class="wc__shot" aria-hidden="true">
+        <li class:list={['wc', toneClass(projectTone[scene]), i % 2 === 1 && 'wc--flip']} id={detail ? p.id : undefined}>
+          {/* The name says which project this is, so the two screens are decoration for its link. */}
+          <div class="wc__stage" aria-hidden="true">
+            <div class="wc__desk">
               <MediaFrame
-                kind="plain"
+                kind="browser"
                 class="wc__media"
-                src={shot}
+                src={cardShots[scene]}
                 alt=""
                 // None of these is a width the case study's gallery uses (400, 560, 720, 960, 1280, 1440), so a phone that
                 // opened /work/ never reuses a card's larger file for the smaller gallery picture (gate G1).
                 widths={[480, 640, 800, 1120, 1360]}
-                sizes="(min-width: 64em) 40rem, (min-width: 48em) 52vw, 160vw"
+                sizes="(min-width: 80em) 36rem, (min-width: 64em) 46vw, 84vw"
                 priority={eager && i === 0}
               />
             </div>
+            <div class="wc__hand">
+              <MediaFrame
+                kind="phone"
+                class="wc__phone"
+                src={cardPhones[scene]}
+                alt=""
+                // Not ProjectMedia's phone widths (120, 160, 240, 320, 360, 480) nor the gallery's, for the same reason.
+                widths={[150, 210, 300, 420]}
+                sizes="(min-width: 80em) 10rem, (min-width: 64em) 13vw, 22vw"
+              />
+            </div>
+          </div>
+          <div class="wc__copy">
+            <p class="wc__no">
+              <span class="num">{pad(i + 1)}</span>
+              <span class="wc__year">{p.data.year}</span>
+            </p>
+            <Heading class="wc__name">
+              <a class="wc__link" href={`/work/${p.id}/`}>
+                {p.data.title}
+              </a>
+            </Heading>
+            <p class="wc__line">{p.data.kind}</p>
             <div class="tags wc__tags">
-              <Heading class="tag tag--lead wc__name">{p.data.title}</Heading>
-              {!detail && <span class="visually-hidden">{p.data.kind}.</span>}
-              {p.data.tags.map((t) => <span class="tag">{t}</span>)}
-              <span class="tag">
+              {p.data.tags.map((t) => (
+                <span class="tag wc__tag">{t}</span>
+              ))}
+              <span class="tag wc__state">
                 <span class:list={['tag__dot', !site.live && 'tag__dot--progress']} aria-hidden="true" />
                 {site.live ? 'Live' : site.paused ? 'Live link paused' : 'In progress'}
               </span>
             </div>
-          </a>
-          {/* Home shows the cards bare, as the reference does; /work/ adds what each project is. */}
-          {detail && <p class="wc__line">{p.data.kind}</p>}
-          {detail && (
-            <div class="wc__detail">
-              <p>{p.data.problem}</p>
-              <p class="wc__status">{site.websiteStatus}. {p.data.result}</p>
-              <p>
-                <a class="link link--tap" href={`/work/${p.id}/`}>Read the case study</a>
+            {detail && (
+              <div class="wc__detail">
+                <p>{p.data.problem}</p>
+                <p class="wc__status">
+                  {site.websiteStatus}. {p.data.result}
+                </p>
+                <p>
+                  <a class="link link--tap" href={`/work/${p.id}/`}>
+                    Read the case study
+                  </a>
+                </p>
+              </div>
+            )}
+            {!detail && (
+              <p class="wc__go" aria-hidden="true">
+                See the project
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
               </p>
-            </div>
-          )}
+            )}
+          </div>
         </li>
       );
     })
@@ -78,10 +119,13 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
     !closed && (
       <li class="wc wc--next">
         <div class="wc__open">
-          <div class="wc__open-in">
-            <p class="wc__open-q">Your business could be next.</p>
-            <a class="link link--tap wc__open-go" href={cta.checkHref}>{cta.check}</a>
-          </div>
+          <p class="wc__open-no num" aria-hidden="true">
+            {pad(items.length + 1)}
+          </p>
+          <p class="wc__open-q">Your business could be next.</p>
+          <a class="link link--tap wc__open-go" href={cta.checkHref}>
+            {cta.check}
+          </a>
         </div>
       </li>
     )
@@ -91,82 +135,215 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
 <style>
   .wcs {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-7) var(--s-5);
+    gap: var(--s-8);
   }
-  @media (min-width: 48em) {
+  @media (min-width: 64em) {
     .wcs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-9);
     }
   }
+
+  /* One project: the scene, then its words; side by side from 64em, the scene alternating left and right. */
   .wc {
+    position: relative;
+    display: grid;
+    gap: var(--s-5);
+    align-items: center;
+  }
+  @media (min-width: 64em) {
+    .wc {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-8);
+    }
+    .wc--flip {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .wc--flip .wc__stage {
+      order: 2;
+    }
+  }
+
+  /* The scene: a pool of the project's tone, a thin orbit line, the desktop screen, and the phone in front of it. */
+  .wc__stage {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 16 / 11;
+  }
+  .wc__stage::before,
+  .wc__stage::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+  /* A disc of the project's tone, lit from the top left: the sun behind Krish's plane, Samp's plum, Nest & Rest's sky. */
+  .wc__stage::before {
+    right: 3%;
+    top: 58%;
+    width: 60%;
+    translate: 0 -50%;
+    background: radial-gradient(circle at 32% 28%, color-mix(in oklab, var(--tone), white 45%), var(--tone) 62%);
+    opacity: 0.85;
+  }
+  /* A thin orbit around it, a little off centre. */
+  .wc__stage::after {
+    right: 0;
+    top: 50%;
+    width: 72%;
+    translate: 0 -46%;
+    border: 1.5px solid color-mix(in oklab, var(--tone-ink), transparent 70%);
+  }
+  .wc--flip .wc__stage::before {
+    right: auto;
+    left: 3%;
+  }
+  .wc--flip .wc__stage::after {
+    right: auto;
+    left: 0;
+  }
+
+  .wc__desk,
+  .wc__hand {
+    position: absolute;
+    transition:
+      translate var(--dur-4) var(--ease-out),
+      rotate var(--dur-4) var(--ease-out);
+  }
+  .wc__desk {
+    left: 0;
+    top: 3%;
+    width: 86%;
+  }
+  .wc__hand {
+    right: 2%;
+    bottom: 0;
+    width: 23%;
+    rotate: 4deg;
+  }
+  .wc--flip .wc__desk {
+    left: auto;
+    right: 0;
+  }
+  .wc--flip .wc__hand {
+    right: auto;
+    left: 2%;
+    rotate: -4deg;
+  }
+  /* Each screen keeps its frame's shape and shows the top of the page (the headline). */
+  .wc__desk :global(.wc__media) {
+    aspect-ratio: 16 / 10;
+  }
+  .wc__hand :global(.wc__phone) {
+    --frame-phone-bezel: 4px;
+    --frame-phone-r: 1rem;
+    aspect-ratio: 9 / 19.5;
+  }
+  .wc__desk :global(.wc__media img),
+  .wc__hand :global(.wc__phone img) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  @media (max-width: 47.99em) {
+    .wc__hand :global(.wc__phone) {
+      --frame-phone-bezel: 3px;
+      --frame-phone-r: 0.7rem;
+    }
+  }
+
+  /* The words. */
+  .wc__copy {
     display: grid;
     gap: var(--s-3);
-    align-content: start;
+    justify-items: start;
+    max-width: 34rem;
   }
-  /* The card: a white frame (the reference's soft card), the screen inside with a smaller radius. */
-  .wc__link {
-    position: relative;
-    display: block;
-    padding: 6px;
-    border: 1px solid var(--card-line);
-    border-radius: var(--r-card);
-    background: var(--card);
-    box-shadow: var(--shadow-media);
-    color: inherit;
-    text-decoration: none;
-    transition: transform var(--dur-3) var(--ease-out);
+  .wc__no {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: var(--w-ui);
+    letter-spacing: 0.06em;
+    color: var(--text-3);
   }
-  /* The screen, in the site's one frame (MediaFrame.astro), cut to the card's shape. */
-  .wc__link :global(.wc__media) {
-    position: relative;
-    /* Taller than wide on phones, like the reference's prints. */
-    aspect-ratio: 7 / 8;
-    border: 0;
-    border-radius: var(--r-card-in);
-  }
-  /* The screen fills the frame's height and keeps its proportions, so a phone sees the left of the page (the
-     headline) and the image's drawn width is its real width (gates G1 and G2 measure it). */
-  .wc__link :global(.wc__media img) {
-    position: absolute;
-    inset: 0 auto auto 0;
-    height: 100%;
-    width: auto;
-    max-width: none;
-    min-width: 100%;
-    transition: transform var(--dur-4) var(--ease-out);
-    transform-origin: 0 0;
-  }
-  @media (min-width: 48em) {
-    .wc__link :global(.wc__media) {
-      aspect-ratio: 16 / 10;
-    }
-  }
-  .wc__tags {
-    position: absolute;
-    left: calc(6px + var(--s-3));
-    right: calc(6px + var(--s-3));
-    bottom: calc(6px + var(--s-3));
-    margin: 0;
+  /* The project's number on a short bar of its tone. */
+  .wc__no .num {
+    padding: 0.2em 0.6em;
+    border-radius: var(--r-pill);
+    background: var(--tone);
+    color: var(--ink);
   }
   .wc__name {
     margin: 0;
-    font-family: var(--font-sans);
-    font-size: var(--fs-label);
-    font-weight: var(--w-ui);
-    letter-spacing: 0;
-    line-height: 1.35;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: var(--w-body);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* The name is the project's one link; its box stretches over the whole scene (the pictures and words open the case
+     study too). On touch screens the name itself is at least 44px tall (gate R4). */
+  .wc__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    /* The 44px target adds no space around a one-line name. */
+    margin-block: min(0px, calc((1lh - 2.75rem) / 2));
+    color: inherit;
+    text-decoration: underline 0.06em;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--dur-2) var(--ease-out);
+  }
+  .wc__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--r-lg);
+  }
+  .wc__link:focus-visible {
+    outline-offset: 4px;
   }
   .wc__line {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-    padding-inline: var(--s-2);
-    max-width: 48ch;
+    font-size: var(--fs-lead);
+    color: var(--text-2);
+    max-width: 32ch;
   }
+  .wc__tags {
+    margin-top: var(--s-1);
+  }
+  .wc__tag {
+    background: var(--tone-wash);
+    color: var(--tone-ink);
+  }
+  .wc__state {
+    background: transparent;
+    color: var(--text-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .wc__go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+    color: var(--tone-ink);
+  }
+  .wc__go svg {
+    transition: translate var(--dur-3) var(--ease-out);
+  }
+  /* /work/: the problem and the status, in full, above the stretched link so its own link and text can be used. */
   .wc__detail {
+    position: relative;
+    z-index: 2;
     display: grid;
     gap: var(--s-2);
-    padding-inline: var(--s-2);
     max-width: 52ch;
   }
   .wc__detail p:first-child {
@@ -176,62 +353,65 @@ const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data
     font-size: var(--fs-sm);
     color: var(--text-3);
   }
-  .wc__link:focus-visible {
-    outline-offset: 4px;
-    border-radius: var(--r-card);
+
+  /* Pointing at a project lifts its screens: the desktop rises, the phone stands up straight in front of it. */
+  .wc:hover .wc__link,
+  .wc:focus-within .wc__link {
+    text-decoration-color: var(--tone-ink);
   }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .wc__link:hover {
-      transform: translateY(-3px);
+  @media (prefers-reduced-motion: no-preference) {
+    .wc:hover .wc__desk,
+    .wc:focus-within .wc__desk {
+      translate: 0 -6px;
     }
-    .wc__link:hover :global(.wc__media img),
-    .wc__link:focus-visible :global(.wc__media img) {
-      transform: scale(1.02);
+    .wc:hover .wc__hand,
+    .wc:focus-within .wc__hand {
+      translate: 0 -14px;
+      rotate: 0deg;
+    }
+    .wc:hover .wc__go svg,
+    .wc:focus-within .wc__go svg {
+      translate: 4px 0;
     }
   }
 
-  /* The open card: the same frame with nothing in it yet, and a quiet line in the serif where the screen would be (the
-     reference's "More projects coming soon"). */
+  /* The next project: an empty frame, lit by all four tones, one from each corner. */
+  .wc--next {
+    display: block;
+  }
   .wc__open {
     display: grid;
-    padding: 6px;
-    border: 1px solid var(--card-line);
-    border-radius: var(--r-card);
-    background: var(--card);
-    box-shadow: var(--shadow-media);
-  }
-  .wc__open-in {
-    display: grid;
-    place-content: center;
     justify-items: center;
     gap: var(--s-4);
-    aspect-ratio: 7 / 8;
-    padding: var(--s-6);
-    border: 1px solid color-mix(in oklab, var(--card-line), transparent 40%);
-    border-radius: var(--r-card-in);
-    /* Round 17 "Colour": the space for the next project is lit by all four tones, one from each corner. */
+    padding: var(--s-7) var(--s-5);
+    border: 1.5px dashed var(--line);
+    border-radius: var(--r-lg);
     background:
-      radial-gradient(circle at 0% 0%, var(--sky-wash), transparent 62%),
-      radial-gradient(circle at 100% 0%, var(--coral-wash), transparent 62%),
-      radial-gradient(circle at 0% 100%, var(--lime-wash), transparent 62%),
-      radial-gradient(circle at 100% 100%, var(--lilac-wash), transparent 62%);
+      radial-gradient(circle at 0% 0%, var(--sky-wash), transparent 55%),
+      radial-gradient(circle at 100% 0%, var(--coral-wash), transparent 55%),
+      radial-gradient(circle at 0% 100%, var(--lime-wash), transparent 55%),
+      radial-gradient(circle at 100% 100%, var(--lilac-wash), transparent 55%);
     text-align: center;
   }
-  @media (min-width: 48em) {
-    .wc__open-in {
-      aspect-ratio: 16 / 10;
-    }
+  .wc__open-no {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.06em;
+    color: var(--text-3);
   }
   .wc__open-q {
-    max-width: 12ch;
+    max-width: 16ch;
     font-family: var(--font-display);
     font-size: var(--fs-q);
     line-height: 1.1;
-    color: var(--text-2);
+    color: var(--text);
     text-wrap: balance;
   }
   @media (forced-colors: active) {
-    .wc__link {
+    .wc__stage::before {
+      content: none;
+    }
+    .wc__open {
       border-color: CanvasText;
     }
   }

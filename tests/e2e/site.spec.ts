@@ -1231,6 +1231,8 @@ test.describe('services', () => {
 
   // Round 12 "Plain" (10 Dec 2026): the side-by-side table and the package cards were removed. Each package is one
   // section on /pricing/, listed first as price rows; every place that names a price must agree.
+  // Round 18 (13 Dec 2026): the packages are cards again (section.pkg inside #list), so the list and the sections are
+  // the same five prices, still in this order.
   test('every price line agrees: the price list, each package section and the services overview', async ({ page }) => {
     const PRICES = ['$1,950', '$650', '$3,350', '$450–$850', '$149 a month'];
     await page.goto('/pricing/');
@@ -2148,21 +2150,32 @@ test.describe('desktop layout (14 Nov 2026)', () => {
     for (const key of ['icon', 'name', 'price'] as const) expect(new Set(rows.map((r) => r[key])).size, key).toBe(1);
   });
 
-  // Round 12 "Plain" (10 Dec 2026): the tiles and the side-by-side table were removed; each offer is a section of the
+  // Round 12 "Plain" (10 Dec 2026): the tiles and the side-by-side table were removed; each offer was a section of the
   // same index grid, its name in the question column.
-  test('pricing: every offer sits on the same grid, and the free check links to its form', async ({ page }) => {
+  // Round 18 (13 Dec 2026, docs/38-showcase-and-pricing.md): Mann asked for a proper arrangement of the prices, so the
+  // offers are cards side by side again, three to a row: the three core packages, then the fix, care and the free check.
+  // Still no table, and no badge says which one is popular.
+  test('pricing: the offers stand side by side, three to a row, and the free check links to its form', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/pricing/');
-    const cols = await page.$$eval('section.pkg, #pkg-check-up', (els) =>
-      els.map((e) => ({
-        q: Math.round(e.querySelector('.ix__q')!.getBoundingClientRect().left),
-        a: Math.round(e.querySelector('.ix__a')!.getBoundingClientRect().left),
-      })),
+    const cards = await page.$$eval('section.pkg, #pkg-check-up', (els) =>
+      els.map((e) => ({ id: e.id, top: Math.round(e.getBoundingClientRect().top + scrollY), h: Math.round(e.getBoundingClientRect().height) })),
     );
-    expect(cols).toHaveLength(6); // five offers and the free check
-    for (const key of ['q', 'a'] as const) expect(new Set(cols.map((c) => c[key])).size).toBe(1);
+    expect(cards.map((c) => c.id)).toEqual(['pkg-website-launch', 'pkg-local-visibility', 'pkg-website-enquiry', 'pkg-website-fix', 'pkg-care', 'pkg-check-up']);
+    // Each row shares its top and its height, so the prices and the buttons line up across it.
+    for (const row of [cards.slice(0, 3), cards.slice(3)]) {
+      expect(new Set(row.map((c) => c.top)).size).toBe(1);
+      expect(new Set(row.map((c) => c.h)).size).toBe(1);
+    }
+    expect(cards[3].top).toBeGreaterThan(cards[0].top + cards[0].h);
     await expect(page.locator('#pkg-check-up').getByRole('link', { name: 'Get a free website check' })).toHaveAttribute('href', '/contact/?package=check-up#check');
     await expect(page.locator('main table')).toHaveCount(0);
+    expect(await page.locator('main').innerText()).not.toMatch(/most popular|best value|% off|limited time/i);
+    // On a phone the cards are one under the other, with nothing off the side.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const lefts = await page.$$eval('section.pkg, #pkg-check-up', (els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(1);
+    await noHorizontalOverflow(page);
   });
 });
 

@@ -14,12 +14,12 @@ import sampDesktop from '../assets/work/samp-hair-spa/preview-2026-10-31-desktop
 import sampMobile from '../assets/work/samp-hair-spa/preview-2026-10-31-mobile.png';
 import sampType from '../assets/work/samp-hair-spa/detail-type.png';
 import sampActions from '../assets/work/samp-hair-spa/detail-actions-mobile.png';
-import krishDesktop from '../assets/work/krish-consultancy/preview-2026-12-06-desktop.png';
-import krishMobile from '../assets/work/krish-consultancy/preview-2026-12-06-mobile.png';
-import krishVisa from '../assets/work/krish-consultancy/detail-visa-page.png';
-import krishQuote from '../assets/work/krish-consultancy/detail-quote.png';
-import krishLandmark from '../assets/work/krish-consultancy/detail-banner-oci.png';
-import krishNight from '../assets/work/krish-consultancy/detail-banner-night.png';
+import krishDesktop from '../assets/work/krish-consultancy/preview-2026-12-13-desktop.png';
+import krishMobile from '../assets/work/krish-consultancy/preview-2026-12-13-mobile.png';
+import krishVisa from '../assets/work/krish-consultancy/detail-2026-12-13-visa-canada.png';
+import krishQuote from '../assets/work/krish-consultancy/detail-2026-12-13-quote.png';
+import krishLandmark from '../assets/work/krish-consultancy/detail-2026-12-13-oci.png';
+import krishNight from '../assets/work/krish-consultancy/detail-2026-12-13-night-uk.png';
 // Round 13 "Proof" (10 Dec 2026): fresh captures for the question, detail and sentence each project opens with.
 import sampProofShot from '../assets/work/samp-hair-spa/preview-2026-12-10-mobile.png';
 import nrProofShot from '../assets/work/nest-and-rest/live-2026-12-10-desktop.png';
@@ -135,39 +135,39 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
     url: 'https://mannp6903.github.io/Krish-Consultancy/',
     desktop: {
       src: krishDesktop,
-      alt: 'Krish Consultancy preview on desktop: the headline “Flights, visas and OCI help from Nairobi to the world” over a navy sky, a double-deck plane in the firm’s colours, the gold K and peacock-feather logo with six country flags, and a gold WhatsApp button.',
-      caption: 'Work-in-progress preview on desktop, 1440 px, captured 6 Dec 2026. The photographs are free-licence stock.',
+      alt: 'Krish Consultancy preview on desktop: the headline “Flights, visas and OCI help from Nairobi to the world” in white over a navy sky that turns to sunset, a photograph of an Emirates Airbus A380 flying over the clouds, the gold K and peacock-feather logo with six country flags, and a gold Get a quote on WhatsApp button beside a Call button.',
+      caption: 'Work-in-progress preview on desktop, 1440 px, captured 13 Dec 2026. The plane and the clouds are free-licence photographs.',
     },
     mobile: {
       src: krishMobile,
-      alt: 'Krish Consultancy preview on a phone: the logo with six country flags and a menu button, the headline “Flights, visas and OCI help from Nairobi to the world”, the plane, and a Plan my trip on WhatsApp button above a WhatsApp and Call bar.',
+      alt: 'Krish Consultancy preview on a phone: the logo with six country flags and a menu button, the headline “Flights, visas and OCI help from Nairobi to the world”, the A380 photograph right under it, and Get a quote and Call buttons side by side above the clouds.',
       caption: 'Same preview on a phone, 360 px.',
       altShort: 'The same Krish Consultancy preview on a phone, 360 pixels wide.',
     },
     details: [
       {
         src: krishVisa,
-        alt: 'Krish Consultancy Canada visa page: the title “Canada visa help” over an evening sky, with the Toronto skyline and CN Tower rising from a bank of clouds beside a low sun, then “Who decides: only the Canadian government. No agent can guarantee a visa.” and an Ask about a visa for Canada form.',
+        alt: 'Krish Consultancy Canada visa page: the title “Canada visa help” over a sea-green dusk sky, with the Toronto skyline and CN Tower rising from a bank of clouds beside a low sun, then “Who decides: only the Canadian government. No agent can guarantee a visa.”, the government fee and an Ask about a visa for Canada form.',
         title: 'A page for every visa',
         note: 'Each country has its own page: who decides, the government fee, the documents and an enquiry that opens WhatsApp. It says that no agent can guarantee a visa.',
       },
       {
         src: krishQuote,
-        alt: 'Krish Consultancy quote pass: “Tell us about your trip”, a boarding-pass-style card with Flights, Visa, OCI and Holidays tabs and a Nairobi to London route, beside the WhatsApp number, the phone number and the Nairobi office.',
+        alt: 'Krish Consultancy quote pass: “Tell us about your trip”, a boarding-pass-style card with Flights, Visa, OCI and Holidays tabs, a Nairobi to London route, dates, travellers, cabin and a Get my fare on WhatsApp button, beside the WhatsApp number, the Nairobi office and the Instagram account.',
         title: 'One quote, four tabs',
         note: 'Flights, Visa, OCI and Holidays each write their own WhatsApp message. Nothing is stored on the site and no payment is taken.',
       },
       {
         src: krishLandmark,
-        alt: 'Krish Consultancy OCI services page: the title “OCI services for applicants in Kenya” over the same evening sky, with the outline of the Taj Mahal rising from the clouds beside a low sun, above a note that new OCI applications must be handed in by the applicant in person.',
+        alt: 'Krish Consultancy OCI services page: the title “OCI services for applicants in Kenya” over a saffron sunset, with the outline of the Taj Mahal rising from the clouds beside a low sun, above a note that new OCI applications must be handed in by the applicant in person.',
         title: 'A landmark for every section',
-        note: 'Inner pages keep the home page’s sky and clouds, and the page’s place rises from them: the CN Tower for Canada, Big Ben for the UK, the Taj Mahal for OCI. Each outline is traced from the site’s own photos or drawn from simple shapes.',
+        note: 'Inner pages keep the home page’s sky and clouds, and the page’s place rises from them: the CN Tower for Canada, Big Ben for the UK, the Taj Mahal for OCI. Each service has its own sky: sea-green for visas, saffron for OCI, blue for flights.',
       },
       {
         src: krishNight,
-        alt: 'Krish Consultancy UAE visa page in dark mode: the title “United Arab Emirates visa help” under a full moon and stars, with the Dubai skyline and the Burj Khalifa, a red light on its tip, rising from moonlit blue clouds.',
+        alt: 'Krish Consultancy United Kingdom visa page in dark mode: the title “United Kingdom visa help” under a full moon and stars, with the outline of Westminster and Big Ben rising from moonlit blue clouds, and the Ask about a visa form below.',
         title: 'The same sky at night',
-        note: 'In dark mode the sky turns to moonlight and stars, and a red light blinks on the tallest towers. A pause button stops the motion, and nothing moves when the device asks for reduced motion.',
+        note: 'In dark mode every sky turns to moonlight and stars. A pause button stops the motion, and nothing moves when the device asks for reduced motion.',
       },
     ],
   },
@@ -281,6 +281,16 @@ export const cardShots: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadata
   samp: sampDesktop,
   'nest-and-rest': nrProofShot,
   krish: krishDesktop,
+};
+
+/**
+ * Round 18 "Showcase" (13 Dec 2026, docs/38-showcase-and-pricing.md): the phone screen that stands in front of each
+ * project's desktop screen in the showcase. The newest phone capture of each site.
+ */
+export const cardPhones: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadata> = {
+  samp: sampProofShot,
+  'nest-and-rest': nrMobile,
+  krish: krishMobile,
 };
 
 /**

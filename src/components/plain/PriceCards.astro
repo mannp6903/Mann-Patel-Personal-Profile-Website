@@ -1,0 +1,297 @@
+---
+/**
+ * The prices, side by side (round 18, 13 Dec 2026, docs/38-showcase-and-pricing.md). Mann asked for a proper
+ * arrangement of the prices: round 12 listed them as rows and then gave each package a long section of its own, one
+ * under the other. Now each offer is a card, and the cards stand in two rows of three:
+ *   1. New website or Google listing: Website, Google Listing Setup, Website + Booking (the three core packages, in the
+ *      order the price list always had, each tagged with the step it helps: get chosen, found or booked).
+ *   2. Fixes, monthly care and the free check.
+ * Each card: the step, the name, the price and when it's paid, one plain sentence, the short points, then everything
+ * included and not included one tap away, and the way to ask. No badge says which is popular: there is no data for it.
+ * Every number comes from src/data/packages.ts. When each part is paid follows the site's own payment terms (FAQ "How
+ * do payments work?", the same rules as the calculator): a website is half at the start and half when the agreed
+ * checks pass; a Website Fix is paid once the fix works; Website Care is monthly; the Google Listing Setup's dates are
+ * set in its written scope.
+ * The cards keep round 12's hooks: each paid offer is a `section.pkg` with its price in `[data-price]`, and the whole
+ * set is `#list`.
+ */
+import Button from '../ui/Button.astro';
+import BookingButton from '../ui/BookingButton.astro';
+import { checkUp, packageById, priceLabel, upgradeNote, type Package, type PackageId } from '../../data/packages';
+import { cta } from '../../data/site';
+import { packageTone, toneClass } from '../../data/tones';
+
+const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** The step on Home's headline each core package helps with (found, chosen, booked). */
+const step: Partial<Record<PackageId, string>> = {
+  'website-launch': 'Get chosen',
+  'local-visibility': 'Get found',
+  'website-enquiry': 'Get booked',
+  'website-fix': 'Fix one thing',
+  care: 'Keep it working',
+};
+const terms = (p: Package): string => {
+  const a = p.price.amount;
+  if (p.price.unit === 'month') return 'Paid monthly. Stop any month.';
+  if (p.id === 'website-fix') return 'Paid once the fix works.';
+  if ((p.id === 'website-launch' || p.id === 'website-enquiry') && a != null)
+    return `${cad.format(a / 2)} at the start, ${cad.format(a / 2)} when the agreed checks pass.`;
+  return 'Payment dates are set in your written scope.';
+};
+
+const rows: { label: string; ids: PackageId[] }[] = [
+  { label: 'New website or Google listing', ids: ['website-launch', 'local-visibility', 'website-enquiry'] },
+  { label: 'Fixes, monthly care and the free check', ids: ['website-fix', 'care'] },
+];
+const cards = rows.map((r) => ({
+  label: r.label,
+  list: r.ids
+    .map((id) => packageById(id))
+    .filter((p): p is Package => Boolean(p))
+    .map((p) => ({ p, price: priceLabel(p).text, upgrade: upgradeNote(p), tone: toneClass(packageTone[p.id]) })),
+}));
+---
+
+<section class="band pcs" id="list" aria-labelledby="list-q">
+  <div class="container">
+    <h2 class="visually-hidden" id="list-q">All prices</h2>
+    {
+      cards.map((row, r) => (
+        <div class="pcs__row">
+          <p class="pcs__label" aria-hidden="true">
+            {row.label}
+          </p>
+          <div class="pcs__grid">
+            {row.list.map(({ p, price, upgrade, tone }) => (
+              <section class:list={['pkg', 'pc', tone]} id={`pkg-${p.id}`} aria-labelledby={`pkg-${p.id}-q`}>
+                <p class="pc__step">{step[p.id]}</p>
+                <h3 class="pc__name" id={`pkg-${p.id}-q`}>
+                  {p.name}
+                </h3>
+                {/* "$149 a month": the amount large, the unit after it smaller (the label reads the same). */}
+                <p class="pc__price">
+                  <span class="num" data-price>{price.split(' ')[0]}{price.includes(' ') && <span class="pc__unit">{price.slice(price.indexOf(' '))}</span>}</span>
+                </p>
+                <p class="pc__terms">{terms(p)}</p>
+                <p class="pc__short">{p.short}</p>
+                {upgrade && (
+                  <p class="pc__note" data-upgrade>
+                    {upgrade}
+                  </p>
+                )}
+                <ul class="pc__points" role="list">
+                  {p.points.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+                <details class="acc pkg__more">
+                  <summary>
+                    <h4 class="acc__q">Full list and fine print</h4>
+                    <span class="acc__plus" aria-hidden="true" />
+                  </summary>
+                  <div class="acc__body pkg__fine">
+                    <ul class="points" role="list">
+                      {p.includes.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                    <p>
+                      <b>Not included:</b> {p.notIncluded.map(lower).join('; ')}.
+                    </p>
+                    <p>
+                      <b>You provide:</b> {p.youProvide.map(lower).join('; ')}.
+                    </p>
+                    {p.thirdParty.length > 0 && (
+                      <p>
+                        <b>Paid to other companies:</b> {p.thirdParty.map(lower).join('; ')}.
+                      </p>
+                    )}
+                    <p>
+                      <b>Timing:</b> {p.timeline}
+                    </p>
+                  </div>
+                </details>
+                <div class="pc__go">
+                  <Button href={`/contact/?package=${p.id}#brief`} variant="ghost" aria-label={`Ask for a quote for ${p.name}`}>
+                    Ask for a quote
+                  </Button>
+                  <a class="link link--tap" href={p.page}>
+                    How it works<span class="visually-hidden">: {p.name}</span>
+                  </a>
+                </div>
+              </section>
+            ))}
+            {r === 1 && (
+              /* The same short name as every button and the form (round 12); checkUp.name stays the formal name in the data. */
+              <section class:list={['pc', 'pc--check', toneClass(packageTone['check-up'])]} id="pkg-check-up" aria-labelledby="pkg-check-up-q">
+                <p class="pc__step">Not sure? Start here</p>
+                <h3 class="pc__name" id="pkg-check-up-q">
+                  Free website check
+                </h3>
+                <p class="pc__price">
+                  <span class="num">Free</span>
+                </p>
+                <p class="pc__terms">No obligation to buy anything.</p>
+                <p class="pc__short">{checkUp.short}</p>
+                <ul class="pc__points" role="list">
+                  {checkUp.points.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+                <div class="pc__go">
+                  <Button href={cta.checkHref}>{cta.check}</Button>
+                  <BookingButton />
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .pcs {
+    padding-block: var(--section-tight) var(--section);
+  }
+  .pcs__row + .pcs__row {
+    margin-top: var(--s-8);
+  }
+  .pcs__label {
+    margin-bottom: var(--s-4);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--fs-lead);
+    color: var(--text-2);
+  }
+  .pcs__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-4);
+    align-items: stretch;
+  }
+
+  /* One card: a strip of its tone on top, then the words, the button at the foot so the buttons of a row line up. */
+  .pc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-6) var(--s-5) var(--s-5);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-card);
+    background:
+      linear-gradient(var(--tone), var(--tone)) top / 100% 6px no-repeat,
+      linear-gradient(var(--tone-wash), transparent 9rem),
+      var(--card);
+    overflow: hidden;
+  }
+  .pc__step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    color: var(--tone-ink);
+  }
+  .pc__step::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--tone-ink);
+    background: var(--tone);
+  }
+  .pc__name {
+    font-size: var(--fs-h3);
+    line-height: 1.15;
+    color: var(--text);
+  }
+  .pc__price {
+    margin-top: var(--s-2);
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .pc__price .num {
+    font-weight: var(--w-body);
+  }
+  .pc__unit {
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+  .pc__terms {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .pc__short {
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--text);
+  }
+  .pc__note {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .pc__points {
+    display: grid;
+    gap: var(--s-2);
+  }
+  /* A tick in the card's tone before each point. */
+  .pc__points > li {
+    position: relative;
+    padding-left: var(--s-5);
+    color: var(--text-2);
+  }
+  .pc__points > li::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 0.45em;
+    width: 0.7rem;
+    height: 0.38rem;
+    border-left: 2px solid var(--tone-ink);
+    border-bottom: 2px solid var(--tone-ink);
+    rotate: -45deg;
+  }
+  .pkg__more {
+    border-block: 1px solid var(--line);
+  }
+  /* The summary and its heading share one size, so the open/close mark lines up with the text. */
+  .pkg__more > summary,
+  .pkg__more .acc__q {
+    font-size: var(--fs-sm);
+  }
+  .pkg__fine {
+    display: grid;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+  }
+  .pc__go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-top: auto;
+    padding-top: var(--s-3);
+  }
+  /* The free check: the same card with a dashed edge (nothing to buy), and the site’s main button. */
+  .pc--check {
+    border-style: dashed;
+  }
+  @media (forced-colors: active) {
+    .pc {
+      border: 1px solid CanvasText;
+    }
+    .pc__step::before {
+      background: CanvasText;
+    }
+  }
+</style>

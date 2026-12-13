@@ -434,10 +434,10 @@ Two lights since round 15 (docs/35-day-and-night.md). Night is the table above, 
 | `--pill-bg` | `var(--cream)` | `#181a13` | The main button: cream at night (lime until 11 Dec 2026), ink by day |
 | `--pill-fg` | `var(--ink)` | `#f2f1ec` | The main button's label |
 | `--pill-hover` | `#ffffff` | `#2b2e22` | The main button, pointed at or focused |
-| `--chip-bg` | `rgb(11 11 10 / 0.78)` | `rgb(24 26 19 / 0.82)` | Dark tags on the work cards (what I built, the status) |
+| `--chip-bg` | `rgb(11 11 10 / 0.78)` | `rgb(24 26 19 / 0.82)` | The dark tag (`.tag` in `global.css`). Since round 18 the work cards tint their tags by the project's tone instead, so no page shows it today |
 | `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tags |
-| `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag with the project's name |
-| `--chip-lead-fg` | `#181a13` | `#181a13` | Text on the light tag |
+| `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag (`.tag--lead`); unused on the work cards since round 18 |
+| `--chip-lead-fg` | `#181a13` | `#181a13` | Text on the light tag; the Story page's prints still use it for their captions |
 
 ### Round 17 "Colour" (13 Dec 2026)
 
@@ -460,6 +460,24 @@ components set `.tone-*` and read `--tone`, `--tone-ink` and `--tone-wash`. Gate
 | `--sky-wash` | `rgb(142 197 255 / 0.14)` | `#dae6f1` | A soft sky face |
 | `--coral-wash` | `rgb(255 154 122 / 0.14)` | `#f5dcd1` | A soft coral face |
 | `--lilac-wash` | `rgb(200 170 255 / 0.14)` | `#e8e0f1` | A soft lilac face |
+
+### Round 18 "Showcase and prices" (13 Dec 2026)
+
+Mann didn't like the work shown in boxes and asked for the prices to be arranged properly
+(`docs/38-showcase-and-pricing.md`). No new colour tokens.
+
+- **The work** (`components/work/WorkCards.astro`, Home `#work` and `/work/`): each project is an open scene with no
+  box. A desktop screen and a phone screen of the real site stand in front of a disc of the project's tone (Krish
+  coral, Samp lilac, Nest & Rest sky; `projectTone` in `data/tones.ts`), with a thin orbit ring behind; the words sit
+  beside it. Scenes alternate sides from 64em; on phones the picture comes first. Pointing at or focusing a project
+  lifts the two screens and straightens the phone (only when motion is welcome). The whole scene is one link.
+  "Your business could be next" closes the list as an open card with a dashed edge.
+- **Prices** (`components/plain/PriceCards.astro`, `/pricing/` `#list`): six cards, three to a row from wide screens,
+  in two rows with a label each ("New website or Google listing", then "Fixes, monthly care and the free check").
+  Each card has a 6px strip and a soft wash of its service's tone, the step it helps with, the price large in the
+  display serif (the unit, such as "a month", smaller beside it), when it is paid, what's included, the fine print
+  folded away, and a quote button. The free check is the sixth card, with a dashed edge. The anchors `#pkg-*` are
+  unchanged.
 
 Every hex colour lives in `tokens.css`; components use the tokens (gate C2, `tests/unit/design-tokens.test.ts`).
 
@@ -598,8 +616,9 @@ three focused pages from one template (`pages/services/[slug].astro`, content in
 `/services/web-design/`, `/services/local-visibility/`, `/services/enquiry-follow-up/`. Each answers: who
 it's for (and who it isn't), what actually happens, honest evidence (real projects with their status, a
 labelled sample, or the fictional walkthrough), the package with its boundary and price line, limits,
-costs paid to other providers, handover, buying questions and sources. `/pricing/` uses the same package
-cards and table; it stays unlinked and `noindex` until a price is approved (`data/packages.ts`).
+costs paid to other providers, handover, buying questions and sources. `/pricing/` shows every package as a
+card side by side (round 18, `components/plain/PriceCards.astro`), and the service and industry pages keep the
+price rows that link to those cards (`#pkg-*`).
 
 **Phones (under 48em) stay short.** A client should get the whole story in a few thumb-flicks:
 

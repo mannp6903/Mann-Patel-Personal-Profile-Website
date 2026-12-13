@@ -76,4 +76,6 @@ Cloudflare's Workers Builds deploys mannpatel.me.
 - The link to the Krish Consultancy preview (`https://mannp6903.github.io/Krish-Consultancy/`, on
   `/work/krish-consultancy/`) answered 404 to the link check on 12 Dec 2026, so visitors who follow it see a "not
   found" page. Mann needs to republish that preview or say where it lives now.
+  Update, 13 Dec 2026: it answers again (the link check passed it on 13 Dec), and round 18 recaptured the site
+  (`docs/38-showcase-and-pricing.md`).
 - The link check's other failure, laws-lois.justice.gc.ca, answers 403 to automated checkers only; the page itself works.

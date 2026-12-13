@@ -1,33 +1,29 @@
 ---
 /**
- * Prices (round 12 "Plain", 10 Dec 2026). The whole list first, then one section per package with what you get, and
- * the fine print one tap away. Every number and boundary comes from src/data/packages.ts.
+ * Prices (round 12 "Plain", 10 Dec 2026; round 18, 13 Dec 2026, docs/38-showcase-and-pricing.md). Every offer as a card,
+ * side by side (PriceCards), with the fine print one tap away; then the calculator, which one you need, an example,
+ * what changes the price, what you pay others, and the questions. Every number and boundary comes from
+ * src/data/packages.ts.
  * If every price is set back to null (`pricesPublished` false), this page leaves search and the menus.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
-import BookingButton from '../components/ui/BookingButton.astro';
 import Ix from '../components/plain/Ix.astro';
-import PriceRows from '../components/plain/PriceRows.astro';
+import PriceCards from '../components/plain/PriceCards.astro';
 import PriceCalculator from '../components/plain/PriceCalculator.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
-import { packages, checkUp, pricesPublished, packageById, priceLabel, upgradeNote } from '../data/packages';
+import { packages, pricesPublished, packageById, priceLabel } from '../data/packages';
 import { cta } from '../data/site';
 import { breadcrumbJsonLd } from '../lib/seo';
 import { visibleGuides } from '../lib/published';
-import { packageTone } from '../data/tones';
 
 const price = (id: string) => priceLabel(packageById(id)!).text;
 const care = packageById('care')!;
 const description = `Published prices in CAD: 5-page website ${price('website-launch')}, website + booking ${price('website-enquiry')}, fixes ${price('website-fix')}, local SEO setup ${price('local-visibility')}, care $${care.price.amount}/month. Toronto and GTA.`;
 
 const costGuide = (await visibleGuides()).find((g) => g.id === 'how-much-does-a-website-cost-in-toronto');
-
-// The order a new client reads: the website, the listing, then the bigger and smaller jobs.
-const order = ['website-launch', 'local-visibility', 'website-enquiry', 'website-fix', 'care'];
-const list = order.map((id) => packages.find((p) => p.id === id)!).filter(Boolean);
 
 const fits = [
   {
@@ -96,7 +92,6 @@ const faqLd = {
   '@type': 'FAQPage',
   mainEntity: questions.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 ---
 
 <BaseLayout
@@ -116,58 +111,10 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
     </div>
   </PageHead>
 
-  <Ix q="All prices" id="list">
-    <PriceRows check anchorBase="#pkg-" />
-  </Ix>
+  {/* Round 18 (13 Dec 2026, docs/38-showcase-and-pricing.md): the prices as cards side by side, then the calculator. */}
+  <PriceCards />
 
   <PriceCalculator />
-
-  {
-    list.map((p) => {
-      const upgrade = upgradeNote(p);
-      return (
-        <Ix q={p.name} id={`pkg-${p.id}`} class="pkg" tone={packageTone[p.id]}>
-          <p class="ix__say">
-            <span class="num" data-price>{priceLabel(p).text}</span>. {p.short}
-          </p>
-          {upgrade && <p class="ix__note" data-upgrade>{upgrade}</p>}
-          <ul class="points" role="list">
-            {p.includes.map((d) => <li>{d}</li>)}
-          </ul>
-          <details class="acc pkg__more">
-            <summary>
-              <h3 class="acc__q">Not included, what you provide, other costs</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body pkg__fine">
-              <p><b>Not included:</b> {p.notIncluded.map(lower).join('; ')}.</p>
-              <p><b>You provide:</b> {p.youProvide.map(lower).join('; ')}.</p>
-              {p.thirdParty.length > 0 && <p><b>Paid to other companies:</b> {p.thirdParty.map(lower).join('; ')}.</p>}
-              <p><b>Timing:</b> {p.timeline}</p>
-            </div>
-          </details>
-          <div class="btn-row">
-            <Button href={`/contact/?package=${p.id}#brief`} variant="ghost" aria-label={`Ask for a quote for ${p.name}`}>
-              Ask for a quote
-            </Button>
-            <a class="link link--tap" href={p.page}>How it works<span class="visually-hidden">: {p.name}</span></a>
-          </div>
-        </Ix>
-      );
-    })
-  }
-
-  {/* The same short name as every button and the form (round 12); checkUp.name stays the formal name in the data. */}
-  <Ix q="Free website check" id="pkg-check-up" tone={packageTone['check-up']}>
-    <p class="ix__say">Free. {checkUp.short}</p>
-    <ul class="points" role="list">
-      {checkUp.includes.map((d) => <li>{d}</li>)}
-    </ul>
-    <div class="btn-row">
-      <Button href={cta.checkHref}>{cta.check}</Button>
-      <BookingButton />
-    </div>
-  </Ix>
 
   <Ix q="Which one do I need?" id="fit">
     <ul class="rows" role="list">
@@ -239,18 +186,6 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 </BaseLayout>
 
 <style>
-  .pkg__fine {
-    display: grid;
-    gap: var(--s-2);
-  }
-  .pkg__more {
-    border-bottom: 1px solid var(--line);
-  }
-  /* The summary and its h3 share one size, so the open/close mark lines up with the text. */
-  .pkg__more > summary,
-  .pkg__more .acc__q {
-    font-size: var(--fs-base);
-  }
   .pr__dl > div + div {
     border-top: 1px solid var(--line);
   }

@@ -29,3 +29,14 @@ export const packageTone: Record<PackageId, Tone> = {
 
 /** The class that sets a tone's colours on an element and everything inside it. */
 export const toneClass = (t: Tone) => `tone-${t}`;
+
+/**
+ * Round 18 "Showcase" (13 Dec 2026, docs/38-showcase-and-pricing.md): each project's scene on Home and /work/ is lit
+ * by the tone nearest its own website: Krish Consultancy's sunset (coral), Samp's plum (lilac), Nest & Rest's sky-blue
+ * bar (sky). Lime stays the site's own mark, so no project takes it.
+ */
+export const projectTone: Record<'krish' | 'samp' | 'nest-and-rest', Tone> = {
+  krish: 'coral',
+  samp: 'lilac',
+  'nest-and-rest': 'sky',
+};
