@@ -66,6 +66,8 @@ jobs:
           # a browser. https://mannpatel.me/ is the live site, which doesn't have a branch's new pages until it is
           # deployed; those links are the same pages checked here through --root-dir. 429 (rate limited) is not a
           # broken link. YouTube refuses lychee too ("HTTP/2 protocol error" on every run for PR #79, 2 Dec 2026).
+          # Justice Laws (laws-lois.justice.gc.ca) answered the same SOR/2013-221 link with 200 on 11 Dec 2026 (run
+          # for 28f9a3b), 503 an hour before it and 403 on every run since 12 Dec: it turns runners away, the page is fine.
           args: >-
             --no-progress
             --root-dir "${{ github.workspace }}/dist/client"
@@ -75,6 +77,7 @@ jobs:
             --exclude 'maps\.app\.goo\.gl'
             --exclude 'help\.openai\.com'
             --exclude 'crtc\.gc\.ca'
+            --exclude 'laws-lois\.justice\.gc\.ca'
             --exclude 'youtube\.com'
             --exclude '^https://mannpatel\.me/'
             --max-retries 3
