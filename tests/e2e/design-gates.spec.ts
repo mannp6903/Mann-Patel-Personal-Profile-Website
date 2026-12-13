@@ -417,9 +417,11 @@ test.describe('design gates: header and consent (Phase 2)', () => {
   test('U2 (round 15): the header has no button, and its Work | Story switch marks the light you are on', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const [path, on, current] of [
-      ['/', '/', true],
-      ['/services/', '/', false],
-      ['/work/nest-and-rest-cleaning/', '/', false],
+      // 13 Dec 2026: Work opens /work/, so it no longer goes to the same place as the logo.
+      ['/', '/work/', false],
+      ['/work/', '/work/', true],
+      ['/services/', '/work/', false],
+      ['/work/nest-and-rest-cleaning/', '/work/', false],
       ['/about/', '/about/', true],
       ['/vision/', '/about/', false],
     ] as const) {
@@ -430,7 +432,7 @@ test.describe('design gates: header and consent (Phase 2)', () => {
       await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveAttribute('href', on);
       if (current) await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveAttribute('aria-current', 'page');
       else await expect(page.locator('.dn [aria-current]'), path).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(on === '/' ? 'day' : 'night');
+      expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(on === '/work/' ? 'day' : 'night');
     }
   });
 
@@ -1565,6 +1567,6 @@ test.describe('launch motion (22 Nov 2026), removed in round 12 "Plain" (10 Dec 
     await page.waitForTimeout(800);
     await expect(page.locator('.ssp, [data-scene-tile], .pt-odo, [data-odometer]')).toHaveCount(0);
     expect(scripts.filter((u) => /odometer|service-phone/i.test(u))).toEqual([]);
-    expect(await page.locator('#what [data-price]').allInnerTexts()).toEqual(['Setup, $650', 'From $1,950', 'With a website, $3,350']);
+    expect(await page.locator('#what .svc__price').allInnerTexts()).toEqual(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
   });
 });

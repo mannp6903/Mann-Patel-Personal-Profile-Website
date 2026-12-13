@@ -55,17 +55,19 @@ for (const g of groups) {
 const description = `Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from ${priceLabel(launch).text} CAD. Free website check.`;
 
 // In the order a customer meets them: found (Google), chosen (the website), booked.
-const price = (id: string, before: string) => {
+// Every price reads the same way: the amount first, then what it covers.
+const price = (id: string, after: string) => {
   const p = packageById(id);
   const l = p && priceLabel(p);
-  return l && l.approved ? `${before} ${l.text}` : null;
+  return l && l.approved ? `${l.text} ${after}` : null;
 };
 const doing = [
   {
     icon: 'pin',
     name: 'Google listings',
     text: 'Your business on Google and Maps, with the right hours, photos and services, and a simple way to ask for reviews.',
-    price: price('local-visibility', 'Setup,'),
+    price: price('local-visibility', 'one-time setup'),
+    note: null,
     href: '/services/local-visibility/',
     tone: packageTone['local-visibility'],
   },
@@ -73,7 +75,8 @@ const doing = [
     icon: 'layers',
     name: 'Websites',
     text: 'A clear, fast website that says what you do, where, and what it costs, with your phone number one tap away.',
-    price: price('website-launch', 'From'),
+    price: price('website-launch', 'for up to five pages'),
+    note: null,
     href: '/services/web-design/',
     tone: packageTone['website-launch'],
   },
@@ -81,11 +84,19 @@ const doing = [
     icon: 'calendar',
     name: 'Booking and replies',
     text: 'Online booking requests, and a quick reply to every message or call you miss, so a busy day doesn’t lose a customer.',
-    price: price('website-enquiry', 'With a website,'),
+    price: price('website-enquiry', 'with a new website'),
+    note: 'Already have a website? Booking and replies can be added to it on their own, quoted after the free check.',
     href: '/services/enquiry-follow-up/',
     tone: packageTone['website-enquiry'],
   },
 ] as const;
+// The rest of what I sell (the footer's Services column lists them too), each with its published price.
+const more = [
+  { name: 'Website care', href: '/services/website-care/', price: price('care', '') },
+  { name: 'Fix one problem on your website', href: '/pricing/', price: price('website-fix', '') },
+  { name: 'Website redesign', href: '/services/website-redesign/', price: price('website-launch', 'for up to five pages') },
+  { name: 'AI search (ChatGPT, Gemini)', href: '/services/ai-search-optimization/', price: 'Part of Google listings' },
+].map((m) => ({ ...m, price: m.price?.trim() ?? null }));
 const areas = visibleAreas();
 // "the live website" only while the Nest & Rest address loads (src/data/site.ts, siteLive).
 const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cleaning/')?.siteLive ?? false;
@@ -191,10 +202,24 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
             </h3>
             <p class="svc__text">{d.text}</p>
             {d.price && <p class="svc__price num" data-price>{d.price}</p>}
+            {d.note && <p class="svc__note">{d.note}</p>}
           </li>
         ))
       }
     </ul>
+    <div class="container svc__also">
+      <h3 class="svc__also-h">Also</h3>
+      <ul class="svc__also-list" role="list">
+        {
+          more.map((m) => (
+            <li>
+              <a href={m.href}>{m.name}</a>
+              {m.price && <span class="num" data-price>{m.price}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
     <div class="container svc__more">
       <p class="svc__tax">Canadian dollars, plus tax.</p>
       <p class="svc__links">
@@ -420,11 +445,11 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   @media (min-width: 52em) {
     .svc {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto auto;
     }
     /* One row per part across the three, so the names, sentences and prices line up. */
     .svc__item {
-      grid-row: span 4;
+      grid-row: span 5;
       grid-template-rows: subgrid;
     }
     .svc__item + .svc__item {
@@ -485,11 +510,59 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     font-weight: var(--w-ui);
     color: var(--tone-ink);
   }
+  .svc__note {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    max-width: 38ch;
+  }
+  /* The other services, one row each: the name links to its page, the price sits at the end. */
+  .svc__also {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: var(--s-6) var(--s-5);
+    border-top: 1px solid var(--frame-line);
+  }
+  .svc__also-h {
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    letter-spacing: 0;
+    color: var(--text-3);
+  }
+  .svc__also-list {
+    display: grid;
+    gap: 0 var(--s-6);
+  }
+  @media (min-width: 52em) {
+    .svc__also-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .svc__also-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 var(--s-3);
+    min-height: var(--tap);
+    border-bottom: 1px solid var(--line);
+  }
+  .svc__also-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--text);
+    font-weight: var(--w-ui);
+    text-underline-offset: 0.2em;
+  }
+  .svc__also-list span {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
   .svc__more {
     display: grid;
     gap: var(--s-2);
-    padding-block: var(--s-5) var(--section-tight);
-    border-top: 1px solid var(--frame-line);
+    padding-block: var(--s-2) var(--section-tight);
   }
   .svc__tax {
     font-size: var(--fs-sm);

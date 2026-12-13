@@ -8,7 +8,8 @@ interface Props {
   paused?: boolean;
 }
 const { status, paused = false } = Astro.props;
-const label = paused ? 'Launched' : { launched: 'Live', 'in-progress': 'In progress', prototype: 'Prototype' }[status];
+// A paused preview of an unlaunched site is still in progress; only a launched one reads "Launched".
+const label = paused && status === 'launched' ? 'Launched' : { launched: 'Live', 'in-progress': 'In progress', prototype: 'Prototype' }[status];
 ---
 
 <span class:list={['status', status === 'launched' && !paused ? 'status--live' : 'status--progress']}>
