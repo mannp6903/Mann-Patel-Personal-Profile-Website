@@ -54,7 +54,10 @@ day, white on black at night.
   highlighter about 10.7:1 by day).
 - **C6**: DESIGN.md's colour table lists the new tokens and says which were removed.
 - The headline test expects `hl tone-mono`, `hl tone-lime`, `hl tone-mono`.
-- The full browser suite, the type check and `npm run build:cloudflare` ran before going live. Results are below.
+- Results on 13 Dec 2026: unit tests 188 / 188, `astro check` 0 errors, the full browser suite 256 / 256 (axe at
+  375, 768 and 1440, the lime budget C1, forced colours, reduced motion, no JavaScript), and `npm run build:cloudflare`
+  with its pre-launch check: 0 errors (the two warnings are `ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, which live in
+  Cloudflare).
 
 ## Going live and rollback
 
