@@ -439,6 +439,28 @@ Two lights since round 15 (docs/35-day-and-night.md). Night is the table above, 
 | `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag with the project's name |
 | `--chip-lead-fg` | `#181a13` | `#181a13` | Text on the light tag |
 
+### Round 17 "Colour" (13 Dec 2026)
+
+Mann asked for the site to be colourful, not only cream and black (`docs/37-colour.md`). Lime stays the brand's colour
+and three friendly colours join it, as a code: a service keeps its tone everywhere (Google listings sky, Websites lime,
+Booking and replies coral, Website Fix and Website Care lilac; the free check lime), and lists of places, chapters and
+details take the four in turn (sky, lime, coral, lilac; `src/data/tones.ts`). Each tone has a fill, an ink and a wash;
+components set `.tone-*` and read `--tone`, `--tone-ink` and `--tone-wash`. Gate C7 checks every pair's contrast.
+
+| Token | Night | Day | Role |
+| --- | --- | --- | --- |
+| `--sky` | `#8ec5ff` | `#8ec5ff` | The sky fill: a surface with ink on it (9.7:1), a dot, a highlighter |
+| `--coral` | `#ff9a7a` | `#ff9a7a` | The coral fill (ink on it 8.5:1) |
+| `--lilac` | `#c8aaff` | `#c8aaff` | The lilac fill (ink on it 8.9:1) |
+| `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon: the fill at night, a darker lime on paper (5.8:1; `--signal-ink`, `#637b05`, is 4.3:1 on paper and stays for its old marks) |
+| `--sky-ink` | `#8ec5ff` | `#1d5c9c` | Sky as text or a stroke (day 6.1:1 on paper, 5.4:1 on its wash) |
+| `--coral-ink` | `#ff9a7a` | `#a8340f` | Coral as text or a stroke (day 5.9:1 on paper, 5.1:1 on its wash) |
+| `--lilac-ink` | `#c8aaff` | `#6a44b6` | Lilac as text or a stroke (day 6.0:1 on paper, 5.3:1 on its wash) |
+| `--lime-wash` | `rgb(212 248 74 / 0.14)` | `#ebf3c5` | A soft lime face for a card or a cell (paper with 24% of the fill by day) |
+| `--sky-wash` | `rgb(142 197 255 / 0.14)` | `#dae6f1` | A soft sky face |
+| `--coral-wash` | `rgb(255 154 122 / 0.14)` | `#f5dcd1` | A soft coral face |
+| `--lilac-wash` | `rgb(200 170 255 / 0.14)` | `#e8e0f1` | A soft lilac face |
+
 Every hex colour lives in `tokens.css`; components use the tokens (gate C2, `tests/unit/design-tokens.test.ts`).
 
 **Lime budget (design upgrade Phase 1, 17 Nov 2026).** Lime marks only: the Λ's (wordmark and eyebrows), the one

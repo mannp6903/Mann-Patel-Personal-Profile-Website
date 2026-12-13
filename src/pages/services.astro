@@ -19,6 +19,7 @@ import { overviewFaqs } from '../data/faqs';
 import { cta } from '../data/site';
 import { breadcrumbJsonLd, servicesJsonLd } from '../lib/seo';
 import { industryPages } from '../data/industry-pages';
+import { packageTone, toneAt, toneClass, type Tone } from '../data/tones';
 
 const faqLd = {
   '@context': 'https://schema.org',
@@ -54,11 +55,13 @@ const main = [
     page: servicePageBySlug('enquiry-follow-up')!,
   },
 ];
-const smaller = [
-  { name: 'Website care', text: 'I keep your website working and make small changes each month.', href: '/services/website-care/' },
-  { name: 'Website redesign', text: 'Your old website rebuilt as clear pages, on the address you already have.', href: '/services/website-redesign/' },
-  { name: 'AI search', text: 'What ChatGPT and other AI tools say about you, checked and corrected at the source.', href: '/services/ai-search-optimization/' },
-  ...industryPages.map((ip) => ({ name: ip.linkLabel, text: 'The same services, shown for your trade.', href: `/${ip.slug}/` })),
+// Round 17 "Colour": each in the tone of the service it belongs to (care with the upkeep, a redesign with websites, AI
+// search with Google listings); the pages for a trade take the tones in turn.
+const smaller: { name: string; text: string; href: string; tone: Tone }[] = [
+  { name: 'Website care', text: 'I keep your website working and make small changes each month.', href: '/services/website-care/', tone: packageTone.care },
+  { name: 'Website redesign', text: 'Your old website rebuilt as clear pages, on the address you already have.', href: '/services/website-redesign/', tone: packageTone['website-launch'] },
+  { name: 'AI search', text: 'What ChatGPT and other AI tools say about you, checked and corrected at the source.', href: '/services/ai-search-optimization/', tone: packageTone['local-visibility'] },
+  ...industryPages.map((ip, i) => ({ name: ip.linkLabel, text: 'The same services, shown for your trade.', href: `/${ip.slug}/`, tone: toneAt(i + 2) })),
 ];
 
 // Old anchors from the long page → where that content lives now.
@@ -92,7 +95,7 @@ for (const g of groups) {
     main.map((m) => {
       const p = packageById(m.pkg)!;
       return (
-        <Ix q={m.q} id={m.id}>
+        <Ix q={m.q} id={m.id} tone={packageTone[m.pkg]}>
           <p class="ix__say">{m.say}</p>
           <ul class="points" role="list">
             {p.points.map((pt) => <li>{pt}</li>)}
@@ -113,7 +116,7 @@ for (const g of groups) {
       {
         smaller.map((s) => (
           <li>
-            <a class="row" href={s.href}>
+            <a class:list={['row', 'row--tone', toneClass(s.tone)]} href={s.href}>
               <span class="row__name">{s.name}</span>
               <span class="row__text">{s.text}</span>
             </a>

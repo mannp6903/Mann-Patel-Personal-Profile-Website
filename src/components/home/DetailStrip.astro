@@ -7,6 +7,7 @@
  */
 import MediaFrame from '../work/MediaFrame.astro';
 import { detailStrip } from '../../data/captures';
+import { toneAt, toneClass } from '../../data/tones';
 
 // Tilts, in turn: small and uneven, so the strip reads as cards laid down by hand, not a pattern.
 const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
@@ -15,7 +16,7 @@ const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
 <ul class="ds" role="list" data-rail aria-label="Details from the projects">
   {
     detailStrip.map((d, i) => (
-      <li class="ds__item" style={`--tilt:${tilts[i % tilts.length]}deg`}>
+      <li class:list={['ds__item', toneClass(toneAt(i))]} style={`--tilt:${tilts[i % tilts.length]}deg`}>
         <a class="ds__card" href={d.href}>
           <MediaFrame
             kind="plain"
@@ -76,6 +77,22 @@ const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
     text-decoration: none;
     transform: rotate(var(--tilt));
     transition: transform var(--dur-3) var(--ease-out);
+    position: relative;
+  }
+  /* Round 17 "Colour": a strip of see-through tape in the card's tone holds it to the board (the four in turn). */
+  .ds__card::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: -0.6rem;
+    left: 50%;
+    width: 4.5rem;
+    height: 1.2rem;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--tone), transparent 28%);
+    translate: -50% 0;
+    rotate: calc(var(--tilt) * -1.5);
+    pointer-events: none;
   }
   .ds__card :global(.ds__shot) {
     border-radius: calc(var(--r-md) - 4px);
@@ -100,6 +117,11 @@ const tilts = [-2.4, 1.8, -1.2, 2.6, -2, 1.2, -2.8];
   @media (prefers-reduced-motion: reduce) {
     .ds__card {
       transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .ds__card::before {
+      display: none;
     }
   }
 </style>

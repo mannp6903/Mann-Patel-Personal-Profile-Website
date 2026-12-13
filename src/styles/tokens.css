@@ -341,6 +341,63 @@
   --chip-lead-fg: #181a13;
 }
 
+/* ═══════════════ Round 17 "Colour" (13 Dec 2026, docs/37-colour.md) ═══════════════
+   Mann asked for the site to be colourful, not only cream and black: lime stays the brand's colour, and three friendly
+   colours join it. Each tone is a colour code, not decoration: a service keeps its tone everywhere it appears (Google
+   listings sky, Websites lime, Booking and replies coral, Website Fix and Website Care lilac), and a list of places or
+   chapters takes the four in turn. Every tone has three parts:
+   - the fill (--lime, --sky, --coral, --lilac): a surface with ink on it (8.5:1 or better), or light at night;
+   - --*-ink: the tone as text, a line or an icon stroke on the page (4.5:1 or better on paper, card and wash by day;
+     the fill itself at night, 7.5:1 or better on the night surfaces);
+   - --*-wash: a soft face for a card or a cell (paper mixed with 24% of the fill by day, the fill at 14% at night).
+   Components set .tone-* on an element and read --tone, --tone-ink and --tone-wash; the few lists that take the four in
+   turn by position (the footer's columns and profiles, the next-project card's corners) name the tone tokens. Gate C7
+   (tests/unit/design-tokens.test.ts) checks the contrast of every pair. */
+:root {
+  --sky: #8ec5ff;
+  --coral: #ff9a7a;
+  --lilac: #c8aaff;
+  --lime-ink: #d4f84a;
+  --sky-ink: #8ec5ff;
+  --coral-ink: #ff9a7a;
+  --lilac-ink: #c8aaff;
+  --lime-wash: rgb(212 248 74 / 0.14);
+  --sky-wash: rgb(142 197 255 / 0.14);
+  --coral-wash: rgb(255 154 122 / 0.14);
+  --lilac-wash: rgb(200 170 255 / 0.14);
+}
+:root[data-theme='day'] {
+  --lime-ink: #526505;
+  --sky-ink: #1d5c9c;
+  --coral-ink: #a8340f;
+  --lilac-ink: #6a44b6;
+  --lime-wash: #ebf3c5;
+  --sky-wash: #dae6f1;
+  --coral-wash: #f5dcd1;
+  --lilac-wash: #e8e0f1;
+}
+/* The tone scopes: an element with one of these, and everything inside it, reads its tone from --tone*. */
+.tone-lime {
+  --tone: var(--lime);
+  --tone-ink: var(--lime-ink);
+  --tone-wash: var(--lime-wash);
+}
+.tone-sky {
+  --tone: var(--sky);
+  --tone-ink: var(--sky-ink);
+  --tone-wash: var(--sky-wash);
+}
+.tone-coral {
+  --tone: var(--coral);
+  --tone-ink: var(--coral-ink);
+  --tone-wash: var(--coral-wash);
+}
+.tone-lilac {
+  --tone: var(--lilac);
+  --tone-ink: var(--lilac-ink);
+  --tone-wash: var(--lilac-wash);
+}
+
 /* From 64em the Home headline shares the cover with the crop, and its column, not the slope, sets its size. */
 @media (min-width: 64em) {
   :root {

@@ -179,6 +179,13 @@ const services = [
     line-height: 1.4;
     color: var(--text-2);
   }
+  /* Round 17 "Colour": the email box carries the four tones along its top edge, the site's colours in one line. */
+  .ftr__mail {
+    background:
+      linear-gradient(90deg, var(--sky) 0 25%, var(--lime) 25% 50%, var(--coral) 50% 75%, var(--lilac) 75%) top / 100% 5px
+        no-repeat border-box,
+      var(--card);
+  }
   .ftr__reach {
     display: flex;
     flex-wrap: wrap;
@@ -203,13 +210,45 @@ const services = [
   .ftr__elsein :global(.sl__list) {
     gap: var(--s-3);
   }
-  /* Rounded squares on the card colour, like app icons. */
+  /* Rounded squares like app icons, each on a soft face of a tone with its icon in the tone (round 17, the four in turn);
+     pointed at or focused, the square fills with the tone. */
   .ftr__elsein :global(.sl__btn) {
     width: 3rem;
     height: 3rem;
-    border-color: var(--card-line);
+    border-color: color-mix(in oklab, var(--tone-ink) 30%, transparent);
     border-radius: 12px;
-    background: var(--card);
+    background: var(--tone-wash);
+    color: var(--tone-ink);
+  }
+  .ftr__elsein :global(.sl__btn:hover),
+  .ftr__elsein :global(.sl__btn:focus-visible) {
+    border-color: var(--tone-ink);
+    background: var(--tone);
+    color: var(--ink);
+  }
+  .ftr__elsein :global(.sl__list > li:nth-child(4n + 1)),
+  .ftr__grid > .ftr__col:nth-child(4n + 1) {
+    --tone: var(--sky);
+    --tone-ink: var(--sky-ink);
+    --tone-wash: var(--sky-wash);
+  }
+  .ftr__elsein :global(.sl__list > li:nth-child(4n + 2)),
+  .ftr__grid > .ftr__col:nth-child(4n + 2) {
+    --tone: var(--lime);
+    --tone-ink: var(--lime-ink);
+    --tone-wash: var(--lime-wash);
+  }
+  .ftr__elsein :global(.sl__list > li:nth-child(4n + 3)),
+  .ftr__grid > .ftr__col:nth-child(4n + 3) {
+    --tone: var(--coral);
+    --tone-ink: var(--coral-ink);
+    --tone-wash: var(--coral-wash);
+  }
+  .ftr__elsein :global(.sl__list > li:nth-child(4n + 4)),
+  .ftr__grid > .ftr__col:nth-child(4n + 4) {
+    --tone: var(--lilac);
+    --tone-ink: var(--lilac-ink);
+    --tone-wash: var(--lilac-wash);
   }
 
   .ftr__links {
@@ -233,6 +272,24 @@ const services = [
     font-weight: var(--w-ui);
     color: var(--text-3);
     margin-bottom: var(--s-2);
+  }
+  /* Each column's heading led by a dot in its tone (round 17). */
+  .ftr__h::before {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.5em;
+    border: 1.5px solid var(--tone-ink);
+    border-radius: 50%;
+    background: var(--tone);
+    vertical-align: 0.05em;
+  }
+  @media (forced-colors: active) {
+    .ftr__h::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
   .ftr__col a {
     color: var(--text-2);

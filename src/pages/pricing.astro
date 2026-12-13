@@ -17,6 +17,7 @@ import { packages, checkUp, pricesPublished, packageById, priceLabel, upgradeNot
 import { cta } from '../data/site';
 import { breadcrumbJsonLd } from '../lib/seo';
 import { visibleGuides } from '../lib/published';
+import { packageTone } from '../data/tones';
 
 const price = (id: string) => priceLabel(packageById(id)!).text;
 const care = packageById('care')!;
@@ -125,7 +126,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
     list.map((p) => {
       const upgrade = upgradeNote(p);
       return (
-        <Ix q={p.name} id={`pkg-${p.id}`} class="pkg">
+        <Ix q={p.name} id={`pkg-${p.id}`} class="pkg" tone={packageTone[p.id]}>
           <p class="ix__say">
             <span class="num" data-price>{priceLabel(p).text}</span>. {p.short}
           </p>
@@ -157,7 +158,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
   }
 
   {/* The same short name as every button and the form (round 12); checkUp.name stays the formal name in the data. */}
-  <Ix q="Free website check" id="pkg-check-up">
+  <Ix q="Free website check" id="pkg-check-up" tone={packageTone['check-up']}>
     <p class="ix__say">Free. {checkUp.short}</p>
     <ul class="points" role="list">
       {checkUp.includes.map((d) => <li>{d}</li>)}

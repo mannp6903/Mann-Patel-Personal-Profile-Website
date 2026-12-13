@@ -3,20 +3,25 @@
  * One section of the index (round 12 "Plain", docs/32-plain-redesign.md): the question on the left, the answer on the
  * right. The question is the section's heading (an H2 by default); `id` makes it a link target.
  */
+import { toneClass, type Tone } from '../../data/tones';
+
 interface Props {
   /** The client's question, or the section's plain name. */
   q: string;
   id?: string;
   as?: 'h2' | 'h3';
   class?: string;
+  /** Round 17 "Colour": the section's tone (src/data/tones.ts), shown as a bar over the question, the points' dashes
+   *  and the price in the opening sentence. */
+  tone?: Tone;
 }
-const { q, id, as: Tag = 'h2', class: cls } = Astro.props;
+const { q, id, as: Tag = 'h2', class: cls, tone } = Astro.props;
 // Every section is named by its question, so it shows in a screen reader's list of regions.
 const slug = q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const headId = `${id ?? slug}-q`;
 ---
 
-<section class:list={['ix', cls]} id={id} aria-labelledby={headId}>
+<section class:list={['ix', cls, tone && ['ix--tone', toneClass(tone)]]} id={id} aria-labelledby={headId}>
   <div class="container ix__grid">
     <Tag class="ix__q" id={headId}>{q}</Tag>
     <div class="ix__a">

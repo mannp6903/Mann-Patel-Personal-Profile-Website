@@ -5,6 +5,7 @@
  */
 import { checkUp, packageById, priceLabel, type PackageId } from '../../data/packages';
 import { cta } from '../../data/site';
+import { packageTone, toneClass } from '../../data/tones';
 
 interface Props {
   /** Which packages, in order. Default: the five, cheapest step first after the website. */
@@ -22,6 +23,8 @@ const rows = [...list, ...(check ? [checkUp] : [])].map((p) => ({
   short: p.short,
   price: priceLabel(p).text,
   free: Boolean(p.free),
+  // Round 17 "Colour": a dot in the package's tone before its name, and the price in that tone.
+  tone: toneClass(packageTone[p.id]),
   // /free-check/ is for campaign links only; the site sends people to the form on /contact/.
   href: p.free ? cta.checkHref : anchorBase ? `${anchorBase}${p.id}` : p.page,
 }));
@@ -31,7 +34,7 @@ const rows = [...list, ...(check ? [checkUp] : [])].map((p) => ({
   {
     rows.map((r) => (
       <li>
-        <a class="row" href={r.href} data-package={r.id}>
+        <a class:list={['row', 'row--tone', r.tone]} href={r.href} data-package={r.id}>
           <span class="row__name">{r.name}</span>
           <span class="row__text">{r.short}</span>
           <span class="row__end" data-price={r.free ? undefined : ''}>{r.price}</span>

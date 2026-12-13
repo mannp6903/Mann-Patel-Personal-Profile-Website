@@ -12,6 +12,9 @@
 // Phase 9 (18 Nov 2026, the re-audit's fixes):
 //   M8: every :hover rule has a :focus-visible (or :focus-within / :focus) twin, apart from Phase 4's hover-only list.
 //   C6: DESIGN.md → Colour lists every colour token in tokens.css with its value.
+// Round 17 "Colour" (13 Dec 2026, docs/37-colour.md):
+//   C7: the four tones (lime, sky, coral, lilac) each have a fill, an ink and a wash in both lights, and every pair a
+//       visitor reads passes 4.5:1.
 // "CSS" here is every .css file and every <style> block and style="" attribute in .astro files under src/components,
 // src/pages and src/layouts, plus src/styles/global.css. Comments are ignored.
 import { describe, expect, it } from 'vitest';
@@ -259,6 +262,9 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   // price calculator and the Samp booking demo, so those two components may use lime for what is chosen (the package,
   // the day and time), the answer's total and top edge, the progress bar and the done tick. It is still the same lime:
   // --signal as a fill, --signal-ink (the darker lime on paper) as a line or text. No new colour.
+  // Round 17 "Colour" (13 Dec 2026, docs/37-colour.md): Mann asked for the whole site to be colourful. Lime and three
+  // friendly colours became a code for the services (gate C7), read through --tone*, --lime* and the other tone tokens.
+  // This gate still holds for --signal*: the brand lime of the main action, focus, the wordmark and live status.
   it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
     const ALLOWED_FILES = [
       'src/styles/global.css',
@@ -345,5 +351,61 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
       if (!row || !row.toLowerCase().includes(v.toLowerCase())) missing.push(`${name}: ${v}`);
     }
     expect(missing).toEqual([]);
+  });
+  it('C7: the four tones have a fill, an ink and a wash in both lights, and every pair a visitor reads passes 4.5:1', () => {
+    const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // The values a token takes at night (the first :root that sets it) and by day (the day block that sets it).
+    const blocks = [...tokens.matchAll(/(:root(?:\[data-theme='day'\])?)\s*\{([^}]*)\}/g)];
+    const value = (name: string, day: boolean): string | undefined => {
+      const set = (sel: string) =>
+        blocks.filter(([, s]) => s === sel).map(([, , body]) => body.match(new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+);`))?.[1].trim());
+      const atNight = set(':root').find(Boolean);
+      return day ? (set(":root[data-theme='day']").filter(Boolean).pop() ?? atNight) : atNight;
+    };
+    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    const rgb = (v: string, under: number[]): number[] => {
+      if (v.startsWith('#')) return hex(v);
+      const m = v.match(/^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/);
+      expect(m, v).toBeTruthy();
+      const a = Number(m![4]);
+      return [1, 2, 3].map((i, k) => (Number(m![i]) / 255) * a + under[k] * (1 - a));
+    };
+    const lum = (c: number[]) => {
+      const [r, g, b] = c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a: number[], b: number[]) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const paper = hex('#f2f1ec');
+    const night = hex('#0b0b0a');
+    const nightSurface = hex('#1a1a17');
+    const ink = hex('#181a13');
+    const fails: string[] = [];
+    const need = (label: string, r: number) => r >= 4.5 || fails.push(`${label}: ${r.toFixed(2)}:1`);
+    for (const t of ['lime', 'sky', 'coral', 'lilac']) {
+      const fill = t === 'lime' ? value('--lime', false) : value(`--${t}`, false);
+      expect(fill, `--${t}`).toMatch(/^#[0-9a-f]{6}$/i);
+      for (const part of ['ink', 'wash']) {
+        expect(value(`--${t}-${part}`, false), `--${t}-${part} at night`).toBeTruthy();
+        expect(value(`--${t}-${part}`, true), `--${t}-${part} by day`).toBeTruthy();
+      }
+      expect(tokens, `.tone-${t}`).toMatch(new RegExp(`\\.tone-${t}\\s*\\{[^}]*--tone:[^}]*--tone-ink:[^}]*--tone-wash:`));
+      // Ink on the fill (an icon tile, a highlighted word).
+      need(`ink on --${t}`, ratio(ink, hex(fill!)));
+      // By day: the tone's ink on the paper and on its own wash.
+      const dayInk = hex(value(`--${t}-ink`, true)!);
+      const dayWash = rgb(value(`--${t}-wash`, true)!, paper);
+      need(`--${t}-ink on paper`, ratio(dayInk, paper));
+      need(`--${t}-ink on --${t}-wash`, ratio(dayInk, dayWash));
+      need(`text on --${t}-wash`, ratio(ink, dayWash));
+      // At night: the tone's ink on the page, the surface and its own wash.
+      const nightInk = hex(value(`--${t}-ink`, false)!);
+      need(`--${t}-ink on the night page`, ratio(nightInk, night));
+      need(`--${t}-ink on the night surface`, ratio(nightInk, nightSurface));
+      need(`--${t}-ink on its night wash`, ratio(nightInk, rgb(value(`--${t}-wash`, false)!, night)));
+    }
+    expect(fails).toEqual([]);
   });
 });

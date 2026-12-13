@@ -20,6 +20,7 @@ import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
 import { visibleAreas } from '../lib/published';
 import { areaPath } from '../data/areas';
+import { packageTone, toneAt, toneClass } from '../data/tones';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import face from '../assets/mann-patel-avatar.jpg';
 
@@ -66,6 +67,7 @@ const doing = [
     text: 'Your business on Google and Maps, with the right hours, photos and services, and a simple way to ask for reviews.',
     price: price('local-visibility', 'Setup,'),
     href: '/services/local-visibility/',
+    tone: packageTone['local-visibility'],
   },
   {
     icon: 'layers',
@@ -73,6 +75,7 @@ const doing = [
     text: 'A clear, fast website that says what you do, where, and what it costs, with your phone number one tap away.',
     price: price('website-launch', 'From'),
     href: '/services/web-design/',
+    tone: packageTone['website-launch'],
   },
   {
     icon: 'calendar',
@@ -80,6 +83,7 @@ const doing = [
     text: 'Online booking requests, and a quick reply to every message or call you miss, so a busy day doesn’t lose a customer.',
     price: price('website-enquiry', 'With a website,'),
     href: '/services/enquiry-follow-up/',
+    tone: packageTone['website-enquiry'],
   },
 ] as const;
 const areas = visibleAreas();
@@ -112,7 +116,13 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
             data-src-w={face.width}
           />
         </span>
-        Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and&nbsp;booked.
+        Mann Patel, a web designer helping Toronto’s small businesses get
+        {/* Round 17 "Colour": the three words in the tones of the services that do them (src/data/tones.ts). */}
+        <span class:list={['hl', toneClass(packageTone['local-visibility'])]}>found</span>,
+        <span class:list={['hl', toneClass(packageTone['website-launch'])]} style="--d:1">chosen</span> and&nbsp;<span
+          class:list={['hl', toneClass(packageTone['website-enquiry'])]}
+          style="--d:2">booked</span
+        >.
       </h1>
       <div class="hero__go">
         <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
@@ -150,8 +160,8 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
         </div>
         {/* A sheet of names, the way the reference lists the companies it helped: hairline cells across the frame. */}
         <ul class="areas" role="list">
-          {areas.map((a) => (
-            <li>
+          {areas.map((a, i) => (
+            <li class={toneClass(toneAt(i))}>
               <a class="areas__cell" href={areaPath(a)}>
                 <span class="areas__name">
                   <Icon name="pin" class="areas__pin" />
@@ -172,7 +182,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     <ul class="svc" role="list">
       {
         doing.map((d) => (
-          <li class="svc__item">
+          <li class:list={['svc__item', toneClass(d.tone)]}>
             <span class="svc__icon" aria-hidden="true">
               <Icon name={d.icon} />
             </span>
@@ -373,6 +383,8 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     flex: none;
     width: 1em;
     height: 1em;
+    /* Round 17 "Colour": each place's pin in its tone (the four in turn). */
+    color: var(--tone-ink);
   }
   .areas__home {
     font-size: var(--fs-label);
@@ -380,11 +392,11 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   }
   .areas__cell:focus-visible {
     outline-offset: -4px;
-    background: var(--card);
+    background: var(--tone-wash);
   }
   @media (hover: hover) {
     .areas__cell:hover {
-      background: var(--card);
+      background: var(--tone-wash);
     }
   }
 
@@ -393,11 +405,14 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   .svc {
     display: grid;
   }
+  /* Round 17 "Colour": each service on a soft face of its tone (Google listings sky, Websites lime, Booking and replies
+     coral), its icon on the tone itself, and its price in a white tag in the tone's ink. */
   .svc__item {
     display: grid;
     align-content: start;
     gap: var(--s-3);
     padding: var(--section-tight) var(--gutter);
+    background: var(--tone-wash);
   }
   .svc__item + .svc__item {
     border-top: 1px solid var(--frame-line);
@@ -424,10 +439,10 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     width: 4.5rem;
     height: 4.5rem;
     margin-bottom: var(--s-4);
-    border: 1px solid var(--card-line);
+    border: 1px solid color-mix(in oklab, var(--tone-ink) 35%, transparent);
     border-radius: 20px;
-    background: linear-gradient(var(--card), color-mix(in oklab, var(--card), var(--text) 6%));
-    color: var(--text);
+    background: var(--tone);
+    color: var(--ink);
   }
   .svc__icon :global(.icon) {
     width: 2rem;
@@ -461,9 +476,14 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     max-width: 38ch;
   }
   .svc__price {
+    justify-self: start;
+    padding: 0.3em 0.75em;
+    border: 1px solid color-mix(in oklab, var(--tone-ink) 30%, transparent);
+    border-radius: var(--r-pill);
+    background: var(--card);
     font-size: var(--fs-sm);
     font-weight: var(--w-ui);
-    color: var(--text);
+    color: var(--tone-ink);
   }
   .svc__more {
     display: grid;

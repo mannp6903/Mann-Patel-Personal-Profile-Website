@@ -1525,3 +1525,99 @@ html[data-present] .hdr__clock {
     translate: 0 0.35em;
   }
 }
+
+/* ═══════════════ Round 17 "Colour" (13 Dec 2026, docs/37-colour.md) ═══════════════
+   Lime and three friendly colours (sky, coral, lilac) as a code: a service keeps its tone wherever it appears. The tones
+   are set by .tone-* (tokens.css); everything here reads --tone, --tone-ink and --tone-wash. */
+
+/* A word marked with a highlighter in its tone (Home's "found, chosen and booked"). By day, the fill sits behind the
+   lower part of the word, under ink (8.5:1 or better); at night the word itself takes the tone. The mark is the word's
+   own ::before, behind its text (the word is its own stacking context). With JavaScript and motion welcome, the marks
+   are drawn once, left to right, one after another (--d), by scaling them (transform only, like every animation on the
+   site), and then stay. */
+.hl {
+  position: relative;
+  isolation: isolate;
+}
+.hl::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.2em;
+  height: 0.36em;
+  background: var(--tone);
+  transform-origin: 0 50%;
+}
+[data-theme='night'] .hl {
+  color: var(--tone-ink);
+}
+[data-theme='night'] .hl::before {
+  content: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .hl::before {
+    /* The last mark has finished by about 1.1 s, inside the hero's 1.7 s (gates H6 and M3). */
+    animation: hl-in var(--dur-4) var(--ease-out) both;
+    animation-delay: calc(var(--dur-2) + var(--d, 0) * var(--dur-2));
+  }
+}
+@keyframes hl-in {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* A row of a price list: a dot in the package's tone before its name, and the price in the tone's ink. */
+.row--tone .row__name::before {
+  content: '';
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-right: 0.4em;
+  border: 1.5px solid var(--tone-ink);
+  border-radius: 50%;
+  background: var(--tone);
+  vertical-align: 0.14em;
+}
+.row--tone .row__end {
+  color: var(--tone-ink);
+}
+
+/* An index section with a tone: a short bar in the tone over its question, the points' dashes in the tone's ink, and
+   the price in the opening sentence marked with the tone's highlighter, as Home's headline is. */
+.ix--tone .ix__q::before {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 0.4rem;
+  margin-bottom: var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--tone);
+}
+.ix--tone .points > li::before {
+  height: 2px;
+  background: var(--tone-ink);
+}
+.ix--tone .ix__say > .num:first-child {
+  background: linear-gradient(var(--tone), var(--tone)) 0 90% / 100% 0.42em no-repeat;
+  font-weight: var(--w-ui);
+}
+
+/* Forced colours keep the marks as outlines, so the code survives without the fills. */
+@media (forced-colors: active) {
+  .hl::before {
+    content: none;
+  }
+  .hl,
+  .ix--tone .ix__say > .num:first-child {
+    background: none;
+    text-decoration: underline 0.12em;
+  }
+  .row--tone .row__name::before,
+  .ix--tone .ix__q::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

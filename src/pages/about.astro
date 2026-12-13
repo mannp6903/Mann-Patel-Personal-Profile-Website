@@ -12,6 +12,7 @@ import Icon from '../components/ui/Icon.astro';
 import nestPhone from '../assets/work/nest-and-rest/live-2026-11-08-mobile.png';
 import sampPhone from '../assets/work/samp-hair-spa/preview-2026-12-10-mobile.png';
 import { breadcrumbJsonLd, personJsonLd } from '../lib/seo';
+import { toneAt, toneClass } from '../data/tones';
 
 const nest = businesses[0];
 // "Find me elsewhere" (16 Nov 2026): the profiles that are set, so people (and search engines) can match this site to
@@ -112,14 +113,14 @@ const crumbs = breadcrumbJsonLd([
   <Ix q="How I got here" id="story" class="ix--lbl">
     <ol class="ab__story" role="list" aria-label="My story, in six chapters">
       {
-        chapters.map((c) => (
-          <li class="row">
+        chapters.map((c, i) => (
+          <li class:list={['row', toneClass(toneAt(i))]}>
             <span class="row__name">{c.place}</span>
             <span class="row__text">{c.text}</span>
           </li>
         ))
       }
-      <li class="row">
+      <li class:list={['row', toneClass(toneAt(chapters.length))]}>
         <span class="row__name">{nest.name}</span>
         <span class="row__text text-links">
           I also built{' '}
@@ -320,8 +321,13 @@ const crumbs = breadcrumbJsonLd([
     position: absolute;
     inset: 0 0 auto;
     height: 70%;
-    background: radial-gradient(60% 90% at 50% 0%, var(--glow-core), var(--glow) 40%, transparent 85%);
-    opacity: 0.55;
+    /* Round 17 "Colour": at night the light is all four tones, lime at the centre with sky, coral and lilac around it. */
+    background:
+      radial-gradient(40% 80% at 50% 0%, var(--glow-core), var(--glow) 40%, transparent 80%),
+      radial-gradient(38% 75% at 15% 0%, color-mix(in oklab, var(--sky), transparent 76%), transparent 75%),
+      radial-gradient(38% 75% at 80% 0%, color-mix(in oklab, var(--coral), transparent 78%), transparent 75%),
+      radial-gradient(30% 60% at 100% 25%, color-mix(in oklab, var(--lilac), transparent 78%), transparent 75%);
+    opacity: 0.85;
     pointer-events: none;
   }
   .ab__in {
@@ -458,6 +464,25 @@ const crumbs = breadcrumbJsonLd([
   }
   .ab__story .row__text {
     max-width: 60ch;
+  }
+  /* Round 17 "Colour": each chapter's place with a dot in its tone (the four in turn), lit at night. */
+  .ab__story .row__name::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 3px var(--tone-wash);
+    vertical-align: 0.1em;
+  }
+  @media (forced-colors: active) {
+    .ab__story .row__name::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+      box-shadow: none;
+    }
   }
   .ab__why {
     display: grid;
