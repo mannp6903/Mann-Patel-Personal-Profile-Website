@@ -128,16 +128,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   {/* The grey sentence under the opening, as in the reference: its first line (the price) peeks above the fold. */}
   <div class="band intro">
     <div class="container intro__in">
-      <p class="say intro__say">
-        {launchPrice.approved && <>Websites start at <span class="intro__price num" data-price>{launchPrice.text}</span>. </>}
-        The website check is free: I look at your website and Google listing, then reply myself.
-      </p>
-    </div>
-  </div>
-
-  {/* Trust: a real photo of the person clients will deal with, as a print like the ones on About (#story). */}
-  <div class="band meet">
-    <div class="container meet__in">
+      {/* Trust: a real photo of the person clients deal with, as a small print like the ones on About (#story). */}
       <figure class="meet__print">
         <div class="meet__img">
           <Picture
@@ -145,23 +136,20 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
             alt={profile.portrait!.alt}
             formats={['avif']}
             fallbackFormat="webp"
-            widths={[240, 320, 480, 640, 720]}
-            sizes="(min-width: 27.65em) 15rem, 62vw"
+            widths={[104, 156, 208, 312, 432]}
+            sizes="(min-width: 48em) 9rem, 6.5rem"
             quality={70}
             loading="lazy"
             decoding="async"
+            data-src-w={profile.portrait!.src.width}
           />
         </div>
         <figcaption class="meet__cap">Me, Mann Patel</figcaption>
       </figure>
-      <div class="meet__text">
-        <h2 class="meet__h">You deal with me, not a team.</h2>
-        <p class="meet__p">
-          I’m a web designer based in Scarborough. I build every website myself and answer every message myself, so you
-          always know who is doing the work.
-        </p>
-        <p><a class="link link--tap" href="/about/#story">Read my story</a></p>
-      </div>
+      <p class="say intro__say">
+        {launchPrice.approved && <>Websites start at <span class="intro__price num" data-price>{launchPrice.text}</span>. </>}
+        The website check is free: I look at your website and Google listing, then reply myself.
+      </p>
     </div>
   </div>
 
@@ -299,18 +287,12 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     line-height: 1.04;
     text-wrap: balance;
   }
-  /* Trust card: a cream print with a wide bottom margin, tipped a little, beside a few plain words. */
-  .meet__in {
-    display: grid;
-    gap: var(--s-6);
-    justify-items: center;
-    padding-block: var(--section-tight);
-  }
+  /* Trust: a small cream print of Mann beside the opening sentence, tipped a little, like the prints on About. */
   .meet__print {
-    width: min(15rem, 62vw);
+    width: 6.5rem;
     margin: 0;
-    padding: 10px 10px 0;
-    border-radius: 6px;
+    padding: 5px 5px 0;
+    border-radius: 4px;
     background: var(--cream);
     color: var(--chip-lead-fg);
     box-shadow: var(--shadow-pop);
@@ -328,30 +310,20 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     object-fit: cover;
   }
   .meet__cap {
-    padding-block: 0.7rem 0.8rem;
+    padding-block: 0.3rem 0.4rem;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: var(--fs-lead);
-    line-height: 1.15;
+    font-size: var(--fs-small, 0.875rem);
+    line-height: 1.1;
     text-align: center;
   }
-  .meet__text {
-    display: grid;
-    gap: var(--s-3);
-    max-width: 36rem;
-  }
-  .meet__h {
-    font-size: var(--fs-h3);
-  }
-  .meet__p {
-    color: var(--text-2);
-  }
   @media (min-width: 48em) {
-    .meet__in {
-      grid-template-columns: auto minmax(0, 1fr);
-      justify-items: start;
-      align-items: center;
-      gap: var(--s-8, 4rem);
+    .meet__print {
+      width: 9rem;
+      padding: 7px 7px 0;
+    }
+    .meet__cap {
+      font-size: var(--fs-base);
     }
   }
   .hero__go {
@@ -382,6 +354,10 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 
   /* ── The grey sentence: the published price and the free check. ── */
   .intro__in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
     padding-block: var(--s-5) var(--section-tight);
   }
   .intro__say {

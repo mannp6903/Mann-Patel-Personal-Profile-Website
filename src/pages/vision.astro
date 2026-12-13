@@ -154,9 +154,12 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainE
   /* A long status ("Website live, bookings open summer 2027") must wrap and sit under the name on phones; as a
      no-wrap column beside the name it squeezed the name to one letter per line. */
   .vi-status--wrap {
-    white-space: normal;
+    line-height: 1.5;
   }
   @media (max-width: 47.99em) {
+    .vi-status--wrap {
+      white-space: normal;
+    }
     .row:has(> .vi-status--wrap) {
       grid-template-columns: minmax(0, 1fr);
     }
