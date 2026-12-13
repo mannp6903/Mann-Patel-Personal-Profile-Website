@@ -40,16 +40,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
     items.map((p, i) => {
       const site = projectSite(p.data);
       const scene = p.data.scene;
+      // A live website for a business that isn't open yet says both (Nest & Rest: "Opens summer 2027").
+      const opens = p.data.businessStatus?.replace(/^Business opens/, 'Opens') ?? null;
       return (
         <li class:list={['wc', toneClass(projectTone[scene]), i % 2 === 1 && 'wc--flip']} id={detail ? p.id : undefined}>
-          {/* The name says which project this is, so the two screens are decoration for its link. */}
-          <div class="wc__stage" aria-hidden="true">
+          {/* Each screen says what it shows (gate: no empty alt on a project's pictures). */}
+          <div class="wc__stage">
             <div class="wc__desk">
               <MediaFrame
                 kind="browser"
                 class="wc__media"
                 src={cardShots[scene]}
-                alt=""
+                alt={`The ${p.data.title} website's home page on a computer`}
                 // None of these is a width the case study's gallery uses (400, 560, 720, 960, 1280, 1440), so a phone that
                 // opened /work/ never reuses a card's larger file for the smaller gallery picture (gate G1).
                 widths={[480, 640, 800, 1120, 1360]}
@@ -62,7 +64,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 kind="phone"
                 class="wc__phone"
                 src={cardPhones[scene]}
-                alt=""
+                alt={`The ${p.data.title} website on a phone`}
                 // Not ProjectMedia's phone widths (120, 160, 240, 320, 360, 480) nor the gallery's, for the same reason.
                 widths={[150, 210, 300, 420]}
                 sizes="(min-width: 80em) 10rem, (min-width: 64em) 13vw, 22vw"
@@ -87,8 +89,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
               ))}
               <span class="tag wc__state">
                 <span class:list={['tag__dot', !site.live && 'tag__dot--progress']} aria-hidden="true" />
-                {site.live ? 'Live' : site.paused ? 'Live link paused' : 'In progress'}
+                {site.live ? (opens ? 'Website live' : 'Live') : site.paused && p.data.status === 'launched' ? 'Live link paused' : 'In progress'}
               </span>
+              {opens && (
+                <span class="tag wc__state">
+                  <span class="tag__dot tag__dot--progress" aria-hidden="true" />
+                  {opens}
+                </span>
+              )}
             </div>
             {detail && (
               <div class="wc__detail">
@@ -118,12 +126,43 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   {
     !closed && (
-      <li class="wc wc--next">
-        <div class="wc__open">
-          <p class="wc__open-no num" aria-hidden="true">
-            {pad(items.length + 1)}
+      <li class:list={['wc', 'wc--next', items.length % 2 === 1 && 'wc--flip']}>
+        {/* The next project, drawn as a sketch of a new site on a computer and a phone, lit like the real ones. */}
+        <div class="wc__stage">
+          <svg class="wc__sketch" viewBox="0 0 640 440" role="img" aria-labelledby="wc-next-t">
+            <title id="wc-next-t">A sketch of a new website for your business, on a computer and a phone</title>
+            <g class="sk__desk">
+              <rect x="8" y="14" width="540" height="338" rx="14" class="sk__screen" />
+              <path d="M8 56h540" class="sk__hair" />
+              <circle cx="34" cy="35" r="5" class="sk__dot" />
+              <circle cx="52" cy="35" r="5" class="sk__dot" />
+              <circle cx="70" cy="35" r="5" class="sk__dot" />
+              <rect x="40" y="84" width="96" height="12" rx="6" class="sk__soft" />
+              <text x="40" y="150" class="sk__h" font-size="38">Your business</text>
+              <text x="40" y="192" class="sk__h" font-size="38">found, chosen, booked.</text>
+              <rect x="40" y="218" width="300" height="10" rx="5" class="sk__soft" />
+              <rect x="40" y="238" width="240" height="10" rx="5" class="sk__soft" />
+              <rect x="40" y="276" width="150" height="40" rx="20" class="sk__btn" />
+              <text x="115" y="301" class="sk__btn-t" font-size="15" text-anchor="middle">Book now</text>
+            </g>
+            <g class="sk__hand" transform="rotate(4 560 330)">
+              <rect x="486" y="182" width="124" height="248" rx="20" class="sk__phone" />
+              <rect x="504" y="214" width="56" height="8" rx="4" class="sk__soft" />
+              <rect x="504" y="236" width="88" height="14" rx="7" class="sk__ink" />
+              <rect x="504" y="256" width="70" height="14" rx="7" class="sk__ink" />
+              <rect x="504" y="284" width="88" height="7" rx="3.5" class="sk__soft" />
+              <rect x="504" y="298" width="72" height="7" rx="3.5" class="sk__soft" />
+              <rect x="504" y="384" width="88" height="26" rx="13" class="sk__btn" />
+            </g>
+          </svg>
+        </div>
+        <div class="wc__copy">
+          <p class="wc__no">
+            <span class="num">{pad(items.length + 1)}</span>
+            <span class="wc__year">Next</span>
           </p>
-          <p class="wc__open-q">Your business could be next.</p>
+          <p class="wc__name">Your business could be next.</p>
+          <p class="wc__line">A website, your Google listing, or both. It starts with a free check of what you have now.</p>
           <a class="link link--tap wc__open-go" href={cta.checkHref}>
             {cta.check}
           </a>
@@ -378,42 +417,63 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
   }
 
-  /* The next project: an empty frame, lit lime from one corner and grey from the opposite one (round 19). */
+  /* The next project: a sketch in the same scene as the real ones, its disc lime. */
   .wc--next {
-    display: block;
+    --tone: var(--lime);
+    --tone-ink: var(--lime-ink);
   }
-  .wc__open {
-    display: grid;
-    justify-items: center;
-    gap: var(--s-4);
-    padding: var(--s-7) var(--s-5);
-    border: 1.5px dashed var(--line);
-    border-radius: var(--r-lg);
-    background:
-      radial-gradient(circle at 0% 100%, var(--lime-wash), transparent 55%),
-      radial-gradient(circle at 100% 0%, var(--mono-wash), transparent 55%);
-    text-align: center;
+  .wc__sketch {
+    position: absolute;
+    inset: 3% 0 0;
+    width: 100%;
+    height: auto;
+    overflow: visible;
   }
-  .wc__open-no {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.06em;
-    color: var(--text-3);
+  .sk__screen,
+  .sk__phone {
+    fill: var(--card);
+    stroke: var(--line);
+    stroke-width: 1.5;
   }
-  .wc__open-q {
-    max-width: 16ch;
+  .sk__phone {
+    stroke: var(--frame-bezel, var(--text));
+    stroke-width: 5;
+  }
+  .sk__hair {
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+  .sk__dot,
+  .sk__soft {
+    fill: var(--mono-wash);
+  }
+  .sk__ink {
+    fill: var(--text);
+  }
+  .sk__h {
     font-family: var(--font-display);
-    font-size: var(--fs-q);
-    line-height: 1.1;
-    color: var(--text);
-    text-wrap: balance;
+    fill: var(--text);
+  }
+  .sk__btn {
+    fill: var(--lime);
+  }
+  .sk__btn-t {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .wc__open-go {
+    position: relative;
+    z-index: 2;
+    margin-top: var(--s-2);
   }
   @media (forced-colors: active) {
     .wc__stage::before {
       content: none;
     }
-    .wc__open {
-      border-color: CanvasText;
+    .sk__screen,
+    .sk__phone {
+      stroke: CanvasText;
     }
   }
 </style>

@@ -598,9 +598,9 @@ test.describe('home interactions', () => {
     const items = what.locator('.svc__item');
     await expect(items).toHaveCount(3);
     for (const [i, [slug, name, price]] of [
-      ['local-visibility', 'Google listings', 'Setup, $650'],
-      ['web-design', 'Websites', 'From $1,950'],
-      ['enquiry-follow-up', 'Booking and replies', 'With a website, $3,350'],
+      ['local-visibility', 'Google listings', '$650 one-time setup'],
+      ['web-design', 'Websites', '$1,950 for up to five pages'],
+      ['enquiry-follow-up', 'Booking and replies', '$3,350 with a new website'],
     ].entries()) {
       const link = items.nth(i).getByRole('heading', { level: 3 }).getByRole('link');
       await expect(link).toHaveText(name);
@@ -619,7 +619,7 @@ test.describe('home interactions', () => {
   test('the home page gives each core service’s price, in Canadian dollars plus tax, and links to the full pricing page', async ({ page }) => {
     await page.goto('/');
     const what = page.locator('#what');
-    expect(await what.locator('.svc__price').allInnerTexts()).toEqual(['Setup, $650', 'From $1,950', 'With a website, $3,350']);
+    expect(await what.locator('.svc__price').allInnerTexts()).toEqual(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
     await expect(what.locator('.svc__tax')).toHaveText('Canadian dollars, plus tax.');
     await expect(what.getByRole('link', { name: 'What each price includes' })).toHaveAttribute('href', '/pricing/');
     // No price list or summary repeating them.
@@ -653,7 +653,7 @@ test.describe('home interactions', () => {
       expect(fit).toBeLessThanOrEqual(1);
       // D3 (design upgrade, 17 Nov 2026): Vision is in the footer, not the menu (and Guides, since round 12).
       // Round 15: Work (Home) and Projects (/work/), and About is Story.
-      for (const name of ['Work', 'Projects', 'Services', 'Prices', 'Story', 'Contact'])
+      for (const name of ['Home', 'Work', 'Services', 'Prices', 'Story', 'Contact'])
         await expect(sheet.getByRole('link', { name, exact: true }).first()).toBeInViewport();
       await expect(sheet.locator('.sheet__cta')).toBeInViewport();
       await expect(sheet.locator('a[data-contact="email"]')).toBeInViewport();
@@ -858,8 +858,10 @@ test.describe('phones: short pages', () => {
         await expect(cards.nth(i)).toContainText('In progress');
       }
       await expect(cards.nth(2)).toContainText('My own business');
-      // The card's status tag is short: "Live", or "Live link paused" (the case study keeps the full status line).
-      await expect(cards.nth(2).locator('.wc__tags')).toContainText(NEST_LIVE ? 'Live' : 'Live link paused');
+      // The card's status tags are short: "Website live" (or "Live link paused"), and since 13 Dec 2026 when the business
+      // opens, so a live site never reads as an open business (the case study keeps the full status line).
+      await expect(cards.nth(2).locator('.wc__tags')).toContainText(NEST_LIVE ? 'Website live' : 'Live link paused');
+      await expect(cards.nth(2).locator('.wc__tags')).toContainText('Opens summer 2027');
       await expect(cards.nth(2)).toContainText('opening summer 2027');
       await noHorizontalOverflow(page);
     }
@@ -1774,7 +1776,7 @@ test.describe('motion (restrained in round 7)', () => {
     // service in "What I do", which comes into focus as it scrolls in).
     await page.locator('#what .svc__price').last().scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    expect(await page.locator('#what .svc__price').allInnerTexts()).toEqual(['Setup, $650', 'From $1,950', 'With a website, $3,350']);
+    expect(await page.locator('#what .svc__price').allInnerTexts()).toEqual(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
     await expect(page.locator('.pt-odo, .is-rolling')).toHaveCount(0);
   });
 
@@ -1997,7 +1999,7 @@ test.describe('audit of 11 Nov 2026', () => {
     // Round 15: the hero's starting price and "What I do".
     await page.goto('/');
     await expect(page.locator('.intro__price')).toHaveText('$1,950');
-    await expect(page.locator('#what .svc__price')).toHaveText(['Setup, $650', 'From $1,950', 'With a website, $3,350']);
+    await expect(page.locator('#what .svc__price')).toHaveText(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
     await page.goto('/services/');
     await expect(page.locator('#check')).toContainText('Free, with no obligation.');
     await page.goto('/pricing/');

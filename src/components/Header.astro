@@ -23,7 +23,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 const nav = await visibleNav();
 // Beside the switch on wide screens: Services, Prices (while a price is published) and Contact.
 const side = sideNav.filter((item) => item.href !== '/pricing/' || nav.some((n) => n.href === '/pricing/'));
-const sheetLinks = [lights[0], { href: '/work/', label: 'Projects' }, ...side.filter((s) => s.href !== '/contact/'), lights[1], { href: '/contact/', label: 'Contact' }];
+const sheetLinks = [{ href: '/', label: 'Home' }, lights[0], ...side.filter((s) => s.href !== '/contact/'), lights[1], { href: '/contact/', label: 'Contact' }];
 const mail = emailHref();
 ---
 

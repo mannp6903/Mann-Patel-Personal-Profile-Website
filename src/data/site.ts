@@ -183,6 +183,22 @@ export const businesses: Business[] = [
     description:
       'Home cleaning in Scarborough and North York with prices shown up front, a room-by-room checklist of what’s included, and the owner at the door. The site says “Opening soon” until bookings open in summer 2027, and I’ll clean every home myself while the business grows.',
   },
+  {
+    // A client's preview, not a business of mine: listed here only for its `siteLive` switch (src/lib/work.ts).
+    name: 'Krish Consultancy',
+    url: 'https://mannp6903.github.io/Krish-Consultancy/',
+    // 13 Dec 2026: the preview address showed "page not found" in the morning, so the link is paused until it loads
+    // again. Check it in a browser, then set true.
+    siteLive: false,
+    siteChecked: '2026-12-13',
+    caseStudy: '/work/krish-consultancy/',
+    pausedStatus: 'In progress · preview link paused',
+    pausedNote:
+      'The preview address showed “page not found” when it was checked on 13 December 2026, so the link to it is paused. The screens and tests on this page come from the preview on the dates shown.',
+    role: 'Designing and building it for the owner',
+    area: 'Nairobi, Kenya',
+    description: 'A travel, visa and OCI consultancy in Nairobi; website in progress.',
+  },
 ];
 
 /**
@@ -203,7 +219,8 @@ export const nav = [
  * Work is Home, in the day theme (every page about the work is day); Story is About, in the night theme.
  */
 export const lights = [
-  { href: '/', label: 'Work' },
+  // 13 Dec 2026: Work opens the projects, so it no longer goes to the same place as the logo.
+  { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'Story' },
 ] as const;
 
