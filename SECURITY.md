@@ -22,7 +22,24 @@ roles to separate. Enquiries are emailed to Mann and not stored. Full audit: doc
 - Dependabot weekly (npm + GitHub Actions); `npm audit` clean on 6 Dec 2026. CI runs with a read-only token that is
   not kept on disk.
 
+## Re-checked 13 Dec 2026
+- No changes to the form endpoint, Worker, headers or CI permissions since the 6 Dec audit. No secrets in any
+  commit since then on any branch. Every page is built ahead of time, so the two `set:html` uses added since
+  (page titles and button labels) only ever hold the site's own text.
+- Against a local build: cross-site posts and foreign `Origin`s get 403, a 100 KB body 413 (chunked: 400), JSON
+  bodies 400, a post missing required fields 400, and `/.env`, `/.git/config`, `/package.json`, source files and `..`
+  paths are 404. The endpoint answers with `default-src 'none'` and no CORS header. 188 unit tests pass.
+- A post without the time token is accepted as low trust, on purpose: visitors without JavaScript have none. A
+  script can send `Sec-Fetch-Site` itself, so until Turnstile is on, the rate limit (3 a minute per address) is
+  what slows scripted spam. Turnstile is the step below that closes it.
+- `npm audit`: 6 moderate, all one advisory in `css-what` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942), reached only
+  through `svgo`, which Astro loads only when a site opts into `svgoOptimizer`. This site doesn't, and neither
+  package is in `dist/`. Left for Astro/SVGO to update; `npm audit fix --force` would downgrade Astro to 5.
+- GitHub reports Dependabot alerts as turned off for this repository (version updates are on).
+
 ## Still to do by hand
+- **GitHub → Settings → Advanced Security: turn on Dependabot alerts** (and, while there, secret scanning with push
+  protection), so a vulnerable dependency or a pushed key is flagged by GitHub itself.
 - **GitHub → Settings → Pages: turn GitHub Pages off** (it is on, but Cloudflare serves the site). Only then delete
   the root `CNAME` file; deleting it first would publish the repository's files at mannp6903.github.io.
 - Cloudflare: set `PUBLIC_TURNSTILE_SITE_KEY` (build variable) + `TURNSTILE_SECRET_KEY` (secret).
