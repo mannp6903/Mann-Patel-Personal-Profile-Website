@@ -88,7 +88,8 @@ const cards = rows.map((r) => ({
                 </ul>
                 <details class="acc pkg__more">
                   <summary>
-                    <h4 class="acc__q">Full list and fine print</h4>
+                    {/* A label, not a question: .acc__q is kept for the questions the FAQ tests and schema read. */}
+                    <span class="pc__more-q">Full list and fine print</span>
                     <span class="acc__plus" aria-hidden="true" />
                   </summary>
                   <div class="acc__body pkg__fine">
@@ -264,10 +265,14 @@ const cards = rows.map((r) => ({
   .pkg__more {
     border-block: 1px solid var(--line);
   }
-  /* The summary and its heading share one size, so the open/close mark lines up with the text. */
-  .pkg__more > summary,
-  .pkg__more .acc__q {
+  /* The summary is set small, so the open/close mark lines up with the label. */
+  .pkg__more > summary {
     font-size: var(--fs-sm);
+  }
+  .pkg__more > summary:hover .pc__more-q,
+  .pkg__more > summary:focus-visible .pc__more-q {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.25em;
   }
   .pkg__fine {
     display: grid;

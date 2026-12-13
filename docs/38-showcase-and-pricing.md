@@ -87,10 +87,18 @@ live page; the case study says "captured 13 Dec 2026".
   a height, the second row sits under the first, the free check links to its form (`/contact/?package=check-up#check`),
   and there is no table and no "most popular", "best value", "% off" or "limited time"; at 390 the cards stack on one
   edge with no sideways scrolling.
-- Gate T3 caught the year beside each project number set in mono at 400; mono is always 500, so it was fixed.
-- The browser suite (axe at 375, 768 and 1440, the image gates G1 and G2, the Home order and length gates, touch
-  targets, focus rings, reduced motion, no JavaScript) and `npm run build:cloudflare` ran before going live. As in
-  round 17, the suite ran through a temporary config pointing Playwright at `/opt/pw-browsers/chromium`.
+- The full browser suite found three things, all fixed and checked again on a fresh build:
+  - **T3**: the year beside each project number was mono at 400; mono is always 500.
+  - **R6**: at 1920 wide, "Samp Hair & Spa" wrapped on `/work/` and left "Spa" alone. The names now keep "&" with the
+    words beside it (no-break spaces), as the case study's title already did.
+  - **FAQ headings**: the price cards' "Full list and fine print" used the FAQ question class (`.acc__q`), and every
+    FAQ question must be an h3. It is a label, not a question, so it is now plain summary text (`.pc__more-q`).
+- Results on 13 Dec 2026: the browser suite 253 / 256 on the first run (the three above); after the fixes, those three
+  and every pricing, work, FAQ, image (G1, G2), sideways-scroll (R1) and touch-target (R4) test (27), and every
+  accessibility test (53: axe at 375, 768 and 1440, focus rings, forced colours) pass. `npm run build:cloudflare` with
+  its pre-launch check: 0 errors (the two warnings are `ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, which live in
+  Cloudflare). As in round 17, the suite ran through a temporary config pointing Playwright at
+  `/opt/pw-browsers/chromium`.
 
 ## Going live and rollback
 
