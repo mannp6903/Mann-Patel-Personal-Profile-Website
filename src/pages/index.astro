@@ -312,11 +312,31 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
       width: clamp(7.5rem, 11vw, 10rem);
     }
   }
-  /* Short phones (320×568 to 360×740): a smaller portrait, closer to the sentence, so the button stays on screen. */
+  /* From 80em the opening has no room to grow (the price and the first work card stay on the first screen, gates H4 and
+     L1), so the portrait moves beside the sentence and the button, at the foot. The sentence keeps its 23ch there. */
+  @media (min-width: 80em) {
+    .hero__in {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--s-6);
+    }
+    .hero__photo {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: end;
+      width: 10rem;
+    }
+  }
+  /* Short phones (up to 740px tall): a smaller portrait, closer to the sentence, so the button stays on screen and
+     clear of the consent prompt (gate H7). The smallest (up to 640px tall) have no room for it: it is on Story. */
   @media (max-width: 47.99em) and (max-height: 47em) {
     .hero__photo {
       width: 3.75rem;
       margin-bottom: calc(var(--s-4) - var(--s-6));
+    }
+  }
+  @media (max-width: 47.99em) and (max-height: 40em) {
+    .hero__photo {
+      display: none;
     }
   }
   .hero__go {
