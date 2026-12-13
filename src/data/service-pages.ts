@@ -209,7 +209,13 @@ export const servicePages: ServicePage[] = [
         q: 'What do you need from me?',
         a: 'Your business details, real photos of your work, access to accounts in your name, and short reviews of drafts. Each scope lists exactly what is needed, and when.',
       },
+      // Sourced fact (GEO follow-up, 13 Dec 2026): one checked official source per service page.
+      {
+        q: 'Does my website have to be accessible?',
+        a: 'In Ontario, a business or non-profit with 50 or more employees has had to make its public website meet the WCAG 2.0 Level AA standard since January 1, 2021, under the AODA. Smaller businesses aren’t required to, but every site I build gets an automated accessibility scan before launch anyway, because readable text, clear labels and good contrast help every customer.',
+      },
     ],
+    sources: [{ label: 'Ontario: how to make websites accessible', url: 'https://www.ontario.ca/page/how-make-websites-accessible' }],
   },
   {
     slug: 'local-visibility',
@@ -447,7 +453,13 @@ export const servicePages: ServicePage[] = [
         q: 'Do you use AI tools?',
         a: 'Yes, for some drafting, design exploration and coding. I review and test everything myself, and I do not paste your private customer information into AI tools without your agreement.',
       },
+      // Sourced fact (GEO follow-up, 13 Dec 2026): one checked official source per service page.
+      {
+        q: 'Can a follow-up message break Canada’s anti-spam law?',
+        a: 'It can, if it goes further than the person agreed to. The CRTC says an inquiry gives implied consent to receive commercial messages for six months, and the maximum penalty is $10 million per violation for a business. So every follow-up I set up goes only to people who contacted you, with their consent recorded.',
+      },
     ],
+    sources: [{ label: 'CRTC: frequently asked questions about Canada’s anti-spam legislation', url: 'https://crtc.gc.ca/eng/com500/faq500.htm' }],
   },
 ];
 
@@ -540,7 +552,13 @@ export const moreServicePages: ServicePage[] = [
         q: 'How much does website maintenance cost?',
         a: 'Website Care is $149 a month, in Canadian dollars plus tax. Your domain, hosting and any tool subscriptions stay billed to you directly by each provider.',
       },
+      // Sourced fact (GEO follow-up, 13 Dec 2026): one checked official source per service page.
+      {
+        q: 'Why do website updates matter?',
+        a: 'Attackers look for known flaws in software that hasn’t been updated. Canada’s Cyber Centre advises small organizations to apply updates as soon as they are available, and cites a survey finding that patching could have prevented 57% of breaches. Website Care includes updates where your site needs them.',
+      },
     ],
+    sources: [{ label: 'Canadian Centre for Cyber Security: automatically patch operating systems and applications', url: 'https://www.cyber.gc.ca/en/guidance/automatically-patch-operating-systems-and-applications' }],
   },
   {
     slug: 'ai-search-optimization',
@@ -710,7 +728,13 @@ export const moreServicePages: ServicePage[] = [
         q: 'Who owns the redesigned website?',
         a: 'You do. The domain, hosting and every account are in your name, and you get every login at handover. If we stop working together, you keep everything and my access is removed.',
       },
+      // Sourced fact (GEO follow-up, 13 Dec 2026): one checked official source per service page.
+      {
+        q: 'Does a site that’s hard to use on a phone hurt me on Google?',
+        a: 'It can. Google uses the mobile version of a site’s content for indexing and ranking, which it calls mobile-first indexing. That’s why every redesign is built for phones first and checked at phone and laptop widths before launch.',
+      },
     ],
+    sources: [{ label: 'Google: mobile site and mobile-first indexing best practices', url: 'https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing' }],
   },
 ];
 
