@@ -22,7 +22,6 @@ import { visibleAreas } from '../lib/published';
 import { areaPath } from '../data/areas';
 import { packageTone, toneAt, toneClass } from '../data/tones';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
-import face from '../assets/mann-patel-avatar.jpg';
 
 const launch = packageById('website-launch')!;
 const launchPrice = priceLabel(launch);
@@ -112,22 +111,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="container hero__in">
       <h1 class="hero__h" id="hero-title">
-        Hi! I’m
-        <span class="hero__face" aria-hidden="true">
-          <Picture
-            src={face}
-            alt=""
-            formats={['avif']}
-            fallbackFormat="webp"
-            widths={[96, 128, 192, 256]}
-            sizes="(min-width: 80em) 5.5rem, (min-width: 48em) 4.25rem, 2.75rem"
-            quality={70}
-            loading="eager"
-            decoding="async"
-            data-src-w={face.width}
-          />
-        </span>
-        Mann Patel, a web designer helping Toronto’s small businesses get
+        Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get
         {/* Round 17 "Colour": the three words in the tones of the services that do them (src/data/tones.ts). */}
         <span class:list={['hl', toneClass(packageTone['local-visibility'])]}>found</span>,
         <span class:list={['hl', toneClass(packageTone['website-launch'])]} style="--d:1">chosen</span> and&nbsp;<span
@@ -144,6 +128,24 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   {/* The grey sentence under the opening, as in the reference: its first line (the price) peeks above the fold. */}
   <div class="band intro">
     <div class="container intro__in">
+      {/* Trust: a real photo of the person clients deal with, as a small print like the ones on About (#story). */}
+      <figure class="meet__print">
+        <div class="meet__img">
+          <Picture
+            src={profile.portrait!.src}
+            alt={profile.portrait!.alt}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[104, 156, 208, 312, 432]}
+            sizes="(min-width: 48em) 9rem, 6.5rem"
+            quality={70}
+            loading="lazy"
+            decoding="async"
+            data-src-w={profile.portrait!.src.width}
+          />
+        </div>
+        <figcaption class="meet__cap">Me, Mann Patel</figcaption>
+      </figure>
       <p class="say intro__say">
         {launchPrice.approved && <>Websites start at <span class="intro__price num" data-price>{launchPrice.text}</span>. </>}
         The website check is free: I look at your website and Google listing, then reply myself.
@@ -285,22 +287,57 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     line-height: 1.04;
     text-wrap: balance;
   }
-  /* Mann's face, set in the sentence beside his name like a word. */
-  .hero__face {
-    display: inline-block;
-    width: 0.92em;
-    height: 0.92em;
-    margin-inline: 0.04em 0.08em;
-    vertical-align: -0.12em;
-    border-radius: 50%;
-    overflow: hidden;
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--card-line);
-    rotate: -4deg;
+  /* Trust: a small cream print of Mann beside the opening sentence, tipped a little, like the prints on About. */
+  .meet__print {
+    width: 6.5rem;
+    margin: 0;
+    padding: 5px 5px 0;
+    border-radius: 4px;
+    background: var(--cream);
+    color: var(--chip-lead-fg);
+    box-shadow: var(--shadow-pop);
+    rotate: -3deg;
   }
-  .hero__face :global(img) {
+  .meet__img {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--frame-screen);
+  }
+  .meet__img :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .meet__cap {
+    padding-block: 0.3rem 0.4rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--fs-sm);
+    line-height: 1.1;
+    text-align: center;
+  }
+  @media (min-width: 48em) {
+    .meet__print {
+      width: 7.5rem;
+      padding: 6px 6px 0;
+    }
+    .meet__cap {
+      font-size: var(--fs-base);
+    }
+  }
+  /* Wide screens: the right of the opening is empty, so the print rests there, just above the intro, and adds no height. */
+  @media (min-width: 80em) {
+    .intro__in {
+      position: relative;
+    }
+    .meet__print {
+      position: absolute;
+      right: var(--gutter, 2rem);
+      bottom: calc(100% + 1.5rem);
+      width: 11rem;
+      padding: 8px 8px 0;
+    }
   }
   .hero__go {
     display: flex;
@@ -330,6 +367,10 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 
   /* ── The grey sentence: the published price and the free check. ── */
   .intro__in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
     padding-block: var(--s-5) var(--section-tight);
   }
   .intro__say {

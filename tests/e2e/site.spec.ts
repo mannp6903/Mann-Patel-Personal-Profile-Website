@@ -503,18 +503,22 @@ test.describe('home interactions', () => {
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): a round photo inside the headline,
   // beside his name (decoration: the headline says the name), and the work follows as cards. The halftone print, the
   // agent graph and the old framed portrait stay gone.
-  test('Mann’s real photo sits in the headline, beside his name, and nothing on it takes a tap', async ({ page }) => {
-    for (const [w, h, min] of [[390, 844, 40], [1440, 900, 56]]) {
+  // Dec 2026 (Mann: remove the round photo from the headline; show a profile photo like the story's, to earn trust):
+  // the headline is text only, and a framed print of Mann follows the opening with a line saying who does the work.
+  test('Home: no round photo in the headline; a framed profile photo with his name follows', async ({ page }) => {
+    for (const [w, h] of [[390, 844], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      const photo = page.locator('#hero-title .hero__face img');
-      await expect(photo).toBeVisible();
-      await expect(photo).toHaveAttribute('alt', '');
-      await expect(page.locator('#hero-title .hero__face')).toHaveAttribute('aria-hidden', 'true');
-      await expect(photo).toHaveAttribute('loading', 'eager');
-      await page.waitForFunction(() => (document.querySelector('#hero-title .hero__face img') as HTMLImageElement).naturalWidth > 0);
-      expect((await photo.boundingBox())!.width, `${w}px`).toBeGreaterThanOrEqual(min);
+      await expect(page.locator('#hero-title img, #hero-title .hero__face')).toHaveCount(0);
       await expect(page.locator('#hero-title :is(a, button)')).toHaveCount(0);
+      const photo = page.locator('.meet__print img');
+      await expect(photo).toHaveCount(1);
+      await photo.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => (document.querySelector('.meet__print img') as HTMLImageElement).naturalWidth > 0);
+      await expect(photo).toBeVisible();
+      await expect(photo).not.toHaveAttribute('alt', '');
+      await expect(page.locator('.meet__cap')).toHaveText('Me, Mann Patel');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${w}px sideways scroll`).toBe(true);
     }
     await expect(page.locator('[data-agent-graph], [data-ag-toggle], [data-tune], [data-signal-sculpture], [data-hero-portrait], .hp__print, .stage, .moment')).toHaveCount(0);
   });
@@ -573,14 +577,13 @@ test.describe('home interactions', () => {
     await page.close();
   });
 
-  test('reduced motion and no JavaScript: the hero photo shows, still', async ({ browser }) => {
+  test('reduced motion and no JavaScript: the profile photo shows, still', async ({ browser }) => {
     for (const opts of [{ reducedMotion: 'reduce' as const }, { javaScriptEnabled: false }]) {
       const ctx = await browser.newContext({ ...opts, viewport: { width: 390, height: 844 } });
       const page = await ctx.newPage();
       await page.goto('/');
-      // Round 15: the photo is the face in the headline.
-      await expect(page.locator('#hero .hero__face img')).toBeVisible();
-      for (const sel of ['.hero__face img', '.hero__face', '#hero-title', '.wc__link'])
+      await expect(page.locator('.meet__print img')).toHaveCount(1);
+      for (const sel of ['#hero-title', '.wc__link'])
         expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName), `${sel} ${JSON.stringify(opts)}`).toBe('none');
       await ctx.close();
     }
@@ -711,7 +714,7 @@ test.describe('home interactions', () => {
         () => [...document.querySelectorAll<HTMLImageElement>('main img')].filter((i) => /mann-patel-(avatar|portrait)/.test(i.currentSrc || i.src)).length,
       );
       expect(portraits, `${w}px`).toBe(1);
-      await expect(page.locator('#hero-title .hero__face img')).toHaveAttribute('src', /mann-patel-avatar/);
+      await expect(page.locator('.meet__print img')).toHaveAttribute('src', /mann-patel-portrait/);
       await expect(page.locator('#who, #how')).toHaveCount(0);
     }
     for (const [from, to] of [['who', '/about/'], ['how', '/about/#process']]) {
@@ -729,7 +732,8 @@ test.describe('home interactions', () => {
     await expect(page.locator('[data-header] .dn').getByRole('link', { name: 'Story' })).toBeVisible();
     await expect(page.locator('[data-menu-open]')).toBeHidden();
     await expect(page.locator('footer a[href="/services/"]').first()).toBeAttached();
-    await expect(page.locator('#hero .hero__face img')).toBeVisible();
+    await page.locator('.meet__print img').scrollIntoViewIfNeeded();
+    await expect(page.locator('.meet__print img')).toBeVisible();
     // Round 15: the work cards' screens and the small details show without a script.
     await page.locator('#work .wc').first().scrollIntoViewIfNeeded();
     await expect(page.locator('#work .wc__media img').first()).toBeVisible();
@@ -1749,7 +1753,7 @@ test.describe('motion (restrained in round 7)', () => {
     await page.mouse.move(400, 400);
     await page.waitForTimeout(1200);
     await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('#hero .hero__face img')).toBeVisible();
+    await expect(page.locator('.meet__print img')).toHaveCount(1);
     await expect(page.locator('[data-scramble] [aria-hidden="true"]')).toHaveCount(0);
     await ctx.close();
   });
@@ -1791,13 +1795,11 @@ test.describe('motion (restrained in round 7)', () => {
     // its tone; each holds its own word and nothing else. Round 19 (docs/39-black-white-lime.md): three colours only, so
     // "chosen" keeps its lime highlighter and "found" and "booked" are underlined in black.
     expect(await page.locator('#hero-title').evaluate((e) => [...e.children].map((c) => c.className))).toEqual([
-      'hero__face',
       'hl tone-mono',
       'hl tone-lime',
       'hl tone-mono',
     ]);
     expect(await page.locator('#hero-title .hl').allInnerTexts()).toEqual(['found', 'chosen', 'booked']);
-    expect(await page.locator('#hero-title .hero__face').innerText()).toBe('');
     await expect(page.locator('#hero-title .visually-hidden')).toHaveCount(0);
   });
 
@@ -2071,8 +2073,9 @@ test.describe('audit of 11 Nov 2026', () => {
     await page.goto('/');
     // Round 12 "Plain" (10 Dec 2026): a small round photo beside Mann's name. Round 14 "Live": the stage's portrait.
     // Round 15 "Day and night": the face in the headline.
-    const photo = page.locator('#hero-title .hero__face img');
-    await page.waitForFunction(() => (document.querySelector('#hero-title .hero__face img') as HTMLImageElement).complete);
+    const photo = page.locator('.meet__print img');
+    await photo.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => (document.querySelector('.meet__print img') as HTMLImageElement).complete);
     // The width of the file the browser chose, from the srcset entry it loaded, against the drawn width.
     const [chosen, drawn] = await photo.evaluate((img: HTMLImageElement) => {
       const pic = img.closest('picture')!;
@@ -2804,8 +2807,9 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   test('R3.1: one portrait on Home, in the hero, with no lime surface or ring on the photo', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.locator('#hero .hero__face img')).toBeVisible();
-    const around = await page.locator('#hero .hero__face').evaluate((e) => {
+    await page.locator('.meet__print').scrollIntoViewIfNeeded();
+    await expect(page.locator('.meet__print img')).toBeVisible();
+    const around = await page.locator('.meet__print .meet__img').evaluate((e) => {
       const out: string[] = [];
       for (const el of [e, ...e.querySelectorAll('*')]) {
         const cs = getComputedStyle(el);
