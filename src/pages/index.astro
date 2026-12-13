@@ -120,12 +120,13 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
               alt={profile.portrait.alt}
               formats={['avif']}
               fallbackFormat="webp"
-              widths={[160, 240, 360, 480, 720]}
-              sizes="(min-width: 80em) 22rem, (min-width: 48em) 26vw, 8rem"
+              widths={[120, 180, 240, 360, 480]}
+              sizes="(min-width: 48em) 10rem, 7.5rem"
               quality={72}
               loading="eager"
               fetchpriority="high"
               decoding="async"
+              data-src-w={profile.portrait.src.width}
             />
           </figure>
         )
@@ -289,10 +290,11 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     line-height: 1.04;
     text-wrap: balance;
   }
-  /* Mann's portrait (13 Dec 2026): above the sentence on phones, sized by the screen's height so the sentence and the
-     button still fit the first screen (gates H4, H7); beside the sentence from 48em. */
+  /* Mann's portrait (13 Dec 2026): above the sentence, in the light's empty space at the top of the opening, so the
+     sentence keeps its full width. Sized by the screen's height on phones, so the sentence and the button still fit
+     the first screen (gates H4, H7). */
   .hero__photo {
-    width: clamp(4.5rem, 15svh, 8rem);
+    width: clamp(4.5rem, 14svh, 7.5rem);
     aspect-ratio: 1;
     margin: 0;
     border-radius: var(--r-md);
@@ -306,15 +308,15 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     object-fit: cover;
   }
   @media (min-width: 48em) {
-    .hero__in {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: var(--s-7);
-    }
     .hero__photo {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      align-self: end;
-      width: clamp(14rem, 26vw, 22rem);
+      width: clamp(7.5rem, 11vw, 10rem);
+    }
+  }
+  /* Short phones (320×568 to 360×740): a smaller portrait, closer to the sentence, so the button stays on screen. */
+  @media (max-width: 47.99em) and (max-height: 47em) {
+    .hero__photo {
+      width: 3.75rem;
+      margin-bottom: calc(var(--s-4) - var(--s-6));
     }
   }
   .hero__go {
@@ -341,8 +343,9 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
       max-width: none;
       font-size: var(--fs-display-land);
     }
+    /* A phone held sideways has no room above the sentence: the portrait shows upright and on Story. */
     .hero__photo {
-      width: 4rem;
+      display: none;
     }
   }
 

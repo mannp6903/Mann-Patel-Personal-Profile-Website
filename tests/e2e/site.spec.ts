@@ -506,7 +506,7 @@ test.describe('home interactions', () => {
   // 13 Dec 2026 (Mann: "remove that circle picture and add my profile picture"): his portrait from Story, above the
   // headline on phones and beside it from 48em, large enough to see who you would work with.
   test('Mann’s real portrait opens the hero, large enough to see, and nothing on it takes a tap', async ({ page }) => {
-    for (const [w, h, min] of [[390, 844, 96], [1440, 900, 220]]) {
+    for (const [w, h, min] of [[390, 844, 96], [1440, 900, 140]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       const photo = page.locator('#hero .hero__photo img');

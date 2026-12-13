@@ -246,7 +246,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const kids = await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['hero__h', 'hero__go']);
+      // 13 Dec 2026 (Mann): his portrait opens the hero, above the sentence.
+      expect(kids).toEqual(['hero__photo', 'hero__h', 'hero__go']);
       await expect(page.locator('#hero .hero__go [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
         (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.className),
