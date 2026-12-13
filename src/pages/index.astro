@@ -22,7 +22,6 @@ import { visibleAreas } from '../lib/published';
 import { areaPath } from '../data/areas';
 import { packageTone, toneAt, toneClass } from '../data/tones';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
-import face from '../assets/mann-patel-avatar.jpg';
 
 const launch = packageById('website-launch')!;
 const launchPrice = priceLabel(launch);
@@ -111,23 +110,28 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   <section class="band band--open hero" id="hero" aria-labelledby="hero-title">
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="container hero__in">
+      {
+        /* 13 Dec 2026 (Mann: "remove that circle picture and add my profile picture"): his portrait, the same one as on
+           Story, large enough that a visitor sees who they would work with. It replaces the small face in the headline. */
+        profile.portrait && (
+          <figure class="hero__photo">
+            <Picture
+              src={profile.portrait.src}
+              alt={profile.portrait.alt}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[160, 240, 360, 480, 720]}
+              sizes="(min-width: 80em) 22rem, (min-width: 48em) 26vw, 8rem"
+              quality={72}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </figure>
+        )
+      }
       <h1 class="hero__h" id="hero-title">
-        Hi! I’m
-        <span class="hero__face" aria-hidden="true">
-          <Picture
-            src={face}
-            alt=""
-            formats={['avif']}
-            fallbackFormat="webp"
-            widths={[96, 128, 192, 256]}
-            sizes="(min-width: 80em) 5.5rem, (min-width: 48em) 4.25rem, 2.75rem"
-            quality={70}
-            loading="eager"
-            decoding="async"
-            data-src-w={face.width}
-          />
-        </span>
-        Mann Patel, a web designer helping Toronto’s small businesses get
+        Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get
         {/* Round 17 "Colour": the three words in the tones of the services that do them (src/data/tones.ts). */}
         <span class:list={['hl', toneClass(packageTone['local-visibility'])]}>found</span>,
         <span class:list={['hl', toneClass(packageTone['website-launch'])]} style="--d:1">chosen</span> and&nbsp;<span
@@ -285,22 +289,33 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     line-height: 1.04;
     text-wrap: balance;
   }
-  /* Mann's face, set in the sentence beside his name like a word. */
-  .hero__face {
-    display: inline-block;
-    width: 0.92em;
-    height: 0.92em;
-    margin-inline: 0.04em 0.08em;
-    vertical-align: -0.12em;
-    border-radius: 50%;
+  /* Mann's portrait (13 Dec 2026): above the sentence on phones, sized by the screen's height so the sentence and the
+     button still fit the first screen (gates H4, H7); beside the sentence from 48em. */
+  .hero__photo {
+    width: clamp(4.5rem, 15svh, 8rem);
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: var(--r-md);
     overflow: hidden;
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--card-line);
-    rotate: -4deg;
+    box-shadow: 0 0 0 1px var(--card-line);
   }
-  .hero__face :global(img) {
+  .hero__photo :global(img) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  @media (min-width: 48em) {
+    .hero__in {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--s-7);
+    }
+    .hero__photo {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: end;
+      width: clamp(14rem, 26vw, 22rem);
+    }
   }
   .hero__go {
     display: flex;
@@ -325,6 +340,9 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     .hero__h {
       max-width: none;
       font-size: var(--fs-display-land);
+    }
+    .hero__photo {
+      width: 4rem;
     }
   }
 

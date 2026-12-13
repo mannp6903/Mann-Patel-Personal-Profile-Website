@@ -76,7 +76,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainE
   </PageHead>
 
   <Ix q="What are you building?" id="ventures">
-    <ul class="rows" role="list">
+    <ul class="rows vi-ventures" role="list">
       {
         ventures.map((v) => (
           <li class="row">
@@ -150,5 +150,22 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainE
   .vi-status {
     font-size: var(--fs-base);
     color: var(--text-2);
+    /* 13 Dec 2026 (Mann's phone screenshot): a long status ("Website live, bookings open summer 2027") can't stay on
+       one line, or it takes the row's width and squeezes the name into one letter per line. */
+    white-space: normal;
+  }
+  /* Phones: each venture reads name, then its status, then the line, all at full width. */
+  @media (max-width: 47.99em) {
+    .vi-ventures > .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vi-ventures > .row > .vi-status {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .vi-ventures > .row > .row__text {
+      grid-column: 1;
+      grid-row: 3;
+    }
   }
 </style>
