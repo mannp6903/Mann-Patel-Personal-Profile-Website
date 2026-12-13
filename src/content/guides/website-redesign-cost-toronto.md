@@ -4,7 +4,7 @@ seoTitle: Website Redesign Cost in Toronto (2026)
 description: 'A redesign of up to five pages costs $1,950 CAD with me; fixing one problem costs $450–$850. What each covers, what others bill you, and which you need.'
 draft: false
 published: 2026-11-16
-updated: 2026-12-02
+updated: 2026-12-13
 service: /services/website-redesign/
 related:
   - how-much-does-a-website-cost-in-toronto
@@ -19,6 +19,8 @@ The cheapest redesign is the one you don't need. Start by asking what is actuall
 
 - **A repair is enough** when one thing fails: a contact form that doesn't reach you, a booking button customers can't find on a phone, an outdated menu or price list, or one slow page. That's a [Website Fix](/pricing/#pkg-website-fix), $450–$850.
 - **A redesign makes sense** when several pages are hard to use on a phone, the site doesn't say what you do, where you work and how to book, or no one can edit it because the logins are lost or not in your name. That's the [Website package](/pricing/#pkg-website-launch), $1,950.
+
+A site that's hard to use on a phone costs you in search too: Google uses the mobile version of a site's content for indexing and ranking, which it calls mobile-first indexing ([Google: mobile-first indexing best practices](https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing)).
 
 The [free website and Google check](/contact/?package=check-up#check) answers this for your site: I look at it the way a customer would, on a phone and a laptop, and send a short written list of what fails, most important first.
 

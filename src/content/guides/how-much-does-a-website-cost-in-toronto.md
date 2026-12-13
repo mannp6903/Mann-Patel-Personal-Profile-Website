@@ -4,7 +4,7 @@ seoTitle: How Much Does a Website Cost in Toronto? (2026)
 description: 'What a small business website costs in Toronto, using my published prices: what each price covers, what you pay other providers, and what changes a quote.'
 draft: false
 published: 2026-11-14
-updated: 2026-12-02
+updated: 2026-12-13
 service: /services/web-design/
 related:
   - google-business-profile-without-a-storefront
@@ -33,6 +33,8 @@ The five pages are usually Home, Services, About, Contact and one service or are
 - search basics: page titles and descriptions, a sitemap, and Search Console and Analytics set up in your name
 - two rounds of revisions
 - a handover with every login in your name, a short editing guide and the test results
+
+Accessibility is a legal requirement for some businesses. In Ontario, a business or non-profit with 50 or more employees must make its public website meet the WCAG 2.0 Level AA standard under the AODA ([Ontario: how to make websites accessible](https://www.ontario.ca/page/how-make-websites-accessible)). Smaller businesses aren't required to, but the same fixes help every customer, so they're part of the price.
 
 ## What you pay other providers
 
