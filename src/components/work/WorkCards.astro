@@ -76,7 +76,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
             </p>
             <Heading class="wc__name">
               <a class="wc__link" href={`/work/${p.id}/`}>
-                {p.data.title}
+                {/* "&" stays with the words beside it, as on the case study's title, so no name ends on a word of its own (gate R6). */}
+                {p.data.title.replace(/ & /g, '\u00a0&\u00a0')}
               </a>
             </Heading>
             <p class="wc__line">{p.data.kind}</p>
