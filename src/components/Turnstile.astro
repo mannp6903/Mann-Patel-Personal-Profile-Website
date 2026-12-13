@@ -1,0 +1,33 @@
+---
+/**
+ * Cloudflare Turnstile, the "I'm human" check, for the project brief and the free check (13 Dec 2026).
+ * Nothing renders until PUBLIC_TURNSTILE_SITE_KEY is set as a build variable. The server asks for the check on every
+ * post once TURNSTILE_SECRET_KEY is set (src/lib/enquiry/handler.ts), so both forms carry the widget: before, only the
+ * brief did, and switching Turnstile on would have refused every free-check request.
+ * Turnstile adds a hidden `cf-turnstile-response` input to the widget; each form sends it with the rest.
+ * /contact/ holds both forms, so Cloudflare's script is added once per page by the bundled script below (Astro
+ * includes a component's script once however many times the component is used); loading it twice makes Turnstile
+ * throw. Its host, challenges.cloudflare.com, is in the Content Security Policy (src/lib/security-headers.ts).
+ */
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+---
+
+{PUBLIC_TURNSTILE_SITE_KEY && <div class="cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} data-size="flexible" />}
+
+<script>
+  if (document.querySelector('.cf-turnstile') && !document.querySelector('script[data-turnstile]')) {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    s.async = true;
+    s.dataset.turnstile = '';
+    document.head.append(s);
+  }
+</script>
+
+<style>
+  /* "flexible" fills the form's width (300 px at the least, Cloudflare's minimum), and the field above keeps its gap. */
+  .cf-turnstile {
+    margin-block: var(--s-3);
+    max-width: 100%;
+  }
+</style>

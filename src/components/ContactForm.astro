@@ -7,10 +7,10 @@
 import { SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from '../lib/enquiry/options';
 import { LIMITS } from '../lib/enquiry/validate';
 import { HONEYPOT_FIELD } from '../lib/enquiry/spam';
-import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 import { bookingUrl, cta, profile } from '../data/site';
 import Button from './ui/Button.astro';
 import Icon from './ui/Icon.astro';
+import Turnstile from './Turnstile.astro';
 
 const email = profile.contact.email;
 const groups = [
@@ -204,7 +204,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
       <input type="hidden" name="formToken" data-token />
       <input type="hidden" name="submissionId" data-submission-id />
 
-      {PUBLIC_TURNSTILE_SITE_KEY && <div class="cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} />}
+      <Turnstile />
 
       <p class="small subtle privacy text-links">
         I use these details only to reply to this enquiry. Nothing you type here is sent to analytics. Read the <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Use</a>.
@@ -266,8 +266,6 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
     </section>
   </template>
 </div>
-
-{PUBLIC_TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
   import { validateEnquiry, LIMITS, type FieldErrors } from '../lib/enquiry/validate';

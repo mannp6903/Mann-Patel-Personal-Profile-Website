@@ -11,6 +11,7 @@ import { HONEYPOT_FIELD } from '../lib/enquiry/spam';
 import { checkUp } from '../data/packages';
 import { profile } from '../data/site';
 import Icon from './ui/Icon.astro';
+import Turnstile from './Turnstile.astro';
 
 const email = profile.contact.email;
 ---
@@ -69,6 +70,8 @@ const email = profile.contact.email;
     </div>
     <input type="hidden" name="formToken" data-token />
     <input type="hidden" name="submissionId" data-submission-id />
+
+    <Turnstile />
 
     <div class="chk__actions">
       <button class="btn" type="submit" data-submit>
@@ -247,6 +250,8 @@ const email = profile.contact.email;
       }
       if (!tokenFetched) await refreshToken();
       data.formToken = tokenInput.value || undefined;
+      const turnstile = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]');
+      if (turnstile) data['cf-turnstile-response'] = turnstile.value;
       setSending(true);
       const outcome = await sendEnquiry(data);
       setSending(false);

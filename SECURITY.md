@@ -42,7 +42,10 @@ roles to separate. Enquiries are emailed to Mann and not stored. Full audit: doc
   protection), so a vulnerable dependency or a pushed key is flagged by GitHub itself.
 - **GitHub → Settings → Pages: turn GitHub Pages off** (it is on, but Cloudflare serves the site). Only then delete
   the root `CNAME` file; deleting it first would publish the repository's files at mannp6903.github.io.
-- Cloudflare: set `PUBLIC_TURNSTILE_SITE_KEY` (build variable) + `TURNSTILE_SECRET_KEY` (secret).
+- Cloudflare: switch on Turnstile, site key first (build variable `PUBLIC_TURNSTILE_SITE_KEY`, redeploy, check the
+  box shows on both forms), then the secret (`TURNSTILE_SECRET_KEY`). Steps: docs/infrastructure.md §3. Until
+  13 Dec 2026 only the project brief had the box and the build refused a site key without the secret it can't see;
+  both are fixed.
 - Cloudflare: keep Rocket Loader and Zaraz off (the enforced CSP would block the scripts they inject).
 - After the next deploy: open the site with the browser console open and check there are no CSP errors; send one
   test enquiry. If something is blocked, roll back the deployment in Cloudflare (Workers & Pages → Deployments).

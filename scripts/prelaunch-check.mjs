@@ -62,8 +62,21 @@ check(
   'FORM_TOKEN_SECRET not set: each build uses its own random secret instead (fine; set one to keep tokens valid across deploys)',
   'warning',
 );
-if (env.PUBLIC_TURNSTILE_SITE_KEY || env.TURNSTILE_SECRET_KEY) {
-  check(Boolean(env.PUBLIC_TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY), 'Turnstile keys paired', 'Set both PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY, or neither');
+// Turnstile: the site key is a build variable (the forms show the check), the secret a Worker secret (the server asks
+// for it). On Cloudflare the build never sees the secret, so a build with only the site key is the normal first step,
+// not an error. A secret without the site key is: every message would be refused, as no form could show the check.
+if (env.PUBLIC_TURNSTILE_SITE_KEY || runtime.TURNSTILE_SECRET_KEY) {
+  check(
+    Boolean(env.PUBLIC_TURNSTILE_SITE_KEY),
+    'Turnstile site key in the build (both forms show the check)',
+    'TURNSTILE_SECRET_KEY is set but PUBLIC_TURNSTILE_SITE_KEY is not: no form would show the check and every message would be refused. Add the site key, or remove the secret',
+  );
+  check(
+    Boolean(runtime.TURNSTILE_SECRET_KEY),
+    'Turnstile keys paired',
+    `PUBLIC_TURNSTILE_SITE_KEY is set: add TURNSTILE_SECRET_KEY too, or the server won't ask for the check${where}`,
+    secretLevel,
+  );
 }
 
 // ── Built output ────────────────────────────────────────────

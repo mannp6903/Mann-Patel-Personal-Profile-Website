@@ -58,7 +58,12 @@ variable **names** only here, never values that are secret. Step-by-step setup i
   has allowed analytics. It never carries names, emails or message text. Click events and their parameters are listed
   in [05-launch-and-integrations.md](05-launch-and-integrations.md) §2.
 - **Spam and abuse:** a honeypot field, a signed time token, a limit on links, and per-IP request limits held in each
-  Worker instance's memory. Cloudflare Turnstile is built in and switches on once both keys are set.
+  Worker instance's memory. Cloudflare Turnstile is built into both forms (src/components/Turnstile.astro) and
+  switches on in this order: (1) create a widget for `mannpatel.me` (Managed mode); (2) add its site key as the build
+  variable `PUBLIC_TURNSTILE_SITE_KEY` and redeploy, then check the "I'm human" box shows on /contact/ and
+  /free-check/; (3) only then add the secret key as the Worker secret `TURNSTILE_SECRET_KEY`. The secret alone would
+  refuse every message, as no form would show the box. Visitors with JavaScript off can't pass the check; the email
+  and phone number in every page's footer still reach Mann.
 
 ## 4 · Environment variables (names only)
 
