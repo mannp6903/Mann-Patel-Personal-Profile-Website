@@ -65,7 +65,7 @@ The monthly AI answer check is logged in [`seo/ai-answer-log.md`](seo/ai-answer-
 | `npm run check:seo` (on that build) | 34 HTML pages, 30 in the sitemap. Every check this round touches passes, the new "Person url" check included, and `hasMap` on /, /contact/ and both area pages. **3 errors that already fail on the default branch** (see Follow-ups): the home H1 expectation, /vision/'s BreadcrumbList, and /services/ at 1,085 words (1,075 before). 1 warning: /privacy/'s description, 158 characters. The default branch at 7324790, built the same way, gives the same 3 errors and 2 warnings (/privacy/ and Krish's old 168-character description, now fixed). CI doesn't run this script, so there is no CI run to cite; CI run [49165946320](https://github.com/mannp6903/Mann-Patel-Personal-Profile-Website/actions/runs/49165946320) on 7324790 passed. |
 | `npm run build:cloudflare` | Passed. Pre-launch check: 0 errors, 2 warnings (`ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, Worker secrets a local build can't see). "29 sitemap pages redirect permanently"; "_redirects leaves /api/ alone". |
 | Preview build (`npm run build`) | Passed. |
-| `npx playwright test --trace off` (preview build, as CI) | Running when this was first committed; the result follows in the next commit. |
+| `npx playwright test --trace off` (preview build, as CI) | 258 passed, 0 failed, 0 flaky (12.8 minutes). This container has Chromium build 1243 and the pinned Playwright 1.65.2 looks for 1255, so the run used a temporary config (not committed) that points `launchOptions.executablePath` at the preinstalled browser; nothing else differs from `playwright.config.ts`. |
 | Titles and descriptions (production build) | 30 indexable pages: longest title 60 characters (the ChatGPT guide); every description 155 or fewer except /privacy/ (158, unchanged). Home: "Web Design & Local SEO in Scarborough, Toronto \| Mann Patel" (unchanged). |
 | Sitemap | `sitemap-0.xml`: 30 URLs. /terms/ and /free-check/ are built but not listed; the after-hours study and the Markham, Pickering, East York and Ajax pages are neither built nor listed. |
 | Internal links | 0 broken, across every built page. |
@@ -88,6 +88,7 @@ The monthly AI answer check is logged in [`seo/ai-answer-log.md`](seo/ai-answer-
 - `/privacy/`'s description is 158 characters (over 155), warned since 14 Nov 2026.
 - FAQPage markup for guides, still open from the 2 Dec round.
 - Off-site checklist section 1 still gives the sitemap's old page count; Search Console should now show about 30.
-- GitHub's own "pages build and deployment" (Jekyll) job fails on every push to the default branch (87 failures,
-  including the run on 7324790). The site is served by Cloudflare, so this only adds a red cross; turning GitHub
-  Pages off in the repository settings would stop it.
+- GitHub's own "pages build and deployment" job fails at "Build with Jekyll" on every push to the default branch (87
+  of its last 90 runs failed and 3 were cancelled, including run 49165944745 on 7324790). The site is served by
+  Cloudflare, so this only adds a red cross beside each push; turning GitHub Pages off in the repository settings
+  would stop it.
