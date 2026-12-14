@@ -66,6 +66,12 @@ const work = defineCollection({
      * sends people looking for the business itself (to book or call) there. Empty until Mann supplies the link.
      */
     clientListingUrl: z.url().optional(),
+    /**
+     * SEO audit, 13 Dec 2026: one sentence on what Mann did and didn't do for the client, shown under the summary at
+     * the top of the case study. For a client whose own services readers could think Mann provides or vouches for
+     * (Krish Consultancy: travel, visa and OCI). Empty = nothing shows.
+     */
+    scopeNote: z.string().optional(),
     /** The client's words about the work, exactly as written, with their permission. */
     quote: z.string().optional(),
     /** Who said `quote`: their full name, as they agreed to show it. */

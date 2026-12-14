@@ -50,8 +50,9 @@ industry: Travel, visa and OCI consultancy (client)
 location: Nairobi, Kenya
 result: No results yet. The site hasn't launched; the preview is online for review.
 nextStep: Get the owner's approval of the FAQ, privacy and terms wording, add his real details, re-test, then launch on 17 December 2026.
-description: 'A work-in-progress website for Krish Consultancy in Nairobi: flights, visas for six countries, OCI services and holidays, with every enquiry sent as a WhatsApp message.'
-updated: '2026-12-13'
+description: 'A website in progress for Krish Consultancy, a Nairobi travel and visa firm, with every enquiry sent as a WhatsApp message.'
+scopeNote: "I designed and built this website. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services."
+updated: '2026-12-14'
 ---
 
 ## The situation

@@ -20,6 +20,7 @@ import { cta } from '../data/site';
 import { breadcrumbJsonLd, servicesJsonLd } from '../lib/seo';
 import { industryPages } from '../data/industry-pages';
 import { packageTone, toneAt, toneClass, type Tone } from '../data/tones';
+import { visibleGuides } from '../lib/published';
 
 const faqLd = {
   '@context': 'https://schema.org',
@@ -62,6 +63,10 @@ const smaller: { name: string; text: string; href: string; tone: Tone }[] = [
   { name: 'Website redesign', text: 'Your old website rebuilt as clear pages, on the address you already have.', href: '/services/website-redesign/', tone: packageTone['website-launch'] },
   { name: 'AI search', text: 'What ChatGPT and other AI tools say about you, checked and corrected at the source.', href: '/services/ai-search-optimization/', tone: packageTone['local-visibility'] },
   ...industryPages.map((ip, i) => ({ name: ip.linkLabel, text: 'The same services, shown for your trade.', href: `/${ip.slug}/`, tone: toneAt(i + 2) })),
+  // SEO audit, 13 Dec 2026: one more way into the guides (also in the footer), while a guide is published.
+  ...((await visibleGuides()).length
+    ? [{ name: 'Guides', text: 'Not sure what you need yet? Read the guides.', href: '/guides/', tone: toneAt(industryPages.length + 2) }]
+    : []),
 ];
 
 // Old anchors from the long page → where that content lives now.

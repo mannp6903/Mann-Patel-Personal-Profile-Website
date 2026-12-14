@@ -24,6 +24,7 @@ import { areaIsDraft, areaPath, type Area } from '../data/areas';
 import { servicePages } from '../data/service-pages';
 import { industryPages } from '../data/industry-pages';
 import { breadcrumbJsonLd, businessJsonLd } from '../lib/seo';
+import { packageById, priceLabel } from '../data/packages';
 import { projectSite } from '../lib/work';
 import { visibleAreas, visibleGuides } from '../lib/published';
 
@@ -49,6 +50,15 @@ const guides = (area.guides ?? []).flatMap((g) => {
   const entry = published.find((e) => e.id === g.id);
   return entry ? [{ ...g, description: entry.data.description }] : [];
 });
+// SEO audit, 13 Dec 2026: what the website price covers, under the price rows (searchers compare it with directory
+// prices). Built from the Website package's price and boundary in src/data/packages.ts, so it can't drift; shown only
+// while that price is published. The cost guide is linked beside it while it is published.
+const websitePkg = packageById('website-launch')!;
+const sitePrice = priceLabel(websitePkg);
+const siteCovers = sitePrice.approved
+  ? `What the ${sitePrice.text} ${websitePkg.name} covers: ${websitePkg.boundary.charAt(0).toLowerCase()}${websitePkg.boundary.slice(1)}`
+  : null;
+const costGuide = published.find((g) => g.id === 'how-much-does-a-website-cost-in-toronto');
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -162,8 +172,10 @@ const crumbs = breadcrumbJsonLd([
   <Ix q="What does it cost?" id="ar-prices">
     <p class="ix__say">Fixed prices, written down before I start.</p>
     <PriceRows check anchorBase="/pricing/#pkg-" />
+    {siteCovers && <p class="ix__note" data-site-covers>{siteCovers}</p>}
     <p class="ix__note">Canadian dollars, plus tax.</p>
     <p><a class="link link--tap" href="/pricing/">All prices, and what each one leaves out</a></p>
+    {costGuide && <p><a class="link link--tap" href={`/guides/${costGuide.id}/`}>What a website costs in Toronto, and why</a></p>}
   </Ix>
 
   <Ix q="What do you do?" id="ar-services">

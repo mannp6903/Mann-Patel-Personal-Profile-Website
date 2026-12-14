@@ -46,7 +46,7 @@ Use the same details everywhere (name, phone and website must match character fo
 
 ## 4. "Website by Mann Patel" credit links
 
-- [ ] nestnrestcleaning.com: add a footer link "Website by Mann Patel" → https://mannpatel.me/ (that site's own repository; it doesn't link here today).
+- [ ] nestnrestcleaning.com: add a footer link "Website by Mann Patel" → https://mannpatel.me/ (that site's own repository; it doesn't link here today). **14 Dec 2026:** built in [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35); merge it to publish.
 - [ ] Samp Hair & Spa: at launch, ask the owner for the same footer credit.
 
 ## 5. Directories (6–8, identical name, phone and URL)
@@ -180,3 +180,48 @@ listings that AI answers and local search read; reviews are the biggest gap left
 | Date | Reviews on the profile |
 | --- | --- |
 | | |
+
+## 13. From the SEO audit (added 14 Dec 2026)
+
+From the audit of 13 Dec 2026 (81/100 on-site: technically strong; the gaps are trust signals and switches that wait
+for Mann's inputs). What changed on the site: [`docs/40-seo-audit-dec-13-2026.md`](../40-seo-audit-dec-13-2026.md). What
+each input turns on: [`docs/OWNER-INPUTS.md`](../OWNER-INPUTS.md), "From the SEO audit (13 Dec 2026)". Use the details in
+the table at the top of this file, character for character, on every profile. No street address anywhere.
+
+- [ ] **Google review link.** Business Profile → **Ask for reviews** → copy the link, and send it to me (`gbp.reviewUrl`).
+      Link: ______ Date: ______
+- [ ] **Reviews from clients**, once the link is set. Ask once, follow up once at most, offer nothing in return.
+  - [ ] Samp Hair & Spa. Date asked: ______ Review posted: ______
+  - [ ] Krish Consultancy. Date asked: ______ Review posted: ______
+  - [ ] Gondola Hair Design. Date asked: ______ Review posted: ______
+- [ ] **Bing Webmaster Tools → Import from Google Search Console.** Date: ______
+- [ ] **Search Console → Indexing → Pages:** how many of the 30 sitemap URLs are indexed, and why any are not.
+      Date: ______ Indexed: ______ of 30. Not indexed, and why: ______
+- [ ] **Scarborough searches** (for the home page's title): Search Console → Performance → last 28 days → Query
+      contains "scarborough" → which page each query lands on. Answer: home / scarborough / both / unknown: ______
+- [ ] **Profiles** (send me each URL; the last four join the business structured data):
+  - [ ] Bing Places for Business. URL: ______ Date: ______
+  - [ ] Apple Business Connect. URL: ______ Date: ______
+  - [ ] Yelp (yelp.ca). URL: ______ Date: ______
+  - [ ] Clutch. URL: ______ Date: ______
+  - [ ] DesignRush. URL: ______ Date: ______
+  - [ ] GoodFirms. URL: ______ Date: ______
+- [ ] **Facebook Page:** send the URL (`social` → facebook). URL: ______ Date: ______
+- [ ] **Booking link** (Cal.com or a Google Calendar appointment page) for `bookingUrl`. URL: ______ Date: ______
+- [ ] **Reply time**, in your own words, for `profile.contact.replyTime`: ______ Date: ______
+- [ ] **AI training preference** for robots.txt: allow / disallow: ______ Date: ______
+- [ ] **Business Profile, completed:**
+  - [ ] Services with their published prices. Date: ______
+  - [ ] 10 or more real photos. Date: ______ Count: ______
+  - [ ] A post every week. First post: ______
+- [ ] **Samp Hair & Spa:** launch it on its own domain, then ask for a footer credit and a written testimonial with
+      permission to publish it. Domain: ______ Launch date: ______ Credit added: ______ Testimonial received: ______
+- [ ] **Samp's Google Maps link** for its case study (`clientListingUrl`). URL: ______ Date: ______
+- [ ] **Gondola Hair Design case study:** the owner's permission, what was built, the dates, the status and screenshots.
+      Permission date: ______
+- [ ] **North York:** a project or a real local detail for the North York page. Date: ______
+- [ ] **The 30 after-hours calls** for the drafted study. Date finished: ______
+- [ ] **Nest & Rest credit link** (section 4): merge
+      [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35), then check the footer
+      on nestnrestcleaning.com shows "Website by Mann Patel". Date live: ______
+- [ ] **Monthly AI answer check:** log each month in [`ai-answer-log.md`](ai-answer-log.md). First check: ______

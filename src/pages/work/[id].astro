@@ -113,6 +113,14 @@ const workLd = {
           {d.statusConfirm && <Confirm note={d.statusConfirm} />}
           <h1 class="cs-title" data-reveal="load">{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
           <p class="lead" data-reveal="load" style="--d:2">{d.summary}</p>
+          {
+            /* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */
+            d.scopeNote && (
+              <p class="cs-scope small" data-reveal="load" style="--d:3">
+                {d.scopeNote}
+              </p>
+            )
+          }
           {site.note && <p class="cs-paused small" data-reveal="load" style="--d:3">{site.note}</p>}
           <p class="cs-choice" data-reveal="load" style="--d:3">
             <span class="cs-choice__k">The design choice</span>
@@ -479,7 +487,9 @@ const workLd = {
   .cs-visitor {
     max-width: 62ch;
   }
-  .cs-paused {
+  /* The scope note (13 Dec 2026) uses the paused note's quiet box. */
+  .cs-paused,
+  .cs-scope {
     max-width: 62ch;
     padding: var(--s-3) var(--s-4);
     border: 1px solid var(--line);

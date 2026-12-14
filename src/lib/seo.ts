@@ -1,4 +1,4 @@
-import { profile, sameAs, businessSameAs, logo } from '../data/site';
+import { profile, sameAs, businessSameAs, gbp, logo } from '../data/site';
 import { groups, addOns, servicesInGroup } from '../data/services';
 import { servicePages, moreServicePages, serviceHref } from '../data/service-pages';
 import { packages, packageById, type Package } from '../data/packages';
@@ -29,8 +29,17 @@ export const personId = () => `${home()}#person`;
 export const websiteId = () => `${home()}#website`;
 export const businessId = () => `${home()}#business`;
 
-/** A reference to Mann from another node (business founder, WebSite publisher, page main entity). */
-export const personRef = () => ({ '@type': 'Person', '@id': personId(), name: profile.name });
+/**
+ * Mann's own page: /about/, where the full Person is the ProfilePage's main entity. SEO audit, 13 Dec 2026: every node
+ * with the `#person` id gives this same `url` (the full Person and each reference to it), so they all agree, and a
+ * guide's author (a reference only) still says where to read about him. The `@id` stays on the home page.
+ */
+const personUrl = () => absoluteUrl('/about/');
+/** A reference to Mann from another node (business founder, WebSite publisher, guide author, page main entity). */
+export const personRef = () => {
+  const url = personUrl();
+  return { '@type': 'Person', '@id': personId(), name: profile.name, ...(url ? { url } : {}) };
+};
 /** A reference to the business from another node (Service provider, Offer seller). */
 export const businessRef = () => ({ '@type': 'ProfessionalService', '@id': businessId(), name: profile.name });
 
@@ -126,6 +135,8 @@ export function businessJsonLd({ withServices = false }: { withServices?: boolea
         }
       : {}),
     address: { '@type': 'PostalAddress', addressLocality: 'Scarborough', addressRegion: 'ON', addressCountry: 'CA' },
+    // SEO audit, 13 Dec 2026: the Google Business Profile on Google Maps, while its full Maps address is set.
+    ...(gbp.mapsUrl ? { hasMap: gbp.mapsUrl } : {}),
     areaServed: areasServed(),
     ...(range ? { priceRange: range } : {}),
     founder: personRef(),
@@ -135,7 +146,8 @@ export function businessJsonLd({ withServices = false }: { withServices?: boolea
 }
 
 export function personJsonLd() {
-  const url = absoluteUrl('/');
+  // The same url as personRef(): /about/ (SEO audit, 13 Dec 2026; it was the home page).
+  const url = personUrl();
   return {
     '@type': 'Person',
     '@id': personId(),
