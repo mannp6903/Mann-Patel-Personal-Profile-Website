@@ -311,7 +311,8 @@ const list = servicesInGroup(group);
     .svc[open] .acc__plus {
       order: 1;
     }
-    .svc[open] .svc__one {
+    /* "> summary" so it outranks the hover rule above: after a tap the summary stays hovered on phones. */
+    .svc[open] > summary .svc__one {
       order: 2;
       flex-basis: 100%;
       max-width: none;
