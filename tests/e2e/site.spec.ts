@@ -2972,3 +2972,80 @@ test.describe('the services overview says each thing once (15 Dec 2026)', () => 
     await expect(page.locator('main')).toContainText('I keep your website working and make small changes each month.');
   });
 });
+
+// Mann's request (15 Dec 2026, docs/41-skyline-footer.md): the Toronto skyline over the footer's wordmark. One moment:
+// the first time the city is well in view, a signal leaves the CN Tower's beacon (the status dot) and inks the city in,
+// once. It plays on the page's clock and ends (it doesn't move with the scroll, which round 12 removed). With reduced
+// motion or without JavaScript, the city is drawn in full from the start and nothing moves.
+test.describe('the footer skyline (15 Dec 2026)', () => {
+  test('every footer draws the skyline as decoration, the CN Tower over the wordmark’s first Λ', async ({ page }) => {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const path of ['/', '/about/', '/contact/']) {
+        await page.goto(path);
+        const sky = page.locator('footer [data-sky]');
+        await expect(sky).toHaveCount(1);
+        await expect(sky).toHaveAttribute('aria-hidden', 'true');
+        const [beacon, lambda] = await page.evaluate(() => {
+          const mid = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return r.left + r.width / 2;
+          };
+          return [mid(document.querySelector('.sky__beacon .status__dot')!), mid(document.querySelector('.ftr__wm [data-lam]')!)];
+        });
+        expect(Math.abs(beacon - lambda), `${path} at ${width}px`).toBeLessThanOrEqual(2);
+      }
+      // The lake (the reflection) from 48em; phones show the city only.
+      if (width < 768) await expect(page.locator('.sky__lake')).toBeHidden();
+      else await expect(page.locator('.sky__lake')).toBeVisible();
+    }
+  });
+
+  test('the signal goes out once, when the city comes into view, and every part of it ends', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const sky = page.locator('footer [data-sky]');
+    // Off screen, the faint city waits for the signal.
+    await expect(sky).not.toHaveClass(/is-on/);
+    await sky.scrollIntoViewIfNeeded();
+    await expect(sky).toHaveClass(/is-on/);
+    const parts = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => ((a.effect as KeyframeEffect).target as Element | null)?.closest('[data-sky]'))
+        .map((a) => {
+          const effect = a.effect as KeyframeEffect;
+          const props = [...new Set(effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p));
+          return { name: (a as CSSAnimation).animationName, props, end: Number(effect.getComputedTiming().endTime) };
+        }),
+    );
+    // The wave and its ring (1.6 s), and the beacon's four pings (8.4 s): transform and opacity only, and all finite.
+    expect(parts.map((p) => p.name).sort()).toEqual(['ping', 'sky-front', 'sky-wave']);
+    for (const p of parts) {
+      expect(p.props.every((x) => ['transform', 'opacity'].includes(x)), p.name).toBe(true);
+      expect(p.end, p.name).toBeLessThanOrEqual(8500);
+    }
+  });
+
+  test('with reduced motion, or without JavaScript, the city is drawn in full from the start', async ({ browser }) => {
+    for (const opts of [{ reducedMotion: 'reduce' as const }, { javaScriptEnabled: false }]) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+      const page = await ctx.newPage();
+      await page.goto('/');
+      await page.locator('footer [data-sky]').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      const state = await page.evaluate(() => ({
+        dim: getComputedStyle(document.querySelector('.sky__dim')!).display,
+        wave: getComputedStyle(document.querySelector('.sky__wave')!).transform,
+        lake: getComputedStyle(document.querySelector('.sky__lake')!).opacity,
+        on: document.querySelector('[data-sky]')!.classList.contains('is-on'),
+        running: document.getAnimations().filter((a) => ((a.effect as KeyframeEffect).target as Element | null)?.closest('[data-sky]')).length,
+      }));
+      expect(state, JSON.stringify(opts)).toEqual({ dim: 'none', wave: 'none', lake: '1', on: false, running: 0 });
+      await ctx.close();
+    }
+  });
+});

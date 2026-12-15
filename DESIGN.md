@@ -678,7 +678,9 @@ glows on live marks (gate G3).
   "Allow" (white pill, so the page's lime button stays the only lime one) and "No thanks" right. After the skip link in
   the page, so the skip link is the first Tab stop. Shows after the first scroll or 4 s; while open, the page reserves
   its height (scroll padding and bottom padding), so nothing focused or at the very end of the page hides under it.
-- **Footer**: closing call to action, link columns, and the kinetic MΛNN PΛTEL wordmark (letters lift and turn lime near the cursor).
+- **Footer**: whether I'm taking projects, the email box and the other ways to start, the profiles, the link columns,
+  then the Toronto skyline over the MΛNN PΛTEL wordmark (15 Dec 2026, `components/Skyline.astro`,
+  `docs/41-skyline-footer.md`), and the small print. The wordmark stands still (its pointer effect left in round 12).
 
 ## Imagery and icons
 
@@ -709,6 +711,13 @@ glows on live marks (gate G3).
     read ticks, lit routes).
   - The scenes and icons are `aria-hidden`; the tile text carries the meaning (gate G4).
 - **Mockup backdrops**: `--media-bg-1` and `--media-bg-2`, tints of the paper band toward the surface colour.
+- **The Toronto skyline** (footer, 15 Dec 2026): an original line drawing, made from data when the site is built
+  (`src/lib/skyline.ts`), never a photo or a traced image. An elevation from the islands in four rows of depth (each
+  filled with `--bg`, so it hides the row behind; lines from 32% to full ink, front to back), 1px hairlines
+  (`vector-effect: non-scaling-stroke`), floors and facets on a few towers, and the lake's reflection cut into ripples
+  from 48em. The CN Tower stands over the wordmark's first Λ and the SkyTower at One Yonge over the second; the unit test
+  keeps them there. Its only lime is the beacon, which is the status dot (lime while I'm taking projects). Phones show
+  the city without its floors, the far row or the lake.
 
 ## Motion
 
@@ -764,7 +773,15 @@ All are 0 under `prefers-reduced-motion`. No component writes a raw duration, an
 
 Signature moments: **Tune in** (below), the **headline that acts out its words** (below), kinetic
 hero words (weight and tracking settle in, and flash lime when the signal locks), headings revealed line by line, the process line that draws itself on
-Services, and the footer name. Everything is off under `prefers-reduced-motion`; content never waits
+Services, and the footer name.
+
+- **The footer skyline** (15 Dec 2026, `docs/41-skyline-footer.md`): the first time the city is well in view (60% of
+  it), a signal leaves the CN Tower's beacon, the status dot. Its ring (`--lime-ink`, 1.5px) grows over the drawing in
+  `--dur-5` × 2 on `--ease-in-out` and inks the faint city in as it passes; the lake comes up after `--dur-4`; the beacon
+  pings four times (the status dot's `ping`) and everything rests by about 8.4 s. Started once by `motion.ts` (an
+  IntersectionObserver adds `.is-on`), played on the page's clock, transform and opacity only. Round 12's rule still
+  holds: nothing moves *with* the scroll. Reduced motion, no JavaScript or the head's failsafe: the city is drawn in full
+  and nothing moves. Everything is off under `prefers-reduced-motion`; content never waits
 on JavaScript.
 
 ### Search to booked and the odometer (launch motion, 22 Nov 2026)
@@ -841,6 +858,7 @@ only for a mouse or trackpad. Round 7 kept one effect per job, after the audit a
 | **Reading line** | Header | 2 px lime scroll progress (CSS scroll timeline). |
 | **Page transitions** | Between pages | Old page fades out (220 ms), new one rises in (420 ms), header holds still (Phase 4). |
 | **Image reveals** | Case-study close-ups and captures | Frames open as they scroll in (CSS view timeline). |
+| **Skyline signal** (`Skyline.astro`, `motion.ts`, 15 Dec 2026) | Footer, every page | Once, when the city comes into view: a ring from the CN Tower's beacon inks the faint skyline in, and the beacon pings four times. Drawn in full and still with reduced motion or without JavaScript. |
 | **Load-time intros** | First screen of every page | CSS from first paint (`data-reveal="load"`, `Heading load`), never waiting for a script; text and buttons rise only, never hidden (Phase 4). |
 
 **Removed in round 7:** the scroll marquee, the cursor follower, 3D tilt, word-by-word scroll

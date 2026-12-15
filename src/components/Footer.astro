@@ -5,7 +5,8 @@
  *    my profiles in a band of their own (both left out on the contact page, which is that answer in full, and on short
  *    utility pages).
  * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
- * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
+ * 3. The Toronto skyline (15 Dec 2026, Mann's request; docs/41-skyline-footer.md), the MΛNN PΛTEL wordmark under it,
+ *    then the small print. The CN Tower stands over the wordmark's first Λ.
  */
 import { profile, businesses, footerPages, bookingUrl, availability, cta as labels } from '../data/site';
 import { groups } from '../data/services';
@@ -15,6 +16,7 @@ import BookingButton from './ui/BookingButton.astro';
 import Icon from './ui/Icon.astro';
 import SocialLinks from './SocialLinks.astro';
 import Wordmark from './ui/Wordmark.astro';
+import Skyline from './Skyline.astro';
 import { businessHref } from '../lib/work';
 import { visibleAreas, visibleGuides, visibleNav } from '../lib/published';
 import { areaPath } from '../data/areas';
@@ -138,6 +140,10 @@ const services = [
         {profile.contact.replyTime && <p class="ftr__line" data-reply-time>{profile.contact.replyTime}</p>}
       </div>
     </div>
+  </div>
+
+  <div class="ftr__sky container">
+    <Skyline />
   </div>
 
   <div class="ftr__name container" aria-hidden="true">
@@ -321,8 +327,13 @@ const services = [
     margin-bottom: var(--s-2);
   }
 
+  /* The skyline rises into the links' bottom padding: only the CN Tower's top reaches that high, and it stands clear
+     of the columns. The wordmark follows right under the shoreline (or the lake, from 48em). */
+  .ftr__sky {
+    margin-top: calc(-1 * var(--section-tight));
+  }
   .ftr__name {
-    padding-top: var(--section-tight);
+    padding-top: var(--s-5);
     color: var(--text);
   }
   .ftr__name :global(.ftr__wm) {
@@ -360,6 +371,19 @@ const services = [
     .ftr__legal a:hover {
       color: var(--text);
       text-decoration-color: var(--text);
+    }
+  }
+  /* Phones: the tower's beacon stays a little clear of the last link above it, and the small print moves up to pay for
+     the skyline's height (the page-height budgets, tests/e2e/site.spec.ts). */
+  @media (max-width: 47.99em) {
+    .ftr__sky {
+      margin-top: calc(var(--s-3) - var(--section-tight));
+    }
+    .ftr__name {
+      padding-top: var(--s-2);
+    }
+    .ftr__bottom {
+      padding-top: var(--s-3);
     }
   }
 </style>

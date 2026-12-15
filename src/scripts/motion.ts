@@ -8,6 +8,7 @@
  * - [data-copy]: copy text to the clipboard, with a toast.
  * - [data-kinetic]: letters ([data-k-ch], HTML or SVG) get --g (0 → 1) by pointer distance; CSS moves them.
  * - [data-progress]: exposes scroll progress through an element as the CSS variable --p (0 → 1).
+ * - [data-sky]: the footer's skyline gets .is-on the first time it is well in view; its CSS plays the moment once.
  */
 declare global {
   interface Window {
@@ -207,6 +208,26 @@ else if (progressEls.length) {
     }
   }, { passive: true });
   addEventListener('resize', update, { passive: true });
+}
+
+/* ── The footer's skyline: the signal goes out once ─────── */
+// The first time most of the city is in view, the CN Tower's beacon sends its wave and pings (Skyline.astro, on .is-on);
+// then nothing moves again. Only with motion allowed (html.js-motion): otherwise the city is drawn in full from the start.
+const sky = document.querySelector<HTMLElement>('[data-sky]');
+if (sky && document.documentElement.classList.contains('js-motion')) {
+  const on = () => sky.classList.add('is-on');
+  if (!('IntersectionObserver' in window)) on();
+  else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        on();
+        io.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(sky);
+  }
 }
 
 export {};
