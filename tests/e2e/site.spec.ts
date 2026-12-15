@@ -189,6 +189,8 @@ test.describe('pages', () => {
     ['/work/', 'Toronto Small Business Website Projects | Mann Patel', 'Website projects for Toronto service businesses', 'See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks.'],
     ['/pricing/', 'Web Design & Local SEO Pricing in Toronto | Mann Patel', 'Toronto website prices, and what they cover.', 'Published prices in CAD: 5-page website $1,950, website + booking $3,350, fixes $450–$850, local SEO setup $650, care $149/month. Toronto and GTA.'],
     ['/vision/', 'Vision | Mann Patel, Web Designer in Toronto', 'Local businesses do the work. Software should run the rest.', 'What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next.'],
+    // 15 Dec 2026: the description fits 155 characters (it was 158).
+    ['/privacy/', 'Privacy Policy | Mann Patel', 'Privacy Policy', 'Privacy Policy for mannpatel.me: what the project brief form collects, why, where it goes, how long it is kept, cookies, and your choices.'],
     // SEO audit Phase 3 (14 Nov 2026): one page per search we can win (plan C1, C3, C4).
     ['/websites-for-cleaning-companies/', 'Cleaning Company Website Design in Toronto | Mann Patel', 'Cleaning company website design in Toronto', 'Websites for Toronto cleaning companies: prices up front, the areas you serve and a booking request. See the Nest & Rest case study. From $1,950 CAD.'],
     ['/websites-for-salons-and-spas/', 'Salon & Spa Website Design in Toronto | Mann Patel', 'Salon and spa website design in Toronto', 'Salon and spa websites in Toronto: a menu clients can scan, your real hours and online booking. See the Samp Hair & Spa preview. From $1,950 CAD.'],
@@ -2083,6 +2085,12 @@ test.describe('audit of 11 Nov 2026', () => {
     await expect(page.locator('h1')).toContainText('Local businesses do the work.');
     for (const href of ['/work/nest-and-rest-cleaning/', '/work/samp-hair-spa/', '/services/']) await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
     await expect(page.locator('main')).not.toContainText('CHECKMATE');
+    // 15 Dec 2026: the breadcrumb it shows is in its structured data too (Home → Vision). A preview build has no site
+    // address, so there the list is left out; scripts/seo-check.mjs checks it on the production build.
+    await expect(page.locator('nav[aria-label="Breadcrumb"]')).toContainText('Vision');
+    const ld = await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => JSON.parse(x.textContent || '{}')));
+    const crumbs = ld.find((b) => b['@type'] === 'BreadcrumbList');
+    if (crumbs) expect(crumbs.itemListElement.map((i: { name: string }) => i.name)).toEqual(['Home', 'Vision']);
   });
 
   // Round 13 "Proof" (10 Dec 2026): the headline was Mann's line in two set lines, with the service and place words in
@@ -2933,5 +2941,34 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     const order = await page.locator('main a[href^="/work/"][href$="/"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')))]);
     expect(order.indexOf('/work/krish-consultancy/')).toBeLessThan(order.indexOf('/work/samp-hair-spa/'));
     expect(order.indexOf('/work/samp-hair-spa/')).toBeLessThan(order.indexOf('/work/nest-and-rest-cleaning/'));
+  });
+});
+
+// 15 Dec 2026: /services/ back under the 1,000 words scripts/seo-check.mjs allows, by writing nothing twice.
+test.describe('the services overview says each thing once (15 Dec 2026)', () => {
+  test('each service sentence is written once: under its name on desktop, shown on phones once opened', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/services/');
+    for (const id of ['print-design', 'social-content', 'brand-content']) {
+      const d = page.locator(`#${id}`);
+      const line = d.locator('.svc__one');
+      await expect(line, id).toHaveCount(1);
+      const sentence = ((await line.textContent()) ?? '').trim();
+      expect(sentence.length, id).toBeGreaterThan(20);
+      expect(((await page.locator('main').textContent()) ?? '').split(sentence).length - 1, `${id} written once`).toBe(1);
+      await expect(line, `${id} closed on a phone`).toBeHidden();
+      await d.locator('summary').click();
+      await expect(line, `${id} open on a phone`).toBeVisible();
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/services/');
+    for (const id of ['print-design', 'social-content', 'brand-content']) await expect(page.locator(`#${id} .svc__one`), `${id} on desktop`).toBeVisible();
+  });
+
+  test('Website care is listed once, as its price row (it was also an "Also" row with the same sentence)', async ({ page }) => {
+    await page.goto('/services/');
+    await expect(page.locator('#more a[href="/services/website-care/"]')).toHaveCount(0);
+    await expect(page.locator('main a[data-package="care"][href="/services/website-care/"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('I keep your website working and make small changes each month.');
   });
 });

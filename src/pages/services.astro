@@ -56,10 +56,10 @@ const main = [
     page: servicePageBySlug('enquiry-follow-up')!,
   },
 ];
-// Round 17 "Colour": each in the tone of the service it belongs to (care with the upkeep, a redesign with websites, AI
-// search with Google listings); the pages for a trade take the tones in turn.
+// Round 17 "Colour": each in the tone of the service it belongs to (a redesign with websites, AI search with Google
+// listings); the pages for a trade take the tones in turn. 15 Dec 2026: Website care left this list; it was the
+// Website Care price row above word for word (same sentence, same link to /services/website-care/).
 const smaller: { name: string; text: string; href: string; tone: Tone }[] = [
-  { name: 'Website care', text: 'I keep your website working and make small changes each month.', href: '/services/website-care/', tone: packageTone.care },
   { name: 'Website redesign', text: 'Your old website rebuilt as clear pages, on the address you already have.', href: '/services/website-redesign/', tone: packageTone['website-launch'] },
   { name: 'AI search', text: 'What ChatGPT and other AI tools say about you, checked and corrected at the source.', href: '/services/ai-search-optimization/', tone: packageTone['local-visibility'] },
   ...industryPages.map((ip, i) => ({ name: ip.linkLabel, text: 'The same services, shown for your trade.', href: `/${ip.slug}/`, tone: toneAt(i + 2) })),

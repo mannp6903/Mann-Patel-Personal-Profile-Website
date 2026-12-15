@@ -76,19 +76,39 @@ The monthly AI answer check is logged in [`seo/ai-answer-log.md`](seo/ai-answer-
 
 ## Follow-ups (not done here)
 
-- **Three `check:seo` errors that already fail on the default branch** (CI doesn't run `check:seo`, so no CI run shows
-  them; a local build of `ccr-96e3375f-xynmc5` at 7324790 gives the same three):
-  - `/`: the script still expects the H1 "Web design and Google listings for Toronto small businesses.", but round 15
-    (11 Dec 2026) made it "Hi! I'm Mann Patel, a web designer helping Toronto's small businesses get found, chosen and
-    booked." (the e2e tests already expect the new one);
-  - `/vision/`: shows a breadcrumb but has no BreadcrumbList;
-  - `/services/`: 1,075 words on the default branch against the script's 1,000-word limit (1,085 with this round's
-    Guides row).
-  Each needs Mann's call (update the expectation, add the markup, or cut words), so none was touched.
-- `/privacy/`'s description is 158 characters (over 155), warned since 14 Nov 2026.
+- ~~Three `check:seo` errors that already failed on the default branch, and `/privacy/`'s 158-character
+  description~~: fixed on 15 Dec 2026, at Mann's request (section below).
 - FAQPage markup for guides, still open from the 2 Dec round.
 - Off-site checklist section 1 still gives the sitemap's old page count; Search Console should now show about 30.
 - GitHub's own "pages build and deployment" job fails at "Build with Jekyll" on every push to the default branch (87
   of its last 90 runs failed and 3 were cancelled, including run 49165944745 on 7324790). The site is served by
   Cloudflare, so this only adds a red cross beside each push; turning GitHub Pages off in the repository settings
   would stop it.
+
+## Follow-up fixes (15 Dec 2026)
+
+At Mann's request, after this round went live: the three `check:seo` errors and the `/privacy/` description. A
+production build now gives `check:seo` 0 errors and 1 warning (/services/ at 995 words, over the 650 it aims for; it
+was an error at 1,085). Nothing new is said anywhere: one expectation caught up, one piece of markup added, and two
+places that said the same thing twice now say it once.
+
+| # | Fix | How | Files |
+| --- | --- | --- | --- |
+| 1 | **Home H1 expectation** | The script expected the H1 from before round 15 ("Web design and Google listings for Toronto small businesses."); it now expects the page's actual H1, "Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.", which the e2e tests already expected. The page didn't change. | `scripts/seo-check.mjs` |
+| 2 | **/vision/ BreadcrumbList** | The page shows a breadcrumb (Home → Vision), so it now carries the BreadcrumbList too, built the way About's is. | `src/pages/vision.astro`, `tests/e2e/site.spec.ts` |
+| 3 | **/services/ under 1,000 words** (1,085 → 995) | (a) Each closed service section wrote its one-line sentence twice: under the name for wide screens, and again at the top of the opened section for phones, with one copy hidden at each width. It is now written once, under the name; on phones it stays hidden until the section is opened, then shows full width under the name in body text, as the phone copy did (screenshots before and after match on desktop and phone). This saves 77 words here and removes the same hidden copy from the three service pages that use these sections (/services/web-design/, /services/local-visibility/ and /services/enquiry-follow-up/). (b) "Website care" left the "Also" list: it was the Website Care price row above it word for word, with the same sentence and the same link to /services/website-care/, which the price row still gives. The 1,000-word limit is unchanged. | `src/components/ServiceDetails.astro`, `src/pages/services.astro`, `tests/e2e/site.spec.ts` |
+| 4 | **/privacy/ description** (158 → 138 characters) | "Privacy Policy for mannpatel.me: what the project brief form collects, why, where it goes, how long it is kept, cookies, and your choices." Same meaning; the policy and its "updated" date are unchanged. | `src/pages/privacy.astro`, `tests/e2e/site.spec.ts` (added to the copy table) |
+
+Checks (15 Dec 2026):
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | 0 errors, 0 warnings. |
+| `npm test` | 21 files, 193 tests passed. |
+| Production build + `npm run check:seo` | 0 errors, 1 warning (/services/ at 995 words). |
+| Titles and descriptions (production build) | 30 indexable pages: longest title 60, longest description 155, none over. |
+| `npm run build:cloudflare` | Passed. Pre-launch check 0 errors, 2 warnings (the two Worker secrets a local build can't see); `_redirects` has a 301 for every built page and none for /api/. |
+| `npx playwright test --trace off` (preview build) | Running when this was first committed; the result follows in the next commit. |
+
+CI still doesn't run `check:seo`, which is how these three went unnoticed; adding it to `.github/workflows/ci.yml`
+(after the production build) would catch the next one, but changing CI is Mann's call.

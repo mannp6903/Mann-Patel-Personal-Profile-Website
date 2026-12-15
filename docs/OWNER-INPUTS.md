@@ -188,7 +188,7 @@ open the Pages tab for each query and note which page it lands on. Then tell me 
 8. **North York:** a project or a real local detail for the North York page.
 9. **The 30 after-hours calls** for the drafted study
    (`src/content/guides/how-scarborough-businesses-answer-after-hours.md`, still a draft).
-10. **Merge the Nest & Rest credit link:** a separate pull request,
+10. **Merge the Nest & Rest credit link** (**done 15 Dec 2026**, merged at your request and published): a separate pull request,
     [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35), adds "Website by Mann
     Patel" → https://mannpatel.me/ to that site's footer (your own business, so the link is yours to add). Merging it
     to `main` publishes it (GitHub Pages). Credit links on client sites (Samp, Gondola, Krish) wait for each owner's OK.

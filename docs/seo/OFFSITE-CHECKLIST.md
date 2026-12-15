@@ -46,7 +46,7 @@ Use the same details everywhere (name, phone and website must match character fo
 
 ## 4. "Website by Mann Patel" credit links
 
-- [ ] nestnrestcleaning.com: add a footer link "Website by Mann Patel" → https://mannpatel.me/ (that site's own repository; it doesn't link here today). **14 Dec 2026:** built in [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35); merge it to publish.
+- [x] nestnrestcleaning.com: add a footer link "Website by Mann Patel" → https://mannpatel.me/ (that site's own repository). **14 Dec 2026:** built in [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35); merged and published 15 Dec 2026.
 - [ ] Samp Hair & Spa: at launch, ask the owner for the same footer credit.
 
 ## 5. Directories (6–8, identical name, phone and URL)
@@ -223,5 +223,6 @@ the table at the top of this file, character for character, on every profile. No
 - [ ] **The 30 after-hours calls** for the drafted study. Date finished: ______
 - [ ] **Nest & Rest credit link** (section 4): merge
       [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35), then check the footer
-      on nestnrestcleaning.com shows "Website by Mann Patel". Date live: ______
+      on nestnrestcleaning.com shows "Website by Mann Patel". **Merged 15 Dec 2026** and GitHub Pages published it;
+      the live footer wasn't checked from the session that merged it. Date checked live: ______
 - [ ] **Monthly AI answer check:** log each month in [`ai-answer-log.md`](ai-answer-log.md). First check: ______

@@ -16,7 +16,7 @@ import ContactActions from '../components/ContactActions.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import { profile, businesses } from '../data/site';
 import { packageById, priceLabel } from '../data/packages';
-import { personJsonLd } from '../lib/seo';
+import { breadcrumbJsonLd, personJsonLd } from '../lib/seo';
 
 const nest = businesses[0];
 const launch = packageById('website-launch')!;
@@ -55,13 +55,18 @@ const next = [
 ];
 
 const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd() };
+// 15 Dec 2026: the page shows a breadcrumb, so it carries a BreadcrumbList too, as About does.
+const crumbs = breadcrumbJsonLd([
+  { name: 'Home', path: '/' },
+  { name: 'Vision', path: '/vision/' },
+]);
 ---
 
 <BaseLayout
   title="Vision"
   fullTitle="Vision | Mann Patel, Web Designer in Toronto"
   description="What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next."
-  jsonLd={jsonLd}
+  jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
   theme="night"
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Vision' }]} />
