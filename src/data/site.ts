@@ -143,25 +143,47 @@ export const gbp = {
  * YouTube comes from `youtubeUrl` above. LinkedIn is the personal profile (no separate business page), added
  * 15 Nov 2026 so the business entity links to the same person.
  * Clutch (16 Nov 2026): the business's Clutch directory profile.
- * TODO(Mann): your Clutch profile URL (https://clutch.co/profile/…). Never guessed: null leaves it out.
+ * DesignRush, GoodFirms and Yelp (SEO audit, 13 Dec 2026): the same, for three more directories. Profile URLs only:
+ * https://, no tracking parameters (no ?utm_… or ?ref=…). Each joins the business sameAs once set.
  */
-export const businessProfiles: { youtube: string | null; linkedin: string | null; clutch: string | null } = {
+export const businessProfiles: {
+  youtube: string | null;
+  linkedin: string | null;
+  clutch: string | null;
+  designrush: string | null;
+  goodfirms: string | null;
+  yelp: string | null;
+} = {
   youtube: youtubeUrl,
   linkedin: 'https://www.linkedin.com/in/mannp6903/',
+  // TODO(Mann): your Clutch profile URL (https://clutch.co/profile/…). Never guessed: null leaves it out.
   clutch: null,
+  // TODO(Mann): your DesignRush profile URL (https://www.designrush.com/agency/profile/…). Never guessed: null leaves it out.
+  designrush: null,
+  // TODO(Mann): your GoodFirms profile URL (https://www.goodfirms.co/company/…). Never guessed: null leaves it out.
+  goodfirms: null,
+  // TODO(Mann): your Yelp business page URL (https://www.yelp.ca/biz/…). Never guessed: null leaves it out.
+  yelp: null,
 };
 
 /** The business logo (512 × 512, from public/favicon.svg by `npm run images`), for the business structured data. */
 export const logo = { src: '/brand/mann-patel-logo.png', width: 512, height: 512 } as const;
 
 /**
- * The business's own profiles (business sameAs): Google Business Profile, plus the Facebook Page, YouTube, LinkedIn
- * and Clutch once set.
+ * The business's own profiles (business sameAs): Google Business Profile, plus the Facebook Page, YouTube, LinkedIn,
+ * Clutch, DesignRush, GoodFirms and Yelp once set.
  */
 export const businessSameAs = [
   gbp.mapsUrl ?? gbp.url,
   ...social.flatMap((s) => (s.id === 'facebook' && s.url ? [s.url] : [])),
-  ...[businessProfiles.youtube, businessProfiles.linkedin, businessProfiles.clutch].filter((u): u is string => Boolean(u)),
+  ...[
+    businessProfiles.youtube,
+    businessProfiles.linkedin,
+    businessProfiles.clutch,
+    businessProfiles.designrush,
+    businessProfiles.goodfirms,
+    businessProfiles.yelp,
+  ].filter((u): u is string => Boolean(u)),
 ];
 
 export const businesses: Business[] = [

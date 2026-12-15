@@ -143,6 +143,56 @@ routine): [`docs/seo/OFFSITE-CHECKLIST.md`](seo/OFFSITE-CHECKLIST.md), section 1
    Then fill in the results table with totals only, write each section from those totals, and set `outline: false`,
    `draft: false` and a `published` date. It stays a draft until then; nothing in it is guessed.
 
+## From the SEO audit (13 Dec 2026)
+
+Record: [`docs/40-seo-audit-dec-13-2026.md`](40-seo-audit-dec-13-2026.md). Off-site steps, each with a blank for its URL
+and the date done: [`docs/seo/OFFSITE-CHECKLIST.md`](seo/OFFSITE-CHECKLIST.md), section 13. Monthly AI answer check:
+[`docs/seo/ai-answer-log.md`](seo/ai-answer-log.md).
+
+**Inputs this round could have used.** All of them were blank, so each switch stays off (`null`), exactly as before.
+None is done yet. Send any of them and it goes in one line:
+
+| Input | Where it goes | What it turns on |
+| --- | --- | --- |
+| Facebook Page URL | `social` → facebook in `src/data/site.ts` | The Facebook button, the About entry and the business `sameAs` |
+| Google review link (Business Profile → "Ask for reviews" → copy link) | `gbp.reviewUrl` | "Clients: leave a Google review" in the footer |
+| Booking link (Cal.com or a Google Calendar appointment page) | `bookingUrl` | "Book a 15-minute call" in the hero, footer, phone bar, /contact/, /pricing/ and the area pages |
+| Reply time, in your own words (for example "I reply within one business day") | `profile.contact.replyTime` | The line on /contact/ and in the footer |
+| Clutch, DesignRush, GoodFirms and Yelp profile URLs | `businessProfiles` (`clutch`, `designrush`, `goodfirms`, `yelp`) | Each joins the business `sameAs`. Profile URLs only: `https://`, no tracking parameters |
+| Samp Hair & Spa's Google Maps link | `clientListingUrl` in `src/content/work/samp-hair-spa.md` | The "Looking for Samp Hair & Spa?" box on its case study |
+| Which page should win searches with "scarborough" in them: `home`, `scarborough`, `both` or `unknown` | Decides the home page's title | `scarborough` or `both`: the home title becomes "Toronto Web Designer for Small Businesses \| Mann Patel" (Scarborough's title, the home H1 and description stay). `home`: no change |
+| AI training: `allow` or `disallow` | `src/pages/robots.txt.ts` | A `Content-Signal` line in the production robots.txt (`ai-train=yes` or `ai-train=no`; search and AI answers stay allowed) |
+
+**The Scarborough question, for you to answer from Search Console.** The home page ("Web Design & Local SEO in
+Scarborough, Toronto") and /web-design-scarborough/ ("Web Design in Scarborough, Toronto, Ontario") target the same
+search, and the Scarborough page ranked around 76 to 91. This session had no Search Console access, so nothing was
+changed. In Search Console → Performance → Search results, last 28 days: filter Query → contains "scarborough", then
+open the Pages tab for each query and note which page it lands on. Then tell me `home`, `scarborough`, `both` or
+`unknown`.
+
+**Only you can do these:**
+
+1. **Google reviews from Samp, Krish and Gondola**, once the review link is set (`gbp.reviewUrl`): send each owner the
+   link the same day you ask, ask once and follow up once at most, offer nothing in return.
+2. **Bing Webmaster Tools → "Import from Google Search Console"** (one click: brings the site and the sitemap).
+3. **Search Console → Indexing → Pages:** record how many of the 30 sitemap URLs are indexed, and why any are not.
+4. **Directory and map profiles**, with an identical name, phone and URL (the table at the top of
+   `docs/seo/OFFSITE-CHECKLIST.md`): Bing Places, Apple Business Connect, Yelp, Clutch, DesignRush and GoodFirms. Send
+   me each profile URL; Yelp, Clutch, DesignRush and GoodFirms then join the business structured data.
+5. **Complete the Business Profile:** your services with their published prices, 10 or more real photos, and a post
+   every week.
+6. **Launch Samp on its own domain**, then ask the owner for a footer credit ("Website by Mann Patel") and a written
+   testimonial with permission to publish it.
+7. **Gondola Hair Design case study:** it needs the owner's permission, what was built, the dates, its status and
+   screenshots. Nothing about it is on the site until then.
+8. **North York:** a project or a real local detail for the North York page.
+9. **The 30 after-hours calls** for the drafted study
+   (`src/content/guides/how-scarborough-businesses-answer-after-hours.md`, still a draft).
+10. **Merge the Nest & Rest credit link:** a separate pull request,
+    [mannp6903/nestnrestcleaning#35](https://github.com/mannp6903/nestnrestcleaning/pull/35), adds "Website by Mann
+    Patel" → https://mannpatel.me/ to that site's footer (your own business, so the link is yours to add). Merging it
+    to `main` publishes it (GitHub Pages). Credit links on client sites (Samp, Gondola, Krish) wait for each owner's OK.
+
 ## Accounts and live actions (only Mann can do these)
 
 | Action | Why | Where it's explained |

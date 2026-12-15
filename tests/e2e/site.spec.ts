@@ -212,6 +212,10 @@ test.describe('pages', () => {
     await expect(page.locator('h1')).toHaveText('Nest & Rest Cleaning');
     await page.goto('/work/samp-hair-spa/');
     expect(await page.title()).toBe('Samp Hair & Spa Website Preview | Mann Patel');
+    // SEO audit, 13 Dec 2026: the ChatGPT guide's title uses the words people search; its H1 is unchanged.
+    await page.goto('/guides/how-to-get-recommended-by-chatgpt/');
+    expect(await page.title()).toBe('How to Get Your Business Recommended by ChatGPT | Mann Patel');
+    await expect(page.locator('h1')).toHaveText('How local businesses show up in ChatGPT and Google AI Overviews');
     // Every page has its own title and description.
     const titles = new Set<string>();
     const descriptions = new Set<string>();
@@ -235,6 +239,9 @@ test.describe('pages', () => {
     const site = home.blocks.find((b) => b['@type'] === 'WebSite');
     expect(person['@id']).toMatch(/\/#person$/);
     expect(person.name).toBe('Mann Patel');
+    // SEO audit, 13 Dec 2026: Mann's own page is /about/, and every reference to him gives the same url. A preview build
+    // has no site address, so no url at all (the unit tests and scripts/seo-check.mjs check the production value).
+    if (person.url !== undefined) expect(person.url).toMatch(/\/about\/$/);
     expect(site['@id']).toMatch(/\/#website$/);
     expect(site.name).toBe('Mann Patel');
     expect(site.publisher['@id']).toBe(person['@id']);
@@ -246,6 +253,11 @@ test.describe('pages', () => {
     expect(biz.telephone).toBe('+1-647-978-6903');
     expect(biz.email).toBe('info@mannpatel.me');
     expect(biz.founder['@id']).toBe(person['@id']);
+    expect(biz.founder.url).toBe(person.url);
+    expect(site.publisher.url).toBe(person.url);
+    // The Business Profile on Google Maps (the full Maps address, also in sameAs).
+    expect(biz.hasMap).toMatch(/^https:\/\/www\.google\.com\/maps\?cid=\d+$/);
+    expect(biz.sameAs).toContain(biz.hasMap);
     expect(biz.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Scarborough', addressRegion: 'ON', addressCountry: 'CA' });
     expect(JSON.stringify(biz.areaServed)).toMatch(/Scarborough.*North York.*Toronto/);
     expect(biz.priceRange).toBe('$149–$3,350 CAD');
@@ -976,7 +988,8 @@ test.describe('new pages (SEO audit Phase 3)', () => {
     const LINKS: [string, string[]][] = [
       ['/services/web-design/', ['/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/']],
       ['/services/enquiry-follow-up/', ['/websites-for-salons-and-spas/']],
-      ['/services/', ['/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/']],
+      // SEO audit, 13 Dec 2026: /services/ also leads to the guides ("Also" list).
+      ['/services/', ['/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/', '/guides/']],
       ['/work/', ['/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/']],
       ['/work/nest-and-rest-cleaning/', ['/websites-for-cleaning-companies/']],
       ['/work/samp-hair-spa/', ['/websites-for-salons-and-spas/']],
@@ -1015,6 +1028,23 @@ test.describe('new pages (SEO audit Phase 3)', () => {
     await expect(page.locator('footer a[href="/web-design-scarborough/"]')).toBeAttached();
   });
 
+  // SEO audit, 13 Dec 2026: under the prices, what the website price covers (the Website package's price and boundary
+  // from src/data/packages.ts), and the cost guide, on both published area pages.
+  test('area pages say what the website price covers and link the cost guide', async ({ page }) => {
+    for (const path of ['/web-design-scarborough/', '/web-design-north-york/']) {
+      await page.goto(path);
+      const prices = page.locator('#ar-prices');
+      await expect(prices.locator('[data-site-covers]'), path).toHaveText(
+        'What the $1,950 Website covers: up to five pages, one enquiry path, your own text and photos, two rounds of revisions.',
+      );
+      await expect(prices.locator('a[href="/guides/how-much-does-a-website-cost-in-toronto/"]'), path).toHaveText(
+        'What a website costs in Toronto, and why',
+      );
+      // The sentence sits under the price rows, in the same block.
+      expect(await prices.locator('.rows + [data-site-covers]').count(), path).toBe(1);
+    }
+  });
+
   test('guides: an index, BlogPosting data by Mann, the cost and Business Profile cluster, outlines marked', async ({ page }) => {
     await page.goto('/guides/');
     for (const g of GUIDES) await expect(page.locator(`main a[href="/guides/${g}/"]`).first()).toBeAttached();
@@ -1025,6 +1055,9 @@ test.describe('new pages (SEO audit Phase 3)', () => {
       await page.goto(`/guides/${g}/`);
       const article = (await ld(page)).find((b) => b['@type'] === 'BlogPosting');
       expect(article.author['@id'], g).toMatch(/#person$/);
+      // SEO audit, 13 Dec 2026: the author reference says where to read about Mann (/about/), once the build has a site
+      // address (previews have none).
+      if (article.author.url !== undefined) expect(article.author.url, g).toMatch(/\/about\/$/);
       if (guideIsDraft(g)) {
         await expect(page.locator('[data-draft]'), g).toContainText(guideIsOutline(g) ? 'Outline' : 'Draft');
         expect(article.datePublished, g).toBeUndefined();
@@ -1875,6 +1908,27 @@ test.describe('case studies (round 7)', () => {
       expect((await request.get(new URL(og!, page.url()).pathname)).status()).toBe(200);
     });
   }
+
+  // SEO audit, 13 Dec 2026: Krish Consultancy sells travel, visa and OCI services, so its case study says near the top
+  // that Mann built the website only. The other case studies set no scope note.
+  test('Krish Consultancy says Mann built the website only; no other case study has a scope note', async ({ page }) => {
+    await page.goto('/work/krish-consultancy/');
+    const note = page.locator('.cs-head .cs-scope');
+    await expect(note).toHaveCount(1);
+    await expect(note).toHaveText(
+      "I designed and built this website. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services.",
+    );
+    // Near the top: straight after the summary, before the first screen of the work.
+    expect(await page.locator('.cs-head .lead + .cs-scope').count()).toBe(1);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      'A website in progress for Krish Consultancy, a Nairobi travel and visa firm, with every enquiry sent as a WhatsApp message.',
+    );
+    for (const slug of ['samp-hair-spa', 'nest-and-rest-cleaning']) {
+      await page.goto(`/work/${slug}/`);
+      await expect(page.locator('.cs-scope')).toHaveCount(0);
+    }
+  });
 });
 
 test.describe('free check (short path)', () => {

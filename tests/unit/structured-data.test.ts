@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('astro:env/client', () => ({ PUBLIC_SITE_URL: 'https://mannpatel.me', PUBLIC_CONTACT_PHONE: undefined }));
 vi.mock('astro:env/server', () => ({ SITE_MODE: 'production', SITE_INDEXING: true }));
 
-const { businessJsonLd, offerPrice, packageOffer } = await import('../../src/lib/seo');
+const { businessJsonLd, offerPrice, packageOffer, personJsonLd, personRef, websiteJsonLd } = await import('../../src/lib/seo');
 const { packages, packageById } = await import('../../src/data/packages');
-const { businessSameAs, gbp, logo } = await import('../../src/data/site');
+const { businessSameAs, businessProfiles, gbp, logo, social } = await import('../../src/data/site');
 
 type Offer = Record<string, unknown> & { name: string; itemOffered: { url: string } };
 
@@ -57,6 +57,65 @@ describe('structured data: the business node', () => {
     expect(biz.sameAs).toEqual(businessSameAs);
     expect(biz.sameAs).toContain(gbp.mapsUrl ?? gbp.url);
     for (const u of biz.sameAs) expect(u).toMatch(/^https:\/\//);
+  });
+
+  it('has the Business Profile on Google Maps as hasMap while its full Maps address is set', () => {
+    if (gbp.mapsUrl === null) expect(biz).not.toHaveProperty('hasMap');
+    else {
+      expect(biz.hasMap).toBe(gbp.mapsUrl);
+      expect(biz.sameAs).toContain(biz.hasMap);
+    }
+  });
+
+  // SEO audit, 13 Dec 2026: the directory profiles (Clutch, DesignRush, GoodFirms, Yelp) and the Facebook Page join
+  // sameAs only once Mann supplies them, as plain profile URLs.
+  const TRACKING = /[?&](utm_[a-z]+|fbclid|gclid|msclkid|igshid|si|ref|ref_src|source|mibextid)=/i;
+  const DIRECTORIES = {
+    clutch: /^https:\/\/clutch\.co\/profile\/[^\s/?#]+\/?$/,
+    designrush: /^https:\/\/www\.designrush\.com\/agency\/profile\/[^\s/?#]+\/?$/,
+    goodfirms: /^https:\/\/www\.goodfirms\.co\/company\/[^\s/?#]+\/?$/,
+    yelp: /^https:\/\/www\.yelp\.(ca|com)\/biz\/[^\s/?#]+\/?$/,
+  } as const;
+
+  it('every sameAs URL is a plain https profile address, with no tracking parameters', () => {
+    for (const u of biz.sameAs) {
+      expect(u, u).toMatch(/^https:\/\/[^\s[\]]+$/);
+      expect(u, u).not.toMatch(TRACKING);
+    }
+  });
+
+  it('a directory profile is in sameAs once set (on its own site), and nowhere while it is null', () => {
+    for (const [id, shape] of Object.entries(DIRECTORIES) as [keyof typeof DIRECTORIES, RegExp][]) {
+      const url = businessProfiles[id];
+      if (url === null) expect(biz.sameAs.some((u: string) => u.includes(id)), id).toBe(false);
+      else {
+        expect(url, id).toMatch(shape);
+        expect(biz.sameAs, id).toContain(url);
+      }
+    }
+  });
+
+  it('the Facebook Page joins the business sameAs once set (and not before)', () => {
+    const facebook = social.find((s) => s.id === 'facebook')!.url;
+    if (facebook === null) expect(biz.sameAs.some((u: string) => /facebook\.com/.test(u))).toBe(false);
+    else {
+      expect(facebook).toMatch(/^https:\/\/www\.facebook\.com\/[^\s?#]+$/);
+      expect(biz.sameAs).toContain(facebook);
+    }
+  });
+});
+
+// SEO audit, 13 Dec 2026: Mann's page is /about/ (where the full Person is the ProfilePage's main entity). The full
+// Person and every reference to it (guide author, business founder, WebSite publisher) give the same url and @id.
+describe('structured data: the Person', () => {
+  it('the full Person and every reference agree on the @id and on the url, /about/', () => {
+    const person = personJsonLd() as Record<string, any>;
+    const refs = [personRef(), (businessJsonLd() as Record<string, any>).founder, (websiteJsonLd() as Record<string, any>).publisher];
+    expect(person['@id']).toBe('https://mannpatel.me/#person');
+    expect(person.url).toBe('https://mannpatel.me/about/');
+    for (const r of refs) expect(r).toMatchObject({ '@type': 'Person', '@id': person['@id'], name: 'Mann Patel', url: person.url });
+    // The portrait is still on this site, from the site root.
+    expect(person.image).toBe('https://mannpatel.me/brand/mann-patel-portrait.jpg');
   });
 });
 

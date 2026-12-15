@@ -47,9 +47,10 @@ const EXACT = {
   },
   '/services/local-visibility/': { title: 'Local SEO & Google Business Profile Toronto | Mann Patel' },
   '/vision/': { title: 'Vision | Mann Patel, Web Designer in Toronto' },
-  // Nov 2026 audit fixes (the address stays the same).
+  // Nov 2026 audit fixes (the address stays the same). SEO audit, 13 Dec 2026: the title uses the words people search
+  // ("recommended by ChatGPT"); the H1 is unchanged.
   '/guides/how-to-get-recommended-by-chatgpt/': {
-    title: 'Showing Up in ChatGPT & AI Overviews | Mann Patel',
+    title: 'How to Get Your Business Recommended by ChatGPT | Mann Patel',
     h1: 'How local businesses show up in ChatGPT and Google AI Overviews',
   },
 };
@@ -87,6 +88,8 @@ const KEYWORDS = {
 /** Where the business node must appear in full. */
 const BUSINESS_PAGES = ['/', '/contact/'];
 const BUSINESS = { name: 'Mann Patel', telephone: '+1-647-978-6903', email: 'info@mannpatel.me' };
+/** Mann's own page (SEO audit, 13 Dec 2026): the url of every node with the Person @id. */
+const PERSON_URL = `${SITE}/about/`;
 const FREE_CHECK = '/contact/?package=check-up#check';
 /** Hidden form states that must never be headings or sit in the page before submit. */
 const FORM_STATES = ['Please check these fields', 'Your brief is on its way', 'Your check request is on its way'];
@@ -233,6 +236,10 @@ for (const [path, p] of pages) {
     if ('streetAddress' in n || 'postalCode' in n) err('no street address', `${path}: ${types(n).join('/')} has a street address or postal code`);
     if (types(n).some((t) => t === 'Review' || t === 'AggregateRating') || 'aggregateRating' in n || 'review' in n)
       err('no review schema', `${path}: Review/AggregateRating markup found`);
+    // SEO audit, 13 Dec 2026: every node with the Person @id (the full Person and each reference to it, such as a
+    // guide's author) gives the same url, /about/, so they all agree.
+    if (/#person$/.test(n['@id'] ?? '') && n.url !== PERSON_URL)
+      err('Person url', `${path}: ${types(n).join('/')} ${n['@id']} has url "${n.url}", expected "${PERSON_URL}"`);
   }
 
   // Schema by page type (Nov 2026 audit): what each type of page must carry, and FAQPage only for visible FAQs.
@@ -359,6 +366,9 @@ for (const path of [...BUSINESS_PAGES, ...[...pages.keys()].filter((p) => /^\/we
   if (!biz.priceRange) err('ProfessionalService', `${path}: no priceRange`);
   if (!Array.isArray(biz.sameAs) || !biz.sameAs.some((u) => /maps\.app\.goo\.gl|google\.com\/maps/.test(u)))
     err('ProfessionalService', `${path}: sameAs has no Google Business Profile link`);
+  // SEO audit, 13 Dec 2026: the Business Profile on Google Maps as hasMap (the full Maps address, also in sameAs).
+  if (!/^https:\/\/www\.google\.com\/maps\?cid=\d+$/.test(biz.hasMap ?? '') || !biz.sameAs?.includes(biz.hasMap))
+    err('ProfessionalService', `${path}: hasMap is "${biz.hasMap}", expected the Google Maps address that is also in sameAs`);
   const logoUrl = typeof biz.logo === 'string' ? biz.logo : biz.logo?.url;
   if (!logoUrl?.startsWith(`${SITE}/`)) err('ProfessionalService', `${path}: no logo on ${SITE}`);
   else if (!existsSync(join(DIST, new URL(logoUrl).pathname))) err('ProfessionalService', `${path}: logo ${logoUrl} is not in the build`);
@@ -506,6 +516,7 @@ const checks = [
   'no worksFor Nest & Rest',
   'no street address',
   'no review schema',
+  'Person url',
   'footer labels',
   'form states',
   'no TODO in published pages',

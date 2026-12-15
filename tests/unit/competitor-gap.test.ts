@@ -61,7 +61,7 @@ describe('Markham, Pickering, East York and Ajax area pages', () => {
 
 describe('owner inputs', () => {
   it('are real links or null, never a placeholder', () => {
-    const values = [bookingUrl, gbp.reviewUrl, businessProfiles.youtube, businessProfiles.clutch, ...social.map((s) => s.url)];
+    const values = [bookingUrl, gbp.reviewUrl, ...Object.values(businessProfiles), ...social.map((s) => s.url)];
     for (const v of values) if (v !== null) expect(v, v).toMatch(/^https:\/\/[^\s[\]]+$/);
     expect(social.find((s) => s.id === 'youtube')!.url).toBe(businessProfiles.youtube);
   });
