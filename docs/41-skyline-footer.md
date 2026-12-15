@@ -117,7 +117,7 @@ unit test keeps its path data under 12 KB.
   words. "footer labels" passes.
 - `npm run build:cloudflare`: 34 pages built, pre-launch check 0 errors, 2 warnings. The warnings are the usual Worker
   secrets, `ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, which are set in Cloudflare and not in the build.
-- The full e2e suite (263 tests): running when this was written; the result follows in the next commit.
+- The full e2e suite: 263 passed, none skipped or retried, in 11.3 minutes on one worker.
 
 ## For Mann to decide
 
