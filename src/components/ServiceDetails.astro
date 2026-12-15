@@ -50,7 +50,6 @@ const list = servicesInGroup(group);
                 <span class="acc__plus" aria-hidden="true" />
               </summary>
               <div class="svc__body">
-                <p class="svc__lead">{s.summary}</p>
                 <p class="svc__problem">
                   <span class="svc__k">Sounds familiar?</span> {s.problem}
                 </p>
@@ -119,7 +118,6 @@ const list = servicesInGroup(group);
                 <span class="acc__plus" aria-hidden="true" />
               </summary>
               <div class="svc__body">
-                <p class="svc__lead">{extra.summary}</p>
                 <div class="svc__cols">
                   <div>
                     <h3 class="svc__h">What you get</h3>
@@ -285,21 +283,40 @@ const list = servicesInGroup(group);
       gap: var(--s-7);
     }
   }
-  /* Phones: one line per service until opened. */
-  .svc__lead {
-    display: none;
-  }
+  /* Phones: one line per service until opened. 15 Dec 2026: the summary sentence is written once, in the summary
+     (it was also a second, phone-only copy at the top of the body); on phones it shows once the service is open, in
+     body text as that copy did, so the page doesn't carry every sentence twice. */
   @media (max-width: 47.99em) {
     .svc > summary {
       min-height: 3.75rem;
       padding-block: var(--s-3);
       align-items: center;
     }
-    .svc__one {
+    .svc:not([open]) .svc__one {
       display: none;
     }
-    .svc__lead {
-      display: block;
+    /* Open: the name and the button on the first line, the sentence full width under them, spaced as the body. */
+    .svc[open] > summary {
+      flex-wrap: wrap;
+      row-gap: var(--s-3);
+      padding-bottom: var(--s-5);
+    }
+    .svc[open] .svc__sum {
+      display: contents;
+    }
+    .svc[open] .svc__name {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .svc[open] .acc__plus {
+      order: 1;
+    }
+    /* "> summary" so it outranks the hover rule above: after a tap the summary stays hovered on phones. */
+    .svc[open] > summary .svc__one {
+      order: 2;
+      flex-basis: 100%;
+      max-width: none;
+      font-size: var(--fs-base);
       color: var(--text);
     }
     .svc__name {
