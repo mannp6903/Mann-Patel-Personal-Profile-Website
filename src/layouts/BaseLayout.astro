@@ -119,7 +119,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <main id="main" tabindex="-1">
         <slot />
       </main>
-      <Footer cta={footerCta} />
+      <Footer cta={footerCta} theme={theme} />
     </div>
     <script>
       import '../scripts/motion';

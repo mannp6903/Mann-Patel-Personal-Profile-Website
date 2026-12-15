@@ -6,7 +6,8 @@ exceptional footer for my website mannpatel.me"
 
 The footer keeps everything it had, in the same order. The Toronto skyline now stands over the MΛNN PΛTEL wordmark,
 drawn as an architect's elevation of the city seen from the islands, with its reflection in the lake. One moment
-plays the first time it comes into view: a signal leaves the CN Tower's beacon and inks the city in.
+plays the first time it comes into view: a signal leaves the CN Tower's beacon and inks the city in. On the night
+pages its windows are lit, and they come on as the signal passes.
 
 ## What I looked at
 
@@ -63,8 +64,18 @@ depicting buildings.
   start and nothing moves.
 - **Why not a stroke that draws itself in as you scroll?** It animates `stroke-dashoffset`, not transform or opacity
   (DESIGN.md → Motion), and it moves with the scroll. Both are against the site's rules.
-- **Phones** show the city alone, without floors, the far row or the lake, so its outline stays clear at about a fifth
-  of the desktop size. From 48em the lake holds the reflection: the city upside down, squashed to 40%, cut into
+- **Lit windows at night** (Mann's request, the same day). On the night pages, About and Vision, about 400 windows
+  are lit in the night's cream, with no new colour. They are a scatter, not every window: a fifth of the towers stay
+  dark, most have a few lights, a few are busy, and lit windows often run in twos and threes along a floor, as offices
+  do. Each light is a 4 m square, two rows to each 16 m floor band, clear of the floor lines, the notches and the
+  facets. Windows a nearer building would hide are left out. The CN Tower's pod, its restaurant, is lit all round.
+  - They are part of the full-ink city only (the faint copy sets `--sky-lit: 0`), so they come on as the signal
+    passes, and stay on. Nothing blinks.
+  - A fixed random sequence, so every build lights the same windows.
+  - Day pages ship none: the layout passes the page's theme to the footer, and only night draws them.
+  - From 48em. On a phone a window would be half a pixel, so phones keep the outline, as they do the floors.
+- **Phones** show the city alone, without floors, lit windows, the far row or the lake, so its outline stays clear at
+  about a fifth of the desktop size. From 48em the lake holds the reflection: the city upside down, squashed to 40%, cut into
   ripples that fade with distance. The CN Tower's reflection runs furthest.
 
 ## Room for it on phones
@@ -86,25 +97,27 @@ skyline takes the room itself:
 | Home's elements (gate P3, at most 950) | 528 | 556 |
 
 Each page's HTML grows by about 13 KB, or 4 KB gzipped: the drawing is inline, so it takes the theme's colours. The
-unit test keeps its path data under 12 KB.
+unit test keeps its path data under 12 KB. The night pages carry the lit windows as well: 8 paths, 5 KB, or 1.4 KB
+gzipped (the unit test keeps their path data under 5 KB).
 
 ## Files
 
 | File | What |
 | --- | --- |
-| `src/lib/skyline.ts` | The city as data (four rows of towers, the CN Tower's profile, the dome), turned into paths; the lake's ripples (a fixed random sequence, so every build draws the same ones); the Λ shares |
-| `src/components/Skyline.astro` | The drawing: two `<use>` copies of the city (faint, and full ink clipped to the wave), the shoreline, the wave's ring, the beacon (the status dot) and the lake; the moment's CSS |
-| `src/components/Footer.astro` | The skyline between the links and the wordmark; the spacing above |
+| `src/lib/skyline.ts` | The city as data (four rows of towers, the CN Tower's profile, the dome), turned into paths; the lake's ripples (a fixed random sequence, so every build draws the same ones); the lit windows (another fixed sequence); the Λ shares |
+| `src/components/Skyline.astro` | The drawing: two `<use>` copies of the city (faint, and full ink clipped to the wave), the shoreline, the wave's ring, the beacon (the status dot) and the lake; the lit windows when `lit`; the moment's CSS |
+| `src/components/Footer.astro` | The skyline between the links and the wordmark; the spacing above; `lit` at night (its new `theme` prop) |
+| `src/layouts/BaseLayout.astro` | Passes the page's theme to the footer |
 | `src/scripts/motion.ts` | `[data-sky]`: `.is-on` the first time 60% of it is in view (IntersectionObserver), only with `html.js-motion` |
-| `tests/unit/skyline.test.ts` | The two Λ shares match the wordmark; the CN Tower is the tallest and its beacon is at its tip; the SkyTower is the tallest building and stands over the second Λ; every building is inside the drawing; the ripples' format and depth; the size budget |
-| `tests/e2e/site.spec.ts` | "the footer skyline (15 Dec 2026)": on every footer, aria-hidden, the beacon within 2px of the first Λ at 390 and 1440, the lake from 48em only; the moment starts only when the city is in view, uses transform and opacity only, and ends by 8.5 s; with reduced motion and without JavaScript, the city is in full ink and nothing runs |
+| `tests/unit/skyline.test.ts` | The two Λ shares match the wordmark; the CN Tower is the tallest and its beacon is at its tip; the SkyTower is the tallest building and stands over the second Λ; every building is inside the drawing; the ripples' format and depth; the size budget; the lit windows: a few hundred, each on a building between its floor lines and under its roof, the pod lit, their own size budget |
+| `tests/e2e/site.spec.ts` | "the footer skyline (15 Dec 2026)": on every footer, aria-hidden, the beacon within 2px of the first Λ at 390 and 1440, the lake from 48em only; the moment starts only when the city is in view, uses transform and opacity only, and ends by 8.5 s; with reduced motion and without JavaScript, the city is in full ink and nothing runs; lit windows on About and Vision from 48em, none on day pages, hidden on phones |
 | `DESIGN.md` | Components → Footer, Motion (the moment), Effects layer, Imagery (the drawing) |
 
 ## Checks
 
 - `npm run check`: 0 errors. The 8 hints are the existing ones: `dist-consent/` output and `nestLive` in
   `src/pages/index.astro`.
-- `npm test`: 22 files, 199 tests passed. That includes the design-token rules: no literal durations, lime only in its
+- `npm test`: 22 files, 202 tests passed (199 before the lit windows). That includes the design-token rules: no literal durations, lime only in its
   allowed files.
 - The footer, motion, colour and budget gates in the browser: 32 passed. These cover:
   - M2/P4: nothing animating 15 s after load;
@@ -117,12 +130,11 @@ unit test keeps its path data under 12 KB.
   words. "footer labels" passes.
 - `npm run build:cloudflare`: 34 pages built, pre-launch check 0 errors, 2 warnings. The warnings are the usual Worker
   secrets, `ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, which are set in Cloudflare and not in the build.
-- The full e2e suite: 263 passed, none skipped or retried, in 11.3 minutes on one worker.
+- The full e2e suite: 263 passed, none skipped or retried, in 11.3 minutes on one worker. With the lit windows (264
+  tests): running when this was written; the result follows in the next commit.
 
 ## For Mann to decide
 
 - **A bigger skyline on phones.** Today it is about 72px tall at 390px wide, the whole panorama. Showing only the CN
   Tower and the financial district at about 100px would need Home's phone budget raised from 9 to 9.25 screens. I
   haven't changed any budget.
-- **Lit windows at night** (About and Vision): a few cream windows would be easy to add. I left them out to keep the
-  boldness in one place, the signal.

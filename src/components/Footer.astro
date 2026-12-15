@@ -6,7 +6,7 @@
  *    utility pages).
  * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
  * 3. The Toronto skyline (15 Dec 2026, Mann's request; docs/41-skyline-footer.md), the MΛNN PΛTEL wordmark under it,
- *    then the small print. The CN Tower stands over the wordmark's first Λ.
+ *    then the small print. The CN Tower stands over the wordmark's first Λ; on the night pages the city's windows are lit.
  */
 import { profile, businesses, footerPages, bookingUrl, availability, cta as labels } from '../data/site';
 import { groups } from '../data/services';
@@ -23,8 +23,10 @@ import { areaPath } from '../data/areas';
 
 interface Props {
   cta?: boolean;
+  /** The page's light (BaseLayout): at night the skyline's windows are lit. */
+  theme?: 'day' | 'night';
 }
-const { cta = true } = Astro.props;
+const { cta = true, theme = 'day' } = Astro.props;
 const year = new Date().getFullYear();
 const mail = emailHref();
 const nest = businesses[0];
@@ -143,7 +145,7 @@ const services = [
   </div>
 
   <div class="ftr__sky container">
-    <Skyline />
+    <Skyline lit={theme === 'night'} />
   </div>
 
   <div class="ftr__name container" aria-hidden="true">

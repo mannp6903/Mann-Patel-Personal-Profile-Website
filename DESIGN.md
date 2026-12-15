@@ -716,8 +716,10 @@ glows on live marks (gate G3).
   filled with `--bg`, so it hides the row behind; lines from 32% to full ink, front to back), 1px hairlines
   (`vector-effect: non-scaling-stroke`), floors and facets on a few towers, and the lake's reflection cut into ripples
   from 48em. The CN Tower stands over the wordmark's first Λ and the SkyTower at One Yonge over the second; the unit test
-  keeps them there. Its only lime is the beacon, which is the status dot (lime while I'm taking projects). Phones show
-  the city without its floors, the far row or the lake.
+  keeps them there. Its only lime is the beacon, which is the status dot (lime while I'm taking projects). At night
+  (About and Vision, from 48em) about 400 windows and the CN Tower's pod are lit in the night's cream, a scatter from a
+  fixed random sequence; day pages ship none. Phones show the city without its floors, lit windows, the far row or
+  the lake.
 
 ## Motion
 
@@ -858,7 +860,7 @@ only for a mouse or trackpad. Round 7 kept one effect per job, after the audit a
 | **Reading line** | Header | 2 px lime scroll progress (CSS scroll timeline). |
 | **Page transitions** | Between pages | Old page fades out (220 ms), new one rises in (420 ms), header holds still (Phase 4). |
 | **Image reveals** | Case-study close-ups and captures | Frames open as they scroll in (CSS view timeline). |
-| **Skyline signal** (`Skyline.astro`, `motion.ts`, 15 Dec 2026) | Footer, every page | Once, when the city comes into view: a ring from the CN Tower's beacon inks the faint skyline in, and the beacon pings four times. Drawn in full and still with reduced motion or without JavaScript. |
+| **Skyline signal** (`Skyline.astro`, `motion.ts`, 15 Dec 2026) | Footer, every page | Once, when the city comes into view: a ring from the CN Tower's beacon inks the faint skyline in (at night its windows come on with it), and the beacon pings four times. Drawn in full and still with reduced motion or without JavaScript. |
 | **Load-time intros** | First screen of every page | CSS from first paint (`data-reveal="load"`, `Heading load`), never waiting for a script; text and buttons rise only, never hidden (Phase 4). |
 
 **Removed in round 7:** the scroll marquee, the cursor follower, 3D tilt, word-by-word scroll

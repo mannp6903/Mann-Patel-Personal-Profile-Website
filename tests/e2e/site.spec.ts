@@ -3048,4 +3048,23 @@ test.describe('the footer skyline (15 Dec 2026)', () => {
       await ctx.close();
     }
   });
+
+  // Mann's request (15 Dec 2026): lit windows at night. Only the night pages carry them (the day pages ship none), and
+  // phones keep the city's outline only, as they do its floors.
+  test('at night the city’s windows are lit, from 48em; by day there are none', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of ['/about/', '/vision/']) {
+      await page.goto(path);
+      const lit = page.locator('footer .sky__lit');
+      expect(await lit.count(), path).toBeGreaterThan(0);
+      expect(await lit.evaluateAll((els) => els.every((el) => getComputedStyle(el).display !== 'none')), path).toBe(true);
+    }
+    for (const path of ['/', '/contact/', '/services/']) {
+      await page.goto(path);
+      await expect(page.locator('footer .sky__lit'), path).toHaveCount(0);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/about/');
+    expect(await page.locator('footer .sky__lit').evaluateAll((els) => els.every((el) => getComputedStyle(el).display === 'none'))).toBe(true);
+  });
 });

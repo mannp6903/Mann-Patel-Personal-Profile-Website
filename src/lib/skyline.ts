@@ -383,6 +383,85 @@ export const LAKE_BANDS: string[] = (() => {
   return bands;
 })();
 
+/* ── Lit windows, for the night pages (About, Vision) ─────────── */
+
+/**
+ * The window grid on a face: two rows of windows between each pair of floor lines (16 m apart), a column every 7 m, each
+ * light 4 m square. A light is a short stroke 4 m thick, so a window is only `h4` in the path.
+ */
+const WIN = { band: 16, rows: [5, 11], pitch: 7, w: 4, h: 4, margin: 4 } as const;
+
+export type SkyWindow = { x: number; y: number; depth: number; bright: boolean };
+
+/** Does a nearer building hide the stretch [a, b] up to height `h`? (Its lowest roof edge is high enough.) */
+function hidden(a: number, b: number, h: number, nearer: Tower[]): boolean {
+  return nearer.some((t) => t.x <= a && t.x + t.w >= b && Math.min(...roof(t).outline.map(([, py]) => py)) >= h);
+}
+
+/**
+ * Every lit window, row by row. A few towers stay dark, most have a scatter of lights and a few are busy; lit windows
+ * often run in twos and threes along a floor, as offices do. Windows a nearer building hides are left out. The pod on the
+ * CN Tower, its restaurant, is lit all round. A fixed random sequence, so every build lights the same windows.
+ */
+export const SKY_WINDOWS: SkyWindow[] = (() => {
+  const rand = random(345);
+  const out: SkyWindow[] = [];
+  ROWS.forEach(({ towers, depth }, i) => {
+    const nearer = ROWS.slice(i + 1).flatMap((r) => r.towers);
+    for (const t of towers) {
+      const dark = rand() < 0.2;
+      // How busy the tower is: most are quiet, a few are lit up.
+      const busy = 0.02 + rand() ** 3 * 0.24;
+      if (dark) continue;
+      const eaves = Math.min(...roof(t).outline.map(([, py]) => py));
+      const cols = Math.floor((t.w - 2 * WIN.margin - WIN.w) / WIN.pitch) + 1;
+      if (cols < 1) continue;
+      const x0 = t.x + (t.w - ((cols - 1) * WIN.pitch + WIN.w)) / 2;
+      // Lines on the face the windows keep clear of: First Canadian Place's notches, Royal Bank Plaza's facets.
+      const lines: number[] = [];
+      if (t.notch) lines.push(t.x + t.notch, t.x + t.w - t.notch);
+      if (t.fins) for (let f = 1; f < t.fins; f++) lines.push(t.x + (t.w * f) / t.fins);
+      for (let band = 0; band * WIN.band < eaves; band++) {
+        for (const off of WIN.rows) {
+          const low = band * WIN.band + off - WIN.h / 2;
+          if (low + WIN.h > eaves - 6) continue;
+          let run = false;
+          for (let c = 0; c < cols; c++) {
+            const x = r1(x0 + c * WIN.pitch);
+            if (lines.some((l) => l > x - 1.5 && l < x + WIN.w + 1.5)) {
+              run = false;
+              continue;
+            }
+            run = rand() < (run ? 0.45 : busy);
+            if (!run || hidden(x, x + WIN.w, low + WIN.h, nearer)) continue;
+            out.push({ x, y: Y(low + WIN.h / 2), depth, bright: rand() < 0.7 });
+          }
+        }
+      }
+    }
+  });
+  // The CN Tower's pod, between the window bands drawn at 341 and 349 m.
+  for (let x = CN_X - 19.5; x + WIN.w <= CN_X + 19.5; x += 5) out.push({ x: r1(x), y: Y(345), depth: 0, bright: true });
+  return out;
+})();
+
+/** The lit windows of each row (same order as SKY_LAYERS), as two paths: the bright lights and the softer ones. */
+export const SKY_LIGHTS: { bright: string; soft: string }[] = SKY_LAYERS.map(({ depth }) => {
+  const path = (bright: boolean) => {
+    let d = '';
+    let pen: [number, number] | null = null;
+    for (const w of SKY_WINDOWS.filter((w) => w.depth === depth && w.bright === bright)) {
+      // The first light on a level is placed outright, the next ones along it from the end of the one before.
+      d += pen && pen[1] === w.y ? `m${r1(w.x - pen[0])} 0h${WIN.w}` : `M${w.x} ${w.y}h${WIN.w}`;
+      pen = [w.x + WIN.w, w.y];
+    }
+    return d;
+  };
+  return { bright: path(true), soft: path(false) };
+});
+/** How thick a light's stroke is: the window's height. */
+export const SKY_LIGHT_H = WIN.h;
+
 /** Every building's footprint and full height (a mast included), for the unit tests. */
 export const SKY_TOWERS = [...BACK, ...CORE, ...SHORE, ...FRONT].map((t) => ({ x: t.x, w: t.w, top: t.h + (t.mast ?? 0) }));
 /** The SkyTower's centre, over the second Λ. */

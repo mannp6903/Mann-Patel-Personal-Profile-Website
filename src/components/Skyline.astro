@@ -11,14 +11,20 @@
  *
  * Two copies of the city, one SVG <use> each: a faint one, and the full one clipped to a circle that grows from the tip.
  * Phones show the city only; from 48em the lake under it holds the reflection, cut into ripples.
+ *
+ * At night (About and Vision, `lit`; Mann's request, 15 Dec 2026) a scatter of windows is lit, in the night's cream, and
+ * the CN Tower's pod with them, from 48em. They are part of the full city only, so they come on as the signal passes, and
+ * stay on.
  */
-import { SKY_W, SKY_H, SKY_BEACON, SKY_LAYERS, LAKE_H, LAKE_BANDS } from '../lib/skyline';
+import { SKY_W, SKY_H, SKY_BEACON, SKY_LAYERS, LAKE_H, LAKE_BANDS, SKY_LIGHTS, SKY_LIGHT_H } from '../lib/skyline';
 import { availability } from '../data/site';
 
 interface Props {
   class?: string;
+  /** Light the windows: the night pages. */
+  lit?: boolean;
 }
-const { class: className } = Astro.props;
+const { class: className, lit = false } = Astro.props;
 const { x, y } = SKY_BEACON;
 /** The wave's full radius: from the tip to the drawing's furthest corner. */
 const reach = Math.ceil(Math.hypot(SKY_W - x, SKY_H - y));
@@ -27,6 +33,8 @@ const pct = (n: number, of: number) => `${Math.round((n / of) * 1e5) / 1e3}%`;
 const rowInk = ['1', '0.78', '0.55', '0.32'];
 const faceInk = ['0', '0.34', '0.28', '0.2'];
 const rippleInk = ['0.34', '0.26', '0.22'];
+/** The lit windows, by row: brighter than the row's lines, so they read as light; the far row's stay faint. */
+const lightInk = { bright: ['0.95', '0.9', '0.78', '0.5'], soft: ['0.5', '0.46', '0.4', '0.28'] };
 ---
 
 <div class:list={['sky', className]} data-sky aria-hidden="true">
@@ -35,10 +43,17 @@ const rippleInk = ['0.34', '0.26', '0.22'];
       <defs>
         <g id="sky-city">
           {
-            SKY_LAYERS.map((l) => (
+            SKY_LAYERS.map((l, i) => (
               <g class:list={['sky__row', l.depth === 3 && 'sky__row--far']} stroke-opacity={rowInk[l.depth]}>
                 <path d={l.d} vector-effect="non-scaling-stroke" />
                 {l.face && <path class="sky__face" d={l.face} fill="none" stroke-opacity={faceInk[l.depth]} vector-effect="non-scaling-stroke" />}
+                {lit &&
+                  (['bright', 'soft'] as const).map(
+                    (k) =>
+                      SKY_LIGHTS[i][k] && (
+                        <path class="sky__lit" d={SKY_LIGHTS[i][k]} fill="none" stroke-width={SKY_LIGHT_H} stroke-linecap="butt" stroke-opacity={lightInk[k][l.depth]} />
+                      ),
+                  )}
               </g>
             ))
           }
@@ -88,6 +103,11 @@ const rippleInk = ['0.34', '0.26', '0.22'];
   .sky__dim {
     display: none;
     opacity: 0.3;
+    /* The faint copy keeps its windows dark: they come on with the full city, as the signal passes. */
+    --sky-lit: 0;
+  }
+  .sky__lit {
+    opacity: var(--sky-lit, 1);
   }
   .sky__shore {
     stroke: currentColor;
@@ -121,10 +141,12 @@ const rippleInk = ['0.34', '0.26', '0.22'];
     animation: none;
   }
 
-  /* Phones: the city only, without its floors or the far row, so its outline stays clear at a fifth of the size. */
+  /* Phones: the city only, without its floors, lit windows or the far row, so its outline stays clear at a fifth of the
+     size (a window there would be half a pixel). */
   @media (max-width: 47.99em) {
     .sky__lake,
     .sky__face,
+    .sky__lit,
     .sky__row--far {
       display: none;
     }
