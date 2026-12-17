@@ -95,3 +95,55 @@ test.describe('round 20 "Depth": the map of where I work', () => {
     await ctx.close();
   });
 });
+
+test.describe('round 20 "Depth": the projects on a laptop and a phone', () => {
+  const toWork = async (page: Page) => {
+    await page.mouse.move(700, 400);
+    await expect.poll(() => booted(page), { timeout: 8000 }).toBe('full');
+    await page.locator('.wc').nth(1).scrollIntoViewIfNeeded();
+    await expect(page.locator('.wc__depth[data-depth-on]')).toHaveCount(await page.locator('.wc__depth').count(), { timeout: 10000 });
+  };
+
+  test('a drag spins them and stays on the page; a click opens the case study', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await toWork(page);
+    const card = page.locator('.wc').nth(1);
+    const href = await card.locator('.wc__link').evaluate((a) => (a as HTMLAnchorElement).pathname);
+    // The pictures under the scene are still the page's, with their descriptions, for screen readers.
+    for (const alt of await card.locator('.wc__stage img').evaluateAll((is) => is.map((i) => i.getAttribute('alt'))))
+      expect(alt).toBeTruthy();
+    await page.waitForTimeout(1200);
+    const box = (await card.locator('.wc__stage').boundingBox())!;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 180, cy, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await page.mouse.click(cx, cy);
+    await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 5000 });
+    // Back on Home, each project still has one scene (none frozen mid-flight or drawn twice).
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.mouse.move(600, 400);
+    await expect.poll(() => booted(page), { timeout: 8000 }).toBe('full');
+    await page.locator('.wc').nth(1).scrollIntoViewIfNeeded();
+    const slots = page.locator('.wc__depth');
+    await expect(page.locator('.wc__depth[data-depth-on]')).toHaveCount(await slots.count(), { timeout: 10000 });
+    for (const n of await slots.evaluateAll((ss) => ss.map((s) => s.querySelectorAll('canvas').length))) expect(n).toBe(1);
+  });
+
+  test('the project’s name, from the keyboard, still opens its case study', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await toWork(page);
+    const link = page.locator('.wc').first().locator('.wc__link');
+    const href = await link.evaluate((a) => (a as HTMLAnchorElement).pathname);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 5000 });
+  });
+});

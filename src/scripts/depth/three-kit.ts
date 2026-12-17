@@ -204,7 +204,7 @@ export function chromeMatcap(f: Finish): CanvasTexture {
 /** An outline from glyphs.ts as shapes (in the wordmark's units, y down), holes included. */
 export function glyphShapes(d: string): Shape[] {
   const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
-  return data.paths.flatMap((p) => SVGLoader.createShapes(p));
+  return data.paths.flatMap((p) => p.toShapes());
 }
 
 export interface Liquid {
