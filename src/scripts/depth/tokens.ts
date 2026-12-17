@@ -6,8 +6,14 @@ const css = () => getComputedStyle(document.documentElement);
 
 export const token = (name: string) => css().getPropertyValue(name).trim();
 
+/** A CSS time ("800ms", or ".8s" as the built CSS writes it) in seconds. */
+export const seconds = (v: string) => {
+  const n = parseFloat(v) || 0;
+  return /ms$/i.test(v.trim()) ? n / 1000 : n;
+};
+
 /** A duration token (--dur-1 … --dur-5, --stagger, --dur-page-in) in seconds. */
-export const sec = (name: string) => (parseFloat(token(name)) || 0) / 1000;
+export const sec = (name: string) => seconds(token(name));
 
 /** The brand's colours, as CSS colour strings Three.js can read. */
 export const palette = () => ({
