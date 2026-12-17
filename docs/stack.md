@@ -13,6 +13,9 @@ the same pull request, before adding a second tool for the same job. Hosting and
 | Site facts (contact, profiles, booking link) | One config file | `src/data/site.ts` |
 | Prices | One data file, used by pages and structured data | `src/data/packages.ts` |
 | Images | `astro:assets`, resized at build time | `<Image>` in components |
+| 3D scenes | Three.js, drawn on demand into `aria-hidden` slots, fetched only when a scene is near (round 20) | `src/scripts/depth/` |
+| Scripted motion (scroll-linked, drag, SVG drawing) | GSAP and its plugins; CSS first for anything CSS can do | `src/scripts/depth/motion.ts` |
+| Smooth scrolling | Lenis, laptops with a mouse only | `src/scripts/depth/smooth.ts` |
 | Sharing images | Drawn at build time from each page's title | `scripts/og-images.mjs` |
 | Hosting and DNS | Cloudflare Workers with static assets, Cloudflare DNS | `wrangler.jsonc`, `src/worker/entry.ts` |
 | Form handling | `/api/enquiry/` on the Worker | `src/pages/api/enquiry.ts`, `src/lib/enquiry/` |
