@@ -15,11 +15,14 @@ const scenes: Record<string, () => Promise<SceneModule>> = {
   map: () => import('./map'),
   devices: () => import('./devices'),
   booked: () => import('./booked'),
+  logo: () => import('./logo'),
 };
 
 /** Mounts each scene once, when its slot comes within a screen of the window. */
 function boot(mode: LiveMode) {
   document.documentElement.dataset.depth = mode;
+  // Smooth wheel scrolling, with a mouse only (src/scripts/depth/smooth.ts).
+  if (mode === 'full') import('./smooth').then((m) => m.start()).catch(() => {});
   const slots = [...document.querySelectorAll<HTMLElement>('[data-depth]')].filter((s) => scenes[s.dataset.depth!]);
   if (!slots.length) return;
   const io = new IntersectionObserver(

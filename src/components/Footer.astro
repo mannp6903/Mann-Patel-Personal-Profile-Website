@@ -141,6 +141,8 @@ const services = [
   </div>
 
   <div class="ftr__name container" aria-hidden="true">
+    {/* Round 20 "Depth": the same name in 3D, laid exactly over it (src/scripts/depth/logo.ts). */}
+    <div class="ftr__depth" data-depth="logo"></div>
     <Wordmark class="ftr__wm" />
   </div>
 
@@ -328,6 +330,34 @@ const services = [
   .ftr__name :global(.ftr__wm) {
     width: 100%;
     height: auto;
+  }
+  /* Round 20 "Depth": the 3D name shares the flat one's place, with room around it to turn; once it is drawn, the flat
+     one is hidden on screen (it stays for print). */
+  .ftr__name {
+    display: grid;
+  }
+  .ftr__name > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .ftr__depth {
+    position: relative;
+    margin: -3rem calc(var(--gutter) * -1);
+    pointer-events: none;
+  }
+  /* The canvas takes the row's size and never sets it: the flat wordmark sizes the row. */
+  .ftr__depth :global(.depth-canvas) {
+    position: absolute;
+    inset: 0;
+  }
+  @media screen {
+    .ftr__depth[data-depth-on] ~ :global(.ftr__wm) {
+      opacity: 0;
+    }
+  }
+  @media print {
+    .ftr__depth {
+      display: none;
+    }
   }
   .ftr__bottom {
     display: flex;

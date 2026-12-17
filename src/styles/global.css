@@ -1190,7 +1190,6 @@ fieldset > legend + * {
   height: 100%;
 }
 
-
 /* Round 20 "Depth" (src/scripts/depth/booked.ts): a price counting up to itself. The real price keeps its place and its
    words (for screen readers), unseen for the moment; a copy laid over it, hidden from screen readers, counts. */
 .is-counting {
@@ -1204,8 +1203,24 @@ fieldset > legend + * {
   pointer-events: none;
 }
 
-/* Page transitions between pages (supporting browsers): the old page leaves fast and eases in (220ms), the new one
-   rises into place (420ms); opacity and transform only. The header holds still across the change. */
+/* Round 20 "Depth": smooth wheel scrolling on a laptop (src/scripts/depth/smooth.ts, Lenis), from Lenis's own CSS. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Page transitions between pages (supporting browsers): the old page steps back (220ms) and the new one is uncovered
+   by a rising Λ, the wordmark's letter, from the bottom of the screen (420ms). The header holds still across the
+   change. Round 20 "Depth" made the new page's entrance the Λ; before it, the new page rose and faded in. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -1242,14 +1257,20 @@ fieldset > legend + * {
 }
 @keyframes vt-out {
   to {
-    opacity: 0;
+    opacity: 0.55;
     transform: scale(0.985);
   }
 }
+/* The new page shows below a Λ-shaped edge (a peak in the middle, falling to both sides) that rises from below the
+   screen until the whole page is uncovered. */
 @keyframes vt-in {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    clip-path: polygon(0% 135%, 50% 100%, 100% 135%, 100% 160%, 0% 160%);
+    transform: translateY(24px);
+  }
+  to {
+    clip-path: polygon(0% -5%, 50% -40%, 100% -5%, 100% 160%, 0% 160%);
+    transform: none;
   }
 }
 

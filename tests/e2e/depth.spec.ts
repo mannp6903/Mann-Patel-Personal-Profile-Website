@@ -186,3 +186,73 @@ test.describe('round 20 "Depth": the booking moment', () => {
     await ctx.close();
   });
 });
+
+test.describe('round 20 "Depth": the name in the footer, the scrolling and the change of page', () => {
+  test('on every page, the footer’s name stands in 3D over the flat one, which stays for print', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of ['/', '/prices/']) {
+      await page.goto(path);
+      await page.mouse.move(700, 400);
+      await page.mouse.move(900, 300, { steps: 4 });
+      await page.locator('.ftr__name').scrollIntoViewIfNeeded();
+      const slot = page.locator('.ftr__depth');
+      await expect(slot.locator('canvas')).toHaveCount(1, { timeout: 8000 });
+      await expect(slot).toHaveAttribute('data-depth-on', '');
+      await expect(page.locator('.ftr__name')).toHaveAttribute('aria-hidden', 'true');
+      // The 3D name lies on the flat one: same width, within a pixel or two of the same centre.
+      const [s, w] = await Promise.all([slot.boundingBox(), page.locator('.ftr__wm').boundingBox()]);
+      expect(Math.abs(s!.x + s!.width / 2 - (w!.x + w!.width / 2))).toBeLessThan(2);
+      expect(Math.abs(s!.y + s!.height / 2 - (w!.y + w!.height / 2))).toBeLessThan(2);
+      expect(await page.locator('.ftr__wm').evaluate((e) => getComputedStyle(e).opacity)).toBe('0');
+      await page.emulateMedia({ media: 'print' });
+      expect(await page.locator('.ftr__wm').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await expect(slot).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+    }
+  });
+
+  test('on a laptop the wheel glides the page; on a phone scrolling is the phone’s own', async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.mouse.move(700, 400);
+    await page.mouse.move(900, 300, { steps: 4 });
+    await expect(page.locator('html')).toHaveClass(/\blenis\b/, { timeout: 8000 });
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(50);
+    const early = await page.evaluate(() => scrollY);
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 4000 }).toBeGreaterThan(590);
+    expect(early).toBeLessThan(590);
+
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    const phone = await ctx.newPage();
+    await phone.goto('/');
+    await phone.touchscreen.tap(200, 760);
+    await phone.mouse.wheel(0, 10);
+    await expect(phone.locator('.hero canvas')).toHaveCount(1, { timeout: 8000 });
+    await expect(phone.locator('html')).not.toHaveClass(/\blenis\b/);
+    await ctx.close();
+  });
+
+  test('the next page is uncovered by a rising Λ edge', async ({ page }) => {
+    await page.goto('/');
+    const frames = await page.evaluate(() => {
+      for (const sheet of Array.from(document.styleSheets)) {
+        let rules: CSSRuleList;
+        try {
+          rules = sheet.cssRules;
+        } catch {
+          continue;
+        }
+        for (const r of Array.from(rules)) {
+          if (r instanceof CSSKeyframesRule && r.name === 'vt-in')
+            return Array.from(r.cssRules).map((k) => (k as CSSKeyframeRule).style.getPropertyValue('clip-path'));
+        }
+      }
+      return [];
+    });
+    expect(frames).toHaveLength(2);
+    // From: the Λ's peak at the bottom of the screen; to: past the top, so all of the new page shows.
+    expect(frames[0]).toMatch(/^polygon\(0% 135%, 50% 100%, 100% 135%/);
+    expect(frames[1]).toMatch(/^polygon\(0% -5%, 50% -40%, 100% -5%/);
+  });
+});
