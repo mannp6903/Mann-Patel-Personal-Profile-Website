@@ -780,7 +780,9 @@ test.describe('phones: short pages', () => {
     // 22 Nov 2026 (upgrade report R1.1): the summary is gone and Home shows three questions (10.8 measured): 11 again.
     // Round 15 "Day and night" (11 Dec 2026): the portfolio Home (hero, work cards, areas, three services, details,
     // three questions) measures 7.94: 9, so it can't grow back.
-    '/': 9,
+    // Round 20 "Depth" (17 Dec 2026, docs/41-depth.md): + the 3D map's room in "Where I work" (323px at 390, only where
+    // WebGL can draw it) and the booking request under "Booking and replies" (about 125px): 9.52 measured. Was 9.
+    '/': 10,
     // 14 Nov 2026 (SEO audit Phase 2): /services/ is a short overview now; each service's details moved
     // to its service page as closed "Service by service" accordions (plus the redesign section on web design).
     '/services/': 9,
@@ -1829,7 +1831,11 @@ test.describe('motion (restrained in round 7)', () => {
     // Round 17 "Colour" (docs/37-colour.md): "found", "chosen" and "booked" are each a plain span with a highlighter in
     // its tone; each holds its own word and nothing else. Round 19 (docs/39-black-white-lime.md): three colours only, so
     // "chosen" keeps its lime highlighter and "found" and "booked" are underlined in black.
-    expect(await page.locator('#hero-title').evaluate((e) => [...e.children].map((c) => c.className))).toEqual([
+    // Round 20 "Depth" (docs/41-depth.md): each word is its own plain span (.w), so it can drop into place in 3D; the
+    // highlighted words are inside theirs, and nothing else is: no copies of the text, no decoding layers.
+    expect(await page.locator('#hero-title').evaluate((e) => [...e.children].every((c) => c.className === 'w'))).toBe(true);
+    await expect(page.locator('#hero-title .w > :not(.hl)')).toHaveCount(0);
+    expect(await page.locator('#hero-title .hl').evaluateAll((els) => els.map((c) => c.className))).toEqual([
       'hl tone-mono',
       'hl tone-lime',
       'hl tone-mono',

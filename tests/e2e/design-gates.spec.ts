@@ -323,6 +323,10 @@ test.describe('design gates: hero (Phase 2)', () => {
   });
 
   test('H7: the consent prompt never covers the hero buttons, open or closed', async ({ page }) => {
+    // Round 20 "Depth" (docs/41-depth.md): Home is loaded 40 times at ten sizes: 41 s with the 3D layer's files blocked,
+    // close to the 45 s limit, and 44 s with them, as the first wheel on a laptop starts the layer (in a browser drawing
+    // without a graphics card). More time only; the check is the same.
+    test.slow();
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       for (const open of [false, true]) {

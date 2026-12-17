@@ -84,9 +84,23 @@ Nothing of the 3D layer is in a page's first load except the gate and the scene 
   phone; the Λ wipe's keyframes.
 - Unit tests: the gate's choices (`depth-gate`), the wordmark outlines (`depth-glyphs`), the map's coordinates (`map`)
   and the token durations (`depth-tokens`).
-- No design gate was changed or loosened. All 54 design gates pass, including P2 (a phone's first load), M2 (nothing on
-  a clock), M4 (transition durations), M5 and M6 (no hidden content, reduced motion), M7 (no long script frames in the
-  first 3 s) and H7.
+- Every design gate's check is unchanged, and all 54 pass, including P2 (a phone's first load), M2 (nothing on a clock),
+  M4 (transition durations), M5 and M6 (no hidden content, reduced motion) and M7 (no long script frames in the first
+  3 s).
+- Tests changed, where the brief changed the page:
+  - **H7** (the consent prompt never covers the hero button) loads Home 40 times at ten sizes. It takes 41 s with the 3D
+    layer's files blocked (as before this round), close to Playwright's 45 s limit, and 44 s with them, as the first
+    wheel on a laptop starts the layer (in a test browser drawing without a graphics card). It is marked slow (more time); its check is the same.
+  - **Home's phone length** (`site.spec.ts`, "stays under N phone screens"): 9.52 screens at 390 × 844, with the map's
+    room (323 px, only where WebGL can draw it) and the booking request (about 125 px). The cap goes from 9 to 10.
+  - **"The hero labels are plain text"**: each headline word is now its own plain span so it can drop into place; the
+    test checks that the highlighted words sit inside theirs and that nothing else does (no copies, no decoding layers).
+- Results on 17 Dec 2026: unit tests 201 / 201, `astro check` 0 errors and 0 warnings, the full browser suite 270 / 273
+  with the three tests above passing once updated (rerun on their own).
+
+One of the site's motion rules bends here, on purpose. "Transform and opacity only" holds for the page's own elements;
+the 3D scenes draw on canvases, the booking tick and button change their SVG paths (DrawSVG, MorphSVG), and the Λ wipe
+animates a clip path on the new page's snapshot (one picture, so it costs little).
 
 ## Going live and rollback
 

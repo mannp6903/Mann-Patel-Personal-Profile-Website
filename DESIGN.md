@@ -724,7 +724,9 @@ unchanged; a 3D layer is built into them, after the page has painted:
 - **Every page**: MΛNN PΛTEL in 3D in the footer, over the flat one (which stays for print); smooth wheel scrolling on
   a laptop (Lenis); the Λ wipe between pages.
 - **Rules**: each scene is an `aria-hidden` slot beside HTML that says everything; scenes draw only when something
-  changes (nothing on a clock, M2); durations are the tokens below; lime only on the Λ's and the pins; the whole layer
+  changes (nothing on a clock, M2); durations are the tokens below; "transform and opacity only" still holds for the
+  page's own elements (the scenes draw on canvases, the booking tick and button change their SVG paths, and the Λ wipe
+  clips the new page's snapshot); lime only on the Λ's and the pins; the whole layer
   is off with reduced motion, Save-Data or no WebGL 2, and lighter on phones and tablets (`src/scripts/depth/gate.ts`).
 - **Tools**: Three.js, GSAP (ScrollTrigger, Draggable, InertiaPlugin, CustomEase, DrawSVG, MorphSVG, ScrambleText) and
   Lenis, all bundled and fetched only when a scene is near (none in the first load).
