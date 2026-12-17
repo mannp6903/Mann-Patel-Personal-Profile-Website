@@ -119,8 +119,10 @@ export function createStage(slot: HTMLElement, opts: { dpr: number; fov?: number
       });
     });
     renderer.dispose();
-    canvas.remove();
+    // Everything the scene put in its slot goes with it, and the slot says so (a scene with room of its own gives it back).
+    slot.replaceChildren();
     slot.removeAttribute('data-depth-on');
+    slot.setAttribute('data-depth-failed', '');
   };
   // The GPU can take the context back (a driver reset, too many tabs): then the page is the HTML under the slot.
   canvas.addEventListener('webglcontextlost', dispose, { once: true });

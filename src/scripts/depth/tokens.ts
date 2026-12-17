@@ -16,4 +16,8 @@ export const palette = () => ({
   cream: token('--paper') || 'rgb(242 241 236)',
   ink: token('--ink') || 'rgb(11 11 12)',
   paperText: token('--paper-text') || 'rgb(24 26 19)',
+  /** The page's own paper and ink for this page's theme (cream and ink by day, black and cream at night). */
+  bg: token('--bg') || 'rgb(242 241 236)',
+  text: token('--text') || 'rgb(24 26 19)',
+  day: document.documentElement.dataset.theme !== 'night',
 });

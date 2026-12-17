@@ -12,6 +12,7 @@ export type SceneModule = { mount: (slot: HTMLElement, mode: LiveMode) => Promis
 
 const scenes: Record<string, () => Promise<SceneModule>> = {
   lambda: () => import('./lambda'),
+  map: () => import('./map'),
 };
 
 /** Mounts each scene once, when its slot comes within a screen of the window. */
@@ -28,7 +29,10 @@ function boot(mode: LiveMode) {
         scenes[slot.dataset.depth!]()
           .then((m) => m.mount(slot, mode))
           .then(() => slot.setAttribute('data-depth-on', ''))
-          .catch(() => slot.replaceChildren());
+          .catch(() => {
+            slot.replaceChildren();
+            slot.setAttribute('data-depth-failed', '');
+          });
       }
     },
     { rootMargin: '100% 0px' },

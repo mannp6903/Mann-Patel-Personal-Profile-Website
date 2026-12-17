@@ -180,6 +180,8 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
         <div class="container where__head">
           <h2 class="where__h" id="where-h">Where I work</h2>
         </div>
+        {/* Round 20 "Depth": the same places as a 3D map, for the eye only; the cells below are the links. */}
+        <div class="where__map" data-depth="map" aria-hidden="true" />
         {/* A sheet of names, the way the reference lists the companies it helped: hairline cells across the frame. */}
         <ul class="areas" role="list">
           {areas.map((a, i) => (
@@ -436,6 +438,51 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     line-height: 1.4;
     color: var(--text-2);
   }
+  /* Round 20 "Depth": room for the map only where it can be drawn (.js-depth, set in BaseLayout's first script); gone
+     again if it can't (data-depth-failed). Its edges fade into the page; the places' names over the pins are small tags
+     in the page's ink (the colours turned round, so they read on the white model by day and the graphite one at night). */
+  .where__map {
+    display: none;
+  }
+  :global(.js-depth) .where__map {
+    display: block;
+    position: relative;
+    height: clamp(20rem, 50vw + 8rem, 38rem);
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  :global(.js-depth) .where__map[data-depth-failed] {
+    display: none;
+  }
+  .where__map :global(canvas) {
+    mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, black 62%, transparent 100%);
+  }
+  .where__map :global(.map-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    padding: 0.35em 0.7em 0.4em;
+    border-radius: var(--r-sm);
+    background: var(--text);
+    color: var(--bg);
+    font-size: var(--fs-label);
+    font-weight: var(--w-head);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    will-change: transform;
+  }
+  .where__map :global(.map-label span) {
+    font-weight: var(--w-body);
+    opacity: 0.7;
+  }
+  .where__map :global(.map-label.is-on) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
   .areas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -578,7 +625,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     justify-self: start;
     padding: 0.3em 0.75em;
     border: 1px solid color-mix(in oklab, var(--tone-ink) 30%, transparent);
-    border-radius: var(--r-pill);
+    border-radius: var(--r-sm);
     background: var(--card);
     font-size: var(--fs-sm);
     font-weight: var(--w-ui);

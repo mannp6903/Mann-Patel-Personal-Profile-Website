@@ -57,3 +57,41 @@ test.describe('round 20 "Depth": the opening', () => {
     await ctx.close();
   });
 });
+
+test.describe('round 20 "Depth": the map of where I work', () => {
+  const toMap = async (page: Page) => {
+    await page.mouse.move(700, 400);
+    await expect.poll(() => booted(page), { timeout: 8000 }).toBe('full');
+    await page.locator('#where').scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 200);
+  };
+
+  test('on a laptop, a pin rises for each place on the page, and each name opens that place’s page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await toMap(page);
+    const map = page.locator('.where__map');
+    await expect(map).toHaveAttribute('aria-hidden', 'true');
+    await expect(map.locator('canvas')).toHaveCount(1, { timeout: 8000 });
+    const cells = await page.locator('#where .areas__cell').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).pathname));
+    const labels = map.locator('.map-label');
+    await expect(labels).toHaveCount(cells.length);
+    const hrefs = await labels.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).pathname));
+    expect(hrefs).toEqual(cells);
+    // The names are out of the Tab order: the cells below are the keyboard's links.
+    for (const t of await labels.evaluateAll((as) => as.map((a) => a.getAttribute('tabindex')))) expect(t).toBe('-1');
+    const first = labels.first();
+    await expect(first).toBeVisible({ timeout: 4000 });
+    await expect.poll(() => first.evaluate((e) => getComputedStyle(e).opacity), { timeout: 4000 }).toBe('1');
+    await first.click();
+    await expect(page).toHaveURL(new RegExp(`${cells[0]}$`));
+  });
+
+  test('the map keeps its room only where it can be drawn, and none of it with reduced motion', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('.where__map')).toBeHidden();
+    await ctx.close();
+  });
+});
