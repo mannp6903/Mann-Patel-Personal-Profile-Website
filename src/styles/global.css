@@ -1190,6 +1190,20 @@ fieldset > legend + * {
   height: 100%;
 }
 
+
+/* Round 20 "Depth" (src/scripts/depth/booked.ts): a price counting up to itself. The real price keeps its place and its
+   words (for screen readers), unseen for the moment; a copy laid over it, hidden from screen readers, counts. */
+.is-counting {
+  position: relative;
+}
+.count-ghost {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: var(--count-ink);
+  pointer-events: none;
+}
+
 /* Page transitions between pages (supporting browsers): the old page leaves fast and eases in (220ms), the new one
    rises into place (420ms); opacity and transform only. The header holds still across the change. */
 @media (prefers-reduced-motion: no-preference) {

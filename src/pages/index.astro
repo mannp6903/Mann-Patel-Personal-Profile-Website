@@ -11,6 +11,7 @@ import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import WorkCards from '../components/work/WorkCards.astro';
 import DetailStrip from '../components/home/DetailStrip.astro';
+import BookedCard from '../components/home/BookedCard.astro';
 import Faq from '../components/Faq.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { packageById, priceLabel } from '../data/packages';
@@ -87,6 +88,8 @@ const doing = [
     note: 'Already have a website? Booking and replies can be added to it on their own, quoted after the free check.',
     href: '/services/enquiry-follow-up/',
     tone: packageTone['website-enquiry'],
+    // Round 20 "Depth": the booking moment, as an example (src/components/home/BookedCard.astro).
+    demo: true,
   },
 ] as const;
 // The rest of what I sell (the footer's Services column lists them too), each with its published price.
@@ -216,6 +219,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
             <p class="svc__text">{d.text}</p>
             {d.price && <p class="svc__price num" data-price>{d.price}</p>}
             {d.note && <p class="svc__note">{d.note}</p>}
+            {'demo' in d && d.demo && <BookedCard />}
           </li>
         ))
       }
@@ -566,11 +570,12 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   @media (min-width: 52em) {
     .svc {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-rows: auto auto 1fr auto auto;
+      grid-template-rows: auto auto 1fr auto auto auto;
     }
-    /* One row per part across the three, so the names, sentences and prices line up. */
+    /* One row per part across the three, so the names, sentences and prices line up (the last, round 20's booking
+       moment, under Booking and replies only). */
     .svc__item {
-      grid-row: span 5;
+      grid-row: span 6;
       grid-template-rows: subgrid;
     }
     .svc__item + .svc__item {

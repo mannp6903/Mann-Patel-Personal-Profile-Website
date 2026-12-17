@@ -14,6 +14,7 @@ const scenes: Record<string, () => Promise<SceneModule>> = {
   lambda: () => import('./lambda'),
   map: () => import('./map'),
   devices: () => import('./devices'),
+  booked: () => import('./booked'),
 };
 
 /** Mounts each scene once, when its slot comes within a screen of the window. */
@@ -31,7 +32,8 @@ function boot(mode: LiveMode) {
           .then((m) => m.mount(slot, mode))
           .then(() => slot.setAttribute('data-depth-on', ''))
           .catch(() => {
-            slot.replaceChildren();
+            // A decorative slot (aria-hidden) is emptied; one that holds the page's own content keeps it as written.
+            if (slot.getAttribute('aria-hidden') === 'true') slot.replaceChildren();
             slot.setAttribute('data-depth-failed', '');
           });
       }

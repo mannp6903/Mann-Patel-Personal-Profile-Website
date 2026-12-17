@@ -147,3 +147,42 @@ test.describe('round 20 "Depth": the projects on a laptop and a phone', () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 5000 });
   });
 });
+
+test.describe('round 20 "Depth": the booking moment', () => {
+  test('on a laptop, the request is confirmed as it comes into view, and the prices count up to their own text', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const prices = await page.locator('#what [data-price]').allTextContents();
+    await page.mouse.move(700, 400);
+    await expect.poll(() => booted(page), { timeout: 8000 }).toBe('full');
+    const card = page.locator('.bk');
+    await expect(card).toHaveAttribute('role', 'img');
+    await expect(card).toHaveAttribute('aria-label', /booking request/i);
+    // Scroll down to it the way a visitor does: it waits as a new request, then is confirmed.
+    let sawNew = false;
+    for (let i = 0; i < 120; i++) {
+      const top = await card.evaluate((e) => e.getBoundingClientRect().top / innerHeight);
+      if ((await page.locator('.bk__state').textContent()) === 'New') sawNew = true;
+      if (top < 0.6) break;
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(50);
+    }
+    expect(sawNew).toBe(true);
+    await expect(page.locator('.bk__state')).toHaveText('Confirmed', { timeout: 5000 });
+    await expect(page.locator('[data-time]')).toHaveText('Sat · 10:30 am');
+    await expect(page.locator('.count-ghost')).toHaveCount(0, { timeout: 5000 });
+    expect(await page.locator('#what [data-price]').allTextContents()).toEqual(prices);
+  });
+
+  test('with reduced motion it is the finished moment from the start', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await page.locator('.bk').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await expect(page.locator('.bk__state')).toHaveText('Confirmed');
+    await expect(page.locator('[data-time]')).toHaveText('Sat · 10:30 am');
+    await expect(page.locator('.bk__label')).toBeHidden();
+    await ctx.close();
+  });
+});
