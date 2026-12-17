@@ -1182,6 +1182,14 @@ fieldset > legend + * {
 /* Round 12 "Plain": no scroll-driven reveals; headings and media are simply there. Only the first screen moves, once,
    on load (below). */
 
+/* Round 20 "Depth" (docs/41-depth.md): a 3D scene's canvas fills its slot; the slot is decoration (aria-hidden) and the
+   HTML under or beside it says everything. */
+.depth-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Page transitions between pages (supporting browsers): the old page leaves fast and eases in (220ms), the new one
    rises into place (420ms); opacity and transform only. The header holds still across the change. */
 @media (prefers-reduced-motion: no-preference) {

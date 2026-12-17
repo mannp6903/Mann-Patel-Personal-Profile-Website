@@ -1,0 +1,19 @@
+/**
+ * Round 20 "Depth": the design tokens, read from the page's CSS so the 3D layer has no colours or timings of its own
+ * (gates C2 and M1 in spirit: one palette, one set of durations). Durations come back in seconds, for GSAP.
+ */
+const css = () => getComputedStyle(document.documentElement);
+
+export const token = (name: string) => css().getPropertyValue(name).trim();
+
+/** A duration token (--dur-1 … --dur-5, --stagger, --dur-page-in) in seconds. */
+export const sec = (name: string) => (parseFloat(token(name)) || 0) / 1000;
+
+/** The brand's colours, as CSS colour strings Three.js can read. */
+export const palette = () => ({
+  lime: token('--signal') || 'rgb(212 248 74)',
+  limeStrong: token('--signal-strong') || 'rgb(228 255 115)',
+  cream: token('--paper') || 'rgb(242 241 236)',
+  ink: token('--ink') || 'rgb(11 11 12)',
+  paperText: token('--paper-text') || 'rgb(24 26 19)',
+});

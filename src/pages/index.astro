@@ -97,6 +97,8 @@ const more = [
   { name: 'AI search (ChatGPT, Gemini)', href: '/services/ai-search-optimization/', price: 'Part of Google listings' },
 ].map((m) => ({ ...m, price: m.price?.trim() ?? null }));
 const areas = visibleAreas();
+// The opening sentence before its three marked words, one box per word (round 20).
+const leadWords = 'Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get'.split(' ');
 // "the live website" only while the Nest & Rest address loads (src/data/site.ts, siteLive).
 const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cleaning/')?.siteLive ?? false;
 ---
@@ -109,15 +111,22 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 >
   <section class="band band--open hero" id="hero" aria-labelledby="hero-title">
     <div class="hero__glow" aria-hidden="true"></div>
+    {/* Round 20 "Depth": the two Λ's in lime chrome, drawn here once the visitor moves (src/scripts/depth/lambda.ts). */}
+    <div class="hero__depth" data-depth="lambda" aria-hidden="true"></div>
     <div class="container hero__in">
       <h1 class="hero__h" id="hero-title">
-        Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get
+        {/* Round 20 "Depth": each word is its own box, so it can drop into place in 3D on arrival (CSS, transform only:
+            the text is painted from the first frame) and lift towards the pointer later (src/scripts/depth/lambda.ts).
+            Punctuation stays with its word, and "and booked." is one box, so the line breaks are the same as before. */}
+        {leadWords.map((w, i) => (
+          <>
+            <span class="w" style={`--i:${i}`}>{w}</span>{' '}
+          </>
+        ))}
         {/* Round 17 "Colour": the three words in the tones of the services that do them (src/data/tones.ts). */}
-        <span class:list={['hl', toneClass(packageTone['local-visibility'])]}>found</span>,
-        <span class:list={['hl', toneClass(packageTone['website-launch'])]} style="--d:1">chosen</span> and&nbsp;<span
-          class:list={['hl', toneClass(packageTone['website-enquiry'])]}
-          style="--d:2">booked</span
-        >.
+        <span class="w" style={`--i:${leadWords.length}`}><span class:list={['hl', toneClass(packageTone['local-visibility'])]}>found</span>,</span>{' '}
+        <span class="w" style={`--i:${leadWords.length + 1}`}><span class:list={['hl', toneClass(packageTone['website-launch'])]} style="--d:1">chosen</span></span>{' '}
+        <span class="w" style={`--i:${leadWords.length + 2}`}>and&nbsp;<span class:list={['hl', toneClass(packageTone['website-enquiry'])]} style="--d:2">booked</span>.</span>
       </h1>
       <div class="hero__go">
         <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
@@ -275,8 +284,14 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     background: radial-gradient(85% 90% at 50% 0%, var(--glow-core), var(--glow) 45%, transparent 88%);
     pointer-events: none;
   }
+  .hero__depth {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
   .hero__in {
     position: relative;
+    z-index: 1;
     display: grid;
     align-content: end;
     gap: var(--s-6);
@@ -286,6 +301,24 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     font-size: var(--fs-h1);
     line-height: 1.04;
     text-wrap: balance;
+  }
+  .hero__h .w {
+    display: inline-block;
+    transform-origin: 50% 100%;
+  }
+  /* Round 20 "Depth": the words fall flat onto the page, one after another, from the first frame (transform only, so
+     the headline is painted and measured at once; gates H6 and M3: done by about 1 s). Backwards fill only, so the
+     pointer's lift (depth/lambda.ts) can move them afterwards. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .hero__h .w {
+      animation: w-drop var(--dur-4) var(--ease-out) backwards;
+      animation-delay: calc(var(--i) * var(--stagger) / 3);
+    }
+  }
+  @keyframes w-drop {
+    from {
+      transform: perspective(40em) translateY(-0.3em) rotateX(55deg);
+    }
   }
   /* Trust: a small cream print of Mann beside the opening sentence, tipped a little, like the prints on About. */
   .meet__print {

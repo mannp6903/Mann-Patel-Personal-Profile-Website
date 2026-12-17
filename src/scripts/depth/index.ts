@@ -10,7 +10,9 @@ import { chooseDepth, onIntent, readEnv, type DepthMode } from './gate';
 export type LiveMode = Exclude<DepthMode, 'off'>;
 export type SceneModule = { mount: (slot: HTMLElement, mode: LiveMode) => Promise<void> | void };
 
-const scenes: Record<string, () => Promise<SceneModule>> = {};
+const scenes: Record<string, () => Promise<SceneModule>> = {
+  lambda: () => import('./lambda'),
+};
 
 /** Mounts each scene once, when its slot comes within a screen of the window. */
 function boot(mode: LiveMode) {
