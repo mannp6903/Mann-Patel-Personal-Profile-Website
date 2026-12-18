@@ -17,7 +17,8 @@ import sampDesktop from '../assets/work/samp-hair-spa/preview-2026-10-31-desktop
 import sampMobile from '../assets/work/samp-hair-spa/preview-2026-10-31-mobile.png';
 import sampType from '../assets/work/samp-hair-spa/detail-type.png';
 import sampActions from '../assets/work/samp-hair-spa/detail-actions-mobile.png';
-// 18 Dec 2026: Krish Consultancy as launched at krishconsultancy.org (main 9442707, 17 Dec 2026).
+// 18 Dec 2026: Krish Consultancy as launched at krishconsultancy.org (main 9442707, 17 Dec 2026). The home page frames were
+// taken again that afternoon, after the hero's Emirates A380 photo was replaced by a plain white A380 with no livery.
 import krishDesktop from '../assets/work/krish-consultancy/live-2026-12-18-desktop.png';
 import krishMobile from '../assets/work/krish-consultancy/live-2026-12-18-mobile.png';
 import krishVisa from '../assets/work/krish-consultancy/detail-2026-12-18-visa-canada.png';
@@ -138,12 +139,12 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
     url: 'https://krishconsultancy.org/',
     desktop: {
       src: krishDesktop,
-      alt: 'Krish Consultancy home page on desktop: the client’s slogan “Your Dreams Are Cleared For Takeoff”, with “Cleared For Takeoff” in gold italic and a small gold plane taking off from “For”, over a navy sky that turns to sunset; “Flights, visas and OCI help from Nairobi to the world.”; a gold Get a quote on WhatsApp button beside a Call button; a photograph of an Emirates Airbus A380 flying over the clouds; and the gold K and peacock-feather logo with six country flags.',
-      caption: 'The launched site on desktop, 1440 px, captured 18 Dec 2026. The plane and the clouds are free-licence photographs.',
+      alt: 'Krish Consultancy home page on desktop: the client’s slogan “Your Dreams Are Cleared For Takeoff”, with “Cleared For Takeoff” in gold italic and a small gold plane taking off from “For”, over a navy sky that turns to sunset; “Flights, visas and OCI help from Nairobi to the world.”; a gold Get a quote on WhatsApp button beside a Call button; an Airbus A380 in plain white, with no airline’s livery, flying above the clouds; and the gold K and peacock-feather logo with six country flags.',
+      caption: 'The launched site on desktop, 1440 px, captured 18 Dec 2026.',
     },
     mobile: {
       src: krishMobile,
-      alt: 'Krish Consultancy home page on a phone: the logo with six country flags, a dark-mode switch and a menu button, the slogan “Your Dreams Are Cleared For Takeoff” in white and gold, the A380 photograph right under it, and Get a quote and Call buttons side by side above the clouds.',
+      alt: 'Krish Consultancy home page on a phone: the logo with six country flags, a dark-mode switch and a menu button, the slogan “Your Dreams Are Cleared For Takeoff” in white and gold, the plain white A380 right under it, and Get a quote and Call buttons side by side, with the clouds right below them.',
       caption: 'The same page on a phone, 360 px.',
       altShort: 'The same Krish Consultancy home page on a phone, 360 pixels wide.',
     },

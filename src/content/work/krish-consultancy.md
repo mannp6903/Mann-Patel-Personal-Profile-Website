@@ -14,7 +14,7 @@ highlights:
   - One page for each visa country and each OCI service, with the official links and the date they were last read
   - Dubai and Vietnam holiday pages and a plan-your-own-trip form
   - The client's slogan, “Your Dreams Are Cleared For Takeoff”, as the headline, with a gold plane taking off from “For”
-  - The client's own logo, a real A380 photograph flying over moving clouds, a landmark and a sky colour for each section, a dark mode and a calm phone layout
+  - The client's own logo, an Airbus A380 flying over moving clouds, a landmark and a sky colour for each section, a dark mode and a calm phone layout
 scene: krish
 links:
   - label: Visit Krish Consultancy
@@ -47,7 +47,7 @@ verification:
     how: axe-core, WCAG 2.2 A/AA rules, live home page at 390 and 1440 px
     result: No violations found. This is not a full manual audit.
 limitations:
-  - The photographs are free-licence stock images, not photos of the business or its team. The hero plane is a free-licence photograph of an Emirates A380 in the airline's own livery; the site does not say the firm is linked to the airline.
+  - The photographs are free-licence stock images, not photos of the business or its team. Since 18 December 2026 the hero plane is a plain white A380 with no airline's livery; until then it was a photograph of an Emirates A380.
   - Prices, licence numbers, the Google rating and street addresses are left out until the owner confirms them. Empty values are hidden, so nothing made-up is shown.
   - The FAQ answers, privacy policy and terms describe how the business works; on the site's own owner checklist (18 Dec 2026) his approval of them is still open.
   - The pictures were taken on the live site. The link and security checks ran on a build of the same code. A full speed test has not been run since launch.
@@ -71,7 +71,7 @@ Krish Consultancy is a travel and documentation service run by Dhruv Patel from 
 - **One enquiry path.** Four tabs (Flights, Visa, OCI, Holidays) each write their own WhatsApp message. The site stores nothing and takes no payment, and it says so.
 - **A page for every service.** Each visa country and OCI service has its own page with the documents, the government fee note and the official links. OCI facts are based on the High Commission of India's Nairobi pages, and each page shows the day the official source was last read.
 - **Honest wording.** The site says plainly that no one can promise a visa or an OCI card, and that the service fee is shown separately from airline, hotel and government charges.
-- **The client's brand.** His slogan, “Your Dreams Are Cleared For Takeoff”, as the home page headline and atop every footer, set as in his own image: white, then gold italic, with a gold plane and contrail taking off from “For”. His own logo, used as he sent it, navy and gold colours from it, a colour of its own for each service (sea-green for visas, saffron for OCI, blue for flights), and, as he asked, a hero with a real Airbus A380 photograph flying over moving clouds. The layout follows a reference site he chose, for structure only: no text, photos, logo or colours were copied.
+- **The client's brand.** His slogan, “Your Dreams Are Cleared For Takeoff”, as the home page headline and atop every footer, set as in his own image: white, then gold italic, with a gold plane and contrail taking off from “For”. His own logo, used as he sent it, navy and gold colours from it, a colour of its own for each service (sea-green for visas, saffron for OCI, blue for flights), and, as he asked, a hero with an Airbus A380 flying over moving clouds, in plain white with no airline's livery. The layout follows a reference site he chose, for structure only: no text, photos, logo or colours were copied.
 - **A landmark for each section.** Inner pages keep the home page's sky and clouds, with an outline of the page's place rising from them: the CN Tower on the Canada page, Big Ben on the UK page, the Taj Mahal on the OCI pages and a balloon over the Maasai Mara on About. Six outlines are traced from the site's own photos and three are drawn from simple shapes; none is AI-generated.
 - **Motion that can be switched off.** A pause button, a dark mode, and everything still when the visitor's device asks for reduced motion.
 
@@ -84,4 +84,4 @@ Krish Consultancy is a travel and documentation service run by Dhruv Patel from 
 
 ## Status
 
-**Launched on 17 December 2026** at [krishconsultancy.org](https://krishconsultancy.org/). In the last days before launch the site gained the client's slogan, a redrawn footer with the slogan and both buttons, a phone hero whose WhatsApp and Call buttons always stay on one row, and a final full check that fixed the flight dates, long button labels on small phones and the wording. On 18 December it had a security pass to the same standard as this site. No results are claimed yet.
+**Launched on 17 December 2026** at [krishconsultancy.org](https://krishconsultancy.org/). In the last days before launch the site gained the client's slogan, a redrawn footer with the slogan and both buttons, a phone hero whose WhatsApp and Call buttons always stay on one row, and a final full check that fixed the flight dates, long button labels on small phones and the wording. On 18 December it had a security pass to the same standard as this site, and the hero's Emirates A380 photo was replaced by a plain white A380 with no livery; on phones the hero is now shorter, with the clouds right under the buttons. No results are claimed yet.

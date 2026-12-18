@@ -57,6 +57,24 @@ redrawn footer, a phone hero whose two buttons stay on one row, a final full che
   the limits.
 - The quote demo's message still matches the live form word for word; it was not changed.
 
+## Krish Consultancy: the afternoon change (18 Dec 2026)
+
+Mann asked again: "Update the krishconsultancy.org on my website". After the morning captures, krishconsultancy.org
+changed its hero at 13:49 UTC: the Emirates A380 photograph became a plain white A380 with no airline's livery (the
+site's own alt text: "An Airbus A380 double-decker airliner climbing above the clouds"), and on phones the hero is
+shorter, with the clouds right under the buttons.
+
+- All seven frames were taken again the same way and compared with the morning's. Only the home page had changed:
+  `live-2026-12-18-desktop.png` and `live-2026-12-18-mobile.png` were replaced. The 2x quote pass is identical pixel
+  for pixel, and the Canada, OCI and night UK frames differ by under 1%, spread evenly (resizing only).
+- Words changed to match: the desktop and phone alt text and the desktop caption (`src/data/captures.ts`), and in the
+  case study the highlight, the brand paragraph, the photographs limitation and Status. Nothing calls the new plane a
+  photograph: the live site doesn't say what it is.
+- `public/og/work-krish-consultancy.jpg` was made again from the new desktop frame.
+- Re-checked on the live home page after the change: no sideways scrolling at 360, 390, 768 and 1440; 22 call and
+  WhatsApp links, one number; axe (WCAG 2.2 A/AA) 0 violations at 390 and 1440; with reduced motion two screenshots
+  2 s apart are identical.
+
 ## Also
 
 - `public/og/work-krish-consultancy.jpg` and `work-nest-and-rest-cleaning.jpg` were made again
