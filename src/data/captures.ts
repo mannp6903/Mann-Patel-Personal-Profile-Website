@@ -3,29 +3,33 @@
  * Keyed by the `scene` field of each work entry (src/content/work/*.md).
  */
 import type { ImageMetadata } from 'astro';
-import nrDesktop from '../assets/work/nest-and-rest/live-2026-11-08-desktop.png';
-import nrMobile from '../assets/work/nest-and-rest/live-2026-11-08-mobile.png';
-import nrEarlier from '../assets/work/nest-and-rest/live-2026-10-31-desktop.png';
-import nrPrice from '../assets/work/nest-and-rest/detail-2026-11-08-price.png';
-import nrSoon from '../assets/work/nest-and-rest/detail-2026-11-08-opening-soon.png';
-import nrPostal from '../assets/work/nest-and-rest/detail-2026-11-08-postal-check.png';
-import nrOwner from '../assets/work/nest-and-rest/detail-2026-11-08-owner.png';
+// 18 Dec 2026: Nest & Rest's home page as it is now, the animated 3D house (live since 16 Dec 2026), in winter.
+import nrDesktop from '../assets/work/nest-and-rest/live-2026-12-18-desktop.png';
+import nrMobile from '../assets/work/nest-and-rest/live-2026-12-18-mobile.png';
+import nrEarlier from '../assets/work/nest-and-rest/live-2026-12-10-desktop.png';
+import nrBuilder from '../assets/work/nest-and-rest/detail-2026-12-18-builder.png';
+import nrKitchen from '../assets/work/nest-and-rest/detail-2026-12-18-kitchen.png';
+import nrAirbnb from '../assets/work/nest-and-rest/detail-2026-12-18-airbnb.png';
+import nrWaitlist from '../assets/work/nest-and-rest/detail-2026-12-18-waitlist.png';
+import nrChecklist from '../assets/work/nest-and-rest/detail-2026-12-18-checklist.png';
+import nrOwner from '../assets/work/nest-and-rest/detail-2026-12-18-owner.png';
 import sampDesktop from '../assets/work/samp-hair-spa/preview-2026-10-31-desktop.png';
 import sampMobile from '../assets/work/samp-hair-spa/preview-2026-10-31-mobile.png';
 import sampType from '../assets/work/samp-hair-spa/detail-type.png';
 import sampActions from '../assets/work/samp-hair-spa/detail-actions-mobile.png';
-import krishDesktop from '../assets/work/krish-consultancy/preview-2026-12-13-desktop.png';
-import krishMobile from '../assets/work/krish-consultancy/preview-2026-12-13-mobile.png';
-import krishVisa from '../assets/work/krish-consultancy/detail-2026-12-13-visa-canada.png';
-import krishQuote from '../assets/work/krish-consultancy/detail-2026-12-13-quote.png';
-import krishLandmark from '../assets/work/krish-consultancy/detail-2026-12-13-oci.png';
-import krishNight from '../assets/work/krish-consultancy/detail-2026-12-13-night-uk.png';
+// 18 Dec 2026: Krish Consultancy as launched at krishconsultancy.org (main 9442707, 17 Dec 2026).
+import krishDesktop from '../assets/work/krish-consultancy/live-2026-12-18-desktop.png';
+import krishMobile from '../assets/work/krish-consultancy/live-2026-12-18-mobile.png';
+import krishVisa from '../assets/work/krish-consultancy/detail-2026-12-18-visa-canada.png';
+import krishQuote from '../assets/work/krish-consultancy/detail-2026-12-18-quote.png';
+import krishLandmark from '../assets/work/krish-consultancy/detail-2026-12-18-oci.png';
+import krishNight from '../assets/work/krish-consultancy/detail-2026-12-18-night-uk.png';
 // Round 13 "Proof" (10 Dec 2026): fresh captures for the question, detail and sentence each project opens with.
 import sampProofShot from '../assets/work/samp-hair-spa/preview-2026-12-10-mobile.png';
-import nrProofShot from '../assets/work/nest-and-rest/live-2026-12-10-desktop.png';
-import nrProofDetail from '../assets/work/nest-and-rest/detail-2026-12-10-price.png';
-import krishProofShot from '../assets/work/krish-consultancy/preview-2026-12-10-quote.png';
-import krishProofDetail from '../assets/work/krish-consultancy/detail-2026-12-10-whatsapp.png';
+import nrProofShot from '../assets/work/nest-and-rest/live-2026-12-18-price.png';
+import nrProofDetail from '../assets/work/nest-and-rest/detail-2026-12-18-price.png';
+import krishProofShot from '../assets/work/krish-consultancy/live-2026-12-18-quote.png';
+import krishProofDetail from '../assets/work/krish-consultancy/detail-2026-12-18-whatsapp.png';
 import sampStep1 from '../assets/work/samp-hair-spa/booking-2026-12-10-step1.png';
 import sampStep2 from '../assets/work/samp-hair-spa/booking-2026-12-10-step2.png';
 import sampStep3 from '../assets/work/samp-hair-spa/booking-2026-12-10-step3.png';
@@ -60,45 +64,44 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
     url: 'https://nestnrestcleaning.com/',
     desktop: {
       src: nrDesktop,
-      alt: 'Nest & Rest Cleaning home page on desktop: an “Opening soon” notice above “We clean. You rest.” over a photo of the Toronto skyline and CN Tower at dawn, with a See prices button and a “Your price, in seconds” box showing $116 for a first regular clean.',
-      caption: 'Live site on desktop, 1440 px, captured 8 Nov 2026, in “Opening soon” mode.',
+      alt: 'Nest & Rest Cleaning home page on desktop, in winter: an “Opening soon” dot, “We clean.”, “House cleaning in Scarborough & North York”, “Done by Mann, the owner. From $145.”, See your price and Join the waitlist buttons, and an animated 3D house with its roof lifted to show the rooms, in the snow with a snowman, pine trees, a small figure of Mann and the city behind.',
+      caption: 'Live site on desktop, 1440 px, captured 18 Dec 2026, in “Opening soon” mode.',
     },
     mobile: {
       src: nrMobile,
-      alt: 'Nest & Rest Cleaning home page on a phone: an “Opening soon: no bookings yet” bar, the Opening soon notice, “We clean. You rest.” over the Toronto skyline, a See prices button and an Opening soon bar at the bottom.',
+      alt: 'Nest & Rest Cleaning home page on a phone: “We clean.”, the service area, “Done by Mann, the owner. From $145.”, the See your price and Join the waitlist buttons, and above them the 3D house in the snow, with a snowman and a small figure of Mann, under the Toronto skyline and the CN Tower.',
       caption: 'Live site on a phone, 360 px, same day.',
       altShort: 'The same Nest & Rest Cleaning home page on a phone, 360 pixels wide.',
     },
     earlier: {
       src: nrEarlier,
-      alt: 'Earlier Nest & Rest home page from 31 October 2026: a light hero with “We clean. You rest.”, a postal-code check, an illustrated Toronto skyline and a price estimator card.',
-      caption:
-        'Earlier version, 31 Oct 2026. A week later: a redesigned, answer-first site with a photo hero, a colour per service, and “Opening soon” mode until bookings open.',
+      alt: 'Earlier Nest & Rest home page, from 10 December 2026: an “Opening soon” bar, “We clean. You rest.” over a photo of the Toronto skyline at dusk, and a “Your price, in seconds” box showing $116 for a first visit to a one-bedroom condo.',
+      caption: 'Earlier version, 10 Dec 2026: a photo of Toronto, with the price box on the first screen.',
     },
     details: [
       {
-        src: nrPrice,
-        alt: 'Nest & Rest price box: “Your price, in seconds”, Regular Cleaning for a 1-bedroom, 1-bathroom condo at $116 for the first visit, regular price $145, about 2 hours on site, 20% off for the first 50 households.',
-        title: 'Price first',
-        note: 'The first screen gives a real price with no contact details asked: service, home type, bedrooms and bathrooms, the regular price and the time on site.',
+        src: nrBuilder,
+        alt: 'Nest & Rest price builder: “Build your home, see your price”, with Regular, Deep, Move-out and Kitchen & bath, Condo, Townhouse and House, 1 bed and 1 bath steppers, a “Pets that shed a lot, +$20” box, and “$116 first visit, then $145”, beside the 3D house grown into a condo building.',
+        title: 'Build your home, see your price',
+        note: 'Service, home type, rooms and pets give a real price, with no name, email or phone asked, and the 3D house becomes your kind of home.',
       },
       {
-        src: nrSoon,
-        alt: 'Nest & Rest “Opening soon” notice: “I’m still getting Nest & Rest ready, so I’m not taking bookings yet. Have a look around: prices and services are all here.”',
+        src: nrKitchen,
+        alt: 'Nest & Rest “Kitchen” chapter: “In every regular clean.” and a checklist (counters and backsplash wiped, sink and taps cleaned and shined, stovetop degreased, appliance fronts and handles, floors vacuumed and mopped) ticking off beside a close-up of the 3D kitchen, where a small figure of Mann is cleaning.',
+        title: 'What’s cleaned, room by room',
+        note: 'Each room’s checklist ticks off as I clean it: the same list that decides what every price includes.',
+      },
+      {
+        src: nrAirbnb,
+        alt: 'Nest & Rest Airbnb chapter: a large clock reading 12:30 pm, “Airbnb guests out at 11. Ready for 4.”, a timeline (11:00 guests check out, 11:15 I let myself in, 11:30 the full reset, 4:00 next guests arrive) and a See the host page button, beside the 3D house mid-reset.',
+        title: 'A turnover, told by the clock',
+        note: 'For Airbnb hosts the clock runs from check-out to the next arrival, and the house is reset in between.',
+      },
+      {
+        src: nrWaitlist,
+        alt: 'Nest & Rest night chapter: “You rest.” in a teal serif, “Be first to know when bookings open. The first 50 households get 20% off their first visit.”, a waitlist form with first name, postal code and email, and the 3D house asleep at night, a lamp on, beside a snowman.',
         title: 'Honest about timing',
-        note: 'Until launch the site says plainly that it isn’t taking bookings. One setting pauses every form; prices, services and guides stay up so people can see what to expect.',
-      },
-      {
-        src: nrPostal,
-        alt: 'Nest & Rest postal-code check: “Do I come to you? Check your postal code” with a Check button.',
-        title: 'Do I come to you?',
-        note: 'A postal-code check answers the service-area question in one step, for Scarborough and North York only.',
-      },
-      {
-        src: nrOwner,
-        alt: 'Nest & Rest owner line with Mann’s photo: “Every clean is done by Mann Patel, the owner. The person at your door runs the business.”',
-        title: 'The owner is the brand',
-        note: 'With no reviews yet, the proof is the person: Mann’s photo and a promise that he cleans every home himself.',
+        note: 'Until bookings open, the day ends with a waitlist, not a booking form: a first name, a postal code and an email.',
       },
     ],
   },
@@ -132,17 +135,17 @@ export const captures: Record<'nest-and-rest' | 'samp' | 'krish', CaptureSet> = 
     ],
   },
   krish: {
-    url: 'https://mannp6903.github.io/Krish-Consultancy/',
+    url: 'https://krishconsultancy.org/',
     desktop: {
       src: krishDesktop,
-      alt: 'Krish Consultancy preview on desktop: the headline “Flights, visas and OCI help from Nairobi to the world” in white over a navy sky that turns to sunset, a photograph of an Emirates Airbus A380 flying over the clouds, the gold K and peacock-feather logo with six country flags, and a gold Get a quote on WhatsApp button beside a Call button.',
-      caption: 'Work-in-progress preview on desktop, 1440 px, captured 13 Dec 2026. The plane and the clouds are free-licence photographs.',
+      alt: 'Krish Consultancy home page on desktop: the client’s slogan “Your Dreams Are Cleared For Takeoff”, with “Cleared For Takeoff” in gold italic and a small gold plane taking off from “For”, over a navy sky that turns to sunset; “Flights, visas and OCI help from Nairobi to the world.”; a gold Get a quote on WhatsApp button beside a Call button; a photograph of an Emirates Airbus A380 flying over the clouds; and the gold K and peacock-feather logo with six country flags.',
+      caption: 'The launched site on desktop, 1440 px, captured 18 Dec 2026. The plane and the clouds are free-licence photographs.',
     },
     mobile: {
       src: krishMobile,
-      alt: 'Krish Consultancy preview on a phone: the logo with six country flags and a menu button, the headline “Flights, visas and OCI help from Nairobi to the world”, the A380 photograph right under it, and Get a quote and Call buttons side by side above the clouds.',
-      caption: 'Same preview on a phone, 360 px.',
-      altShort: 'The same Krish Consultancy preview on a phone, 360 pixels wide.',
+      alt: 'Krish Consultancy home page on a phone: the logo with six country flags, a dark-mode switch and a menu button, the slogan “Your Dreams Are Cleared For Takeoff” in white and gold, the A380 photograph right under it, and Get a quote and Call buttons side by side above the clouds.',
+      caption: 'The same page on a phone, 360 px.',
+      altShort: 'The same Krish Consultancy home page on a phone, 360 pixels wide.',
     },
     details: [
       {
@@ -223,13 +226,13 @@ export const proofs: Record<'samp' | 'nest-and-rest' | 'krish', Proof> = {
   'nest-and-rest': {
     shot: nrProofShot,
     screen: { w: 1440, h: 900 },
-    alt: 'Nest & Rest Cleaning’s home page on desktop: an “Opening soon: not taking bookings yet” bar, “We clean. You rest.” over the Toronto skyline at dusk, and a “Your price, in seconds” box showing $116 for a first visit to a one-bedroom condo.',
+    alt: 'Nest & Rest Cleaning’s price builder on desktop: “Build your home, see your price”, the type of clean and of home, 1 bed and 1 bath, a pets box and “$116 first visit, then $145”, beside the 3D house grown into a condo building.',
     detail: nrProofDetail,
-    detailAlt: 'The price box: “Your price, in seconds. Regular Cleaning · 1-bedroom, 1-bathroom condo. $116 first visit. Regular price $145 · estimate, about 2 hours on site. 20% off your first visit · For our first 50 households.”',
-    captured: '2026-12-10',
+    detailAlt: 'The price builder: 1 bed and 1 bath steppers, “Pets that shed a lot, +$20”, and “$116 first visit, then $145”.',
+    captured: '2026-12-18',
     question: 'What will it cost?',
-    sentence: 'The price is on the first screen, before any contact form, because a new business with no reviews earns trust with a straight answer.',
-    caption: 'The estimate on Nest & Rest’s first screen: the price, what it covers and how long the clean takes.',
+    sentence: 'The price is one tap from the first screen, before any form, because a new business with no reviews earns trust with a straight answer.',
+    caption: 'The price builder on Nest & Rest’s home page: your home in, the first-visit and regular price out.',
     fullCaption: 'The live home page, in “Opening soon” mode: prices are public before bookings open.',
   },
   krish: {
@@ -238,11 +241,11 @@ export const proofs: Record<'samp' | 'nest-and-rest' | 'krish', Proof> = {
     alt: 'Krish Consultancy’s quote pass on desktop: “Tell us about your trip”, a boarding-pass-style card with Flights, Visa, OCI and Holidays tabs, a Nairobi to London route, dates, travellers and cabin, a name field and a “Get my fare on WhatsApp” button.',
     detail: krishProofDetail,
     detailAlt: 'The end of the quote pass: a “Your name” field, a gold “Get my fare on WhatsApp” button, and the note “Opens WhatsApp with your request written out. Nothing is stored here and no payment is taken.”',
-    captured: '2026-12-10',
+    captured: '2026-12-18',
     question: 'Can I just message someone?',
     sentence: 'Each form writes the WhatsApp message for you, so the owner gets a complete request and the site stores nothing.',
     caption: 'The last step of Krish Consultancy’s quote pass: the name, and the button that writes the message.',
-    fullCaption: 'The whole quote pass. Preview site; launch planned for 17 Dec 2026.',
+    fullCaption: 'The whole quote pass, on the launched site.',
     // Phones: the name field and the button at a readable size (the same framing as Home's Krish section).
     detailPhone: { zoom: 1.85, align: 1 },
   },
@@ -279,7 +282,7 @@ export const sampBookingPath: { src: ImageMetadata; alt: string; title: string; 
  */
 export const cardShots: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadata> = {
   samp: sampDesktop,
-  'nest-and-rest': nrProofShot,
+  'nest-and-rest': nrDesktop,
   krish: krishDesktop,
 };
 
@@ -300,8 +303,8 @@ export const cardPhones: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadat
 export const detailStrip: { src: ImageMetadata; alt: string; caption: string; href: string }[] = [
   {
     src: nrProofDetail,
-    alt: 'Nest & Rest’s price box: $116 for a first visit to a one-bedroom condo, regular price $145, about 2 hours on site.',
-    caption: 'The price on the first screen, before any form.',
+    alt: 'Nest & Rest’s price builder: 1 bed, 1 bath, $116 for a first visit, then $145.',
+    caption: 'Your home in, the price out, before any form.',
     href: '/work/nest-and-rest-cleaning/',
   },
   {
@@ -317,9 +320,9 @@ export const detailStrip: { src: ImageMetadata; alt: string; caption: string; hr
     href: '/work/krish-consultancy/',
   },
   {
-    src: nrPostal,
-    alt: 'Nest & Rest’s postal-code check: “Do I come to you? Check your postal code”, with a Check button.',
-    caption: 'One box tells you if they come to you.',
+    src: nrChecklist,
+    alt: 'Nest & Rest’s kitchen checklist: counters, sink and taps, stovetop and appliance fronts ticked, floors still to do.',
+    caption: 'What’s cleaned, ticked off room by room.',
     href: '/work/nest-and-rest-cleaning/',
   },
   {
@@ -336,8 +339,8 @@ export const detailStrip: { src: ImageMetadata; alt: string; caption: string; hr
   },
   {
     src: nrOwner,
-    alt: 'Nest & Rest: Mann’s photo beside “Every clean is done by Mann Patel, the owner.”',
-    caption: 'The owner’s name and face, where you decide.',
+    alt: 'Nest & Rest’s first screen: “House cleaning in Scarborough & North York. Done by Mann, the owner. From $145.”',
+    caption: 'The owner’s name and the starting price, on the first screen.',
     href: '/work/nest-and-rest-cleaning/',
   },
 ];

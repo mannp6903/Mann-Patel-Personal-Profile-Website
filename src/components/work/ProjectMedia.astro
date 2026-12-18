@@ -31,6 +31,9 @@ const {
   phoneSizes = '(min-width: 90em) 160px, (min-width: 64em) 11vw, 22vw',
 } = Astro.props;
 const c = captures[scene];
+// A 2× capture (Nest & Rest's 3D house, 18 Dec 2026) also gets a file for sharp screens: twice the case study's widest
+// drawn size (1130px), or the source if it is narrower (gate G2).
+const deskWidths = [320, 400, 480, 560, 640, 800, 1000, 1250, 1440, ...(c.desktop.src.width > 1440 ? [Math.min(c.desktop.src.width, 2260)] : [])];
 ---
 
 <div class="pm">
@@ -39,7 +42,7 @@ const c = captures[scene];
     class="pm__desk"
     src={c.desktop.src}
     alt={c.desktop.alt}
-    widths={[320, 400, 480, 560, 640, 800, 1000, 1250, 1440]}
+    widths={deskWidths}
     sizes={sizes}
     priority={eager}
   />

@@ -63,7 +63,7 @@ export const industryPages: IndustryPage[] = [
     shows: [
       {
         title: 'The price, first',
-        body: 'The first screen shows a real price for the service, home type, bedrooms and bathrooms, without asking for a name, email or phone.',
+        body: 'The first screen gives the starting price, and its first button opens a price builder: the service, home type, bedrooms, bathrooms and pets give a real price, without asking for a name, email or phone.',
       },
       {
         title: 'Areas people can believe',
@@ -83,7 +83,7 @@ export const industryPages: IndustryPage[] = [
     faqs: [
       {
         q: 'Should a cleaning company show its prices online?',
-        a: 'If you can, yes. People choosing a cleaner on their phone want the price, the area and who is coming before they get in touch. Nest & Rest shows a real price on its first screen without asking for contact details. If your prices vary, starting prices or a clear range still help.',
+        a: 'If you can, yes. People choosing a cleaner on their phone want the price, the area and who is coming before they get in touch. Nest & Rest shows its starting price on the first screen, and a real price for your home one tap later, without asking for contact details. If your prices vary, starting prices or a clear range still help.',
       },
       {
         q: 'I run my cleaning business from home. Can I show up on Google Maps?',

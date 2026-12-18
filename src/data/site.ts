@@ -194,7 +194,7 @@ export const businesses: Business[] = [
     // rechecked at 10:36 the same morning and the site loads, so the link stays on. If the address
     // ever stops loading, set this to false: every mention then points at the case study instead.
     siteLive: true,
-    siteChecked: '2026-11-10',
+    siteChecked: '2026-12-18',
     caseStudy: '/work/nest-and-rest-cleaning/',
     pausedStatus: 'Launched Oct 2026 · live link paused',
     pausedNote:
@@ -206,20 +206,19 @@ export const businesses: Business[] = [
       'Home cleaning in Scarborough and North York with prices shown up front, a room-by-room checklist of what’s included, and the owner at the door. The site says “Opening soon” until bookings open in summer 2027, and I’ll clean every home myself while the business grows.',
   },
   {
-    // A client's preview, not a business of mine: listed here only for its `siteLive` switch (src/lib/work.ts).
+    // A client's website, not a business of mine: listed here only for its `siteLive` switch (src/lib/work.ts).
     name: 'Krish Consultancy',
-    url: 'https://mannp6903.github.io/Krish-Consultancy/',
-    // 13 Dec 2026: the preview address showed "page not found" in the morning, so the link is paused until it loads
-    // again. Check it in a browser, then set true.
-    siteLive: false,
-    siteChecked: '2026-12-13',
+    // Launched 17 Dec 2026 at its own address (the github.io preview now forwards there).
+    url: 'https://krishconsultancy.org/',
+    siteLive: true,
+    siteChecked: '2026-12-18',
     caseStudy: '/work/krish-consultancy/',
-    pausedStatus: 'In progress · preview link paused',
+    pausedStatus: 'Launched Dec 2026 · live link paused',
     pausedNote:
-      'The preview address showed “page not found” when it was checked on 13 December 2026, so the link to it is paused. The screens and tests on this page come from the preview on the dates shown.',
-    role: 'Designing and building it for the owner',
+      'The website’s address didn’t load when it was last checked, so the link to it is paused. The screens and tests on this page come from the launched site on the dates shown.',
+    role: 'Designed and built it for the owner',
     area: 'Nairobi, Kenya',
-    description: 'A travel, visa and OCI consultancy in Nairobi; website in progress.',
+    description: 'A travel, visa and OCI consultancy in Nairobi; website live since 17 December 2026.',
   },
 ];
 

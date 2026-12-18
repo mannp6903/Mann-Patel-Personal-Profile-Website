@@ -870,10 +870,11 @@ test.describe('phones: short pages', () => {
       expect(boxes[2].top).toBeGreaterThan(boxes[1].top);
       await expect(page.locator('#work [data-rail]')).toHaveCount(0);
       // 22 Nov 2026 (upgrade report R12.3): the client projects lead; Mann's own business follows, labelled as his.
-      for (const [i, name] of [[0, 'Krish Consultancy'], [1, 'Samp Hair & Spa']] as const) {
+      // 18 Dec 2026: Krish Consultancy launched at krishconsultancy.org (17 Dec), so its card says "Live"; Samp is still in progress.
+      for (const [i, name, label] of [[0, 'Krish Consultancy', 'Live'], [1, 'Samp Hair & Spa', 'In progress']] as const) {
         await expect(cards.nth(i)).toContainText(name);
         await expect(cards.nth(i)).toContainText('Client website');
-        await expect(cards.nth(i)).toContainText('In progress');
+        await expect(cards.nth(i).locator('.wc__tags')).toContainText(label);
       }
       await expect(cards.nth(2)).toContainText('My own business');
       // The card's status tags are short: "Website live" (or "Live link paused"), and since 13 Dec 2026 when the business
@@ -1924,7 +1925,8 @@ test.describe('case studies (round 7)', () => {
     expect(await page.locator('.cs-head .lead + .cs-scope').count()).toBe(1);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      'A website in progress for Krish Consultancy, a Nairobi travel and visa firm, with every enquiry sent as a WhatsApp message.',
+      // 18 Dec 2026: the site launched on 17 Dec, so the description says so.
+      'How I built the website for Krish Consultancy, a Nairobi travel and visa firm, with every enquiry sent as a WhatsApp message. Live since 17 December 2026.',
     );
     for (const slug of ['samp-hair-spa', 'nest-and-rest-cleaning']) {
       await page.goto(`/work/${slug}/`);
