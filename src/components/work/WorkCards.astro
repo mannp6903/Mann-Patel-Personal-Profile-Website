@@ -46,8 +46,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <li class:list={['wc', toneClass(projectTone[scene]), i % 2 === 1 && 'wc--flip']} id={detail ? p.id : undefined}>
           {/* Each screen says what it shows (gate: no empty alt on a project's pictures). */}
           <div class="wc__stage">
-            {/* Round 20 "Depth": the same two screens on a 3D laptop and phone, for the eye only (src/scripts/depth/devices.ts). */}
-            <div class="wc__depth" data-depth="devices" aria-hidden="true" />
             <div class="wc__desk">
               <MediaFrame
                 kind="browser"
@@ -251,23 +249,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     position: absolute;
     transition:
       translate var(--dur-4) var(--ease-out),
-      rotate var(--dur-4) var(--ease-out),
-      opacity var(--dur-3) var(--ease-out);
-  }
-  /* Round 20 "Depth": once the 3D laptop and phone are drawn, the scene sits over the name's stretched link (its taps and
-     drags are its own) and the pictures under it fade out, still read by screen readers. */
-  .wc__depth {
-    position: absolute;
-    z-index: 1;
-    inset: -4% -2% -2%;
-  }
-  .wc__stage--depth {
-    z-index: 2;
-  }
-  .wc__depth[data-depth-on] ~ .wc__desk,
-  .wc__depth[data-depth-on] ~ .wc__hand {
-    opacity: 0;
-    pointer-events: none;
+      rotate var(--dur-4) var(--ease-out);
   }
   .wc__desk {
     left: 0;

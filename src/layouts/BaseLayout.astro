@@ -97,13 +97,9 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         } catch (e) {}
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('js-motion');
-          // Round 20 "Depth": room is kept for the 3D scenes that take space of their own (Home's map) only where they
-          // can run: WebGL 2 and no data saver (the same test as src/scripts/depth/gate.ts).
-          var c = navigator.connection;
-          if ('WebGL2RenderingContext' in window && !(c && c.saveData)) d.classList.add('js-depth');
-          // Failsafe: if the motion script never runs, never leave content hidden (or room kept for a scene).
+          // Failsafe: if the motion script never runs, never leave content hidden.
           setTimeout(function () {
-            if (!window.__revealReady) d.classList.remove('js-motion', 'js-depth');
+            if (!window.__revealReady) d.classList.remove('js-motion');
           }, 2500);
         }
       })();
@@ -129,7 +125,6 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       import '../scripts/motion';
       import '../scripts/reach';
       import '../scripts/present';
-      import '../scripts/depth';
     </script>
   </body>
 </html>

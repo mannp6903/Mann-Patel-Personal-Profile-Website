@@ -712,25 +712,6 @@ glows on live marks (gate G3).
 
 ## Motion
 
-### Round 20 "Depth" (17 Dec 2026): the site in 3D
-
-Mann asked for a 3D site, "exceptionally unique" (`docs/41-depth.md`). The pages, words, prices and colours are
-unchanged; a 3D layer is built into them, after the page has painted:
-
-- **Home, in order**: the headline's words drop into place (CSS) while the two Λ's float behind them in liquid lime
-  chrome and turn towards the pointer; "Where I work" is a 3D model of Toronto in the page's paper and ink with a lime
-  pin per area; each project is a 3D laptop and phone showing its real screens (drag to spin, click to fly into the case
-  study); "Booking and replies" shows a booking request confirmed with one tap, and the prices count up.
-- **Every page**: MΛNN PΛTEL in 3D in the footer, over the flat one (which stays for print); smooth wheel scrolling on
-  a laptop (Lenis); the Λ wipe between pages.
-- **Rules**: each scene is an `aria-hidden` slot beside HTML that says everything; scenes draw only when something
-  changes (nothing on a clock, M2); durations are the tokens below; "transform and opacity only" still holds for the
-  page's own elements (the scenes draw on canvases, the booking tick and button change their SVG paths, and the Λ wipe
-  clips the new page's snapshot); lime only on the Λ's and the pins; the whole layer
-  is off with reduced motion, Save-Data or no WebGL 2, and lighter on phones and tablets (`src/scripts/depth/gate.ts`).
-- **Tools**: Three.js, GSAP (ScrollTrigger, Draggable, InertiaPlugin, CustomEase, DrawSVG, MorphSVG, ScrambleText) and
-  Lenis, all bundled and fetched only when a scene is near (none in the first load).
-
 Design upgrade Phase 4 (17 Nov 2026; `DESIGN_AUDIT.md` → Motion system). One story per screen (the hero's signal path),
 nothing loops forever, entrances ease out and exits ease in at about 70% of the entrance. Transform and opacity only,
 CSS first, longhand `animation-*` properties wherever `animation-timeline` is used.
@@ -762,9 +743,8 @@ All are 0 under `prefers-reduced-motion`. No component writes a raw duration, an
 - **Reveals**: section heads (headings split into lines) and media (`data-reveal="media"`, `.reveal-clip`) on a CSS view
   timeline inside `@supports`; first-screen content on load (`data-reveal="load"`, `Heading load`), rising only.
   Paragraphs, lists and buttons are never hidden. Without JavaScript nothing moves (gate M6).
-- **Page transitions**: the old page dims and shrinks a little (220 ms, `--ease-in`); the new one is uncovered by a
-  rising Λ edge, a peak in the middle falling to both sides (420 ms, `--ease-out`; round 20, before it the new page rose
-  in); the header holds still.
+- **Page transitions**: the old page fades and shrinks a little (220 ms, `--ease-in`), the new one rises in (420 ms,
+  `--ease-out`); the header holds still.
 - **Wordmark**: per-letter groups in the header. Once per visit (`sessionStorage`), the letters settle in from wider
   spacing while the two Λ's rise from the baseline; hover or keyboard focus runs one lime sweep across the letters. The
   whole MANN PATEL stays in the header at every scroll position (18 Nov 2026: the Phase 4 condense to "MΛ" read as the

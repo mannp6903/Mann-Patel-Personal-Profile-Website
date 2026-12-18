@@ -12,13 +12,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['json', { outputFile: 'qa-output/e2e-results.json' }]],
-  // PLAYWRIGHT_CHROMIUM_PATH: a Chromium already on the machine, where Playwright's own build isn't installed (as in
-  // tools/liquid-logo). Unset in CI.
-  use: {
-    baseURL: 'http://127.0.0.1:4321',
-    trace: 'off',
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
-  },
+  use: { baseURL: 'http://127.0.0.1:4321', trace: 'off' },
   webServer: [
     {
       command: 'node ./dist/server/entry.mjs',
