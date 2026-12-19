@@ -1,0 +1,129 @@
+---
+/**
+ * /start/fit/ · Step 3 of the inbound system (docs/42-inbound-system.md): the answers say it's a fit, so pick a time.
+ *
+ * The button goes to `bookingUrl` (src/data/site.ts) in the same tab, so Cal.com's "Redirect on booking" can bring the
+ * visitor back to /start/booked/. A Cal.com link gets the name and email from the fit check filled in (kept in this tab's
+ * sessionStorage only). While bookingUrl is null the page says, honestly, that Mann will email times instead.
+ * Anyone who doesn't book gets the follow-up emails (tools/inbound-followup), each with this same link.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Ix from '../../../components/plain/Ix.astro';
+import Button from '../../../components/ui/Button.astro';
+import ContactActions from '../../../components/ContactActions.astro';
+import { bookingUrl } from '../../../data/site';
+import { callAgenda } from '../../../data/inbound';
+---
+
+<BaseLayout title="It sounds like a fit" description="Pick a time for a free 15-minute call with Mann Patel about your website, Google listing or bookings." noindex footerCta={false}>
+  <header class="sf-hero">
+    <div class="container sf-hero__inner">
+      <h1 class="sf-hero__title" data-reveal="load">Good news: it sounds like a fit.</h1>
+      {
+        bookingUrl ? (
+          <>
+            <p class="sf-hero__lead" data-reveal="load" style="--d:1">
+              Pick a time for a free 15-minute call. I’ll come ready with a plan for your business and what it costs, so you can
+              decide on the call or after it.
+            </p>
+            <div class="btn-row" data-reveal="load" style="--d:2">
+              <Button href={bookingUrl} data-booking data-book-link data-head-cta>
+                Pick a time
+              </Button>
+            </div>
+            <p class="sf-hero__meta" data-reveal="load" style="--d:3">
+              Opens my booking page. Choose any time that suits you and a calendar invite arrives by email.
+            </p>
+          </>
+        ) : (
+          <>
+            <p class="sf-hero__lead" data-reveal="load" style="--d:1">
+              I’ll email you a few times for a free 15-minute call. Can’t wait? Call, text or WhatsApp me now.
+            </p>
+            <ContactActions class="sf-reach" />
+            <div class="btn-row">
+              <Button href="/work/" data-head-cta>
+                See my work while you wait
+              </Button>
+            </div>
+          </>
+        )
+      }
+    </div>
+  </header>
+
+  <Ix q="What we’ll cover" id="agenda">
+    <ol class="rows" role="list">
+      {
+        callAgenda.map((a, i) => (
+          <li class="row">
+            <span class="row__name">
+              <span class="num sf-n">{i + 1}</span> {a.name}
+            </span>
+            <span class="row__text">{a.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="ix__note small">Free, by phone or video, whichever you prefer. You talk to me, not a sales team.</p>
+  </Ix>
+
+  <Ix q="Not ready to book?" id="later">
+    <p>
+      That’s fine. Reply to my email whenever suits you, or look at <a class="link" href="/work/">my work</a> and
+      <a class="link" href="/pricing/">my prices</a> first.
+    </p>
+  </Ix>
+</BaseLayout>
+
+<script>
+  // Fill in the visitor's name and email on a Cal.com booking page (Cal.com reads ?name= and ?email=).
+  const link = document.querySelector<HTMLAnchorElement>('[data-book-link]');
+  if (link) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('mp-fit') ?? 'null') as { name?: string; email?: string } | null;
+      const url = new URL(link.href);
+      if (saved && /(^|\.)cal\.com$/.test(url.hostname)) {
+        if (saved.name) url.searchParams.set('name', String(saved.name));
+        if (saved.email) url.searchParams.set('email', String(saved.email));
+        link.href = url.toString();
+      }
+    } catch {
+      /* storage blocked or an unusual link: the booking page asks for the name and email itself */
+    }
+  }
+</script>
+
+<style>
+  .sf-hero {
+    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
+  }
+  .sf-hero__inner {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .sf-hero__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--w-body);
+    line-height: var(--lh-serif);
+    letter-spacing: var(--track-display);
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+  .sf-hero__lead {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+  .sf-hero__meta {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    max-width: 52ch;
+  }
+  .sf-n {
+    color: var(--text-3);
+    margin-right: var(--s-2);
+  }
+</style>

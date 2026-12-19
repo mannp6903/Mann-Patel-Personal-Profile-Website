@@ -1,0 +1,201 @@
+---
+/**
+ * /start/booked/ · The thank-you page of the inbound system (docs/42-inbound-system.md). Cal.com sends people here after
+ * they book ("Redirect on booking", parameters forwarded), and it gets them ready so they show up and the call goes
+ * well: confirmation with their time, an optional hello video, what we'll cover, five minutes of homework, proof, and
+ * the questions people ask.
+ *
+ * Cal.com adds ?attendeeName=, ?startTime= (ISO) and ?uid= among others; they are only read in the browser to say
+ * "See you Thursday at 10:30", never sent anywhere. GA4 gets one `booking_complete` per booking (no personal details).
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Ix from '../../../components/plain/Ix.astro';
+import Button from '../../../components/ui/Button.astro';
+import { welcomeVideo, callAgenda, callPrep } from '../../../data/inbound';
+import { businesses, profile } from '../../../data/site';
+
+const work = [
+  { name: 'Samp Hair & Spa', href: '/work/samp-hair-spa/', what: 'A salon website built around booking' },
+  { name: 'Krish Consultancy', href: '/work/krish-consultancy/', what: 'A travel and visa consultancy, live since December 2026' },
+  { name: businesses[0].name, href: businesses[0].caseStudy, what: 'My own cleaning business and its website' },
+];
+const faq = [
+  { q: 'Is the call really free?', a: 'Yes. Fifteen minutes, no charge and no obligation.' },
+  { q: 'Will you try to sell me something?', a: 'I’ll tell you what I’d do first and what it costs. If you want to go ahead, you get a written quote by email and decide in your own time.' },
+  { q: 'Do I need to prepare anything technical?', a: 'No. The three things above help, but you can come with nothing.' },
+  { q: 'How do I change the time?', a: 'Use the reschedule link in your calendar invite, or reply to the confirmation email.' },
+];
+---
+
+<BaseLayout title="You’re booked" description="Your call with Mann Patel is booked. What we’ll cover, and three things to have ready." noindex footerCta={false}>
+  <section class="sb">
+    <div class="container sb__inner">
+      <svg class="sb__mark" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="36"></circle>
+        <path d="m25 41 10 10 21-23"></path>
+      </svg>
+      <h1 class="sb__title">You’re booked<span data-first-name></span>. Talk soon.</h1>
+      <p class="lead" data-when-line>A calendar invite is on its way to your email. Here’s how to get the most from our 15 minutes.</p>
+      <div class="btn-row">
+        {
+          welcomeVideo ? (
+            <Button href={welcomeVideo.url} target="_blank" rel="noopener" data-head-cta>
+              {welcomeVideo.label}
+            </Button>
+          ) : (
+            <Button href="#prep" data-head-cta>
+              Get ready in five minutes
+            </Button>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <Ix q="What we’ll cover" id="agenda">
+    <ol class="rows" role="list">
+      {
+        callAgenda.map((a, i) => (
+          <li class="row">
+            <span class="row__name">
+              <span class="num sb-n">{i + 1}</span> {a.name}
+            </span>
+            <span class="row__text">{a.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </Ix>
+
+  <Ix q="Five minutes before" id="prep">
+    <p class="ix__say">Have these ready and we’ll get twice as far.</p>
+    <ul class="points" role="list">{callPrep.map((p) => <li>{p}</li>)}</ul>
+  </Ix>
+
+  <Ix q="Some of my work" id="work">
+    <ul class="rows" role="list">
+      {
+        work.map((w) => (
+          <li>
+            <a class="row sb-work" href={w.href}>
+              <span class="row__name">{w.name}</span>
+              <span class="row__text muted">{w.what}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
+
+  <Ix q="Questions people ask" id="faq">
+    <div>
+      {
+        faq.map((f) => (
+          <details class="acc" name="sb-faq">
+            <summary>
+              <h3 class="acc__q">{f.q}</h3>
+              <span class="acc__plus" aria-hidden="true" />
+            </summary>
+            <div class="acc__body">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+    {
+      profile.contact.email && (
+        <p class="ix__note small">
+          Anything else: <a class="link" href={`mailto:${profile.contact.email}`} data-contact="email">{profile.contact.email}</a>
+        </p>
+      )
+    }
+  </Ix>
+</BaseLayout>
+
+<script>
+  import { trackOnce } from '../../../scripts/analytics';
+
+  const params = new URLSearchParams(location.search);
+  const first = (params.get('attendeeName') ?? params.get('name') ?? '').trim().split(/\s+/)[0];
+  const nameSlot = document.querySelector('[data-first-name]');
+  if (first && nameSlot) nameSlot.textContent = `, ${first.slice(0, 40)}`;
+
+  const start = params.get('startTime');
+  const line = document.querySelector('[data-when-line]');
+  if (start && line) {
+    const at = new Date(start);
+    if (!Number.isNaN(at.getTime())) {
+      const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      line.textContent = `${fmt.format(at)}, Toronto time. A calendar invite is on its way to your email. Here’s how to get the most from our 15 minutes.`;
+    }
+  }
+  // One event per booking (Cal.com's uid), never with a name or email.
+  trackOnce(`booked-${params.get('uid') ?? 'page'}`, 'booking_complete', { form_id: 'fit_check' });
+</script>
+
+<style>
+  .sb {
+    padding-block: var(--section-tight) var(--s-6);
+  }
+  .sb__inner {
+    display: grid;
+    gap: var(--head-gap-2);
+    justify-items: start;
+  }
+  .sb__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--w-body);
+    line-height: var(--lh-serif);
+    letter-spacing: var(--track-display);
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .sb__mark {
+    width: 5rem;
+    height: 5rem;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sb__mark circle,
+  .sb__mark path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .sb__mark circle {
+      animation: sb-ring var(--dur-5) var(--ease-out) both;
+    }
+    :global(.js) .sb__mark path {
+      animation: sb-tick var(--dur-4) var(--ease-spring) var(--dur-4) both;
+    }
+  }
+  @keyframes sb-ring {
+    from {
+      opacity: 0;
+      transform: scale(0.82) rotate(-40deg);
+    }
+  }
+  @keyframes sb-tick {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+  .sb-work {
+    text-decoration: none;
+    color: inherit;
+  }
+  .sb-work:hover .row__name,
+  .sb-work:focus-visible .row__name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .sb-n {
+    color: var(--text-3);
+    margin-right: var(--s-2);
+  }
+</style>

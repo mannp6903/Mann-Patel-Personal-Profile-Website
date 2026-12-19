@@ -1,0 +1,172 @@
+---
+/**
+ * /start/ · The front door of the inbound system (the inbound system, 19 Dec 2026; docs/42-inbound-system.md).
+ *
+ * Where ads, the Instagram bio and DMs send people: a few quick questions (src/components/FitCheck.astro), then the next
+ * step the answers call for (src/lib/fit.ts): a time for the 15-minute call, or free help that suits where they are.
+ *
+ * noindex and out of the sitemap, like /free-check/: search already finds /contact/ and the free check, and this page
+ * is for traffic Mann sends here himself (tag those links with UTMs; GA4 records them). scripts/prelaunch-check.mjs
+ * allows the /start/ pages as noindex.
+ */
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Ix from '../../components/plain/Ix.astro';
+import FitCheck from '../../components/FitCheck.astro';
+import Button from '../../components/ui/Button.astro';
+import { profile, businesses } from '../../data/site';
+import { packageById, priceLabel } from '../../data/packages';
+
+const title = 'Is your project a fit?';
+const description =
+  'A few quick questions for Toronto small businesses. If it’s a fit, book a free 15-minute call about your website, Google listing or bookings.';
+
+const website = packageById('website-launch')!;
+const fix = packageById('website-fix')!;
+const work = [
+  { name: 'Samp Hair & Spa', href: '/work/samp-hair-spa/', what: 'A salon website built around booking, Scarborough' },
+  { name: 'Krish Consultancy', href: '/work/krish-consultancy/', what: 'A travel and visa consultancy, live since December 2026' },
+  { name: businesses[0].name, href: businesses[0].caseStudy, what: 'My own cleaning business, Scarborough and North York' },
+];
+---
+
+<BaseLayout title={title} description={description} noindex footerCta={false}>
+  <header class="st-hero">
+    <div class="container st-hero__inner">
+      <h1 class="st-hero__title" data-reveal="load">Let’s see if we’re a fit.</h1>
+      <p class="st-hero__lead" data-reveal="load" style="--d:1">
+        A few quick questions about your business. If it’s a fit, you pick a time for a free 15-minute call. If it isn’t yet,
+        I’ll point you to free help that suits where you are.
+      </p>
+      <div class="btn-row" data-reveal="load" style="--d:2">
+        <Button href="#questions" data-head-cta>Start the questions</Button>
+      </div>
+      <p class="st-hero__meta" data-reveal="load" style="--d:3">About a minute. For small businesses in {profile.serviceArea}.</p>
+    </div>
+  </header>
+
+  <Ix q="Your answers" id="questions" class="st-form">
+    <div class="st-form__grid">
+      <FitCheck />
+      <aside class="st-me" aria-label="Who you’ll talk to">
+        {
+          profile.portrait && (
+            <Picture
+              class="st-me__photo"
+              src={profile.portrait.src}
+              alt={profile.portrait.alt}
+              formats={['avif']}
+              fallbackFormat="webp"
+              data-src-w={profile.portrait.src.width}
+              widths={[96, 192, 288]}
+              sizes="96px"
+              loading="lazy"
+            />
+          )
+        }
+        <p class="st-me__name">{profile.name}</p>
+        <p class="muted small">Web designer in {profile.location}. You talk to me, not a sales team.</p>
+        <ol class="st-steps" role="list">
+          <li><span class="num">1</span> Answer a few questions</li>
+          <li><span class="num">2</span> A fit picks a time for a 15-minute call</li>
+          <li><span class="num">3</span> You get a written quote, and decide in your own time</li>
+        </ol>
+        <p class="small subtle">
+          Websites from {priceLabel(website).text}, fixes from {priceLabel(fix).text.split('–')[0]}. Canadian dollars, plus tax.
+          <a class="link" href="/pricing/">Every price</a>
+        </p>
+      </aside>
+    </div>
+  </Ix>
+
+  <Ix q="Recent work" id="work">
+    <ul class="rows" role="list">
+      {
+        work.map((w) => (
+          <li>
+            <a class="row st-work" href={w.href}>
+              <span class="row__name">{w.name}</span>
+              <span class="row__text muted">{w.what}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Ix>
+</BaseLayout>
+
+<style>
+  .st-hero {
+    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
+  }
+  .st-hero__inner {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .st-hero__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--w-body);
+    line-height: var(--lh-serif);
+    letter-spacing: var(--track-display);
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+  .st-hero__lead {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+  .st-hero__meta {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .st-form__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 64em) {
+    .st-form__grid {
+      grid-template-columns: minmax(0, 1fr) 16rem;
+      gap: var(--s-8);
+    }
+  }
+  .st-me {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+  }
+  .st-me :global(.st-me__photo) {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .st-me__name {
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+  }
+  .st-steps {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-2);
+  }
+  .st-steps li {
+    display: flex;
+    gap: var(--s-3);
+    align-items: baseline;
+  }
+  .st-steps .num {
+    color: var(--text-3);
+  }
+  .st-work {
+    text-decoration: none;
+    color: inherit;
+  }
+  .st-work:hover .row__name,
+  .st-work:focus-visible .row__name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

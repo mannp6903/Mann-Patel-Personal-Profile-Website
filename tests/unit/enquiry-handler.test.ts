@@ -189,6 +189,7 @@ describe('handleEnquiry', () => {
 describe('delivery adapters', () => {
   const lead: Lead = {
     id: 'enq_1', receivedAt: '2026-10-31T12:00:00.000Z', source: 'website', lowTrust: false,
+      form: '', businessType: '', need: '', opening: '', decision: '',
     name: 'Ada Lovelace', email: 'ada@example.ca', business: 'Kettle Test Co', website: '', phone: '',
     services: ['websites'], packageId: 'launch', budget: '', timeframe: '', message: 'Hello there, I need a site.',
   };

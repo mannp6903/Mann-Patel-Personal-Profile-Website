@@ -6,6 +6,7 @@ import { validateEnquiry, type FieldErrors } from './validate';
 import { honeypotTripped, tooManyLinks, verifyToken, verifyTurnstile, sha256Hex } from './spam';
 import { RateLimiter, Dedupe } from './limits';
 import { deliver, deliveryReady, type DeliveryConfig, type DeliveryDeps, type Lead } from './delivery';
+import { FIT_FORM, scoreFit, nextPath, type FitOutcome } from '../fit';
 
 export interface HandlerConfig extends DeliveryConfig {
   tokenSecret?: string;
@@ -39,7 +40,15 @@ export type ErrorCode =
   | 'delivery_failed';
 
 export type ResponseBody =
-  | { ok: true; id: string; duplicate?: boolean; acknowledgement: 'sent' | 'not-configured' | 'failed' }
+  | {
+      ok: true;
+      id: string;
+      duplicate?: boolean;
+      acknowledgement: 'sent' | 'not-configured' | 'failed';
+      /** The fit check only (src/lib/fit.ts): its outcome and the page to show next. */
+      fit?: FitOutcome;
+      next?: string;
+    }
   | { ok: false; code: ErrorCode; message: string; errors?: FieldErrors; retryAfter?: number };
 
 export interface HandlerResponse {
@@ -121,6 +130,9 @@ export async function handleEnquiry(
   }
 
   const lead: Lead = { ...enquiry, id: deps.randomId(), receivedAt: new Date(now).toISOString(), source: 'website', lowTrust };
+  // The fit check is scored here, on what was actually sent, with the same rules the browser used (src/lib/fit.ts).
+  const fit = enquiry.form === FIT_FORM ? scoreFit(enquiry) : undefined;
+  if (fit) lead.fit = fit;
 
   const work = (async (): Promise<HandlerResponse> => {
     const result = await deliver(lead, cfg, deps);
@@ -136,7 +148,10 @@ export async function handleEnquiry(
     if (!result.accepted) {
       return fail(502, 'delivery_failed', 'Something went wrong on my side and your message was not sent. Please try again in a few minutes.');
     }
-    return { status: 200, body: { ok: true, id: lead.id, acknowledgement: result.acknowledgement } };
+    return {
+      status: 200,
+      body: { ok: true, id: lead.id, acknowledgement: result.acknowledgement, ...(fit ? { fit: fit.outcome, next: nextPath(fit) } : {}) },
+    };
   })();
 
   if (submissionKey) deps.dedupe.set(submissionKey, work, now);

@@ -9,9 +9,10 @@
  *   "Copy my brief" button, so nothing typed is lost when the website can't send.
  */
 import { SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS, labelFor } from './options';
+import { FIT_FORM, FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS } from '../fit';
 
 export type SendOutcome =
-  | { kind: 'accepted'; body: { ok: true; id: string; duplicate?: boolean; acknowledgement?: string } }
+  | { kind: 'accepted'; body: { ok: true; id: string; duplicate?: boolean; acknowledgement?: string; fit?: string; next?: string } }
   | { kind: 'rejected'; status: number; body: { ok: false; code?: string; message?: string; errors?: Record<string, string>; retryAfter?: number } }
   | { kind: 'timeout' }
   | { kind: 'network' };
@@ -58,6 +59,10 @@ export function briefText(data: Record<string, unknown>): string {
     ['Website', v('website')],
     ['Phone', v('phone')],
     ['Help with', services.join('; ')],
+    ['Business type', v('businessType') && labelFor(FIT_TYPE_OPTIONS, v('businessType'))],
+    ['Opening', v('opening') && labelFor(FIT_OPENING_OPTIONS, v('opening'))],
+    ['Needs most', v('need') && labelFor(FIT_NEED_OPTIONS, v('need'))],
+    ['Decides', v('decision') && labelFor(FIT_DECISION_OPTIONS, v('decision'))],
     ['Starting point', v('packageId') && labelFor(PACKAGE_OPTIONS, v('packageId'))],
     ['Budget', v('budget') && labelFor(BUDGET_OPTIONS, v('budget'))],
     ['Timeframe', v('timeframe') && labelFor(TIMEFRAME_OPTIONS, v('timeframe'))],
@@ -69,7 +74,7 @@ export function briefText(data: Record<string, unknown>): string {
 export function briefSubject(data: Record<string, unknown>): string {
   const name = String(data.name ?? '').trim();
   const business = String(data.business ?? '').trim();
-  const kind = data.packageId === 'check-up' ? 'Free check request' : 'Project brief';
+  const kind = data.form === FIT_FORM ? 'Fit check' : data.packageId === 'check-up' ? 'Free check request' : 'Project brief';
   return `${kind} from ${name}${business ? ` (${business})` : ''}`;
 }
 

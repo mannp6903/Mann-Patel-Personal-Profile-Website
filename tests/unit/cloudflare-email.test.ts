@@ -6,6 +6,7 @@ import { normalizePhone, maskPhone, encodePhone, decodePhone, channelHref } from
 
 const lead: Lead = {
   id: 'enq_cf_1', receivedAt: '2026-11-01T12:00:00.000Z', source: 'website', lowTrust: false,
+      form: '', businessType: '', need: '', opening: '', decision: '',
   name: 'Zoë Owner', email: 'zoe@example.ca', business: 'Café Test', website: '', phone: '416 555 0100',
   services: ['websites'], packageId: '', budget: '', timeframe: '', message: 'We need a website with our hours.',
 };

@@ -1,0 +1,473 @@
+---
+/**
+ * The fit check (the inbound system, 19 Dec 2026; docs/42-inbound-system.md): the form at /start/.
+ *
+ * With JavaScript it asks one question at a time (tap an answer and it moves on), then who to reply to. Without it,
+ * every question shows as one ordinary form that posts to /api/enquiry/, and the server redirects to the same next
+ * step. The answers decide where the visitor goes (src/lib/fit.ts): a fit picks a time for the call, anyone else
+ * gets the free help that suits them. The server scores the same answers again, so the owner email, the follow-up
+ * sheet and the page shown always agree.
+ *
+ * Same endpoint, validation, spam checks and duplicate protection as the brief and the free check (src/lib/enquiry/*).
+ */
+import { LIMITS } from '../lib/enquiry/validate';
+import { HONEYPOT_FIELD } from '../lib/enquiry/spam';
+import { BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from '../lib/enquiry/options';
+import { FIT_FORM, FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS } from '../lib/fit';
+import { profile } from '../data/site';
+import Icon from './ui/Icon.astro';
+import Turnstile from './Turnstile.astro';
+
+const email = profile.contact.email;
+const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
+
+/** The questions, in order. `when` = shown only for that kind of business. */
+const questions = [
+  { name: 'businessType', q: 'What kind of business is it?', options: FIT_TYPE_OPTIONS },
+  { name: 'opening', q: 'When do you plan to open?', options: FIT_OPENING_OPTIONS, when: 'not-started', hint: 'Only if you haven’t opened yet.' },
+  { name: 'need', q: 'What do you need most right now?', options: FIT_NEED_OPTIONS },
+  { name: 'budget', q: 'What budget have you set aside for it?', options: BUDGET_OPTIONS, hint: 'Canadian dollars. My prices are published, so there are no surprises.' },
+  { name: 'timeframe', q: 'When would you like to start?', options: TIMEFRAME_OPTIONS },
+  { name: 'decision', q: 'Who makes the final call?', options: FIT_DECISION_OPTIONS },
+] as const;
+---
+
+<div class="fit" data-fit data-email={email ?? undefined}>
+  <form class="fit__form" id="fit-form" action="/api/enquiry/" method="post" data-fit-form>
+    <div class="fit__progress" data-progress hidden>
+      <p class="fit__count small">
+        <span class="num" data-count>Question 1 of 7</span>
+      </p>
+      <div class="fit__bar" aria-hidden="true"><span data-bar></span></div>
+    </div>
+
+    <div class="notice notice--warn" data-not-connected hidden role="status">
+      <p>
+        <strong>This form can’t send to my inbox directly yet.</strong>
+        {email ? <> <b>Email my answers</b> opens your email app with everything filled in.</> : ' Please try again later.'}
+      </p>
+    </div>
+
+    {
+      questions.map((item, i) => (
+        <fieldset class="fit__step" data-step={item.name} data-when={'when' in item ? item.when : undefined} aria-describedby={`fe-${item.name}`}>
+          <legend class="fit__q" tabindex="-1">
+            {item.q}
+          </legend>
+          {'hint' in item && <p class="hint">{item.hint}</p>}
+          <div class="chips fit__chips">
+            {item.options.map((o) => (
+              <label class="chip chip--radio">
+                <input type="radio" name={item.name} value={o.id} required={!('when' in item)} />
+                <span class="chip__box" aria-hidden="true" set:html={tick} />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <p class="error-text" id={`fe-${item.name}`} data-error-for={item.name} />
+          <div class="fit__nav" data-step-nav hidden>
+            {i > 0 && (
+              <button class="fit__back" type="button" data-back>
+                Back
+              </button>
+            )}
+          </div>
+        </fieldset>
+      ))
+    }
+
+    <fieldset class="fit__step fit__step--you" data-step="you">
+      <legend class="fit__q" tabindex="-1">Where should I send your next step?</legend>
+      <p class="hint">I read every answer myself. I use these details only to reply.</p>
+      <div class="fit__grid">
+        <div class="field">
+          <label for="fit-name">Your name <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="fit-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="fe-name" />
+          <p class="error-text" id="fe-name" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label for="fit-email">Email <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="fit-email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} aria-describedby="fe-email" />
+          <p class="error-text" id="fe-email" data-error-for="email"></p>
+        </div>
+        <div class="field">
+          <label for="fit-business">Business name <span class="opt">Optional</span></label>
+          <input class="input" id="fit-business" name="business" type="text" autocomplete="organization" maxlength={LIMITS.business} aria-describedby="fe-business" />
+          <p class="error-text" id="fe-business" data-error-for="business"></p>
+        </div>
+        <div class="field">
+          <label for="fit-website">Website <span class="opt">Optional</span></label>
+          <input class="input" id="fit-website" name="website" type="text" inputmode="url" autocomplete="url" maxlength={LIMITS.website} placeholder="yourbusiness.ca" aria-describedby="fe-website" />
+          <p class="error-text" id="fe-website" data-error-for="website"></p>
+        </div>
+        <div class="field">
+          <label for="fit-phone">Phone <span class="opt">Optional</span></label>
+          <input class="input" id="fit-phone" name="phone" type="tel" autocomplete="tel" maxlength={LIMITS.phone} aria-describedby="fe-phone" />
+          <p class="error-text" id="fe-phone" data-error-for="phone"></p>
+        </div>
+        <div class="field fit__span">
+          <label for="fit-message">Anything I should know? <span class="opt">Optional</span></label>
+          <textarea class="textarea fit__note" id="fit-message" name="message" rows="3" maxlength={LIMITS.message} aria-describedby="fe-message"></textarea>
+          <p class="error-text" id="fe-message" data-error-for="message"></p>
+        </div>
+      </div>
+
+      <input type="hidden" name="form" value={FIT_FORM} />
+      <div class="hp" aria-hidden="true">
+        <label for="fit-hp">Leave this field empty</label>
+        <input id="fit-hp" type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
+      </div>
+      <input type="hidden" name="formToken" data-token />
+      <input type="hidden" name="submissionId" data-submission-id />
+      <Turnstile />
+
+      <div class="fit__actions">
+        <button class="btn" type="submit" data-submit>
+          <span class="btn__label"><span data-submit-label>See my next step</span></span>
+          <span class="btn__icon" aria-hidden="true">
+            <span class="spinner" data-spinner hidden></span>
+            <Icon name="arrow" />
+          </span>
+        </button>
+        <button class="fit__back" type="button" data-back data-step-nav hidden>Back</button>
+      </div>
+      <p class="small subtle">
+        If it looks like a fit, you pick a time for a 15-minute call. If not, I’ll point you to free help that suits where you
+        are. <a class="link" href="/privacy/">Privacy</a>
+      </p>
+      <div class="notice notice--error" role="alert" tabindex="-1" data-form-error hidden></div>
+      <div class="notice notice--info" role="status" tabindex="-1" data-mail-note hidden></div>
+    </fieldset>
+  </form>
+</div>
+
+<script>
+  import { validateEnquiry, type FieldErrors } from '../lib/enquiry/validate';
+  import { briefMailto, sendEnquiry, failureText } from '../lib/enquiry/client';
+  import { scoreFit, nextPath } from '../lib/fit';
+  import { track, trackOnce } from '../scripts/analytics';
+
+  const root = document.querySelector<HTMLElement>('[data-fit]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-fit-form]')!;
+    form.noValidate = true;
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const steps = [...root.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const progress = q('[data-progress]');
+    const count = q('[data-count]');
+    const bar = q('[data-bar]');
+    const submit = q<HTMLButtonElement>('[data-submit]');
+    const spinner = q('[data-spinner]');
+    const label = q('[data-submit-label]');
+    const formError = q('[data-form-error]');
+    const mailNote = q('[data-mail-note]');
+    const notConnected = q('[data-not-connected]');
+    const tokenInput = q<HTMLInputElement>('[data-token]');
+    const idInput = q<HTMLInputElement>('[data-submission-id]');
+    const altEmail = root.dataset.email ?? '';
+    const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+    idInput.value = newId();
+
+    const read = () => {
+      const data: Record<string, unknown> = {};
+      for (const [k, v] of new FormData(form).entries()) data[k] = String(v);
+      return data;
+    };
+
+    // ── One question at a time ──
+    root.classList.add('is-stepped');
+    progress.hidden = false;
+    root.querySelectorAll<HTMLElement>('[data-step-nav]').forEach((el) => (el.hidden = false));
+    let current = 0;
+    /** The steps that apply to the answers so far (the opening question only for a business that hasn't opened). */
+    const active = () => {
+      const type = String(read().businessType ?? '');
+      return steps.filter((s) => !s.dataset.when || s.dataset.when === type);
+    };
+    const show = (index: number, focus = true) => {
+      const list = active();
+      current = Math.max(0, Math.min(index, list.length - 1));
+      for (const s of steps) s.hidden = s !== list[current];
+      count.textContent = current === list.length - 1 ? 'Last step' : `Question ${current + 1} of ${list.length - 1}`;
+      bar.style.setProperty('--p', String((current + 1) / list.length));
+      if (focus) list[current].querySelector<HTMLElement>('legend')?.focus();
+    };
+    show(0, false);
+
+    let started = false;
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.type !== 'radio') return;
+      if (!started) {
+        started = true;
+        track('fit_check_start', { form_id: 'fit_check' });
+        refreshToken();
+      }
+      t.closest('fieldset')?.querySelector<HTMLElement>('[data-error-for]')?.replaceChildren();
+      // Move on once the answer is chosen, after a beat so the tick is seen.
+      const list = active();
+      const at = list.indexOf(t.closest('fieldset') as HTMLFieldSetElement);
+      if (at >= 0 && at === current) window.setTimeout(() => show(at + 1), 220);
+    });
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-back]')) show(current - 1);
+    });
+
+    // ── Sending (as the free check: src/components/CheckForm.astro) ──
+    let mailMode = false;
+    const setLabel = (t: string) => (label.textContent = t);
+    const enableMailMode = () => {
+      if (!altEmail) return;
+      mailMode = true;
+      notConnected.hidden = false;
+      setLabel('Email my answers');
+    };
+    let tokenFetched = false;
+    async function refreshToken() {
+      try {
+        const res = await fetch('/api/enquiry/', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { connected: boolean; token: string | null; reason?: string };
+        tokenInput.value = data.token ?? '';
+        tokenFetched = true;
+        if (!data.connected && data.reason === 'not_configured') enableMailMode();
+      } catch {
+        /* a failed status check never claims the form is disconnected */
+      }
+    }
+
+    const clearErrors = () => {
+      form.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => (el.textContent = ''));
+    };
+    /** Shows each error by its field, and opens the first step that has one. */
+    const showErrors = (errors: FieldErrors) => {
+      clearErrors();
+      let firstStep = -1;
+      let firstInput: HTMLElement | null = null;
+      const list = active();
+      for (const [field, msg] of Object.entries(errors)) {
+        const out = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+        if (out) out.textContent = msg ?? '';
+        const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
+        if (input && input.getAttribute('type') !== 'radio') input.setAttribute('aria-invalid', 'true');
+        const step = list.indexOf(input?.closest('fieldset') as HTMLFieldSetElement);
+        if (step >= 0 && (firstStep < 0 || step < firstStep)) {
+          firstStep = step;
+          firstInput = input;
+        }
+      }
+      if (firstStep >= 0) {
+        show(firstStep, false);
+        firstInput?.focus();
+      }
+    };
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.getAttribute('aria-invalid') !== 'true') return;
+      const res = validateEnquiry(read());
+      if (res.ok || !res.errors[t.name as keyof FieldErrors]) {
+        t.removeAttribute('aria-invalid');
+        const out = form.querySelector<HTMLElement>(`[data-error-for="${t.name}"]`);
+        if (out) out.textContent = '';
+      }
+    });
+
+    const setSending = (on: boolean) => {
+      submit.disabled = on;
+      spinner.hidden = !on;
+      setLabel(on ? 'Sending…' : mailMode ? 'Email my answers' : 'See my next step');
+      form.setAttribute('aria-busy', String(on));
+    };
+    const showFormError = (t: string) => {
+      formError.textContent = t;
+      formError.hidden = false;
+      formError.focus();
+    };
+
+    /** Saved for the next page in this tab only: the name and email to fill in the booking page, nothing else. */
+    const remember = (data: Record<string, unknown>) => {
+      try {
+        sessionStorage.setItem('mp-fit', JSON.stringify({ name: data.name, email: data.email, business: data.business ?? '' }));
+      } catch {
+        /* storage blocked: the booking page simply asks again */
+      }
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      formError.hidden = true;
+      const data = read();
+      const local = validateEnquiry(data);
+      if (!local.ok) return showErrors(local.errors);
+      clearErrors();
+      const fit = scoreFit(local.value);
+
+      if (mailMode) {
+        const href = briefMailto(altEmail, data);
+        mailNote.textContent = `Your email app should open with your answers ready to send to ${altEmail}. Nothing is sent until you press send there.`;
+        mailNote.hidden = false;
+        mailNote.focus();
+        track('email_app_launch', { form_id: 'fit_check' });
+        location.href = href;
+        return;
+      }
+
+      if (!tokenFetched) await refreshToken();
+      data.formToken = tokenInput.value || undefined;
+      const turnstile = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]');
+      if (turnstile) data['cf-turnstile-response'] = turnstile.value;
+      setSending(true);
+      const outcome = await sendEnquiry(data);
+
+      if (outcome.kind === 'accepted') {
+        const result = outcome.body.fit ?? fit.outcome;
+        // GA4's lead events (generate_lead, then qualify_lead or disqualify_lead): ids and outcomes only, never answers
+        // that identify anyone. Import qualify_lead into Google Ads (or Meta) so ads learn from qualified leads.
+        trackOnce(outcome.body.id, 'generate_lead', { form_id: 'fit_check', lead_source: 'website', fit: result });
+        trackOnce(`${outcome.body.id}-q`, result === 'fit' ? 'qualify_lead' : 'disqualify_lead', { form_id: 'fit_check', fit: result });
+        remember(data);
+        location.assign(outcome.body.next ?? nextPath(fit));
+        return;
+      }
+      setSending(false);
+      if (outcome.kind === 'rejected') {
+        const code = outcome.body.code;
+        if (code === 'validation' && outcome.body.errors) return showErrors(outcome.body.errors as FieldErrors);
+        if (code === 'expired') await refreshToken();
+        if (code === 'not_connected') {
+          enableMailMode();
+          return showFormError('The form isn’t connected yet, so your answers weren’t sent. Press “Email my answers” to send them from your email app.');
+        }
+      }
+      showFormError(altEmail ? `${failureText(outcome, 'answers')} You can also email me at ${altEmail}.` : failureText(outcome, 'answers'));
+    });
+  }
+</script>
+
+<style>
+  .fit__form {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .fit__step {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .fit__q {
+    font-family: var(--font-display);
+    font-size: var(--fs-q);
+    font-weight: var(--w-body);
+    line-height: var(--lh-snug);
+    letter-spacing: var(--track-display);
+    text-wrap: balance;
+  }
+  .fit__q:focus {
+    outline: none;
+  }
+  .fit__chips {
+    gap: var(--s-3);
+  }
+  /* One question at a time: bigger targets, one answer per row on a phone. */
+  :global(.is-stepped) .fit__chips .chip {
+    font-size: var(--fs-ui);
+    min-height: 3.25rem;
+    padding-inline: var(--s-4) var(--s-5);
+  }
+  @media (max-width: 30em) {
+    :global(.is-stepped) .fit__chips {
+      display: grid;
+    }
+  }
+  .fit__progress {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .fit__count {
+    color: var(--text-3);
+  }
+  .fit__bar {
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: var(--line);
+    overflow: hidden;
+  }
+  .fit__bar span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--text);
+    transform: scaleX(var(--p, 0.1));
+    transform-origin: left;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .fit__nav,
+  .fit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .fit__back {
+    min-height: var(--tap);
+    padding: 0 var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-ui);
+    color: var(--text-2);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .fit__back:hover,
+  .fit__back:focus-visible {
+    color: var(--text);
+  }
+  .fit__grid {
+    display: grid;
+    gap: var(--s-4) var(--s-5);
+  }
+  @media (min-width: 40em) {
+    .fit__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fit__span {
+      grid-column: 1 / -1;
+    }
+  }
+  .fit__note {
+    min-height: 6rem;
+  }
+  .opt {
+    margin-left: 0.35em;
+    font-size: var(--fs-label);
+    font-weight: var(--w-ui);
+    color: var(--text-3);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .spinner {
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: fit-spin var(--dur-5) linear infinite;
+  }
+  .spinner:not([hidden]) + :global(.icon) {
+    display: none;
+  }
+  @keyframes fit-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .notice--info {
+    color: var(--text);
+    background: var(--surface);
+  }
+</style>

@@ -4,6 +4,7 @@
  */
 import { SERVICE_IDS, PACKAGE_IDS, BUDGET_IDS, TIMEFRAME_IDS } from './options';
 import { normalizePackageId } from '../../data/packages';
+import { FIT_FORM, FIT_TYPE_IDS, FIT_NEED_IDS, FIT_OPENING_IDS, FIT_DECISION_IDS } from '../fit';
 
 export const LIMITS = {
   name: 100,
@@ -27,6 +28,13 @@ export interface Enquiry {
   budget: string;
   timeframe: string;
   message: string;
+  /** Which form sent it: '' for the project brief and the free check, 'fit' for the fit check at /start/ (src/lib/fit.ts). */
+  form: string;
+  /** Fit check answers ('' on the other forms). */
+  businessType: string;
+  need: string;
+  opening: string;
+  decision: string;
 }
 
 export type FieldErrors = Partial<Record<keyof Enquiry, string>>;
@@ -109,11 +117,33 @@ export function validateEnquiry(raw: Record<string, unknown>): ValidationResult 
   const timeframe = clean(raw.timeframe);
   if (timeframe && !TIMEFRAME_IDS.includes(timeframe)) errors.timeframe = 'Please choose from the list.';
 
+  // The fit check (src/lib/fit.ts): every question has a fixed set of answers, and the budget and timeframe come from
+  // the same lists as the brief. Its note is optional, like the free check's.
+  const form = clean(raw.form);
+  const isFit = form === FIT_FORM;
+  if (form && !isFit) errors.form = 'Unknown form.';
+  const pick = (key: 'businessType' | 'need' | 'opening' | 'decision', ids: readonly string[], ask: string): string => {
+    const v = clean(raw[key]);
+    if (v && !ids.includes(v)) errors[key] = 'Please choose from the list.';
+    else if (isFit && !v) errors[key] = ask;
+    return v;
+  };
+  const businessType = pick('businessType', FIT_TYPE_IDS, 'Please choose the kind of business.');
+  const need = pick('need', FIT_NEED_IDS, 'Please choose what you need most.');
+  const decision = pick('decision', FIT_DECISION_IDS, 'Please choose who makes the final call.');
+  let opening = clean(raw.opening);
+  if (businessType === 'not-started') opening = pick('opening', FIT_OPENING_IDS, 'Please choose when you plan to open.');
+  else opening = '';
+  if (isFit) {
+    if (!budget && !errors.budget) errors.budget = 'Please choose a budget (“Not sure yet” is fine).';
+    if (!timeframe && !errors.timeframe) errors.timeframe = 'Please choose when you’d like to start.';
+  }
+
   const message = cleanMultiline(raw.message);
-  if (isCheck) {
-    // A short note is welcome but optional for the free check.
+  if (isCheck || isFit) {
+    // A short note is welcome but optional for the free check and the fit check.
     if (message.length > LIMITS.message) errors.message = `Please keep this under ${LIMITS.message} characters.`;
-    if (!website && !business && !errors.website && !errors.business)
+    if (isCheck && !website && !business && !errors.website && !errors.business)
       errors.website = 'Add your website, or your business name if you don’t have a site yet.';
   } else if (!message) errors.message = 'Please tell me a little about your business and what you need.';
   else if (message.length < LIMITS.messageMin) errors.message = `A little more detail helps. At least ${LIMITS.messageMin} characters, please.`;
@@ -122,6 +152,6 @@ export function validateEnquiry(raw: Record<string, unknown>): ValidationResult 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, email, business, website, phone, services, packageId, budget, timeframe, message },
+    value: { name, email, business, website, phone, services, packageId, budget, timeframe, message, form: isFit ? FIT_FORM : '', businessType, need, opening, decision },
   };
 }

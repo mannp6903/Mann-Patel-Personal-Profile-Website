@@ -209,7 +209,9 @@ export const POST: APIRoute = async (context) => {
 
   // No-JavaScript form posts get a page, not JSON.
   if (wantsHtml) {
-    if (result.body.ok) return new Response(null, { status: 303, headers: { Location: '/contact/received/', 'Cache-Control': 'no-store' } });
+    // The fit check goes on to its next step (src/lib/fit.ts → nextPath); the other forms to the confirmation page.
+    if (result.body.ok)
+      return new Response(null, { status: 303, headers: { Location: result.body.next ?? '/contact/received/', 'Cache-Control': 'no-store' } });
     const errs = result.body.errors ? Object.values(result.body.errors) : [];
     const html = `<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Message not sent · Mann Patel</title><style>body{font:18px/1.6 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#15171a;background:#f4f1ea}a{color:#b03a12;font-weight:700}</style></head><body><h1>Your message wasn’t sent</h1><p>${escapeHtml(result.body.message)}</p>${errs.length ? `<ul>${errs.map((e) => `<li>${escapeHtml(String(e))}</li>`).join('')}</ul>` : ''}<p>Use your browser’s Back button to return to your message (your answers should still be there), or <a href="/contact/">open the form again</a>.</p></body></html>`;
     return new Response(html, {

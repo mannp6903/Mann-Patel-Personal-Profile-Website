@@ -2,6 +2,16 @@
 
 Everything below is tracked in code. Unverified **claims** are wrapped in `<Confirm>` (production builds fail until they're resolved). Missing **optional** items use `<PreviewNote>` (shown in previews only). Run `grep -rn "Confirm note\|confirm:\|Confirm:\|PreviewNote note" src` to list them.
 
+## From the inbound system (19 Dec 2026)
+
+Steps in [`tools/inbound-followup/README.md`](../tools/inbound-followup/README.md); why in [`42-inbound-system.md`](42-inbound-system.md).
+
+1. Cal.com event (15 minutes) with **Redirect on booking** → `https://mannpatel.me/start/booked/`; paste its link into `bookingUrl` (`src/data/site.ts`). Until then, `/start/fit/` tells qualified leads you'll email them times: do so.
+2. The Leads sheet and Apps Script; `ENQUIRY_WEBHOOK_URL` in Cloudflare; the Cal.com webhook; then `followUpEmails = true` (`src/data/inbound.ts`) in the same deploy.
+3. A mailing address for the follow-up emails' footer (CASL), for example a PO box.
+4. Optional: a 60-second hello video for the thank-you page (`welcomeVideo`).
+5. GA4: mark `qualify_lead` and `booking_complete` as key events.
+
 ## Upgrade report, Phase 2 (22 Nov 2026)
 
 Detail: [`docs/30-upgrade-report-phase-2.md`](30-upgrade-report-phase-2.md). The packages are now **Google Listing Setup**,

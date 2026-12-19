@@ -5,6 +5,7 @@
  */
 import type { Lead } from './delivery';
 import { labelFor, SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from './options';
+import { FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, fitSummary } from '../fit';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -63,7 +64,8 @@ const DASH = `<span style="color:${C.muted};">—</span>`;
 
 export function ownerEmailHtml(lead: Lead, subject: string): string {
   const freeCheck = lead.packageId === 'check-up';
-  const kind = freeCheck ? 'Free check request' : 'New enquiry';
+  const fitKind = lead.fit ? { fit: 'Qualified lead', 'smaller-start': 'Fit check · smaller start', 'not-yet': 'Fit check · not yet' }[lead.fit.outcome] : '';
+  const kind = fitKind || (freeCheck ? 'Free check request' : 'New enquiry');
   const website = safeUrl(lead.website);
   const tel = lead.phone ? telHref(lead.phone) : '';
   const replyHref = `mailto:${encodeURIComponent(lead.email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
@@ -94,16 +96,26 @@ export function ownerEmailHtml(lead: Lead, subject: string): string {
     row('Website', website ? link(website, website.replace(/^https?:\/\//, '').replace(/\/$/, '')) : lead.website ? esc(lead.website) : DASH),
   ].join('');
 
+  // The fit check (src/lib/fit.ts) asks different questions: its own rows, then the budget and timeframe.
+  const fitRows = lead.fit
+    ? [
+        row('Fit check', esc(fitSummary(lead.fit))),
+        row('Business type', esc(labelFor(FIT_TYPE_OPTIONS, lead.businessType)) || DASH),
+        ...(lead.opening ? [row('Opening', esc(labelFor(FIT_OPENING_OPTIONS, lead.opening)))] : []),
+        row('Needs most', esc(labelFor(FIT_NEED_OPTIONS, lead.need)) || DASH),
+        row('Decides', esc(labelFor(FIT_DECISION_OPTIONS, lead.decision)) || DASH),
+      ]
+    : [row('Services', servicesHtml), row('Starting point', lead.packageId ? esc(labelFor(PACKAGE_OPTIONS, lead.packageId)) : DASH)];
+
   const projectRows = [
-    row('Services', servicesHtml),
-    row('Starting point', lead.packageId ? esc(labelFor(PACKAGE_OPTIONS, lead.packageId)) : DASH),
+    ...fitRows,
     row('Budget', lead.budget ? esc(labelFor(BUDGET_OPTIONS, lead.budget)) : DASH),
     row('Timeframe', lead.timeframe ? esc(labelFor(TIMEFRAME_OPTIONS, lead.timeframe)) : DASH),
   ].join('');
 
   const message = lead.message
     ? esc(lead.message).replace(/\r?\n/g, '<br>')
-    : `<span style="color:${C.muted};">No message. A free check only needs the website or business name.</span>`;
+    : `<span style="color:${C.muted};">${lead.fit ? 'No note. It’s optional on the fit check.' : 'No message. A free check only needs the website or business name.'}</span>`;
 
   const heading = (t: string) =>
     `<p style="margin:28px 0 4px;font:600 12px/1.4 ${SANS};letter-spacing:0.08em;text-transform:uppercase;color:${C.muted};">${esc(t)}</p>`;

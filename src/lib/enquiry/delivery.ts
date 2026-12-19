@@ -7,6 +7,7 @@ import type { Enquiry } from './validate';
 import { labelFor, SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from './options';
 import { signHex } from './spam';
 import { ownerEmailHtml } from './email-html';
+import { FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, fitSummary, type FitResult } from '../fit';
 
 export type DeliveryMode = 'file' | 'resend' | 'cloudflare' | 'webhook' | 'none';
 
@@ -30,6 +31,8 @@ export interface Lead extends Enquiry {
   source: 'website';
   /** True when the time token was missing (e.g. JavaScript disabled). */
   lowTrust: boolean;
+  /** The fit check only (src/lib/fit.ts): where the answers sent the visitor, and why. */
+  fit?: FitResult;
 }
 
 export interface DeliveryDeps {
@@ -69,7 +72,8 @@ export function deliveryReady(cfg: DeliveryConfig): { ready: boolean; reason?: s
 
 /** Owner email subject: free checks are marked so they can be filtered in the inbox. */
 export function ownerSubject(lead: Lead): string {
-  const kind = lead.packageId === 'check-up' ? 'Free check request' : 'New enquiry';
+  const fitKind = lead.fit ? { fit: 'Qualified lead', 'smaller-start': 'Fit check, smaller start', 'not-yet': 'Fit check, not yet' }[lead.fit.outcome] : '';
+  const kind = fitKind || (lead.packageId === 'check-up' ? 'Free check request' : 'New enquiry');
   const who = lead.business || (lead.website ? lead.website.replace(/^https?:\/\//, '').replace(/\/$/, '') : '');
   return `${kind}: ${lead.name}${who ? ` (${who})` : ''}`;
 }
@@ -89,14 +93,27 @@ export function ownerEmailText(lead: Lead): string {
     `Starting point: ${lead.packageId ? labelFor(PACKAGE_OPTIONS, lead.packageId) : '—'}`,
     `Budget: ${lead.budget ? labelFor(BUDGET_OPTIONS, lead.budget) : '—'}`,
     `Timeframe: ${lead.timeframe ? labelFor(TIMEFRAME_OPTIONS, lead.timeframe) : '—'}`,
+    ...fitLines(lead),
     '',
     'Message:',
-    lead.message || '— (none: a free check needs only the website or business name)',
+    lead.message || (lead.fit ? '— (none: the note is optional on the fit check)' : '— (none: a free check needs only the website or business name)'),
     '',
     lead.lowTrust ? 'Note: sent without the browser time check (JavaScript off or blocked). Check it looks genuine.' : '',
     'Reply to this email to answer the sender directly.',
   ];
   return lines.join('\n');
+}
+
+/** The fit check's answers and outcome, for the plain-text owner email. Empty for the other forms. */
+export function fitLines(lead: Lead): string[] {
+  if (!lead.fit) return [];
+  return [
+    `Business type: ${labelFor(FIT_TYPE_OPTIONS, lead.businessType) || '—'}`,
+    ...(lead.opening ? [`Opening: ${labelFor(FIT_OPENING_OPTIONS, lead.opening)}`] : []),
+    `Needs most: ${labelFor(FIT_NEED_OPTIONS, lead.need) || '—'}`,
+    `Decides: ${labelFor(FIT_DECISION_OPTIONS, lead.decision) || '—'}`,
+    `Fit check: ${fitSummary(lead.fit)}`,
+  ];
 }
 
 export function acknowledgementText(lead: Lead): string {

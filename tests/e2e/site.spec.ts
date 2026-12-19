@@ -64,6 +64,11 @@ const PAGES = [
   '/services/ai-search-optimization/',
   // Campaign landing page for the launch posts (noindex, unlinked).
   '/free-check/',
+  // The inbound system (19 Dec 2026, docs/42-inbound-system.md): noindex, for traffic Mann sends himself.
+  '/start/',
+  '/start/fit/',
+  '/start/resources/',
+  '/start/booked/',
 ];
 
 async function noHorizontalOverflow(page: Page) {
@@ -1769,6 +1774,87 @@ test.describe('enquiry form', () => {
     const fast = await request.post('/api/enquiry/', { data: { ...base, formToken: tok } });
     expect(fast.status()).toBe(400);
     expect((await fast.json()).code).toBe('too_fast');
+  });
+});
+
+test.describe('fit check (inbound system, docs/42-inbound-system.md)', () => {
+  // The POST is answered here, not by the server: its limit of 5 sends in 10 minutes is already reached by the rest
+  // of the suite (see "lead events" below). The server's scoring and redirect are covered by tests/unit/fit.test.ts.
+  const answer = async (page: Page, labels: string[]) => {
+    for (const label of labels) {
+      await page.locator('[data-fit] label.chip', { hasText: label }).filter({ visible: true }).click();
+    }
+  };
+  const contact = async (page: Page) => {
+    await page.locator('#fit-name').fill('Fit Owner');
+    await page.locator('#fit-email').fill('fit-owner@example.ca');
+  };
+
+  test('one question at a time; the answers are sent and a fit goes on to /start/fit/', async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    await page.route('**/api/enquiry/', (r) => {
+      if (r.request().method() !== 'POST') return r.continue();
+      sent.push(r.request().postDataJSON());
+      return r.fulfill({ status: 200, json: { ok: true, id: 'enq_20261219_0000f001', acknowledgement: 'not-configured', fit: 'fit', next: '/start/fit/' } });
+    });
+    await page.goto('/start/');
+    await expect(page.locator('[data-fit] [data-count]')).toHaveText('Question 1 of 5');
+    await expect(page.locator('[data-fit] [data-step]:visible')).toHaveCount(1);
+    await answer(page, ['Salon, spa or beauty', 'Online booking and follow-up', '$2,500 – $5,000', 'As soon as possible', 'I do']);
+    await expect(page.locator('[data-fit] [data-count]')).toHaveText('Last step');
+    await contact(page);
+    await page.getByRole('button', { name: 'See my next step' }).click();
+    await expect(page).toHaveURL(/\/start\/fit\/$/);
+    await expect(page.locator('h1')).toHaveText('Good news: it sounds like a fit.');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ form: 'fit', businessType: 'beauty', need: 'booking', budget: '2500-5000', timeframe: 'asap', decision: 'me' });
+  });
+
+  test('the opening date is asked only before opening; a small budget goes to the smaller options', async ({ page }) => {
+    // An answer without `next` (an older server): the page works the next step out from the same rules.
+    await page.route('**/api/enquiry/', (r) =>
+      r.request().method() === 'POST' ? r.fulfill({ status: 200, json: { ok: true, id: 'enq_20261219_0000f002', acknowledgement: 'not-configured' } }) : r.continue(),
+    );
+    await page.goto('/start/');
+    await answer(page, ['I haven’t opened yet']);
+    await expect(page.locator('[data-fit] legend:visible')).toHaveText('When do you plan to open?');
+    await expect(page.locator('[data-fit] [data-count]')).toHaveText('Question 2 of 6');
+    await page.locator('[data-fit] [data-back]:visible').click();
+    await answer(page, ['Trades or contractor', 'A new website', 'Under $1,000', 'In the next 1–3 months', 'Someone else']);
+    await contact(page);
+    await page.getByRole('button', { name: 'See my next step' }).click();
+    await expect(page).toHaveURL(/\/start\/resources\/\?why=budget$/);
+    await expect(page.locator('#smaller')).toContainText('Website Fix');
+  });
+
+  test('without JavaScript: every question shows and the form posts every answer', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://127.0.0.1:4321' });
+    const page = await ctx.newPage();
+    let body = '';
+    await page.route('**/api/enquiry/', (r) => {
+      if (r.request().method() !== 'POST') return r.continue();
+      body = r.request().postData() ?? '';
+      return r.fulfill({ status: 303, headers: { Location: '/start/resources/?why=later' } });
+    });
+    await page.goto('/start/');
+    await expect(page.locator('[data-fit] [data-step]')).toHaveCount(7);
+    for (const label of ['Clinic, health or wellness', 'Show up on Google and Maps', '$1,000 – $2,500', 'Later than 3 months', 'Me and a partner'])
+      await page.locator('label.chip', { hasText: label }).click();
+    await page.locator('#fit-name').fill('No JS Fit');
+    await page.locator('#fit-email').fill('nojs-fit@example.ca');
+    await page.getByRole('button', { name: 'See my next step' }).click();
+    await expect(page).toHaveURL(/\/start\/resources\/\?why=later$/);
+    const sent = new URLSearchParams(body);
+    expect(Object.fromEntries(['form', 'businessType', 'need', 'budget', 'timeframe', 'decision'].map((k) => [k, sent.get(k)]))).toEqual({
+      form: 'fit', businessType: 'health', need: 'google', budget: '1000-2500', timeframe: 'later', decision: 'shared',
+    });
+    await ctx.close();
+  });
+
+  test('the thank-you page greets the booker with their time in Toronto', async ({ page }) => {
+    await page.goto('/start/booked/?attendeeName=Priya%20Shah&startTime=2026-12-22T15:30:00.000Z&uid=e2e');
+    await expect(page.locator('h1')).toHaveText('You’re booked, Priya. Talk soon.');
+    await expect(page.locator('[data-when-line]')).toContainText('Tuesday, December 22 at 10:30');
   });
 });
 

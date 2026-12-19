@@ -1,0 +1,153 @@
+---
+/**
+ * /start/resources/ · The "not yet" path of the inbound system (docs/42-inbound-system.md): where the fit check sends
+ * anyone it doesn't send to the calendar (src/lib/fit.ts → nextPath). `?why=` picks the opening words and the guides:
+ *
+ * - budget   → what the budget does buy today (the smaller packages and the free check), from the published prices
+ * - not-open → help for getting found before opening day
+ * - later    → help to use until the project is closer
+ *
+ * No follow-up emails go to these visitors; Mann still gets their answers by email. Without JavaScript (or with no
+ * `why`) the page shows the "budget" words, which suit every case.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Ix from '../../../components/plain/Ix.astro';
+import Button from '../../../components/ui/Button.astro';
+import { visibleGuides } from '../../../lib/published';
+import { packageById, priceLabel, checkUp } from '../../../data/packages';
+import { resourceGuides } from '../../../data/inbound';
+import { cta, profile, social } from '../../../data/site';
+
+const guides = await visibleGuides();
+const pick = (slugs: readonly string[]) => slugs.flatMap((s) => guides.filter((g) => g.id === s && !g.data.draft));
+const groups = (Object.keys(resourceGuides) as (keyof typeof resourceGuides)[]).map((why) => ({ why, list: pick(resourceGuides[why]) }));
+const smaller = ['website-fix', 'local-visibility'].map((id) => packageById(id)!).filter(Boolean);
+const youtube = social.find((s) => s.id === 'youtube')?.url;
+const instagram = social.find((s) => s.id === 'instagram')?.url;
+
+const intros = {
+  budget: {
+    head: 'Thanks. Here’s what fits your budget today.',
+    lead: 'A new website starts higher than the budget you chose, but you can still get found and fix what costs you customers now. Start with one of these, and the website can come later.',
+  },
+  'not-open': {
+    head: 'Thanks. You’re a little early, and that’s good.',
+    lead: 'Before you open, the best thing you can do is get ready to be found. These free guides walk you through it. When opening day is close, come back and we’ll talk.',
+  },
+  later: {
+    head: 'Thanks. Here’s some free help until you’re ready.',
+    lead: 'Your project is a few months away, so there’s no rush to talk. These guides are the same advice I give clients. Come back whenever the timing is right.',
+  },
+} as const;
+---
+
+<BaseLayout title="Free help for where you are" description="Free guides, a free website and Google check, and smaller starting points for Toronto small businesses." noindex footerCta={false}>
+  <header class="sr-hero">
+    <div class="container sr-intro">
+      <h1 class="sr-hero__title">
+        {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].head}</span>)}
+      </h1>
+      <p class="sr-hero__lead">
+        {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].lead}</span>)}
+      </p>
+    </div>
+  </header>
+
+  <Ix q="A smaller start" id="smaller" class="sr-smaller">
+    <ul class="rows" role="list">
+      {
+        [...smaller, checkUp].map((p) => (
+          <li class="row">
+            <span class="row__name">{p.name}</span>
+            <span class="row__text">{p.short}</span>
+            <span class="row__end num">{priceLabel(p).text}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="btn-row">
+      <Button href={cta.checkHref}>{cta.check}</Button>
+      <Button href="/pricing/" variant="ghost">See every price</Button>
+    </div>
+  </Ix>
+
+  {
+    groups.some((g) => g.list.length) && (
+      <Ix q="Free guides" id="guides">
+        {groups.map((g) => (
+          <ul class="rows" role="list" data-why={g.why} hidden={g.why !== 'budget'}>
+            {g.list.map((guide) => (
+              <li>
+                <a class="row sr-guide" href={`/guides/${guide.id}/`}>
+                  <span class="row__name">{guide.data.title}</span>
+                  <span class="row__text muted">{guide.data.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </Ix>
+    )
+  }
+
+  <Ix q="Stay in touch" id="touch">
+    <p>
+      I post short, practical videos about getting found and booked.
+      {youtube && <a class="link" href={youtube} target="_blank" rel="noopener">YouTube</a>}
+      {youtube && instagram && ' and '}
+      {instagram && <a class="link" href={instagram} target="_blank" rel="noopener">Instagram</a>}.
+      {
+        profile.contact.email && (
+          <>
+            {' '}Questions any time: <a class="link" href={`mailto:${profile.contact.email}`} data-contact="email">{profile.contact.email}</a>.
+          </>
+        )
+      }
+    </p>
+  </Ix>
+</BaseLayout>
+
+<script>
+  // ?why= (from the fit check) picks the opening words and the guides; anything else keeps the default.
+  const why = new URLSearchParams(location.search).get('why');
+  if (why === 'not-open' || why === 'later') {
+    document.querySelectorAll<HTMLElement>('[data-why]').forEach((el) => (el.hidden = el.dataset.why !== why));
+    // "A smaller start" leads only after a budget answer; otherwise it follows the guides.
+    const smaller = document.querySelector('#smaller');
+    if (smaller) document.querySelector('#guides')?.after(smaller);
+  }
+</script>
+
+<style>
+  .sr-hero {
+    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
+  }
+  .sr-intro {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .sr-hero__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--w-body);
+    line-height: var(--lh-serif);
+    letter-spacing: var(--track-display);
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .sr-hero__lead {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+  .sr-guide {
+    text-decoration: none;
+    color: inherit;
+  }
+  .sr-guide:hover .row__name,
+  .sr-guide:focus-visible .row__name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

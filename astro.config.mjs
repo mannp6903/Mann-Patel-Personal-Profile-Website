@@ -82,6 +82,8 @@ export default defineConfig({
           filter: (page) =>
             !page.includes('/api/') &&
             !page.includes('/contact/received/') &&
+            // The inbound system's pages (docs/42-inbound-system.md): noindex, for traffic Mann sends himself.
+            !page.includes('/start/') &&
             !page.endsWith('/free-check/') &&
             !page.endsWith('/terms/') &&
             (pricesPublished || !page.endsWith('/pricing/')),

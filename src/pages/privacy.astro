@@ -8,11 +8,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Legal from '../components/Legal.astro';
 import PreviewNote from '../components/PreviewNote.astro';
-import { profile } from '../data/site';
+import { profile, bookingUrl } from '../data/site';
+import { followUpEmails } from '../data/inbound';
 import { PUBLIC_GA4_ID, PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 
-const updated = '8 November 2026';
+const updated = '19 December 2026';
 const contactEmail = profile.contact.email;
+// The inbound system (docs/42-inbound-system.md): the booking page is Cal.com's when bookingUrl points there.
+const calBooking = Boolean(bookingUrl && /(^|\.)cal\.com$/.test(new URL(bookingUrl).hostname));
 ---
 
 <BaseLayout
@@ -29,8 +32,12 @@ const contactEmail = profile.contact.email;
 
       <h2>The short version</h2>
       <ul>
-        <li>The only personal information this site collects is what you type into the project brief or the free check form.</li>
-        <li>I use it only to reply to you and, if we work together, to run the project.</li>
+        <li>The only personal information this site collects is what you type into the project brief, the fit check or the free check form.</li>
+        <li>
+          I use it only to reply to you and, if we work together, to run the project.{
+            followUpEmails && ' If the fit check suggests we’re a fit, I may send a few short follow-up emails, which stop whenever you ask.'
+          }
+        </li>
         <li>I don’t sell it, rent it or add you to a mailing list.</li>
         <li>
           {PUBLIC_GA4_ID
@@ -43,7 +50,9 @@ const contactEmail = profile.contact.email;
       <p>
         <strong>Project brief:</strong> your name and email (required); optionally your business name, website, phone
         number, budget range and timeframe; the services you tick; and your message. <strong>Free check:</strong> your
-        name and email (required), your website or business name (one of the two), and an optional note. The server also uses your IP address briefly, in memory, to
+        name and email (required), your website or business name (one of the two), and an optional note. <strong>Fit check:</strong>
+        your answers to its questions (the kind of business, what you need, your budget range, when you’d like to start and who
+        decides), your name and email (required), and optionally your business name, website, phone number and a note. The server also uses your IP address briefly, in memory, to
         limit repeated submissions, and keeps only a one-way hash of it, in memory, for that purpose. Like most websites, the hosting provider’s standard logs may also record IP addresses for security and troubleshooting. Hidden fields record a time
         check and a random submission number, used to block spam and prevent duplicate messages.
       </p>
@@ -57,7 +66,7 @@ const contactEmail = profile.contact.email;
         yourself: it then goes through your own email provider, under its terms, to my address. The website doesn’t keep
         a copy either way.
       </p>
-      <p>Two services handle direct sending, and email to my address, on my behalf, only to do that job:</p>
+      <p>These services handle your information on my behalf, only to do the job described:</p>
       <ul>
         <li>
           <strong>Cloudflare</strong> hosts this website, runs the code that checks the form, and delivers the email
@@ -65,9 +74,27 @@ const contactEmail = profile.contact.email;
           Email Routing too.
         </li>
         <li><strong>Google</strong> (Gmail) hosts the inbox where those emails arrive.</li>
+        {
+          followUpEmails && (
+            <li>
+              <strong>Google</strong> (Sheets and Gmail) also keeps a private copy of each enquiry in a spreadsheet only I can
+              open, so I can keep track of replies and calls. If your fit check answers suggest we’re a fit and you haven’t
+              booked a call, I send up to six short emails over ten days from my Gmail, each with my booking link. They stop
+              as soon as you book, reply, or use the stop link that’s in every one of them.
+            </li>
+          )
+        }
+        {
+          calBooking && (
+            <li>
+              <strong>Cal.com</strong> runs my booking page. If you book a call, it receives the name and email you enter there
+              and sends the calendar invite, under its own privacy policy, and lets me know you booked.
+            </li>
+          )
+        }
       </ul>
       <p>
-        Both companies are based in the United States and run their networks worldwide. Your information may be
+        These companies are based in the United States and run their networks worldwide. Your information may be
         processed and stored outside Canada, including in the United States, where it is subject to local laws.
       </p>
       <p>
@@ -85,7 +112,7 @@ const contactEmail = profile.contact.email;
 
       <h2>How long it’s kept</h2>
       <p>
-        Enquiries that don’t become projects are deleted from my inbox within 12 months. If we work together, project
+        Enquiries that don’t become projects are deleted from my inbox{followUpEmails && ' and my spreadsheet'} within 12 months. If we work together, project
         records are kept for as long as needed for the work and for tax and legal requirements. Cloudflare keeps
         limited email delivery logs under its own policy.
       </p>

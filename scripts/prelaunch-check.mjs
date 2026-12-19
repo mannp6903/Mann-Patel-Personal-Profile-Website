@@ -107,7 +107,11 @@ const sitemapXml = await readFile(join(root, 'sitemap-0.xml'), 'utf8').catch(() 
 const unpublished = new Set(['/pricing/', '/free-check/'].filter((path) => !sitemapXml.includes(`${site}${path}<`)));
 // Noindex pages that other pages link to on purpose: /terms/ (SEO audit, 1 Dec 2026; the footer and /privacy/ link
 // to it). Allowed only while the page is left out of the sitemap.
-const noindexLinked = new Set(['/terms/'].filter((path) => !sitemapXml.includes(`${site}${path}<`)));
+// The inbound system's pages (docs/42-inbound-system.md) are noindex on purpose too: /start/ is where ads,
+// the Instagram bio and DMs send people, and the other three follow from it. Other pages may link to them.
+const noindexLinked = new Set(
+  ['/terms/', '/start/', '/start/fit/', '/start/resources/', '/start/booked/'].filter((path) => !sitemapXml.includes(`${site}${path}<`)),
+);
 const linkedUnpublished = new Set();
 const brokenLinks = new Set();
 const brokenAssets = new Set();
