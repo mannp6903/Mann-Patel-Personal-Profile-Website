@@ -785,7 +785,9 @@ test.describe('phones: short pages', () => {
     // 22 Nov 2026 (upgrade report R1.1): the summary is gone and Home shows three questions (10.8 measured): 11 again.
     // Round 15 "Day and night" (11 Dec 2026): the portfolio Home (hero, work cards, areas, three services, details,
     // three questions) measures 7.94: 9, so it can't grow back.
-    '/': 9,
+    // 19 Dec 2026 (inbound system, bookingUrl set): "Book a 15-minute call" joins the footer's close, one button row
+    // (8.98 before, 9.04 after). Was 9.
+    '/': 9.25,
     // 14 Nov 2026 (SEO audit Phase 2): /services/ is a short overview now; each service's details moved
     // to its service page as closed "Service by service" accordions (plus the redesign section on web design).
     '/services/': 9,
@@ -798,7 +800,9 @@ test.describe('phones: short pages', () => {
     // Round 13 "Proof" (10 Dec 2026, the brief's case openers): every case opens with the customer's question, a
     // magnified detail and the design-choice sentence (about 0.6 screens at 390). Samp adds the three-step path to a
     // booking request (a swipe row, about 1.2 screens). Measured 8.07 and 9.32. Were 7.75.
-    '/work/nest-and-rest-cleaning/': 8.25,
+    // 19 Dec 2026 (inbound system, bookingUrl set): + "Book a 15-minute call" in the footer's close (8.24 before, 8.31
+    // after). Was 8.25.
+    '/work/nest-and-rest-cleaning/': 8.5,
     // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): + the hands-on booking card, one phone-sized panel
     // (about a screen; 10.31 measured). Was 9.5. /pricing/ gains the calculator and measures 15.25, inside its 16.
     '/work/samp-hair-spa/': 10.5,

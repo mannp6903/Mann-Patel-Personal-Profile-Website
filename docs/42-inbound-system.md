@@ -90,6 +90,9 @@ Setup steps: [`tools/inbound-followup/README.md`](../tools/inbound-followup/READ
   no-JavaScript post → 303 to `?why=later`; missing answers → field errors.
 - The Apps Script run in Node with stubbed Google services: lead logged once, day-0 email with prefilled link and CASL
   footer, booking stops it, cancelling sends the rebook email, the stop link stops it.
+- Later the same day, with `bookingUrl` set to Mann's Cal.com Intro Call: the whole browser suite again, 266 of 268 passed;
+  the two phone-length budgets ("/" and the Nest & Rest case study) were over by the footer's new booking button
+  (about 0.06 screens each), so both budgets were raised a quarter screen with a dated note. Rerun: all pass.
 - Not run here: the real Google Sheet, Gmail and Cal.com services (they need Mann's accounts).
 
 ## Rollback

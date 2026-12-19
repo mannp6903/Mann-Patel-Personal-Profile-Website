@@ -97,7 +97,9 @@ const youtubeUrl: string | null = 'https://www.youtube.com/@mannpatel.frames';
  * TODO(Mann): your Google Calendar appointment schedule or Cal.com link ("15-minute intro call", 15 minutes, a
  * 15-minute buffer, at least 24 hours' notice). null = no booking button anywhere (the phone bar offers "Call" instead).
  */
-export const bookingUrl: string | null = null;
+// Set 19 Dec 2026: Mann's Cal.com "Intro Call" (15 minutes, Cal Video), supplied by Mann. In Cal.com, "Redirect on
+// booking" should point to https://mannpatel.me/start/booked/ once that page is live (docs/42-inbound-system.md).
+export const bookingUrl: string | null = 'https://cal.com/mannpate.me/intro-call';
 
 /**
  * Social profiles. `url: null` = not supplied yet: shown as a greyed placeholder in
