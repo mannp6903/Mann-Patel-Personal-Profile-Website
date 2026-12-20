@@ -2575,8 +2575,8 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
     await expect(page.locator('#review-management')).toHaveCount(1);
     await expect(page.locator('#review-management').getByRole('heading', { level: 2 })).toHaveText('Review management');
     await expect(page.locator('#review-management')).toContainText('No one can promise how many reviews');
-    await expect(page.locator('#online-booking')).toHaveCount(1);
     await page.goto('/services/enquiry-follow-up/');
+    await expect(page.locator('#online-booking')).toHaveCount(1);
     await expect(page.locator('#online-booking').getByRole('heading', { level: 2 })).toHaveText('Online booking');
     await expect(page.locator('#online-booking')).toContainText('A booking request is not a booking');
     const linksTo = {
