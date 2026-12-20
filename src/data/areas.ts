@@ -30,8 +30,17 @@ export interface Area {
   /**
    * Neighbourhoods served, exactly as Mann lists them. Never invented. null (or empty) = not supplied yet,
    * and the page stays an unpublished draft.
+   * SEO audit, 20 Dec 2026: the list is no longer shown on the page (34 and 53 names read as keyword stuffing). It
+   * stays here as Mann's confirmation of where he works, and as the switch that publishes the page; `local` says
+   * where in the area, in a few plain sentences.
    */
   neighbourhoods: string[] | null;
+  /**
+   * SEO audit, 20 Dec 2026: two or three plain sentences on where in the area, naming only places with a real reason
+   * (where Mann is based or has lived and worked, a project there), every fact already on the site (About, the case
+   * studies). Shown under "Where in <name>?". Left out = the list above shows instead (drafts show a "To confirm" note).
+   */
+  local?: string[];
   /** The line above the neighbourhood list. Default: "Every neighbourhood in <name>, including:". */
   neighbourhoodsLead?: string;
   /**
@@ -78,6 +87,12 @@ export const areas: Area[] = [
     lines: ['Web design in', 'Scarborough, Ontario'],
     placeName: 'Scarborough, Toronto',
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
+    // From About (#story) and the case studies (Samp Hair & Spa; Nest & Rest Cleaning). To be confirmed by Mann.
+    local: [
+      'I’m based in Scarborough, in Toronto’s east end, and I used to work here as a security guard at the Pan Am Sports Centre.',
+      'The salon website I’m building now is for Samp Hair & Spa on Painted Post Drive.',
+      'My own cleaning business, Nest & Rest, will serve homes in Scarborough when it opens in summer 2027.',
+    ],
     lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published. I work in English, Gujarati and Hindi.',
     // Mann serves every neighbourhood in Scarborough (15 Nov 2026). Names as Toronto uses them, checked against
     // Wikipedia's neighbourhood articles; Centennial (= Port Union) and Scarborough Junction (= Kennedy Park) are
@@ -153,6 +168,11 @@ export const areas: Area[] = [
     lines: ['A web designer for', 'North York small businesses'],
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
     lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in North York and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    // From About (#story) and the Nest & Rest case study. To be confirmed by Mann.
+    local: [
+      'I know North York from living and working here: while I studied, my first job was at a Subway in North York, and I moved back here later.',
+      'My own cleaning business, Nest & Rest, will serve homes in North York as well as Scarborough when it opens in summer 2027.',
+    ],
     // Mann serves every neighbourhood in North York (15 Nov 2026: "include all"). Names of the former City of North
     // York's neighbourhoods as Toronto uses them. 16 Nov 2026: checked against the City's official neighbourhood list
     // (via Wikipedia's "List of neighbourhoods in Toronto"); places it names that were missing were added under their
