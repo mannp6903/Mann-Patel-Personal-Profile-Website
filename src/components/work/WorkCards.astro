@@ -83,6 +83,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
               </a>
             </Heading>
             <p class="wc__line">{p.data.kind}</p>
+            {/* Home: one dated fact from the case study (SEO audit, 20 Dec 2026). /work/ shows the result in full below. */}
+            {!detail && p.data.fact && <p class="wc__fact">{p.data.fact}</p>}
             <div class="tags wc__tags">
               {p.data.tags.map((t) => (
                 <span class="tag wc__tag">{t}</span>
@@ -355,6 +357,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     font-size: var(--fs-lead);
     color: var(--text-2);
     max-width: 32ch;
+  }
+  .wc__fact {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    max-width: 44ch;
   }
   .wc__tags {
     margin-top: var(--s-1);

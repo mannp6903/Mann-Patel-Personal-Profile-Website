@@ -52,6 +52,11 @@ const work = defineCollection({
     industry: z.string().optional(),
     location: z.string().optional(),
     result: z.string().optional(),
+    /**
+     * SEO audit, 20 Dec 2026: one factual line under the project on Home, taken only from this case study's own dates
+     * and checks (no invented results). Optional: a project without one shows nothing there.
+     */
+    fact: z.string().optional(),
     nextStep: z.string(),
     /**
      * Website Playbook (16 Nov 2026), all optional and empty until there is a real value. The project's state stays in
