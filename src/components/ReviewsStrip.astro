@@ -1,18 +1,21 @@
 ---
 /**
- * Reviews strip (SEO audit Phase 2, 14 Nov 2026) for the home page and the service pages. It shows real
+ * Reviews strip (SEO audit Phase 2, 14 Nov 2026) for the home page, the service, area, industry and pricing pages and
+ * (only the reviews about that project) the case studies (SEO audit, 20 Dec 2026). It shows real
  * client reviews from src/data/reviews.ts and renders nothing at all while that list is empty, so no
  * placeholder, invented quote or empty section ever reaches the page. No Review/AggregateRating markup:
  * search engines don't allow self-serving review stars for Mann's own business.
  */
-import { reviews } from '../data/reviews';
+import { reviews, reviewsToShow } from '../data/reviews';
 
 interface Props {
   /** How many to show (newest first). */
   limit?: number;
+  /** On a case study: only the reviews about this project (its id in src/content/work/). */
+  project?: string;
 }
-const { limit = 3 } = Astro.props;
-const list = [...reviews].sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+const { limit = 3, project } = Astro.props;
+const list = reviewsToShow(reviews, { project, limit });
 const fmt = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 ---
@@ -36,6 +39,7 @@ const fmt = (iso: string) =>
                 <figcaption class="small">
                   <b>{r.name}</b>
                   {r.business && <span>, {r.business}</span>}
+                  {r.area && <span>, {r.area}</span>}
                   <span class="subtle">
                     {' · '}
                     {r.url ? (

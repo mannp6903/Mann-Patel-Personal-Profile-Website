@@ -19,6 +19,7 @@ import { breadcrumbJsonLd, personRef } from '../../lib/seo';
 import { absoluteUrl } from '../../lib/mode';
 import { projectSite } from '../../lib/work';
 import { industryPageForWork } from '../../data/industry-pages';
+import ReviewsStrip from '../../components/ReviewsStrip.astro';
 
 export async function getStaticPaths() {
   const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -258,6 +259,9 @@ const workLd = {
         </div>
       </div>
     </section>
+
+    {/* What this client said about this project, once they have said it and agreed (SEO audit, 20 Dec 2026). */}
+    <ReviewsStrip project={entry.id} />
 
     <section class="section section--rule" aria-labelledby="closer-title">
       <div class="container">
