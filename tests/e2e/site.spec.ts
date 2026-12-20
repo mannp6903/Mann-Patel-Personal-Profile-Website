@@ -175,8 +175,9 @@ test.describe('pages', () => {
       await page.goto('/');
       const ld = (await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => x.textContent || ''))).join(' ');
       expect(ld).not.toContain('nestnrestcleaning.com');
-      // 14 Nov 2026 (SEO audit): no worksFor at all; the Person is a Toronto web designer.
-      expect(ld).not.toContain('worksFor');
+      // 14 Nov 2026 (SEO audit): never worksFor Nest & Rest. SEO audit, 20 Dec 2026: the Person works for his own
+      // business (#business) only, so this changed from "no worksFor at all".
+      expect(ld).not.toMatch(/"worksFor":\{[^}]*Nest/);
     }
   });
 
@@ -270,7 +271,13 @@ test.describe('pages', () => {
     expect(biz.priceRange).toBe('$149–$3,350 CAD');
     // The Google Business Profile: the full Maps URL once Mann adds it to src/data/site.ts (gbp.mapsUrl), else the share link.
     expect(biz.sameAs.some((u: string) => /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps)/.test(u))).toBe(true);
-    expect(home.text).not.toMatch(/worksFor|streetAddress|postalCode|AggregateRating|"Review"/);
+    // SEO audit, 20 Dec 2026: the Person works for this business (it was "no worksFor"; never Nest & Rest), studied at
+    // Seneca College (as /about/ words it) and is told apart from other Mann Patels by place and businesses.
+    expect(person.worksFor['@id']).toBe(biz['@id']);
+    expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca College' });
+    expect(person.disambiguatingDescription).toMatch(/Scarborough, Toronto, Ontario.*mannpatel\.me.*Nest & Rest Cleaning/);
+    expect(JSON.stringify(biz.areaServed)).toContain('Greater Toronto Area');
+    expect(home.text).not.toMatch(/streetAddress|postalCode|AggregateRating|"Review"/);
     const contactBiz = (await graph('/contact/')).blocks.find((b) => b['@type'] === 'ProfessionalService');
     expect(contactBiz.telephone).toBe('+1-647-978-6903');
     expect(home.text).not.toContain('ProfilePage');

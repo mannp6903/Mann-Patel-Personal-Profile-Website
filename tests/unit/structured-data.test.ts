@@ -48,6 +48,11 @@ describe('structured data: prices come from src/data/packages.ts (the data /pric
 describe('structured data: the business node', () => {
   const biz = businessJsonLd() as Record<string, any>;
 
+  // SEO audit, 20 Dec 2026: the wider region too, as the profile says ("Toronto and the GTA").
+  it('serves the Greater Toronto Area as well as its area pages and Toronto', () => {
+    expect(JSON.stringify(biz.areaServed)).toContain('Greater Toronto Area');
+  });
+
   it('has a logo of at least 112 px, on this site', () => {
     expect(biz.logo).toMatchObject({ '@type': 'ImageObject', url: `https://mannpatel.me${logo.src}` });
     expect(Math.min(logo.width, logo.height)).toBeGreaterThanOrEqual(112);
@@ -116,6 +121,19 @@ describe('structured data: the Person', () => {
     for (const r of refs) expect(r).toMatchObject({ '@type': 'Person', '@id': person['@id'], name: 'Mann Patel', url: person.url });
     // The portrait is still on this site, from the site root.
     expect(person.image).toBe('https://mannpatel.me/brand/mann-patel-portrait.jpg');
+  });
+
+  // SEO audit, 20 Dec 2026: the two entities point at each other, and the Person is told apart by place and businesses.
+  it('works for the business (never Nest & Rest), studied at Seneca College and says which Mann Patel this is', () => {
+    const person = personJsonLd() as Record<string, any>;
+    const biz = businessJsonLd() as Record<string, any>;
+    expect(person.worksFor['@id']).toBe(biz['@id']);
+    expect(JSON.stringify(person.worksFor)).not.toMatch(/Nest/);
+    expect(biz.founder['@id']).toBe(person['@id']);
+    expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca College' });
+    expect(person.disambiguatingDescription).toContain('Scarborough, Toronto, Ontario');
+    expect(person.disambiguatingDescription).toContain('mannpatel.me');
+    expect(person.disambiguatingDescription).not.toMatch(/found(ed|er)/i);
   });
 });
 
