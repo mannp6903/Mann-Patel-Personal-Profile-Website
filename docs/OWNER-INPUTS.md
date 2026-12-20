@@ -2,6 +2,35 @@
 
 Everything below is tracked in code. Unverified **claims** are wrapped in `<Confirm>` (production builds fail until they're resolved). Missing **optional** items use `<PreviewNote>` (shown in previews only). Run `grep -rn "Confirm note\|confirm:\|Confirm:\|PreviewNote note" src` to list them.
 
+## From the SEO audit (20 Dec 2026)
+
+Record: [`43-seo-audit-dec-20-2026.md`](43-seo-audit-dec-20-2026.md). The booking link was already set (19 Dec). Two
+inputs were blank, so the work that needs them waits:
+
+| Input | Where it goes | What it turns on |
+| --- | --- | --- |
+| Facebook Page URL | `social` → facebook in `src/data/site.ts` | The Facebook button, the About entry and the business `sameAs` (unchanged from 13 Dec) |
+| A real testimonial, with the client's permission to publish it | `reviews` in `src/data/reviews.ts`: the exact words, the name as they agreed to show it, the source (Google review or written), the date, **how and when they agreed** (`permission`, for example "Email, 2027-01-05"), and optionally their area and the project (`project: 'samp-hair-spa'`) | The reviews strip on Home, the services, pricing, area and trade pages, and that project's case study. No review markup is added for your own business |
+
+**Please check the area sentences.** The Scarborough and North York pages no longer list neighbourhoods; they say where
+in the area in a few sentences, taken from About and the case studies. Each is marked "To be confirmed by Mann" in
+`src/data/areas.ts` (`local`). Tell me if any of these is wrong, or if you'd rather leave it out:
+
+1. Scarborough: "I used to work here as a security guard at the Pan Am Sports Centre."
+2. Scarborough: "The salon website I'm building now is for Samp Hair & Spa on Painted Post Drive."
+3. North York: "While I studied, my first job was at a Subway in North York, and I moved back here later."
+
+**The home page title** is unchanged ("Web Design & Local SEO in Scarborough, Toronto"): the Scarborough question from 13
+Dec (below) still needs your Search Console answer.
+
+**Only you can do these:**
+
+1. After the merge, run `npm run check:redirects` from your computer (it checks the live redirects keep `?utm_`
+   parameters), and in Search Console request indexing for /, /services/web-design/, /services/enquiry-follow-up/ and
+   /about/, whose titles changed.
+2. The first time a client agrees to be quoted, save how and when they agreed (an email or a screenshot of the
+   message) before the words go on the site.
+
 ## From the inbound system (19 Dec 2026)
 
 Steps in [`tools/inbound-followup/README.md`](../tools/inbound-followup/README.md); why in [`42-inbound-system.md`](42-inbound-system.md).
