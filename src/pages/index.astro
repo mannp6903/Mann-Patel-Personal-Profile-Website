@@ -437,6 +437,13 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     font-size: var(--fs-sm);
     color: var(--text-2);
   }
+  /* Wide screens: the print rests above the band, so the line takes the free room beside the sentence, under the
+     photo, and adds no row: the first project still starts by y=1000 at 1440×900. */
+  @media (min-width: 80em) {
+    .intro__me {
+      grid-column: auto;
+    }
+  }
   .intro__price {
     color: var(--text);
     font-weight: var(--w-ui);
