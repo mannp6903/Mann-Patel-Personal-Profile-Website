@@ -833,7 +833,9 @@ test.describe('phones: short pages', () => {
     '/contact/': 4.5,
     '/services/web-design/': 15, // plus the Website Fix package, the redesign section and its services
     // 16 Nov 2026 (Website Playbook): footer links at least 44 × 44px make the phone footer about 70px taller.
-    '/services/local-visibility/': 12.5,
+    // SEO audit, 20 Dec 2026: + "Review management", its own section with an anchor the other pages link to (about 0.7
+    // screens), and the two pages for a trade in every footer (0.07). 12.80 measured. Was 12.5.
+    '/services/local-visibility/': 13,
     // 19 Nov 2026 (SEO report follow-up): + the missed-call calculator (about 1.35 screens at 390), the line on what
     // the extra over the Website package buys, and in previews the draft after-hours study's guide link. Was 14.
     '/services/enquiry-follow-up/': 15.5,
@@ -2548,6 +2550,26 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
       for (const slug of ['websites-for-cleaning-companies', 'websites-for-salons-and-spas']) {
         await expect(page.locator(`footer .ftr__col a[href="/${slug}/"]`), `${path} footer → ${slug}`).toHaveCount(1);
         if (path === '/') await expect(page.locator(`main .work__trade a[href="/${slug}/"]`)).toHaveCount(1);
+      }
+    }
+  });
+
+  test('review management and online booking have their own sections, linked from the pages that mention them', async ({ page }) => {
+    // SEO audit, 20 Dec 2026: a heading and an anchor each, so the pages that mention them can link straight there.
+    await page.goto('/services/local-visibility/');
+    await expect(page.locator('#reviews').getByRole('heading', { level: 2 })).toHaveText('Review management');
+    await expect(page.locator('#reviews')).toContainText('No one can promise how many reviews');
+    await page.goto('/services/enquiry-follow-up/');
+    await expect(page.locator('#online-booking').getByRole('heading', { level: 2 })).toHaveText('Online booking');
+    await expect(page.locator('#online-booking')).toContainText('A booking request is not a booking');
+    const linksTo = {
+      '/services/local-visibility/#reviews': ['/services/', '/pricing/', '/guides/how-to-get-more-google-reviews/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/'],
+      '/services/enquiry-follow-up/#online-booking': ['/services/', '/pricing/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/'],
+    };
+    for (const [target, from] of Object.entries(linksTo)) {
+      for (const path of from) {
+        await page.goto(path);
+        await expect(page.locator(`main a[href="${target}"]`).first(), `${path} → ${target}`).toBeAttached();
       }
     }
   });
