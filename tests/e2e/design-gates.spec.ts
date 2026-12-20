@@ -336,7 +336,8 @@ test.describe('design gates: hero (Phase 2)', () => {
         // Round 13 "Proof": the second action is "View the project" (Samp Hair & Spa), whatever bookingUrl says. Round 14
         // "Live": "See the work" (/work/), with the stage showing three projects. Round 15 "Day and night": the hero has
         // one button; the work follows straight after it.
-        for (const target of ['[data-hero-cta]']) {
+        // SEO audit, 20 Dec 2026: + the quieter call link beside it.
+        for (const target of ['[data-hero-cta]', '[data-hero-call]']) {
           const hit = await page.locator(target).evaluate((el) => {
             const inView = () => {
               const r = el.getBoundingClientRect();

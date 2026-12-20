@@ -380,10 +380,21 @@ test.describe('layout', () => {
       await expect(page.locator('.intro__say')).toContainText('The website check is free: I look at your website and Google listing, then reply myself.');
       await expect(page.locator('.intro__price')).toHaveText('$1,950');
       await expect(page.locator('.intro__price')).toBeInViewport();
-      // D1 and D2 (17 Nov 2026) stay: no service chips or recent-work cards in the hero, and one action. "What I do"
+      // D1 and D2 (17 Nov 2026) stay: no service chips or recent-work cards in the hero, and one main action. "What I do"
       // links all three core services, and the work cards name every project.
+      // SEO audit, 20 Dec 2026: + a quieter "Call 647-978-6903" beside the free check (changed on purpose).
       await expect(hero.locator('.hero__services, .hero__recent')).toHaveCount(0);
-      expect(await hero.locator('a').evaluateAll((els) => els.map((e) => e.textContent!.replace(/\s+/g, ' ').trim()))).toEqual(['Get a free website check']);
+      expect(await hero.locator('a').evaluateAll((els) => els.map((e) => e.textContent!.replace(/\s+/g, ' ').trim()))).toEqual([
+        'Get a free website check',
+        'Call 647-978-6903',
+      ]);
+      const call = hero.locator('[data-hero-call]');
+      await expect(call).toHaveAttribute('href', /^tel:\+16479786903$/);
+      await expect(call).toHaveAttribute('data-contact', 'phone');
+      await expect(call).toBeInViewport();
+      const box = (await call.boundingBox())!;
+      expect(box.height, 'call link tap height').toBeGreaterThanOrEqual(43.5);
+      expect(box.width, 'call link tap width').toBeGreaterThanOrEqual(43.5);
       for (const href of ['/services/local-visibility/', '/services/enquiry-follow-up/', '/services/web-design/'])
         await expect(page.locator(`#what a[href="${href}"]`)).toHaveCount(1);
       for (const slug of ['krish-consultancy', 'samp-hair-spa', 'nest-and-rest-cleaning'])
