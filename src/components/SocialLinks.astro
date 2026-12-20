@@ -4,7 +4,9 @@
  * with a confirmed URL in src/data/site.ts appear, so a profile shows up the moment its link is set.
  * `compact`: round icon buttons (phone menu); otherwise icon + name pills (footer, About).
  * `maps`: also the Google Business Profile on Google Maps, last (SEO audit, 20 Dec 2026: the footer's "Find me
- * elsewhere"). It is the business's profile, not Mann's own, so it has no rel="me".
+ * elsewhere"). It is the business's profile, not Mann's own, so it has no rel="me". It links the share link
+ * (`gbp.url`), like every visible "on Google Maps" link: the full cid address (`gbp.mapsUrl`) is for structured
+ * data, and Google answers link checkers on it with 403, which fails CI's link check.
  */
 import { social, gbp } from '../data/site';
 import Icon, { type IconName } from './ui/Icon.astro';
@@ -20,7 +22,7 @@ interface Props {
 const { compact = false, label, class: cls, only, maps = false } = Astro.props;
 const links: { id: IconName; label: string; url: string; rel: string }[] = [
   ...social.filter((s) => s.url && (!only || only.includes(s.id))).map((s) => ({ id: s.id as IconName, label: s.label, url: s.url!, rel: 'me noopener' })),
-  ...(maps && (gbp.mapsUrl ?? gbp.url) ? [{ id: 'pin' as IconName, label: 'Google Business Profile', url: (gbp.mapsUrl ?? gbp.url)!, rel: 'noopener' }] : []),
+  ...(maps && gbp.url ? [{ id: 'pin' as IconName, label: 'Google Business Profile', url: gbp.url, rel: 'noopener' }] : []),
 ];
 ---
 
