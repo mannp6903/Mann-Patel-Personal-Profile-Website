@@ -144,17 +144,17 @@ export const servicePages: ServicePage[] = [
       {
         id: 'redesign',
         eyebrow: 'Website redesign',
-        title: 'Website redesign in Toronto',
-        body: 'A redesign makes sense when your site is dated, slow or hard to use on a phone, or doesn’t say what you do, where you work and how to book. It is the same Website package as a new site, priced below. You work with me directly: I’m a freelance web designer in Toronto, so the person you brief is the person who builds and tests your site.',
+        // SEO audit, 20 Dec 2026: shorter, and the heading no longer repeats the redesign page's, so the two pages don't
+        // compete for "website redesign toronto". The details live on /services/website-redesign/.
+        title: 'Redesigning the website you have',
+        body: 'A website redesign is the same Website package as a new site: up to five pages rebuilt for phones, live on the domain you already own. It starts with the free check of your current site, so you know what fails today.',
         items: [
-          'It starts with the free check of your current site, so you know what fails today',
-          'Up to five pages rebuilt for phones first, with click-to-call and one clear next step on every page',
-          'The new site goes live on the domain you already own, with page titles, descriptions, a sitemap and Search Console in your name',
-          'One enquiry path tested end to end before launch, with the results handed over',
+          'Click-to-call and one clear next step on every page',
+          'Page titles, descriptions, a sitemap and Search Console in your name',
         ],
-        note: 'Writing all your copy from scratch, photography and online stores aren’t included. If most of your site works, a repair (below) costs less, and I’ll say so.',
+        note: 'If most of your site works, a repair (below) costs less, and I’ll say so.',
         // 16 Nov 2026: the redesign has its own page now (competitor gap work); this section links to it.
-        cta: { label: 'Website redesign, step by step', href: '/services/website-redesign/' },
+        cta: { label: 'Website redesign: the steps, what’s included and the price', href: '/services/website-redesign/' },
       },
       {
         id: 'repair',
@@ -218,6 +218,8 @@ export const servicePages: ServicePage[] = [
       },
     ],
     sources: [{ label: 'Ontario: how to make websites accessible', url: 'https://www.ontario.ca/page/how-make-websites-accessible' }],
+    // SEO audit, 20 Dec 2026: the redesign section is on this page, so its cost guide is listed here too.
+    moreGuides: ['website-redesign-cost-toronto'],
   },
   {
     slug: 'local-visibility',
