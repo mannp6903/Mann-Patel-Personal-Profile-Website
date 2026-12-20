@@ -268,6 +268,21 @@ export const servicePages: ServicePage[] = [
       },
     ],
     asides: [
+      // SEO audit, 20 Dec 2026: review management gets its own heading and anchor (#reviews), so Services, Pricing,
+      // the reviews guide and the industry pages can link straight to it. Every point is from this page's steps,
+      // limits and handover; no review counts are promised.
+      {
+        id: 'reviews',
+        eyebrow: 'Included in the set-up',
+        title: 'Review management',
+        body: 'A routine you keep after I hand over: every customer is asked the same way, and every review gets a reply.',
+        items: [
+          'Your own review link, and a QR review card for the counter or the job',
+          'One request message for every customer after each job, and reply templates',
+          'The routine on one page, so anyone on your team can follow it',
+        ],
+        note: 'No one can promise how many reviews you’ll get. I never buy reviews, offer rewards for them or ask only happy customers.',
+      },
       {
         id: 'ai-search',
         eyebrow: 'Included in the set-up',
@@ -382,6 +397,20 @@ export const servicePages: ServicePage[] = [
       },
     ],
     asides: [
+      // SEO audit, 20 Dec 2026: online booking gets its own heading and anchor (#online-booking), linked from Services,
+      // Pricing and the industry pages. Every point is from this page's steps, tests and questions.
+      {
+        id: 'online-booking',
+        eyebrow: 'Included in Website + Booking',
+        title: 'Online booking',
+        body: 'Customers can book, or ask for a time, without calling you. I connect the booking tool you already pay for where it can do the job; if it can’t, I recommend one and list its cost before you decide.',
+        items: [
+          'Your booking link on the website and on your Google Business Profile',
+          'Reminders before each appointment, sent by your booking tool',
+          'Tested with sample bookings before launch, including one that is started but not finished',
+        ],
+        note: 'A booking request is not a booking. The page says “request” until your booking tool, or you, confirm the appointment.',
+      },
       {
         id: 'options',
         eyebrow: 'Scoped options',
@@ -393,7 +422,6 @@ export const servicePages: ServicePage[] = [
           'Alerts: you get an alert when an enquiry has waited too long, or when a step fails',
           'Online booking set-up: your booking or quote link on the website and Google profile, with reminders before each appointment',
         ],
-        note: 'A booking request is not a booking. The page says “request” until your booking tool, or you, confirm the appointment.',
       },
     ],
     work: [],
