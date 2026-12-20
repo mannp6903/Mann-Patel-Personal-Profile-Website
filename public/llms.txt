@@ -6,7 +6,7 @@
 - Website Fix: $450 to $850. One defined problem on an existing site, fixed and checked against an agreed test.
 - Website: $1,950. Up to five pages, one enquiry path, the client's own text and photos, two rounds of revisions. Paid half at kickoff, half once launch checks pass.
 - Website + Booking: $3,350. Everything in the Website package, plus one booking integration and one defined follow-up workflow. The extra $1,400 over the Website package buys one booking integration plus one workflow.
-- Google Listing Setup: $650. One eligible Google Business Profile, a short named list of other listings, a review routine and a before-and-after snapshot.
+- Google Listing Setup: $650. One eligible Google Business Profile, a short named list of other listings, a review routine and a before-and-after snapshot. The AI search visibility check (what ChatGPT, Gemini and Perplexity say about the business) is included, not sold separately.
 - Website Care: $149 a month. A monthly test enquiry, booking link check, up to 30 minutes of edits and a note. Cancel any month.
 Domain, hosting and tool subscriptions are billed to the client directly by each provider.
 
@@ -26,8 +26,8 @@ Small service businesses such as cleaning companies, salons and spas, and other 
 - [Services](https://mannpatel.me/services/): an overview of every service and add-on
 - [Pricing](https://mannpatel.me/pricing/): published prices in CAD, and what each package includes and leaves out
 - [Web design](https://mannpatel.me/services/web-design/): new websites and redesigns of up to five pages
-- [Local SEO and Google Business Profile](https://mannpatel.me/services/local-visibility/): Business Profile setup, listings and a review routine
-- [ChatGPT and AI search optimization](https://mannpatel.me/services/ai-search-optimization/): what ChatGPT, Gemini and Perplexity say about a business, checked and fixed at the source
+- [Local SEO and Google Business Profile](https://mannpatel.me/services/local-visibility/): Business Profile setup, listings and review management
+- [ChatGPT and AI search optimization](https://mannpatel.me/services/ai-search-optimization/): what ChatGPT, Gemini and Perplexity say about a business, checked and fixed at the source; part of Google Listing Setup
 - [Enquiry follow-up and booking](https://mannpatel.me/services/enquiry-follow-up/): missed-call text-back, form follow-up and online booking
 - [Website care](https://mannpatel.me/services/website-care/): monthly website maintenance, $149 a month
 - [Website redesign](https://mannpatel.me/services/website-redesign/): a dated or hard-to-use website rebuilt, or one problem fixed
