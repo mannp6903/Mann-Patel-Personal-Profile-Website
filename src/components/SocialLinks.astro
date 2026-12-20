@@ -3,9 +3,11 @@
  * Mann's social profiles as buttons (round 11): LinkedIn, Instagram, GitHub, Facebook, YouTube. Only profiles
  * with a confirmed URL in src/data/site.ts appear, so a profile shows up the moment its link is set.
  * `compact`: round icon buttons (phone menu); otherwise icon + name pills (footer, About).
+ * `maps`: also the Google Business Profile on Google Maps, last (SEO audit, 20 Dec 2026: the footer's "Find me
+ * elsewhere"). It is the business's profile, not Mann's own, so it has no rel="me".
  */
-import { social } from '../data/site';
-import Icon from './ui/Icon.astro';
+import { social, gbp } from '../data/site';
+import Icon, { type IconName } from './ui/Icon.astro';
 
 interface Props {
   compact?: boolean;
@@ -13,9 +15,13 @@ interface Props {
   class?: string;
   /** Limit to these profiles (e.g. the client-facing ones in the tight phone menu). */
   only?: string[];
+  maps?: boolean;
 }
-const { compact = false, label, class: cls, only } = Astro.props;
-const links = social.filter((s) => s.url && (!only || only.includes(s.id)));
+const { compact = false, label, class: cls, only, maps = false } = Astro.props;
+const links: { id: IconName; label: string; url: string; rel: string }[] = [
+  ...social.filter((s) => s.url && (!only || only.includes(s.id))).map((s) => ({ id: s.id as IconName, label: s.label, url: s.url!, rel: 'me noopener' })),
+  ...(maps && (gbp.mapsUrl ?? gbp.url) ? [{ id: 'pin' as IconName, label: 'Google Business Profile', url: (gbp.mapsUrl ?? gbp.url)!, rel: 'noopener' }] : []),
+];
 ---
 
 {
@@ -25,7 +31,7 @@ const links = social.filter((s) => s.url && (!only || only.includes(s.id)));
       <ul class="sl__list" role="list">
         {links.map((s) => (
           <li>
-            <a class="sl__btn" href={s.url!} rel="me noopener" data-contact={s.id} aria-label={`Mann Patel on ${s.label}`} title={compact ? s.label : undefined}>
+            <a class="sl__btn" href={s.url} rel={s.rel} data-contact={s.id === 'pin' ? 'gbp' : s.id} aria-label={`Mann Patel on ${s.label}`} title={compact ? s.label : undefined}>
               <Icon name={s.id} />
               <span class="sl__text">{s.label}</span>
             </a>

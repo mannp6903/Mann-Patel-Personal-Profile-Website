@@ -93,7 +93,7 @@ const services = [
         {/* The profiles in a band of their own, as square buttons (the reference's "Connect on socials"). */}
         <div class="band ftr__else">
           <div class="container ftr__elsein">
-            <SocialLinks compact label="Find me elsewhere" class="ftr__social-top" />
+            <SocialLinks compact maps label="Find me elsewhere" class="ftr__social-top" />
           </div>
         </div>
       </>
@@ -127,7 +127,7 @@ const services = [
       <div class="ftr__col">
         <p class="ftr__h">Elsewhere</p>
         {/* With the close above, the profiles are already there as icons. */}
-        {!cta && <SocialLinks class="ftr__social" />}
+        {!cta && <SocialLinks maps class="ftr__social" />}
         <p class="ftr__line">
           <a href={businessHref(nest)} rel={nest.siteLive ? 'noopener' : undefined}>{nest.name}</a>, my cleaning business
         </p>
