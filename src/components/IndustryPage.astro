@@ -15,6 +15,7 @@ import Ix from './plain/Ix.astro';
 import PriceRows from './plain/PriceRows.astro';
 import ProjectMedia from './work/ProjectMedia.astro';
 import FreeCheck from './home/FreeCheck.astro';
+import ReviewsStrip from './ReviewsStrip.astro';
 import { profile } from '../data/site';
 import { industryPages, type IndustryPage } from '../data/industry-pages';
 import { servicePageBySlug, type ServicePage } from '../data/service-pages';
@@ -115,6 +116,9 @@ const crumbs = breadcrumbJsonLd([
       <ProjectMedia scene={w.scene} sizes="(min-width: 80em) 311px, (min-width: 64em) calc(29vw - 3.5rem), 80vw" phoneSizes="(min-width: 90em) 105px, (min-width: 64em) 7.5vw, 20vw" />
     </div>
   </Ix>
+
+  {/* Real client words only, right after the project (SEO audit, 20 Dec 2026); nothing at all while there are none. */}
+  <ReviewsStrip />
 
   <Ix q="What should the website answer?" id="shows">
     <ol class="ip__shows" role="list">

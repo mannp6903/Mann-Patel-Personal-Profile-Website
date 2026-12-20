@@ -24,3 +24,32 @@ describe('Testimonial (Website Playbook, 16 Nov 2026): nothing without real data
     expect(testimonialData({ quote: 'Q', name: 'N', reviewUrl: 'javascript:alert(1)' })?.reviewUrl).toBeNull();
   });
 });
+
+// SEO audit, 20 Dec 2026: the reviews strip (src/components/ReviewsStrip.astro) reads src/data/reviews.ts through
+// reviewsToShow(). The list is empty until Mann has real words with permission, so these use made-up entries that
+// never reach the site.
+describe('reviews to show', async () => {
+  const { reviews, reviewsToShow } = await import('../../src/data/reviews');
+  const base = { quote: 'Words.', name: 'A. B.', source: 'Written testimonial' as const, date: '2027-01-01', permission: 'Email, 2027-01-02' };
+
+  it('the real list is empty, so the strip shows nothing anywhere', () => {
+    expect(reviews).toEqual([]);
+    expect(reviewsToShow(reviews)).toEqual([]);
+  });
+
+  it('never shows an entry without a quote, a name or a recorded permission', () => {
+    expect(reviewsToShow([{ ...base, permission: '' }, { ...base, quote: ' ' }, { ...base, name: '' }])).toEqual([]);
+  });
+
+  it('newest first, at most the limit, and on a case study only that project', () => {
+    const list = [
+      { ...base, date: '2027-01-01', project: 'samp-hair-spa' },
+      { ...base, date: '2027-03-01', project: 'krish-consultancy', area: 'Scarborough' },
+      { ...base, date: '2027-02-01' },
+    ];
+    expect(reviewsToShow(list).map((r) => r.date)).toEqual(['2027-03-01', '2027-02-01', '2027-01-01']);
+    expect(reviewsToShow(list, { limit: 1 })).toHaveLength(1);
+    expect(reviewsToShow(list, { project: 'samp-hair-spa' }).map((r) => r.date)).toEqual(['2027-01-01']);
+    expect(reviewsToShow(list, { project: 'nest-and-rest-cleaning' })).toEqual([]);
+  });
+});
