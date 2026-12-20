@@ -2568,6 +2568,16 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
     }
   });
 
+  test('the footer links the Google Business Profile by its share link, as every visible Maps link does', async ({ page }) => {
+    // SEO audit, 20 Dec 2026: the full cid address is for structured data only; Google answers CI's link checker on it
+    // with 403, so a visible link to it fails the build.
+    await page.goto('/about/');
+    const pin = page.locator('footer a[data-contact="gbp"]');
+    await expect(pin).toHaveCount(1);
+    await expect(pin).toHaveAttribute('href', 'https://maps.app.goo.gl/dYccTa9jQJczpeac6');
+    await expect(page.locator('footer a[href^="https://www.google.com/maps"]')).toHaveCount(0);
+  });
+
   test('review management and online booking have their own sections, linked from the pages that mention them', async ({ page }) => {
     // SEO audit, 20 Dec 2026: a heading and an anchor each, so the pages that mention them can link straight there.
     await page.goto('/services/local-visibility/');
