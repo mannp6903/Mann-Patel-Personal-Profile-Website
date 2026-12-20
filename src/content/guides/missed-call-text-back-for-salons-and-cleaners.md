@@ -4,13 +4,13 @@ seoTitle: Salon & Cleaner Missed-Call Text-Back (Canada)
 description: 'How missed-call text-back works for salons and cleaning companies, what it costs to run, and what to set up so callers don’t move on.'
 draft: false
 published: 2026-11-14
-updated: 2026-12-02
+updated: 2026-12-20
 service: /services/enquiry-follow-up/
 related:
   - how-much-does-a-website-cost-in-toronto
 ---
 
-When you're with a client or on a job, the phone rings out, and the caller may try the next business on the list. Missed-call text-back sends them a short text from your business number, so they know you saw the call and what happens next. This guide covers how it works, what you need, what it costs and how to test it.
+Missed-call text-back sends an automatic text from your business number to anyone whose call you couldn't answer, so they know you saw the call and what happens next. It suits salons and cleaning companies, where you're often with a client or on a job when the phone rings, and a caller who hears nothing may try the next business on the list. This guide covers how it works, what you need, what it costs and how to test it.
 
 ## How it works
 

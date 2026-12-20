@@ -4,6 +4,7 @@ seoTitle: Why Isn’t My Business on Google Maps?
 description: 'A checklist for when your business doesn’t show on Google Maps: eligibility, verification, category, service area and listings. Or ask for a free check.'
 draft: false
 published: 2026-11-14
+updated: 2026-12-20
 service: /services/local-visibility/
 related:
   - google-business-profile-without-a-storefront
@@ -11,7 +12,7 @@ related:
   - how-to-get-more-google-reviews
 ---
 
-You search for your business on Google Maps and it isn't there, or it only appears when you type its exact name. Work through this checklist in order: the most common problems are near the top.
+If your business isn't on Google Maps, the profile is usually not verified yet, not eligible, suspended or treated as a duplicate. If it shows up only when you type its exact name, the profile is there, and the question is how well it matches searches for what you do. Work through this checklist in order: the most common problems are near the top.
 
 ## 1. Search the way a customer does
 
