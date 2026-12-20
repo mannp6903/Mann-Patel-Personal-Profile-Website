@@ -809,7 +809,10 @@ test.describe('phones: short pages', () => {
     // three questions) measures 7.94: 9, so it can't grow back.
     // 19 Dec 2026 (inbound system, bookingUrl set): "Book a 15-minute call" joins the footer's close, one button row
     // (8.98 before, 9.04 after). Was 9.
-    '/': 9.25,
+    // SEO audit, 20 Dec 2026: + the line under the H1, the line on who you'd work with, one dated fact under each project,
+    // the links to the pages for a trade, and those two pages in the footer (9.61 measured; the call link beside the
+    // free check sits inside the hero's first-screen height and adds nothing). Was 9.25.
+    '/': 9.75,
     // 14 Nov 2026 (SEO audit Phase 2): /services/ is a short overview now; each service's details moved
     // to its service page as closed "Service by service" accordions (plus the redesign section on web design).
     '/services/': 9,
