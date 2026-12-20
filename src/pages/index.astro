@@ -150,6 +150,11 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
         {launchPrice.approved && <>Websites start at <span class="intro__price num" data-price>{launchPrice.text}</span>. </>}
         The website check is free: I look at your website and Google listing, then reply myself.
       </p>
+      {/* SEO audit, 20 Dec 2026: who you'd work with, in About's words (#story) and the Nest & Rest case study's. */}
+      <p class="intro__me">
+        I studied computer programming at Seneca College. I’m opening my own cleaning business, Nest &amp; Rest, and I built
+        its website from scratch.
+      </p>
     </div>
   </div>
 
@@ -375,6 +380,13 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   }
   .intro__say {
     max-width: 46ch;
+  }
+  /* A quieter line under the photo and the sentence, across the band. */
+  .intro__me {
+    grid-column: 1 / -1;
+    max-width: 60ch;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
   }
   .intro__price {
     color: var(--text);
