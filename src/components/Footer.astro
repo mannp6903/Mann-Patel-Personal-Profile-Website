@@ -4,7 +4,7 @@
  * 1. The close: whether I'm taking new projects, my email in a box with a copy button and the other ways to start, then
  *    my profiles in a band of their own (both left out on the contact page, which is that answer in full, and on short
  *    utility pages).
- * 2. Plain link columns: pages, services and areas (every service and public area page one click from any page).
+ * 2. Plain link columns: pages, services and areas (every service, trade and public area page one click from any page).
  * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
  */
 import { profile, businesses, footerPages, bookingUrl, availability, cta as labels } from '../data/site';
@@ -18,6 +18,7 @@ import Wordmark from './ui/Wordmark.astro';
 import { businessHref } from '../lib/work';
 import { visibleAreas, visibleGuides, visibleNav } from '../lib/published';
 import { areaPath } from '../data/areas';
+import { industryPages } from '../data/industry-pages';
 
 interface Props {
   cta?: boolean;
@@ -37,6 +38,8 @@ const services = [
     return { href: sp ? `/services/${sp.slug}/` : `/services/#${g.id}`, label: sp ? sp.short : g.title };
   }),
   ...footerMore.map((sp) => ({ href: `/services/${sp.slug}/`, label: sp.short })),
+  // SEO audit, 20 Dec 2026: the pages for a trade, one click from every page.
+  ...industryPages.map((ip) => ({ href: `/${ip.slug}/`, label: ip.linkLabel })),
   // The free check's own page (/free-check/) is for campaign links only; the site links to the form on /contact/.
   { href: labels.checkHref, label: 'Free website check' },
 ];

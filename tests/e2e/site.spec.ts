@@ -2541,6 +2541,17 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
     for (const q of await page.locator('#pr-faq .acc__q').allInnerTexts()) expect(q.trim()).toMatch(/\?$/);
   });
 
+  test('the pages for a trade are linked from Home and from every footer', async ({ page }) => {
+    // SEO audit, 20 Dec 2026: before this they were reached only from Services, the case studies and the guides.
+    for (const path of ['/', '/contact/', '/about/']) {
+      await page.goto(path);
+      for (const slug of ['websites-for-cleaning-companies', 'websites-for-salons-and-spas']) {
+        await expect(page.locator(`footer .ftr__col a[href="/${slug}/"]`), `${path} footer → ${slug}`).toHaveCount(1);
+        if (path === '/') await expect(page.locator(`main .work__trade a[href="/${slug}/"]`)).toHaveCount(1);
+      }
+    }
+  });
+
   test('Markham, Pickering, East York and Ajax: drafts with a note until Mann lists the neighbourhoods', async ({ page }) => {
     const src = readFileSync('src/data/areas.ts', 'utf8');
     for (const [slug, name] of [['markham', 'Markham'], ['pickering', 'Pickering'], ['east-york', 'East York'], ['ajax', 'Ajax']]) {
