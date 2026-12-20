@@ -77,20 +77,20 @@ audit (20 Dec 2026)".
 | --- | --- |
 | `npm run check` | 0 errors, 0 warnings (9 hints). |
 | `npm test` | 22 files, 207 tests passed. |
-| Production build (`PUBLIC_SITE_URL=https://mannpatel.me SITE_INDEXING=true SITE_MODE=production npx astro build`) + `npm run check:seo` | 0 errors, 1 warning: /services/ at 999 words (limit 1,000, aim 600). Before this round: 0 errors, 2 warnings (the same /services/ warning, and the Nest & Rest description at 188 characters, now 147). |
+| Production build (`PUBLIC_SITE_URL=https://mannpatel.me SITE_INDEXING=true SITE_MODE=production npx astro build`) + `npm run check:seo` | 0 errors, 1 warning: /services/ at 999 words (limit 1,000, aim 600). Before this round: 0 errors, 2 warnings (/services/ at 995 words, and the Nest & Rest description at 188 characters, now 147). |
 | Titles and descriptions (production build) | The same 30 indexable pages as before. No duplicate titles or descriptions; none over 60 or 155 characters; one H1 on every page. |
 | Structured data (production build) | Parses on all 38 built pages; the Person, the business and the website each defined in full once, referenced everywhere else; no `Review` or `AggregateRating`. |
 | Internal links | Lowest in-link count is 4 (the ChatGPT guide). The trade pages went from 10 to 37 pages linking to them; the redesign cost guide from 3 to 4. |
 | Sitemap `lastmod` | Moves only for pages whose sources changed in this round; guides use their front-matter dates (the Maps and missed-call guides now 2026-12-20). |
-| `npm run build:cloudflare` | Passed. Pre-launch check 0 errors, 2 warnings (`ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, Worker secrets a local build can't see). 29 sitemap pages redirect permanently to their trailing-slash address; `_headers` carries the security headers and caching rules, unchanged. |
+| `npm run build:cloudflare` | Passed. Pre-launch check 0 errors, 2 warnings (`ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, Worker secrets a local build can't see). 29 sitemap pages redirect permanently to their trailing-slash address, and `_redirects` leaves /api/ alone; `_headers` carries the security headers and caching rules, unchanged. The IndexNow step couldn't read the live sitemap from this session (no access to the live site); Cloudflare's build can. |
 | Redirects keep `?utm_` | The Worker's `canonicalUrl` keeps the query string (unit-tested in `tests/unit/canonical-url.test.ts`). The live check, `npm run check:redirects`, needs the live site, which this session couldn't reach: run it after the deploy. |
 | 404 page | `/no-such-page/?utm_source=x` answers 404 with `noindex, nofollow`, the title "Page not found \| Mann Patel", and links home and to the services. |
 | Motion | Every animation uses transform, opacity or stroke-dashoffset; with reduced motion the duration tokens are 0. Nothing to change. |
 | Fonts | No new characters in the copy, so the subsets were not re-cut. |
 | Sharing cards (production build) | The retitled pages' cards show the new titles: web design, booking and About. |
 | Screenshots | Home's first screen at 360, 768 and 1440: the line under the H1 and both actions show; the call link sits beside the button at 768 and 1440 and under it at 360. Also looked at: the Scarborough page's sentences, the new pricing rows, the footer at 360. |
-| `npx playwright test --trace off` (preview build, as CI) | Running; the result is added in the next commit. |
-| Lighthouse, mobile (lab) | Before this round: /, /services/web-design/ and /web-design-scarborough/ all 100 in performance, accessibility, best practices and SEO (LCP 1.3 s, 1.3 s, 1.1 s; CLS 0). The after run is added in the next commit. |
+| `npx playwright test --trace off` (preview build, as CI) | First full run: 266 passed, 4 failed. Three failures were the duplicate `reviews` id and one was the work starting past y=1000 at 1440 × 900; both are fixed (Decisions, above). Second full run, on the fixed build: 269 passed, 1 failed (14.0 minutes): a check in this round's own test looked on the wrong page. With the check moved, that test and the four from the first run passed (6 of 6). Same temporary browser setting as on 14 Dec, not committed. |
+| Lighthouse 13.9.1, mobile, simulated throttling (lab), production build on a local server | Before and after, /, /services/web-design/ and /web-design-scarborough/ score 100 in performance, accessibility, best practices and SEO. LCP before 1.3 s, 1.3 s, 1.1 s; after 1.3 s, 1.3 s, 1.1 s. CLS 0 on all three, before and after. `npm run qa:lighthouse` (/, /services/, /work/nest-and-rest-cleaning/, /contact/): 100 in all four categories on every page, LCP 1.1 to 1.3 s, CLS 0. |
 
 Lighthouse scores are lab results: a simulated mid-range phone on a throttled connection, run against a local server,
 not field data from real visitors.
