@@ -54,7 +54,7 @@ const crumbs = breadcrumbJsonLd([
 
 <BaseLayout title={g.seoTitle} description={g.description} jsonLd={[articleLd, ...(crumbs ? [crumbs] : [])]}>
   <article>
-    <Crumbs items={[{ label: 'Guides', href: '/guides/' }, { label: g.title }]} />
+    <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }, { label: g.title }]} />
     {
       g.draft && (
         <DraftNote
