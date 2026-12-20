@@ -23,6 +23,8 @@ import { absoluteUrl } from './mode';
  * 14 Nov 2026 (SEO audit): the business node is back as ProfessionalService, as the audit and Mann asked.
  * schema.org marks that general type as deprecated, but Google still accepts it as a LocalBusiness
  * subtype. The Person no longer says worksFor Nest & Rest Cleaning (it read as an employer).
+ * SEO audit, 20 Dec 2026: the Person says worksFor his own business (`/#business`) instead, so the two entities
+ * point at each other (founder one way, worksFor the other). Never worksFor Nest & Rest (scripts/seo-check.mjs).
  */
 const home = () => absoluteUrl('/') ?? '/';
 export const personId = () => `${home()}#person`;
@@ -102,6 +104,8 @@ const areasServed = () => [
       return { '@type': 'Place', name: `${a.name}, Toronto, ON`, ...(url ? { url } : {}) };
     }),
   { '@type': 'City', name: 'Toronto' },
+  // SEO audit, 20 Dec 2026: the wider region, as the profile says ("Toronto and the GTA").
+  { '@type': 'AdministrativeArea', name: 'Greater Toronto Area' },
 ];
 
 /**
@@ -156,8 +160,15 @@ export function personJsonLd() {
     description: 'Toronto web designer: websites, local SEO and Google Business Profile setup for small businesses in Toronto and the GTA.',
     // Tells search engines (and AI answers) which Mann Patel this is: the name is shared by many developers
     // online (SEO audit, 14 Nov 2026), and Nov 2026 searches mixed this site up with a similar domain.
-    disambiguatingDescription: 'Toronto web designer based in Scarborough, Ontario, Canada, who runs mannpatel.me',
+    // SEO audit, 20 Dec 2026: adds Nest & Rest Cleaning, his other public business. "Is opening", not "founded":
+    // no "Founder" title until the business is registered (Mann, 14 Nov 2026; src/data/site.ts → businesses).
+    disambiguatingDescription:
+      'Web designer based in Scarborough, Toronto, Ontario, who runs mannpatel.me and is opening a cleaning business, Nest & Rest Cleaning',
     ...(url ? { url } : {}),
+    // His own business, the one that sells the work (SEO audit, 20 Dec 2026).
+    worksFor: businessRef(),
+    // Worded as /about/ words it ("studied computer programming at Seneca College").
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Seneca College' },
     // The real portrait (square crop, public/brand/), not the social share card.
     ...(profile.portrait && url ? { image: new URL('/brand/mann-patel-portrait.jpg', url).toString() } : {}),
     ...(profile.contact.email ? { email: `mailto:${profile.contact.email}` } : {}),
