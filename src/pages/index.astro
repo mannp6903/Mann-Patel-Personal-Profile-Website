@@ -23,6 +23,7 @@ import { areaIsDraft, areaPath } from '../data/areas';
 import { packageTone, toneAt, toneClass } from '../data/tones';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import { industryPages } from '../data/industry-pages';
+import { contact } from '../lib/contact';
 
 const launch = packageById('website-launch')!;
 const launchPrice = priceLabel(launch);
@@ -128,6 +129,15 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
       <p class="hero__sub">Web design and local SEO for Toronto small businesses</p>
       <div class="hero__go">
         <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
+        {/* SEO audit, 20 Dec 2026: a quieter way in for people who'd rather call, beside the free check. */}
+        {
+          contact.phone && (
+            <a class="link link--tap hero__call" href={contact.phone.tel} data-contact="phone" data-hero-call>
+              <Icon name="phone" />
+              <span>Call <span class="num">{contact.phone.display}</span></span>
+            </a>
+          )
+        }
       </div>
     </div>
   </section>
@@ -375,6 +385,9 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   }
   .hero__go {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
   }
   /* Short phones (320×568, 360×640): the wider text serif runs the sentence to nine lines there, so it follows the
      screen's height, and the button stays on the first screen clear of the consent prompt (gates H4, H7). Taller
