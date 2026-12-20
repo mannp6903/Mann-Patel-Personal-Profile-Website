@@ -22,6 +22,7 @@ import { visibleAreas } from '../lib/published';
 import { areaIsDraft, areaPath } from '../data/areas';
 import { packageTone, toneAt, toneClass } from '../data/tones';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
+import { industryPages } from '../data/industry-pages';
 
 const launch = packageById('website-launch')!;
 const launchPrice = priceLabel(launch);
@@ -170,6 +171,21 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
       <h2 class="visually-hidden" id="work-h">Recent websites</h2>
       <WorkCards />
       <p class="work__all"><a class="link link--tap" href="/work/">All projects, and how I built each one</a></p>
+      {/* SEO audit, 20 Dec 2026: the pages for a trade, beside the two projects they're built on. */}
+      <p class="work__trade small">
+        <span class="subtle">For your trade:</span>{' '}
+        {
+          industryPages.map((ip, i) => (
+            <>
+              <a class="link" href={`/${ip.slug}/`}>
+                {ip.linkLabel}
+              </a>
+              {/* The dot stays at the end of a line, never at the start of the next. */}
+              {i < industryPages.length - 1 && <>&nbsp;·{' '}</>}
+            </>
+          ))
+        }
+      </p>
     </div>
   </section>
 
