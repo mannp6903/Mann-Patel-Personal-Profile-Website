@@ -261,9 +261,11 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
 
 /**
  * What the business sells (home page): one Offer per published package, priced from src/data/packages.ts (the
- * same data as /pricing/), each pointing at the service page that explains it. Plus the AI search check, named
- * on its own because people search for it: it is part of Google Listing Setup, so it carries that price.
+ * same data as /pricing/), each pointing at the service page that explains it.
+ * SEO audit, 20 Dec 2026: the AI search check is no longer an Offer of its own at $650 (it read as a second product
+ * at that price). It is part of Google Listing Setup, so that one service names it as a related service instead.
  */
+export const aiSearchCheckName = 'AI search visibility check (GEO and AEO)';
 function serviceCatalog() {
   const url = absoluteUrl('/');
   const pages = [...servicePages, ...moreServicePages];
@@ -274,29 +276,21 @@ function serviceCatalog() {
     areaServed: 'Toronto',
     ...(url ? { url: new URL(page, url).toString() } : {}),
   });
-  const localVisibility = packageById('local-visibility');
   return {
     '@type': 'OfferCatalog',
     name: 'Services',
-    itemListElement: [
-      ...packages
-        .filter((p) => p.price.amount !== null)
-        .map((p) => ({
-          ...packageOffer(p),
-          itemOffered: service(p.name, p.page, pages.find((s) => `/services/${s.slug}/` === p.page)?.short),
-        })),
-      ...(localVisibility && localVisibility.price.amount !== null
-        ? [
-            {
-              '@type': 'Offer',
-              name: 'AI search visibility check (GEO and AEO)',
-              description: `Part of ${localVisibility.name}.`,
-              ...offerPrice(localVisibility),
-              itemOffered: service('AI search visibility check (GEO and AEO)', '/services/ai-search-optimization/', 'Generative engine optimization'),
-            },
-          ]
-        : []),
-    ],
+    itemListElement: packages
+      .filter((p) => p.price.amount !== null)
+      .map((p): Record<string, unknown> & { name: string; itemOffered: { url?: string } } => ({
+        ...packageOffer(p),
+        name: p.name,
+        itemOffered: {
+          ...service(p.name, p.page, pages.find((s) => `/services/${s.slug}/` === p.page)?.short),
+          ...(p.id === 'local-visibility'
+            ? { isRelatedTo: service(aiSearchCheckName, '/services/ai-search-optimization/', 'Generative engine optimization') }
+            : {}),
+        },
+      })),
   };
 }
 

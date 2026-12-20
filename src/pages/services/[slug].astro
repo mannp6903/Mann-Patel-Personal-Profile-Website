@@ -73,7 +73,19 @@ const serviceLd = {
   ],
   // Prices from src/data/packages.ts through one helper (src/lib/seo.ts → offerPrice): a range stays a range
   // (Website Fix, $450–$850) and a monthly plan says so (Website Care, $149 a month).
-  ...(pkgs.some((p) => p.price.amount !== null) ? { offers: pkgs.filter((p) => p.price.amount !== null).map(packageOffer) } : {}),
+  // SEO audit, 20 Dec 2026: a package explained on another page (the AI search check is part of Google Listing Setup;
+  // a redesign is the Website package) names that service as what the price buys, so this page's service never
+  // reads as a second product at the same price.
+  ...(pkgs.some((p) => p.price.amount !== null)
+    ? {
+        offers: pkgs
+          .filter((p) => p.price.amount !== null)
+          .map((p) => {
+            const at = p.page !== path ? absoluteUrl(p.page) : null;
+            return p.page !== path ? { ...packageOffer(p), itemOffered: { '@type': 'Service', name: p.name, ...(at ? { url: at } : {}) } } : packageOffer(p);
+          }),
+      }
+    : {}),
 };
 const faqLd = {
   '@context': 'https://schema.org',

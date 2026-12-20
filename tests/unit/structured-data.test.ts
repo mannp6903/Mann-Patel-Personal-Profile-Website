@@ -137,6 +137,18 @@ describe('structured data: the Person', () => {
   });
 });
 
+// SEO audit, 20 Dec 2026: the AI search check is part of Google Listing Setup, not a second product at $650.
+describe('structured data: the AI search check', () => {
+  const catalog = (businessJsonLd({ withServices: true }) as Record<string, any>).hasOfferCatalog.itemListElement as Record<string, any>[];
+  it('is not an Offer of its own; Google Listing Setup names it as a related service', () => {
+    expect(catalog.some((o) => /AI search/i.test(o.name))).toBe(false);
+    const listing = catalog.find((o) => o.name === packageById('local-visibility')!.name)!;
+    expect(listing.itemOffered.isRelatedTo).toMatchObject({ '@type': 'Service', url: 'https://mannpatel.me/services/ai-search-optimization/' });
+    // One Offer per priced package, nothing else.
+    expect(catalog).toHaveLength(packages.filter((p) => p.price.amount !== null).length);
+  });
+});
+
 // SEO report follow-up (19 Nov 2026): demo videos (src/data/videos.ts) get VideoObject data on the page that shows
 // them with their transcript. The list is empty until Mann posts the recordings, so this uses a made-up test entry
 // that never reaches the site.
