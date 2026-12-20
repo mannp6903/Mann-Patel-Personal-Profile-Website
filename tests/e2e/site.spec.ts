@@ -2571,13 +2571,16 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
   test('review management and online booking have their own sections, linked from the pages that mention them', async ({ page }) => {
     // SEO audit, 20 Dec 2026: a heading and an anchor each, so the pages that mention them can link straight there.
     await page.goto('/services/local-visibility/');
-    await expect(page.locator('#reviews').getByRole('heading', { level: 2 })).toHaveText('Review management');
-    await expect(page.locator('#reviews')).toContainText('No one can promise how many reviews');
+    // Not #reviews: that is the Reviews entry in the page's service list, where /services/#reviews forwards.
+    await expect(page.locator('#review-management')).toHaveCount(1);
+    await expect(page.locator('#review-management').getByRole('heading', { level: 2 })).toHaveText('Review management');
+    await expect(page.locator('#review-management')).toContainText('No one can promise how many reviews');
+    await expect(page.locator('#online-booking')).toHaveCount(1);
     await page.goto('/services/enquiry-follow-up/');
     await expect(page.locator('#online-booking').getByRole('heading', { level: 2 })).toHaveText('Online booking');
     await expect(page.locator('#online-booking')).toContainText('A booking request is not a booking');
     const linksTo = {
-      '/services/local-visibility/#reviews': ['/services/', '/pricing/', '/guides/how-to-get-more-google-reviews/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/'],
+      '/services/local-visibility/#review-management': ['/services/', '/pricing/', '/guides/how-to-get-more-google-reviews/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/'],
       '/services/enquiry-follow-up/#online-booking': ['/services/', '/pricing/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/'],
     };
     for (const [target, from] of Object.entries(linksTo)) {

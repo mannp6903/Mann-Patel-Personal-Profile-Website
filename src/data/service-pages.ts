@@ -270,11 +270,12 @@ export const servicePages: ServicePage[] = [
       },
     ],
     asides: [
-      // SEO audit, 20 Dec 2026: review management gets its own heading and anchor (#reviews), so Services, Pricing,
-      // the reviews guide and the industry pages can link straight to it. Every point is from this page's steps,
+      // SEO audit, 20 Dec 2026: review management gets its own heading and anchor (#review-management), so Services,
+      // Pricing, the reviews guide and the industry pages can link straight to it. Not #reviews: that is the Reviews
+      // entry in this page's service list, where /services/#reviews forwards. Every point is from this page's steps,
       // limits and handover; no review counts are promised.
       {
-        id: 'reviews',
+        id: 'review-management',
         eyebrow: 'Included in the set-up',
         title: 'Review management',
         body: 'A routine you keep after I hand over: every customer is asked the same way, and every review gets a reply.',
