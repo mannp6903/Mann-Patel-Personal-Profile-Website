@@ -14,12 +14,14 @@ interface Props {
   more?: boolean;
   /** Kept for older callers; the index sections all open with the same hairline. */
   rule?: boolean;
+  /** The section's heading (SEO audit, 20 Dec 2026: Home names what its questions are about). */
+  title?: string;
 }
-const { id = 'faq', limit, more = false } = Astro.props;
+const { id = 'faq', limit, more = false, title = 'Other questions' } = Astro.props;
 const items = typeof limit === 'number' ? faqs.slice(0, limit) : faqs;
 ---
 
-<Ix q="Other questions" id={id} class="faq">
+<Ix q={title} id={id} class="faq">
   <div class="faq__list" id={`${id}-list`}>
     {
       items.map((f) => (

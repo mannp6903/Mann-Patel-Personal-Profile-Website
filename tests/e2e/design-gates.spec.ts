@@ -246,7 +246,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const kids = await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['hero__h', 'hero__go']);
+      // SEO audit, 20 Dec 2026: + the line under the H1 that names the service and the place (changed on purpose).
+      expect(kids).toEqual(['hero__h', 'hero__sub', 'hero__go']);
       await expect(page.locator('#hero .hero__go [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
         (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.className),

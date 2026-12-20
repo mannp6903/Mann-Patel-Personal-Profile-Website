@@ -19,7 +19,7 @@ import { businesses, cta, profile } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
 import { visibleAreas } from '../lib/published';
-import { areaPath } from '../data/areas';
+import { areaIsDraft, areaPath } from '../data/areas';
 import { packageTone, toneAt, toneClass } from '../data/tones';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 
@@ -97,6 +97,10 @@ const more = [
   { name: 'AI search (ChatGPT, Gemini)', href: '/services/ai-search-optimization/', price: 'Part of Google listings' },
 ].map((m) => ({ ...m, price: m.price?.trim() ?? null }));
 const areas = visibleAreas();
+// "Scarborough and North York": the published area pages only (previews also list the drafts), so the heading never
+// names a place without its page.
+const areaNames = areas.filter((a) => !areaIsDraft(a)).map((a) => a.name);
+const areaList = areaNames.length > 1 ? `${areaNames.slice(0, -1).join(', ')} and ${areaNames.at(-1)}` : (areaNames[0] ?? '');
 // "the live website" only while the Nest & Rest address loads (src/data/site.ts, siteLive).
 const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cleaning/')?.siteLive ?? false;
 ---
@@ -119,6 +123,8 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
           style="--d:2">booked</span
         >.
       </h1>
+      {/* SEO audit, 20 Dec 2026: the greeting stays the H1; the service and the place, in plain words, right under it. */}
+      <p class="hero__sub">Web design and local SEO for Toronto small businesses</p>
       <div class="hero__go">
         <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
       </div>
@@ -161,7 +167,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   <section class="band" id="work" aria-labelledby="work-h">
     <div class="container band__in">
       {/* The cards name themselves (their tags), so the section's name is for screen readers and the outline. */}
-      <h2 class="visually-hidden" id="work-h">Recent work</h2>
+      <h2 class="visually-hidden" id="work-h">Recent websites</h2>
       <WorkCards />
       <p class="work__all"><a class="link link--tap" href="/work/">All projects, and how I built each one</a></p>
     </div>
@@ -174,7 +180,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     areas.length > 0 && (
       <section class="band where" id="where" aria-labelledby="where-h">
         <div class="container where__head">
-          <h2 class="where__h" id="where-h">Where I work</h2>
+          <h2 class="where__h" id="where-h">Web design in {areaList}</h2>
         </div>
         {/* A sheet of names, the way the reference lists the companies it helped: hairline cells across the frame. */}
         <ul class="areas" role="list">
@@ -196,7 +202,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
   }
 
   <section class="band what" id="what" aria-labelledby="what-h">
-    <h2 class="visually-hidden" id="what-h">What I do</h2>
+    <h2 class="visually-hidden" id="what-h">Websites, Google listings and booking</h2>
     <ul class="svc" role="list">
       {
         doing.map((d) => (
@@ -243,7 +249,7 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     <DetailStrip />
   </section>
 
-  <Faq limit={HOME_FAQS} more />
+  <Faq limit={HOME_FAQS} more title="Questions about cost and ownership" />
 
   <script is:inline define:vars={{ forward }}>
     (function () {
@@ -291,6 +297,13 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     font-size: var(--fs-h1);
     line-height: 1.04;
     text-wrap: balance;
+  }
+  /* The service and the place under the greeting: quieter than the H1, louder than body text. */
+  .hero__sub {
+    max-width: 40ch;
+    margin-top: calc(var(--s-6) * -0.5);
+    font-size: var(--fs-lead);
+    color: var(--text-2);
   }
   /* Trust: a small cream print of Mann beside the opening sentence, tipped a little, like the prints on About. */
   .meet__print {

@@ -189,9 +189,12 @@ test.describe('pages', () => {
     // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the H1 says who, what and where again.
     ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.', 'Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from $1,950 CAD. Free website check.'],
     ['/services/', 'Website, Local SEO & Booking Services | Mann Patel', 'Website, local SEO and enquiry services', 'Compare web design, local SEO, Google Business Profile setup and enquiry automation for Toronto service businesses. See packages and request a quote.'],
-    ['/services/web-design/', 'Toronto Small Business Web Design | Mann Patel', 'Web design for Toronto small businesses', 'Get a mobile-friendly website or redesign with clear service pages, a tested enquiry path and a written handover. See projects and ask for a quote.'],
-    ['/services/local-visibility/', 'Local SEO & Google Business Profile Toronto | Mann Patel', 'Local SEO and Google Business Profile setup in Toronto', 'Improve your Google presence with eligible profile setup, listing updates and a review workflow. Ask about SEO foundations and an AI search check.'],
-    ['/services/enquiry-follow-up/', 'Enquiry Automation & Online Booking in Toronto | Mann Patel', 'Enquiry follow-up and online booking for Toronto businesses', 'Set up missed-call text-back, form follow-up or an online booking path with tools you own. Get one scoped workflow, tested and documented.'],
+    // SEO audit, 20 Dec 2026: the price in the web design title, and answer-first descriptions with prices from the
+    // price data on all three (the copy changed on purpose; the H1s are unchanged).
+    ['/services/web-design/', 'Toronto Small Business Web Design from $1,950 | Mann Patel', 'Web design for Toronto small businesses', 'Small business websites in Toronto from $1,950 CAD: up to five pages, built for phones, tested before launch, in your name. Get a free website check.'],
+    ['/services/local-visibility/', 'Local SEO & Google Business Profile Toronto | Mann Patel', 'Local SEO and Google Business Profile setup in Toronto', 'Google Business Profile setup and local SEO in Toronto for $650 CAD: categories, service area, listings and a simple way to ask for honest reviews.'],
+    ['/services/enquiry-follow-up/', 'Online Booking & Missed-Call Text-Back, Toronto | Mann Patel', 'Enquiry follow-up and online booking for Toronto businesses', 'Online booking, missed-call text-back and quick replies for Toronto small businesses. $3,350 CAD with a new website, or added to the site you have.'],
+    ['/about/', 'About Mann Patel, Web Designer in Scarborough, Toronto', 'Hi, I’m Mann. I build websites for small businesses in Toronto, and I’m opening one of my own.', 'Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here.'],
     ['/work/', 'Toronto Small Business Website Projects | Mann Patel', 'Website projects for Toronto service businesses', 'See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks.'],
     ['/pricing/', 'Web Design & Local SEO Pricing in Toronto | Mann Patel', 'Toronto website prices, and what they cover.', 'Published prices in CAD: 5-page website $1,950, website + booking $3,350, fixes $450–$850, local SEO setup $650, care $149/month. Toronto and GTA.'],
     ['/vision/', 'Vision | Mann Patel, Web Designer in Toronto', 'Local businesses do the work. Software should run the rest.', 'What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next.'],
@@ -623,7 +626,8 @@ test.describe('home interactions', () => {
     await page.goto('/');
     const what = page.locator('#what');
     // Round 15 video pass (11 Dec 2026): the heading is for screen readers and the outline; the three services say it.
-    await expect(what.getByRole('heading', { level: 2 })).toHaveText('What I do');
+    // SEO audit, 20 Dec 2026: renamed on purpose (it was "What I do").
+    await expect(what.getByRole('heading', { level: 2 })).toHaveText('Websites, Google listings and booking');
     const items = what.locator('.svc__item');
     await expect(items).toHaveCount(3);
     for (const [i, [slug, name, price]] of [
@@ -2214,10 +2218,11 @@ test.describe('audit of 11 Nov 2026', () => {
     // itself is the answer. The opening sentence under the headline says what the free check is, the area sheet says
     // where Mann is based, and each service is one plain sentence.
     await expect(page.locator('.intro__say')).toContainText('The website check is free: I look at your website and Google listing, then reply myself.');
+    // SEO audit, 20 Dec 2026: the headings name the service and the place (renamed on purpose).
     for (const [id, label] of [
-      ['work', 'Recent work'],
-      ['where', 'Where I work'],
-      ['what', 'What I do'],
+      ['work', 'Recent websites'],
+      ['where', 'Web design in Scarborough and North York'],
+      ['what', 'Websites, Google listings and booking'],
     ] as const)
       await expect(page.locator(`#${id} h2`)).toHaveText(label);
     const home = page.locator('#where .areas__cell').filter({ hasText: 'Based here' });
@@ -2422,12 +2427,13 @@ test.describe('competitor gap work (16 Nov 2026)', () => {
     // Round 12 "Plain" (10 Dec 2026): each heading is the owner's own question, in the order they would ask it.
     // Round 15 "Day and night": a short label per section, in the portfolio's order; the questions keep their section.
     const sections: [string, string][] = [
-      ['#work', 'Recent work'],
-      ['#where', 'Where I work'],
-      ['#what', 'What I do'],
+      // SEO audit, 20 Dec 2026: renamed on purpose, so each heading names the service, the place or the questions.
+      ['#work', 'Recent websites'],
+      ['#where', 'Web design in Scarborough and North York'],
+      ['#what', 'Websites, Google listings and booking'],
       // Round 15 video pass (11 Dec 2026): the details heading is a statement, as in the video.
       ['#details', 'Small details that help people book'],
-      ['#faq', 'Other questions'],
+      ['#faq', 'Questions about cost and ownership'],
     ];
     for (const [id, h2] of sections) {
       const section = page.locator(id);
@@ -2988,7 +2994,9 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   test('R6.2: the sentence that names him is plain; the face in it is a picture only', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    expect(await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className))).toEqual(['hero__h', 'hero__go']);
+    // SEO audit, 20 Dec 2026: + the line under the H1 ("Web design and local SEO for Toronto small businesses").
+    expect(await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className))).toEqual(['hero__h', 'hero__sub', 'hero__go']);
+    await expect(page.locator('#hero .hero__sub')).toHaveText('Web design and local SEO for Toronto small businesses');
     await expect(page.locator('#hero-title .hero__face :is(figcaption, button, svg, a)')).toHaveCount(0);
     await expect(page.locator('#hero .stage, #hero .moment, #hero figcaption')).toHaveCount(0);
   });
