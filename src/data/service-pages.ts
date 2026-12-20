@@ -101,9 +101,11 @@ export const servicePages: ServicePage[] = [
     short: 'Web design',
     name: 'Web design and redesign',
     card: 'A new website, or a redesign of a dated one: up to five pages, one tested enquiry path and a written handover.',
-    title: 'Toronto Small Business Web Design',
-    description:
-      'Get a mobile-friendly website or redesign with clear service pages, a tested enquiry path and a written handover. See projects and ask for a quote.',
+    // SEO audit, 20 Dec 2026: the price in the title and an answer-first description, both from the price data. The audit's
+    // wording ("Small Business Web Design in Toronto, from $1,950") is 62 characters with " | Mann Patel", over the
+    // 60 the SEO check allows, so the words are reordered (58).
+    title: `Toronto Small Business Web Design from ${price('website-launch')}`,
+    description: `Small business websites in Toronto from ${price('website-launch')} CAD: up to five pages, built for phones, tested before launch, in your name. Get a free website check.`,
     eyebrow: 'Web design and redesign',
     h1: 'Web design for Toronto small businesses',
     lines: ['Web design', 'for Toronto small businesses'],
@@ -225,8 +227,8 @@ export const servicePages: ServicePage[] = [
     card: 'One eligible Google Business Profile set up and optimized, your listings made consistent, and a routine for genuine reviews.',
     // SEO audit (14 Nov 2026): 56 characters with " | Mann Patel", so it isn't cut off in results.
     title: 'Local SEO & Google Business Profile Toronto',
-    description:
-      'Improve your Google presence with eligible profile setup, listing updates and a review workflow. Ask about SEO foundations and an AI search check.',
+    // SEO audit, 20 Dec 2026: the price and what it covers, from the price data; the title stays.
+    description: `Google Business Profile setup and local SEO in Toronto for ${price('local-visibility')} CAD: categories, service area, listings and a simple way to ask for honest reviews.`,
     eyebrow: 'Local SEO and Google Maps',
     h1: 'Local SEO and Google Business Profile setup in Toronto',
     lines: ['Local SEO and Google Business', 'Profile setup in Toronto'],
@@ -342,9 +344,9 @@ export const servicePages: ServicePage[] = [
     short: 'Enquiry follow-up',
     name: 'Enquiry follow-up and online booking',
     card: 'Missed-call text-back, form follow-up or an online booking path: one workflow in tools you own, tested and documented.',
-    title: 'Enquiry Automation & Online Booking in Toronto',
-    description:
-      'Set up missed-call text-back, form follow-up or an online booking path with tools you own. Get one scoped workflow, tested and documented.',
+    // SEO audit, 20 Dec 2026: the words people search ("online booking", "missed-call text-back") first, and the price.
+    title: 'Online Booking & Missed-Call Text-Back, Toronto',
+    description: `Online booking, missed-call text-back and quick replies for Toronto small businesses. ${price('website-enquiry')} CAD with a new website, or added to the site you have.`,
     eyebrow: 'Enquiry follow-up and booking',
     h1: 'Enquiry follow-up and online booking for Toronto businesses',
     lines: ['Enquiry follow-up and online booking', 'for Toronto businesses'],
