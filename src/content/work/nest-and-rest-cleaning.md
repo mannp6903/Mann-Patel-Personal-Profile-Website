@@ -52,6 +52,7 @@ outcomes: Not yet measured. The business takes its first clients in summer 2027.
 industry: Home cleaning (my own business)
 location: Scarborough and North York, Toronto
 result: No customer results yet. The website has been live since October 2026, and bookings open in summer 2027.
+fact: Website live since October 2026. Visitors see a price for their home without giving any contact details.
 nextStep: At launch, switch the forms on, send a real test booking end to end, and add measured results here.
 description: How Nest & Rest Cleaning shows what's cleaned, what it costs and who cleans it, with an animated 3D house, so a new cleaning business can earn trust online, and why it says “Opening soon”.
 ---

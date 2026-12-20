@@ -45,6 +45,7 @@ outcomes: None yet. The site hasn’t launched.
 industry: Hair salon and spa (client)
 location: Scarborough, Toronto
 result: No results yet. The site hasn’t launched; the preview is online for review.
+fact: In progress. The “Open now” badge matched the posted hours in all 4 timed tests (8 Nov 2026).
 nextStep: Fix the contrast and ARIA findings, confirm the final content with the salon, then launch and re-test.
 description: 'A work-in-progress website for Samp Hair & Spa in Scarborough: a clear service menu, live opening status and an honest appointment-request flow.'
 ---
