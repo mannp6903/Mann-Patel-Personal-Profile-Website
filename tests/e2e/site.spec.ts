@@ -1034,7 +1034,14 @@ test.describe('new pages (SEO audit Phase 3)', () => {
     } else {
       await expect(page.locator('[data-draft]')).toHaveCount(0);
       await expect(page.locator('[data-neighbourhoods] [data-confirm]')).toHaveCount(0);
-      expect(await page.locator('[data-neighbourhoods] li').count()).toBeGreaterThan(0);
+      // SEO audit, 20 Dec 2026: a few plain sentences on where in Scarborough replace the list of 34 names (it read as
+      // keyword stuffing), so this checks the sentences, not list items (changed on purpose).
+      await expect(page.locator('#ar-areas h2')).toHaveText('Where in Scarborough?');
+      await expect(page.locator('[data-neighbourhoods] li')).toHaveCount(0);
+      const lines = await page.locator('[data-local] p').allInnerTexts();
+      expect(lines.length).toBeGreaterThanOrEqual(2);
+      expect(lines.length).toBeLessThanOrEqual(3);
+      await expect(page.locator('[data-local]')).toContainText('Painted Post Drive');
     }
     await expect(page.locator('main a[href="https://maps.app.goo.gl/dYccTa9jQJczpeac6"]').first()).toBeAttached();
     await expect(page.locator('main')).toContainText('Samp Hair & Spa');
@@ -2402,10 +2409,17 @@ test.describe('North York page (Nov 2026 audit fixes)', () => {
     expect(types).toEqual(expect.arrayContaining(['ProfessionalService', 'FAQPage', ...(types.includes('BreadcrumbList') ? ['BreadcrumbList'] : [])]));
     expect(await page.locator('main section').last().getAttribute('id')).toBe('check');
     if (NORTH_YORK_DRAFT) await expect(page.locator('[data-draft]')).toContainText('Draft, not published');
-    // Every neighbourhood (Mann, 15 Nov 2026), or a "To confirm" note while the list is missing.
+    // Mann serves every neighbourhood (15 Nov 2026), or a "To confirm" note while the list is missing. SEO audit, 20 Dec
+    // 2026: the page says where in North York in two plain sentences instead of listing 53 names (changed on purpose).
     if (/\bneighbourhoods:\s*\[\s*'/.test(entry)) {
-      await expect(page.locator('[data-neighbourhoods]')).toContainText('Every neighbourhood in North York, including:');
-      await expect(page.locator('[data-neighbourhoods] li', { hasText: 'Willowdale' })).toHaveCount(1);
+      await expect(page.locator('#ar-areas h2')).toHaveText('Where in North York?');
+      await expect(page.locator('[data-neighbourhoods] li')).toHaveCount(0);
+      await expect(page.locator('[data-local]')).toContainText('Nest & Rest');
+      // Each area page says something of its own.
+      const ny = await page.locator('[data-local]').innerText();
+      await page.goto('/web-design-scarborough/');
+      expect(await page.locator('[data-local]').innerText()).not.toBe(ny);
+      await page.goto('/web-design-north-york/');
     } else await expect(page.locator('[data-neighbourhoods] [data-confirm]')).toBeVisible();
     if (/\blocalExample:\s*null\b/.test(entry)) await expect(page.locator('main [data-confirm]').first()).toBeVisible();
     // Footer link (previews show drafts; production links it only once it is published).
