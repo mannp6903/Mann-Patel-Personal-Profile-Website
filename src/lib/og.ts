@@ -1,12 +1,12 @@
 /**
  * Per-page sharing images (Nov 2026 audit fixes). Every page gets its own 1200 × 630 Open Graph image, made at build
- * time from its title by scripts/og-images.mjs (astro.config.mjs → `og-images`), instead of one /og/default.png for
+ * time from its title and its scene by scripts/og-images.mjs (astro.config.mjs → `og-images`), instead of one /og/default.png for
  * all. The case studies keep their own cards (public/og/work-*.jpg, from their real captures: `npm run images`).
  *
  * Pure functions only: BaseLayout uses them for the meta tags, the build step uses them to draw the same image.
  */
 
-/** Where a page's image lives: /og/p/<path>.png, e.g. /services/web-design/ → /og/p/services--web-design.png. */
+/** Where a page's image lives: /og/p/<path>.jpg, e.g. /services/web-design/ → /og/p/services--web-design.jpg. */
 export function ogImagePath(pathname: string): string {
   const slug =
     pathname
@@ -14,7 +14,7 @@ export function ogImagePath(pathname: string): string {
       .replace(/^\/+|\/+$/g, '')
       .replace(/[^a-z0-9/-]/gi, '')
       .replace(/\//g, '--') || 'home';
-  return `/og/p/${slug}.png`;
+  return `/og/p/${slug}.jpg`;
 }
 
 /**

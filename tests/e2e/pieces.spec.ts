@@ -328,6 +328,23 @@ test.describe('Pieces: live', () => {
     expect(errors).toEqual([]);
   });
 
+  test('it keeps moving by itself from the first moment, before anyone scrolls', async ({ page }) => {
+    // The browser's own first "it is on screen" can come too early to start the loop: here it never comes at all.
+    await page.addInitScript(() => {
+      window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } } as unknown as typeof IntersectionObserver;
+      const w = window as unknown as { drawn: number }, draw = WebGL2RenderingContext.prototype.drawArraysInstanced, draw2 = WebGL2RenderingContext.prototype.drawElementsInstanced;
+      w.drawn = 0;
+      WebGL2RenderingContext.prototype.drawArraysInstanced = function (...a) { w.drawn++; return draw.apply(this, a); };
+      WebGL2RenderingContext.prototype.drawElementsInstanced = function (...a) { w.drawn++; return draw2.apply(this, a); };
+    });
+    await page.setViewportSize({ width: 500, height: 400 });
+    await live(page);
+    const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
+    await page.waitForTimeout(1500);
+    const first = await drawn();
+    await expect.poll(drawn, { timeout: 15_000 }).toBeGreaterThan(first + 12);
+  });
+
   test('the pieces fly from one scene to the next as the page scrolls, and stand still again when it stops', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 600 });
     await live(page);

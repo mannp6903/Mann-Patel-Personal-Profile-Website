@@ -3,10 +3,10 @@ import { ogCardTitle, ogImagePath, ogSection } from '../../src/lib/og';
 
 describe('per-page sharing images (Nov 2026 audit fixes)', () => {
   it('each page has its own image address, under /og/p/', () => {
-    expect(ogImagePath('/')).toBe('/og/p/home.png');
-    expect(ogImagePath('/services/web-design/')).toBe('/og/p/services--web-design.png');
-    expect(ogImagePath('/guides/how-to-get-recommended-by-chatgpt/')).toBe('/og/p/guides--how-to-get-recommended-by-chatgpt.png');
-    expect(ogImagePath('/404')).toBe('/og/p/404.png');
+    expect(ogImagePath('/')).toBe('/og/p/home.jpg');
+    expect(ogImagePath('/services/web-design/')).toBe('/og/p/services--web-design.jpg');
+    expect(ogImagePath('/guides/how-to-get-recommended-by-chatgpt/')).toBe('/og/p/guides--how-to-get-recommended-by-chatgpt.jpg');
+    expect(ogImagePath('/404')).toBe('/og/p/404.jpg');
   });
 
   it('the card shows the page’s own part of its title, never just the site name', () => {

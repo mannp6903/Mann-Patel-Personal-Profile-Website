@@ -73,6 +73,12 @@ pause button wherever the film runs (WCAG 2.2.2).
 After changing a shape, a camera or a colour, take its stills again: `node tools/pieces/stills.mjs 'scene scene' [wide|tall]`.
 After a new capture of a project, `node tools/pieces/pics.mjs` first.
 
+## When a link is shared
+
+Every page's preview picture (WhatsApp, Instagram, LinkedIn) is its own scene with its title beside it; Home's is the name in
+bricks. `scripts/og-images.mjs` draws them after each build from the stills, as JPEGs of 50 to 80 KB. The case studies keep the
+cards made from their real screens (`npm run images`).
+
 ## Tests
 
 `tests/e2e/pieces.spec.ts` checks the film (words per scene, one brick per scene, rooms, the name sign, folds, live and still).

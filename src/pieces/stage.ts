@@ -193,7 +193,14 @@ export class Stage {
   }
   /** One more frame while paused (the page scrolled, or a name was typed). */
   nudge(): void {
-    if (this.world && !this.raf) this.raf = requestAnimationFrame((n) => ((this.raf = 0), (this.last = n), this.draw(0.05)));
+    if (!this.world || this.raf) return;
+    this.raf = requestAnimationFrame((n) => {
+      this.raf = 0;
+      this.last = n;
+      this.draw(0.05);
+      // It may have been the running film that was asked for in the meantime, while this frame held its place
+      this.wake();
+    });
   }
   private wake(): void {
     const go = !!this.world && this.seen && !document.hidden && !this.paused;
