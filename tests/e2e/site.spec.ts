@@ -1020,10 +1020,13 @@ test.describe('phones: short pages', () => {
       const inSchema = faq.mainEntity.map((q: { name: string }) => q.name).sort();
       // Round 12 "Plain" (10 Dec 2026): a page with one such question asks it as a section heading ("Where do you work?"
       // on /services/); the package details on /pricing/ are accordions too, but not questions.
-      const asked = (await page.locator('main details.acc:not(.svc):not(.pkg__more) > summary > .acc__q').allInnerTexts()).map((t) => t.trim());
-      const headings = (await page.locator('main .ix__q').allInnerTexts()).map((t) => t.trim()).filter((t) => inSchema.includes(t));
-      const shown = [...asked, ...headings].sort();
-      expect(shown, path).toEqual(inSchema);
+      // Polled: a fold is still opening for a moment after the page loads, and what is inside has no text until it moves.
+      const shown = async () => {
+        const asked = (await page.locator('main details.acc:not(.svc):not(.pkg__more) > summary > .acc__q').allInnerTexts()).map((t) => t.trim());
+        const headings = (await page.locator('main .ix__q').allInnerTexts()).map((t) => t.trim()).filter((t) => inSchema.includes(t));
+        return [...asked, ...headings].sort();
+      };
+      await expect.poll(shown, { message: path }).toEqual(inSchema);
     }
     await page.goto('/');
     const home = await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => JSON.parse(x.textContent || '{}')['@type']));
