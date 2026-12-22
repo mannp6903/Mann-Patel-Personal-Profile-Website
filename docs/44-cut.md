@@ -164,9 +164,9 @@ build of the starting commit.
 ## Not verified here
 
 - The reference sites could not be opened: the network blocked them.
-- Cal.com: `bookingUrl` is `https://cal.com/mannpate.me/intro-call`. "mannpate.me" looks like a typo for
-  mannpatel.me, so check it before launch. The booking itself was not tested against Cal.com.
-- Samp Hair & Spa: the case study says "shown with permission". The owner needs to confirm that.
+- Cal.com: `bookingUrl` is `https://cal.com/mannpate.me/intro-call`. It reads like a typo, but it is the Cal.com username:
+  on 22 Dec 2026 it opened the 15-minute Intro Call, and the `mannpatel` spellings were 404s. No booking was made.
+- Samp Hair & Spa: the case study says "shown with permission". Mann confirmed the permission on 22 Dec 2026.
 - Lighthouse and visual checks ran on the local Node build only, not on Cloudflare.
 - These were not run, because they reach live endpoints or need secrets:
   - `npm run build:cloudflare`, which calls `indexnow.mjs snapshot`. A Cloudflare-target build was made by hand

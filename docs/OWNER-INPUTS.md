@@ -35,7 +35,7 @@ Dec (below) still needs your Search Console answer.
 
 Steps in [`tools/inbound-followup/README.md`](../tools/inbound-followup/README.md); why in [`42-inbound-system.md`](42-inbound-system.md).
 
-1. ~~Cal.com event~~ Done 19 Dec 2026: `https://cal.com/mannpate.me/intro-call` is `bookingUrl`. Still to do in Cal.com, once `/start/booked/` is live: **Redirect on booking** → `https://mannpatel.me/start/booked/` (forward parameters on), and a 15-minute buffer after each call (the slots are back to back).
+1. ~~Cal.com event~~ Done 19 Dec 2026: `https://cal.com/mannpate.me/intro-call` is `bookingUrl`. The missing "l" is in the Cal.com username (checked 22 Dec 2026: this address works, the `mannpatel` ones are 404). To fix it, change the username in Cal.com and `bookingUrl` together. Still to do in Cal.com, once `/start/booked/` is live: **Redirect on booking** → `https://mannpatel.me/start/booked/` (forward parameters on), and a 15-minute buffer after each call (the slots are back to back).
 2. The Leads sheet and Apps Script; `ENQUIRY_WEBHOOK_URL` in Cloudflare; the Cal.com webhook; then `followUpEmails = true` (`src/data/inbound.ts`) in the same deploy.
 3. A mailing address for the follow-up emails' footer (CASL), for example a PO box.
 4. Optional: a 60-second hello video for the thank-you page (`welcomeVideo`).
