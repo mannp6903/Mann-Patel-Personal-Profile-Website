@@ -58,7 +58,7 @@ npm run preview             # node ./dist/server/entry.mjs → http://localhost:
 | `npm run qa:captures` | Full-page screenshots at 360/390/768/1024/1440 + overflow report (server must be running) |
 | `npm run qa:lighthouse` | Lighthouse mobile run (`npm i --no-save lighthouse` first) |
 | `python3 scripts/make-favicon.py` | Rebuild `public/favicon.svg`, the stacked MΛNN / PΛTEL icon (`pip install fonttools brotli` first; then run `npm run images`) |
-| `npm run images` | Regenerate favicon.ico, the PNG icons and the 512 px logo, the default sharing image and one sharing card per case study (from its real capture and status). Every other page's sharing card is drawn at build time from its title (`scripts/og-images.mjs`) |
+| `npm run images` | Regenerate favicon.ico, the PNG icons and the 512 px logo, the default sharing image and one sharing card per case study (from its real capture and status). Every other page's sharing card is drawn at build time from its title and its scene (`scripts/og-images.mjs`) |
 | `cd tools/liquid-logo && npm install && npm start` | The liquid-metal logo studio (Paper Shaders' LiquidMetal): tune the look live, then `npm run export` there renders seamless loops for the site and socials. See [`tools/liquid-logo/README.md`](tools/liquid-logo/README.md) |
 | `python3 scripts/subset-fonts.py` | Re-cut the web fonts to the characters the copy uses (`pip install fonttools brotli` first) |
 | `npm run preview:static` | Export a server-less copy with relative links to `preview-static/` (for private previews; the form shows "not connected") |
@@ -108,6 +108,9 @@ Cloudflare Workers, connected to GitHub: build command `npm run build:cloudflare
 | [`docs/11-service-areas.md`](docs/11-service-areas.md) | Service areas rebuilt from research: A Get found and chosen, B Never miss an enquiry, C A website that books work |
 | [`DESIGN.md`](DESIGN.md) | Design system: round 19 "Black, white and lime", round 18 "Showcase and prices", round 17 "Colour" (its tones, cut to lime and mono), round 15 "Day and night" and round 14 "Live" over round 13 "Proof" and round 12 "Plain", on the round 5 "Signal" tokens (colour roles and contrast, type, spacing, components, imagery, motion) |
 | [`docs/43-seo-audit-dec-20-2026.md`](docs/43-seo-audit-dec-20-2026.md) | SEO audit fixes (20 Dec 2026): which Mann Patel, dated project facts, titles and headings, area pages in sentences, review management and online booking sections, the call link on Home, checks, going live and rollback |
+| [`docs/44-cut.md`](docs/44-cut.md) | The Cut redesign (Dec 2026), replaced by The street |
+| [`docs/45-the-street.md`](docs/45-the-street.md) | The street (Dec 2026): the 3D night street, and how to go back to it |
+| [`docs/46-pieces.md`](docs/46-pieces.md) | Pieces, the current design: thousands of 3D bricks that build every scene, how the engine, the stills and the few words work |
 | [`docs/42-inbound-system.md`](docs/42-inbound-system.md) | The inbound system (19 Dec 2026): the reel decoded box by box, the fit rules, the four `/start/` pages, the follow-up sheet, analytics events, switches, checks and rollback |
 | [`docs/39-black-white-lime.md`](docs/39-black-white-lime.md) | Round 19 "Black, white and lime" (13 Dec 2026): sky, coral and lilac removed, what each place became, the tone parts, gate C7, going live and rollback |
 | [`docs/38-showcase-and-pricing.md`](docs/38-showcase-and-pricing.md) | Round 18 "Showcase and prices" (13 Dec 2026): the work as open scenes, the price cards side by side, Krish Consultancy recaptured and rechecked, going live and rollback |

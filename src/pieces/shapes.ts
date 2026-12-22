@@ -72,8 +72,9 @@ export function sign(text: string, c: V3 = CREAM, opts: { e?: number; width?: nu
       const cut = words.slice(1).map((_, i) => i + 1).sort((a, b) => Math.max(width(words.slice(0, a).join(' ')), width(words.slice(a).join(' '))) - Math.max(width(words.slice(0, b).join(' ')), width(words.slice(b).join(' '))))[0];
       lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
     }
-    const W = opts.width ?? (s.tall ? 5.2 : 7.6), cap = 72, wide = Math.max(...lines.map(width));
-    const h = Math.min((W / wide) * cap, (opts.height ?? 2.7) / lines.length), scale = h / cap, lead = h * 1.2;
+    // Two lines on a wide screen stay clear of the menu; on a phone the letters stay clear of the edges as they turn
+    const W = opts.width ?? (s.tall ? 4.7 : 7.6), cap = 72, wide = Math.max(...lines.map(width));
+    const h = Math.min((W / wide) * cap, (opts.height ?? (s.tall || lines.length < 2 ? 2.7 : 2.2)) / lines.length), scale = h / cap, lead = h * 1.2;
     let g = 1;
     lines.forEach((l, i) => {
       const z = (lines.length - 1 - i) * lead;

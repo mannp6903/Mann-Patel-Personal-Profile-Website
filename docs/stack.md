@@ -13,7 +13,7 @@ the same pull request, before adding a second tool for the same job. Hosting and
 | Site facts (contact, profiles, booking link) | One config file | `src/data/site.ts` |
 | Prices | One data file, used by pages and structured data | `src/data/packages.ts` |
 | Images | `astro:assets`, resized at build time | `<Image>` in components |
-| Sharing images | Drawn at build time from each page's title | `scripts/og-images.mjs` |
+| Sharing images | Drawn at build time from each page's title and scene | `scripts/og-images.mjs` |
 | Hosting and DNS | Cloudflare Workers with static assets, Cloudflare DNS | `wrangler.jsonc`, `src/worker/entry.ts` |
 | Form handling | `/api/enquiry/` on the Worker | `src/pages/api/enquiry.ts`, `src/lib/enquiry/` |
 | Form delivery | Cloudflare Email (`send_email` binding) | `src/lib/enquiry/delivery.ts` |
