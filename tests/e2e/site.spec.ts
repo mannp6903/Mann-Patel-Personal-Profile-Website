@@ -2535,9 +2535,10 @@ test.describe('sharing images (Nov 2026 audit fixes)', () => {
       await page.goto(path);
       const og = await page.locator('meta[property="og:image"]').getAttribute('content');
       const image = new URL(og!, page.url()).pathname;
-      // Case-study cards are JPEG since 22 Nov 2026 (upgrade report R2.4); every other card is a PNG drawn at build time.
+      // Case-study cards are JPEG since 22 Nov 2026 (upgrade report R2.4); every other card is drawn at build time, also as a
+      // JPEG since it shows the page's own scene (Pieces, 22 Dec 2026).
       if (path.startsWith('/work/') && path !== '/work/') expect(image, path).toMatch(/^\/og\/work-[a-z-]+\.jpg$/);
-      else expect(image, path).toMatch(/^\/og\/p\/[a-z0-9-]+\.png$/);
+      else expect(image, path).toMatch(/^\/og\/p\/[a-z0-9-]+\.jpg$/);
       expect(seen.get(image), `${path} shares ${image} with ${seen.get(image)}`).toBeUndefined();
       seen.set(image, path);
       const res = await request.get(image);
