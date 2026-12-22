@@ -1,28 +1,22 @@
 ---
 /**
- * Home ("Cut", 21 Dec 2026, docs/44-cut.md). Five answers, fast: who (the name, the face), what (the headline), why trust
- * (you work with me, you own the site; the real work right under it), what I build (the work and the five services),
- * how to reach me (the free check and the phone number in the opening, the email and phone in the close).
+ * Home ("The street", 22 Dec 2026, docs/45-the-street.md). One night on Main Street, from two minutes to midnight to
+ * nine in the morning. Every shop is a real project, the lit studio is Mann's, and the empty shop next door is the
+ * visitor's: they type their business name and it goes up in neon.
  *
- * Opening study A: the full-width name above an asymmetric face and headline (study B, a compact name beside a
- * full-height portrait, was tried at 390 × 844 and 1440 × 900 and set aside; it isn't built). Ink opening, warm paper
- * for the work, a quiet ink close (the footer). The page's words are the brief's, exactly: 95 visible words at most,
- * checked by tests/e2e/cut.spec.ts.
+ * The page is ordinary: headings, words and links in order, native scrolling, a picture behind each stop. Where the
+ * device can, src/street draws the same street live in 3D behind those same words (src/street/home.ts).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Wordmark from '../components/ui/Wordmark.astro';
-import KrishSwitch from '../components/home/KrishSwitch.astro';
-import Portrait from '../components/home/Portrait.astro';
-import MediaFrame from '../components/work/MediaFrame.astro';
-import { cardShots } from '../data/captures';
-import { cta, profile } from '../data/site';
+import Still from '../components/street/Still.astro';
+import { cta } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
-import { packageById, priceLabel } from '../data/packages';
+import { packageById, priceLabel, pricesPublished } from '../data/packages';
 import { publicServices } from '../data/offer';
 import { showDrafts } from '../lib/published';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
-import { contact } from '../lib/contact';
+import { contact, emailHref } from '../lib/contact';
 
 const launch = packageById('website-launch')!;
 const description = `Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from ${priceLabel(launch).text} CAD. You own the site. Free website check.`;
@@ -49,12 +43,26 @@ for (const g of groups) {
 }
 
 const services = publicServices(showDrafts);
-const more = [
-  { n: '02', tone: 'nest', title: 'Nest & Rest Cleaning', meta: 'My business', href: '/work/nest-and-rest-cleaning/', shot: cardShots['nest-and-rest'] },
-  { n: '03', tone: 'samp', title: 'Samp Hair & Spa', meta: 'Design preview', href: '/work/samp-hair-spa/', shot: cardShots.samp },
+const mail = emailHref();
+const neons = [
+  { id: 'coral', label: 'Coral' },
+  { id: 'gold', label: 'Gold' },
+  { id: 'mint', label: 'Mint' },
+  { id: 'sky', label: 'Sky blue' },
+  { id: 'pink', label: 'Pink' },
 ];
-/** The colours the work gives the page, one per project (tokens.css --tone-*). */
-const tones = ['krish', ...more.map((m) => m.tone)];
+/** The lit windows along the bottom: one per stop. */
+const windows = [
+  { id: 'hero', label: 'Mann Patel' },
+  { id: 'work', label: 'The street' },
+  { id: 'shop-krish', label: 'Krish Consultancy' },
+  { id: 'shop-nest', label: 'Nest & Rest Cleaning' },
+  { id: 'shop-samp', label: 'Samp Hair & Spa' },
+  { id: 'what', label: 'The studio: services' },
+  { id: 'me', label: 'About Mann' },
+  { id: 'yours', label: 'The empty shop' },
+  { id: 'morning', label: 'Morning: get in touch' },
+];
 ---
 
 <BaseLayout
@@ -64,143 +72,187 @@ const tones = ['krish', ...more.map((m) => m.tone)];
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: false }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
-  <section class="hero ink" id="hero" aria-labelledby="hero-title">
-    <div class="container grid hero__grid">
-      <a class="hero__name" href="/" aria-label="Mann Patel, home" data-home-name>
-        <Wordmark height={113} class="hero__wm" />
-      </a>
-      {
-        profile.portrait && (
-          <div class="hero__face cut-edge">
-            <Portrait sizes="(min-width: 64em) 36vw, (min-width: 40em) 34vw, 42vw" />
-          </div>
-        )
-      }
-      <p class="hero__intro">I’m a web designer for Toronto service businesses.</p>
-      <h1 class="hero__h" id="hero-title">I build websites <span class="hero__keep">that make</span> <span class="em">booking easy.</span></h1>
-      <p class="hero__own">You work directly with me. You own the site.</p>
-      <div class="hero__go">
-        <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
-        {
-          contact.phone && (
-            <a class="hero__call num" href={contact.phone.tel} data-contact="phone" data-hero-call>
-              {contact.phone.display}
-            </a>
-          )
-        }
-      </div>
-    </div>
-  </section>
+  <div class="night ink">
+    <div class="street" data-street aria-hidden="true"></div>
+    <div class="shade shade--left" data-shade="left" aria-hidden="true"></div>
+    <div class="shade shade--right" data-shade="right" aria-hidden="true"></div>
 
-  <section class="paper home-work" id="work" aria-labelledby="work-h" data-tones>
-    {/* The work tints the page: as a project reaches the middle of the screen (or the pointer or focus is on it), the
-        paper fades to that project's own colour. Without JavaScript the paper stays as it is. */}
-    <div class="tones" aria-hidden="true">
-      {tones.map((t) => <span class={`tone tone--${t}`} data-tone={t} />)}
-    </div>
-    <div class="container">
-      <div class="sh">
-        <h2 class="sh__h" id="work-h">Selected work</h2>
-        <a class="go sh__all" href="/work/">All work</a>
-      </div>
-      <ol class="wl" role="list">
-        <li class="wl__feat" data-tone-for="krish">
-          <KrishSwitch
-            index="01"
-            title="Krish Consultancy"
-            href="/work/krish-consultancy/"
-            meta="Client · Nairobi"
-            caption="Trip details become a WhatsApp quote request."
-            quoteHref="/work/krish-consultancy/#quote"
-          />
-        </li>
-        {
-          more.map((m) => (
-            <li class="wp" data-tone-for={m.tone}>
-              <div class="wp__shot" aria-hidden="true">
-                <MediaFrame
-                  kind="plain"
-                  src={m.shot}
-                  alt=""
-                  widths={[480, 720, 960, 1280]}
-                  sizes="(min-width: 105rem) 45rem, (min-width: 40em) 44vw, calc(100vw - 2.5rem)"
-                />
-              </div>
-              <div class="wp__txt">
-                <span class="idx wp__n" aria-hidden="true">
-                  {m.n}
-                </span>
-                <h3 class="wp__t">
-                  <a class="wp__a" href={m.href}>
-                    {m.title}
+    <section class="shop shop--left" id="hero" data-stop="hero" data-side="left" data-time="1438" aria-labelledby="hero-title">
+      <div class="shop__pin">
+        <Still shot="hero" first class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h1 class="sign sign--xl" id="hero-title">Your shop closes. <span class="line">Your website doesn’t.</span></h1>
+            <p class="tell">
+              I’m Mann Patel, a web designer in Scarborough, Toronto. I build websites that make booking easy, day or night.
+            </p>
+            <div class="go-row">
+              <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
+              {
+                contact.phone && (
+                  <a class="call num" href={contact.phone.tel} data-contact="phone" data-hero-call>
+                    {contact.phone.display}
                   </a>
-                </h3>
-                <p class="wp__m">{m.meta}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <section class="paper home-svc" id="what" aria-labelledby="what-h">
-    <div class="container">
-      <div class="sh">
-        <h2 class="sh__h" id="what-h">Services</h2>
-        <a class="go sh__all" href="/pricing/">Pricing</a>
+                )
+              }
+            </div>
+          </div>
+        </div>
       </div>
-      <ul class="sv" role="list">
+    </section>
+
+    <section class="shop shop--sky" id="work" data-stop="down" data-side="none" data-time="1451" aria-labelledby="work-h">
+      <div class="shop__pin">
+        <Still shot="down" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="work-h">This street is my work. Walk it.</h2>
+            <p class="tell"><a class="lk" href="/work/">See all the work</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--left" id="shop-krish" data-stop="krish" data-side="left" data-time="1489" aria-labelledby="krish-h">
+      <div class="shop__pin">
+        <Still shot="krish" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="krish-h">Krish Consultancy</h2>
+            <p class="tell">
+              My client, a travel and visa consultancy in Nairobi. Trip details arrive as a ready-to-send WhatsApp quote request.
+            </p>
+            <p class="tell"><a class="lk" href="/work/krish-consultancy/">See the Krish project</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--right" id="shop-nest" data-stop="nest" data-side="right" data-time="1538" aria-labelledby="nest-h">
+      <div class="shop__pin">
+        <Still shot="nest" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="nest-h">Nest & Rest Cleaning</h2>
+            <p class="tell">My own cleaning business, opening summer 2027. You see your price before you give a name or a number.</p>
+            <p class="tell"><a class="lk" href="/work/nest-and-rest-cleaning/">See the Nest & Rest project</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--left" id="shop-samp" data-stop="samp" data-side="left" data-time="1595" aria-labelledby="samp-h">
+      <div class="shop__pin">
+        <Still shot="samp" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="samp-h">Samp Hair & Spa</h2>
+            <p class="tell">A design preview for a Scarborough salon: pick a service, a day and a time, then send the request.</p>
+            <p class="tell"><a class="lk" href="/work/samp-hair-spa/">See the Samp preview</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--left shop--long" id="what" data-stop="studio" data-side="left" data-time="1668" aria-labelledby="what-h">
+      <div class="shop__pin">
+        <Still shot="studio" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="what-h">What I make in here</h2>
+            <ul class="things" role="list">
+              {
+                services.map((s) => (
+                  <li class="things__row" data-thing={s.id}>
+                    <a class="things__a" href={s.href} data-service={s.id}>
+                      <span class="things__name">{s.name}</span>
+                      {s.pilot && <span class="things__tag">Pilot</span>}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            {pricesPublished && <p class="tell"><a class="lk" href="/pricing/">See prices</a></p>}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--right" id="me" data-stop="who" data-side="right" data-time="1702" aria-labelledby="me-h">
+      <div class="shop__pin">
+        <Still shot="who" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="me-h">You work directly with me. You own the site.</h2>
+            <p class="tell"><a class="lk" href="/about/">More about Mann</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--right" id="yours" data-stop="yours" data-side="right" data-time="1825" aria-labelledby="yours-h">
+      <div class="shop__pin">
+        <Still shot="yours" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="yours-h">This one’s empty. Put your name on it.</h2>
+            <p class="flat" data-yours-sign="Your name here" aria-hidden="true">Your name here</p>
+            <form class="yours" action="/contact/" data-yours data-hash="?package=check-up#check">
+              <label class="yours__l" for="y-name">Your business name</label>
+              <input class="input yours__i" id="y-name" type="text" maxlength="24" autocomplete="organization" spellcheck="false" enterkeyhint="done" />
+              <fieldset class="neons">
+                <legend class="visually-hidden">Sign colour</legend>
+                {
+                  neons.map((n, i) => (
+                    <label class={`neon neon--${n.id}`}>
+                      <input type="radio" name="neon" value={n.id} checked={i === 0} />
+                      <span class="visually-hidden">{n.label}</span>
+                    </label>
+                  ))
+                }
+              </fieldset>
+              <button class="btn yours__go" type="submit">Open it for real</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop shop--dawn paper" id="morning" data-stop="morning" data-side="none" data-time="1979" aria-labelledby="morning-h">
+      <div class="shop__pin">
+        <Still shot="morning" class="shop__still" />
+        <div class="container shop__in">
+          <div class="shop__copy">
+            <h2 class="sign" id="morning-h"><span data-hello>Good morning.</span> <span class="line">Let’s open yours.</span></h2>
+            <div class="go-row">
+              <a class="btn" href={cta.checkHref}>{cta.check}</a>
+              {contact.phone && <a class="call num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
+              {mail && <a class="call" href={mail} data-contact="email">{contact.email}</a>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hud" data-hud>
+      <p class="hud__clock num" aria-hidden="true" data-night-clock>11:58 PM</p>
+      <nav class="hud__windows" aria-label="Along the street">
         {
-          services.map((s) => (
-            <li class="sv__row">
-              <a class="sv__a" href={s.href} data-service={s.id}>
-                <span class="sv__name">{s.name}</span>
-                {s.pilot && <span class="tag sv__tag">Pilot</span>}
-              </a>
-            </li>
+          windows.map((w) => (
+            <a class="hud__w" href={`#${w.id}`} data-window>
+              <span class="visually-hidden">{w.label}</span>
+            </a>
           ))
         }
-      </ul>
+      </nav>
+      <button class="hud__pause" type="button" data-street-pause aria-pressed="false" aria-label="Pause the animation">
+        <span aria-hidden="true"></span>
+      </button>
     </div>
-  </section>
+  </div>
 
   <script>
-    // The work tints the page (see the section above). One project's colour at a time: the one under the pointer or
-    // focus, else the first one crossing the middle of the screen. Opacity only, so it costs no layout or paint work.
-    const section = document.querySelector<HTMLElement>('[data-tones]');
-    if (section && 'IntersectionObserver' in window) {
-      const items = [...section.querySelectorAll<HTMLElement>('[data-tone-for]')];
-      const layers = [...section.querySelectorAll<HTMLElement>('[data-tone]')];
-      const middle = new Set<HTMLElement>();
-      let held: HTMLElement | null = null;
-      const paint = () => {
-        const on = held ?? items.find((i) => middle.has(i)) ?? null;
-        const tone = on?.dataset.toneFor;
-        for (const l of layers) l.classList.toggle('is-on', l.dataset.tone === tone);
-      };
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting) middle.add(e.target as HTMLElement);
-            else middle.delete(e.target as HTMLElement);
-          }
-          paint();
-        },
-        { rootMargin: '-45% 0px -45% 0px' },
-      );
-      for (const item of items) {
-        io.observe(item);
-        const hold = () => ((held = item), paint());
-        const free = () => {
-          if (held === item && !item.matches(':hover, :focus-within')) (held = null), paint();
-        };
-        item.addEventListener('pointerenter', hold);
-        item.addEventListener('pointerleave', free);
-        item.addEventListener('focusin', hold);
-        item.addEventListener('focusout', () => requestAnimationFrame(free));
-      }
-    }
+    import '../street/home';
   </script>
 
   <script is:inline define:vars={{ forward }}>
@@ -221,440 +273,447 @@ const tones = ['krish', ...more.map((m) => m.tone)];
 </BaseLayout>
 
 <style>
-  /* ── Opening ─────────────────────────────────────────── */
-  /* Section padding comes from the two section tokens (gate L2). The opening has none on top: the space above the
-     wordmark is the wordmark's own clear space (.hero__name). */
-  .hero {
-    padding-block: 0 var(--section-tight);
+  .night {
+    position: relative;
+    isolation: isolate;
   }
-  .hero__grid {
-    row-gap: 0;
-    align-items: start;
+  /* The live street sits still behind the page; the words scroll over it. It is as tall as the largest the window gets,
+     so a phone's address bar coming and going never resizes it. */
+  .street {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100lvh;
+    z-index: 0;
   }
-  /* The name is the home link: padded to a 44px target (gate R4), the padding taken back out of its margins so the
-     opening doesn't move. Breakpoints set --name-mt and --name-mb. */
-  .hero__name {
-    --name-mt: var(--s-4);
-    --name-mb: var(--s-5);
-    --name-pad: 0.625rem;
-    grid-column: 1 / -1;
-    display: block;
-    width: 100%;
-    padding-block: var(--name-pad);
-    margin-top: calc(var(--name-mt) - var(--name-pad));
-    margin-bottom: calc(var(--name-mb) - var(--name-pad));
-    color: var(--text);
-    line-height: 0;
-  }
-  .hero__name :global(.hero__wm) {
-    width: 100%;
-    height: auto;
-  }
-  .hero__name:focus-visible {
-    outline-offset: 6px;
-  }
-  .hero__face {
-    grid-column: 1 / span 2;
-    grid-row: 2 / span 1;
-    aspect-ratio: 1;
-    overflow: hidden;
-    background: var(--portrait-bg);
-  }
-  .hero__face :global(img) {
+  .street :global(.street__canvas) {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 50% 30%;
+    opacity: 0;
+    transition: opacity var(--dur-5) linear;
   }
-  .hero__intro {
-    grid-column: 3 / -1;
-    grid-row: 2;
-    align-self: end;
-    margin: 0;
-    color: var(--text-2);
-    font-size: var(--fs-lead);
-    line-height: 1.3;
+  :global(.street-live) .street :global(.street__canvas) {
+    opacity: 1;
   }
-  .hero__h {
-    grid-column: 1 / -1;
-    margin: var(--s-6) 0 0;
-    font-size: var(--fs-display);
-    line-height: var(--lh-display);
-    max-width: 14ch;
+
+  /* ── A stop: pinned for a while, then on to the next ── */
+  .shop {
+    position: relative;
+    z-index: 2;
+    scroll-margin-top: 0;
+  }
+  .shop__pin {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  :global(.js-motion) .shop {
+    min-height: 145svh;
+  }
+  :global(.js-motion) .shop--long {
+    min-height: 210svh;
+  }
+  :global(.js-motion) .shop--dawn {
+    min-height: 100svh;
+  }
+  @media (min-height: 30em) {
+    :global(.js-motion) .shop__pin {
+      position: sticky;
+      top: 0;
+    }
+  }
+  :global(.street-live) .shop :global(.shop__still) {
+    display: none;
+  }
+  .shop--dawn {
+    background: none;
+  }
+
+  /* ── Shade behind the words: under each picture, or fixed over the live street ── */
+  .shade {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100lvh;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .shop__pin::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .shade--left,
+  .shop--left .shop__pin::before {
+    background: linear-gradient(90deg, rgb(8 12 32 / 0.9) 0%, rgb(8 12 32 / 0.74) 28%, rgb(8 12 32 / 0) 62%);
+  }
+  .shade--right,
+  .shop--right .shop__pin::before {
+    background: linear-gradient(270deg, rgb(8 12 32 / 0.9) 0%, rgb(8 12 32 / 0.74) 28%, rgb(8 12 32 / 0) 62%);
+  }
+  .shop--sky .shop__pin::before {
+    background: linear-gradient(180deg, rgb(8 12 32 / 0.55) 0%, rgb(8 12 32 / 0) 46%);
+  }
+  :global(.street-live) .shop--left .shop__pin::before,
+  :global(.street-live) .shop--right .shop__pin::before {
+    content: none;
+  }
+
+  .shop__in {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-items: center;
+    padding-block: calc(var(--header-h) + var(--s-5)) calc(var(--s-9) + env(safe-area-inset-bottom));
+  }
+  .shop__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+    max-width: 33rem;
+  }
+  :global(.street-live) .shop__copy {
+    opacity: var(--near, 1);
+  }
+  #hero .shop__copy {
+    max-width: 42rem;
+  }
+  .shop--right .shop__copy {
+    justify-self: end;
+    width: min(100%, 31rem);
+  }
+  .shop--sky .shop__in {
+    align-items: start;
+    padding-top: calc(var(--header-h) + var(--s-7));
+  }
+  .shop--sky .shop__copy {
+    max-width: 46rem;
+  }
+
+  /* ── The words ── */
+  .sign {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h1);
+    line-height: 1.02;
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
-  /* The H1 breaks only between its phrases: "I build websites / that make / booking easy." (gate H8). */
-  .hero__keep,
-  .hero__h :global(.em) {
-    white-space: nowrap;
+  .sign--xl {
+    font-size: var(--fs-display);
   }
-  .hero__own {
-    grid-column: 1 / -1;
-    margin: var(--s-4) 0 0;
-    color: var(--text-2);
+  .line {
+    display: block;
+  }
+  .tell {
+    max-width: 34ch;
     font-size: var(--fs-lead);
-    line-height: 1.35;
-    max-width: 26ch;
+    line-height: 1.45;
+    color: var(--text);
+    text-wrap: pretty;
   }
-  .hero__go {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-3);
-    margin-top: var(--s-5);
-  }
-  .hero__call {
+  .lk,
+  .call {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
     color: var(--text);
-    font-size: var(--fs-ui);
     font-weight: var(--w-ui);
-    text-decoration: underline 1px;
-    text-underline-offset: 0.3em;
-    text-decoration-color: var(--line-strong);
+    text-decoration: underline 2px;
+    text-decoration-color: var(--window);
+    text-underline-offset: 0.35em;
     transition: text-decoration-color var(--dur-1) var(--ease-out);
   }
-  .hero__call:hover,
-  .hero__call:focus-visible {
+  .lk:hover,
+  .lk:focus-visible,
+  .call:hover,
+  .call:focus-visible {
     text-decoration-color: currentColor;
   }
-  @media (max-width: 24em) {
-    .hero__go :global(.btn) {
-      padding-inline: 0.875rem;
-    }
+  .call {
+    font-size: var(--fs-lead);
   }
-  /* 320px phones: a closer set, so the button and the phone number both clear the consent prompt on a 568px-tall
-     screen (gate H7). The type is a step smaller, so a browser that sets it a little wider still gets the same lines:
-     CI's did not, and one more line put the phone number behind the prompt (22 Dec 2026). */
-  @media (max-width: 22.5em) {
-    .hero__name {
-      --name-mb: var(--s-3);
-    }
-    .hero__face {
-      aspect-ratio: 3 / 2;
-    }
-    .hero__intro,
-    .hero__own {
-      font-size: var(--fs-ui);
-    }
-    .hero__h {
-      margin-top: var(--s-3);
-      font-size: var(--fs-display-narrow);
-    }
-    .hero__own {
-      margin-top: var(--s-2);
-    }
-    .hero__go {
-      margin-top: var(--s-3);
-      row-gap: var(--s-2);
-    }
-  }
-  /* From 40em the portrait stands on the edge of the ink: the opening has no bottom padding, the portrait runs to its
-     foot (its cut corner meets the paper), and the actions keep their own room above that edge. */
-  @media (min-width: 40em) {
-    .hero {
-      padding-bottom: 0;
-    }
-    .hero__face {
-      position: relative;
-      grid-column: 6 / -1;
-      grid-row: 2 / span 4;
-      align-self: stretch;
-      aspect-ratio: auto;
-      min-height: 18rem;
-    }
-    /* The text sets the opening's height; the portrait fills whatever that leaves. */
-    .hero__face :global(picture),
-    .hero__face :global(img) {
-      position: absolute;
-      inset: 0;
-    }
-    .hero__go {
-      margin-bottom: var(--s-6);
-    }
-    .hero__intro {
-      grid-column: 1 / span 5;
-      grid-row: 2;
-      align-self: start;
-    }
-    .hero__h,
-    .hero__own,
-    .hero__go {
-      grid-column: 1 / span 5;
-    }
-    .hero__h {
-      margin-top: var(--s-4);
-    }
-  }
-  /* A phone held sideways (a short, wide screen): the name a little smaller, the headline set to the height of the
-     screen and the text given six of the eight columns, so the H1 and both actions fit above the fold (gate H4). */
-  /* Landscape phones: the portrait beside the words, and the free check above the consent bar (gate H7, 844 × 390).
-     The portrait runs on into a last flexible row, so its height never spreads the words apart. */
-  @media (min-width: 40em) and (max-height: 30em) {
-    .hero__grid {
-      grid-template-rows: repeat(5, auto) 1fr;
-    }
-    .hero__name {
-      --name-mt: var(--s-2);
-      --name-mb: var(--s-2);
-    }
-    .hero__name :global(.hero__wm) {
-      width: auto;
-      max-width: 100%;
-      height: 11svh;
-    }
-    .hero__face {
-      grid-column: 7 / -1;
-      grid-row: 2 / 7;
-      align-self: start;
-    }
-    .hero__intro,
-    .hero__h,
-    .hero__own,
-    .hero__go {
-      grid-column: 1 / span 6;
-    }
-    .hero__h {
-      margin-top: var(--s-3);
-      font-size: var(--fs-display-land);
-      max-width: none;
-    }
-    .hero__own {
-      margin-top: var(--s-2);
-      max-width: none;
-    }
-    .hero__go {
-      margin-top: var(--s-4);
-      margin-bottom: var(--s-4);
-    }
-  }
-  @media (min-width: 64em) {
-    .hero__face {
-      grid-column: 8 / -1;
-    }
-    .hero__intro,
-    .hero__h,
-    .hero__own,
-    .hero__go {
-      grid-column: 1 / span 7;
-    }
-    .hero__h {
-      max-width: 13ch;
-    }
-    .hero__own {
-      max-width: none;
-    }
-  }
-
-  /* ── Section heads ───────────────────────────────────── */
-  .home-work {
-    position: relative;
-    isolation: isolate;
-    padding-block: var(--section-tight);
-  }
-  .home-svc {
-    padding-block: 0 var(--section);
-  }
-  .sh {
+  .go-row {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-4);
-    padding-bottom: var(--s-3);
-    margin-bottom: var(--s-5);
-    border-bottom: 1px solid var(--line-strong);
-  }
-  .sh__h {
-    margin: 0;
-    font-size: var(--fs-h3);
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-  }
-  .sh__all {
-    min-height: var(--tap);
-  }
-  @media (min-width: 64em) {
-    .sh {
-      margin-bottom: var(--s-4);
-    }
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-6);
   }
 
-  /* ── The work's colours ──────────────────────────────── */
-  .tones {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .tone {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity var(--dur-5) var(--ease-out);
-  }
-  .tone.is-on {
-    opacity: 1;
-  }
-  .tone--krish {
-    background: var(--tone-krish);
-  }
-  .tone--nest {
-    background: var(--tone-nest);
-  }
-  .tone--samp {
-    background: var(--tone-samp);
-  }
-
-  /* ── Work ────────────────────────────────────────────── */
-  /* A numbered index of large images: Krish first and widest (with its two views), then the other two side by side
-     from 40em, each image with its number, name and status under it. */
-  .wl {
-    display: grid;
-    gap: var(--s-7) var(--gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 40em) {
-    .wl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: var(--s-8);
-    }
-    .wl__feat {
-      grid-column: 1 / -1;
-    }
-  }
-  .wp {
-    position: relative;
-    display: grid;
-    gap: var(--s-4);
-    align-content: start;
-  }
-  .wp__shot {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    outline: 1px solid var(--line);
-    background: var(--frame-screen);
-  }
-  /* The capture goes through the one frame (MediaFrame, gate G3); the cell's own outline is its edge. */
-  .wp__shot :global(.frame) {
-    height: 100%;
-    border: 0;
-    border-radius: 0;
-  }
-  .wp .wp__shot :global(img) {
-    display: block;
+  /* ── The five things on the plinths ── */
+  .things {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 0;
-    transition: transform var(--dur-3) var(--ease-out);
+    margin-block: calc(-1 * var(--s-2));
   }
-  .wp:hover .wp__shot :global(img),
-  .wp:focus-within .wp__shot :global(img) {
-    transform: scale(1.02);
-  }
-  .wp__txt {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--s-3);
-    align-items: baseline;
-  }
-  .wp__n {
-    grid-row: 1;
-  }
-  .wp__t,
-  .wp__m {
-    grid-column: 2;
-  }
-  .wp__t {
-    margin: 0;
-    font-size: var(--fs-row);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-display);
-    line-height: 1.05;
-  }
-  .wp__a {
-    color: inherit;
-    text-decoration: none;
-  }
-  /* The whole project (image and name) is the link's target; the name stays the link's text. */
-  .wp__a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .wp__a:focus-visible {
-    outline: none;
-  }
-  .wp:has(.wp__a:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 4px;
-  }
-  .wp:hover .wp__t,
-  .wp:focus-within .wp__t {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.12em;
-  }
-  .wp__m {
-    margin: var(--s-1) 0 0;
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-  }
-
-  /* ── Services ────────────────────────────────────────── */
-  .sv {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .sv__row + .sv__row {
-    border-top: 1px solid var(--line);
-  }
-  .sv__a {
-    position: relative;
+  .things__a {
     display: flex;
     align-items: center;
     gap: var(--s-3);
-    min-height: var(--tap);
-    padding: var(--s-4) 2.25rem var(--s-4) 0;
+    min-height: 3.25rem;
     color: var(--text);
-    font-size: var(--fs-row);
+    font-size: var(--fs-h3);
     font-weight: var(--w-ui);
-    letter-spacing: var(--track-display);
-    line-height: 1.05;
+    line-height: 1.2;
     text-decoration: none;
   }
-  /* The arrow: the site's one link sign, moving a little on hover and focus. */
-  .sv__a::after {
-    content: '';
+  .things__name {
+    padding-block: 0.15em;
+    background: linear-gradient(var(--window), var(--window)) 0 100% / 0 2px no-repeat;
+    transition: background-size var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out);
+  }
+  .is-up .things__name,
+  .things__a:hover .things__name,
+  .things__a:focus-visible .things__name {
+    background-size: 100% 2px;
+    transform: translateX(0.35em);
+  }
+  .things__tag {
+    padding: 0.2em 0.6em;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    color: var(--text);
+    font-size: var(--fs-label);
+    font-weight: var(--w-ui);
+  }
+
+  /* ── The empty shop ── */
+  .yours {
+    --neon: var(--neon-coral);
+    display: grid;
+    gap: var(--s-3);
+    width: min(100%, 26rem);
+  }
+  .yours__l {
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+  }
+  .yours__i {
+    font-size: var(--fs-h3);
+  }
+  .neons {
+    display: flex;
+    gap: var(--s-2);
+    margin-left: calc(-1 * var(--s-2));
+    padding: 0;
+    border: 0;
+  }
+  .neon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    cursor: pointer;
+  }
+  .neon input {
     position: absolute;
-    right: 0.25rem;
-    top: 50%;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: -0.5625rem;
-    background: currentColor;
-    -webkit-mask: var(--arrow-mask) center / contain no-repeat;
-    mask: var(--arrow-mask) center / contain no-repeat;
-    transition: transform var(--dur-2) var(--ease-out);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
   }
-  .sv__a:hover::after,
-  .sv__a:focus-visible::after {
-    transform: translateX(0.25rem);
+  .neon::before {
+    content: '';
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 3px solid var(--c);
+    border-radius: var(--r-pill);
+    transition: background-color var(--dur-2) var(--ease-out);
   }
-  .sv__a:hover .sv__name,
-  .sv__a:focus-visible .sv__name {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.12em;
+  .neon:has(:checked)::before {
+    background: var(--c);
   }
-  .sv__tag {
-    flex: none;
-    letter-spacing: 0;
+  .neon:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+    border-radius: var(--r-sm);
+  }
+  .neon--coral {
+    --c: var(--neon-coral);
+  }
+  .neon--gold {
+    --c: var(--neon-gold);
+  }
+  .neon--mint {
+    --c: var(--neon-mint);
+  }
+  .neon--sky {
+    --c: var(--neon-sky);
+  }
+  .neon--pink {
+    --c: var(--neon-pink);
+  }
+  .yours__go {
+    justify-self: start;
+    margin-top: var(--s-2);
+  }
+  /* The sign beside the form, where the live one over the shop door isn't running. */
+  .flat {
+    display: grid;
+    align-items: center;
+    width: min(100%, 26rem);
+    min-height: 4.5rem;
+    padding: var(--s-3) var(--s-4);
+    border: 2px solid var(--line);
+    background: var(--night);
+    color: var(--text-3);
+    font-family: var(--font-neon);
+    font-size: var(--fs-h2);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .shop__copy:has([value='coral']:checked) {
+    --neon: var(--neon-coral);
+  }
+  .shop__copy:has([value='gold']:checked) {
+    --neon: var(--neon-gold);
+  }
+  .shop__copy:has([value='mint']:checked) {
+    --neon: var(--neon-mint);
+  }
+  .shop__copy:has([value='sky']:checked) {
+    --neon: var(--neon-sky);
+  }
+  .shop__copy:has([value='pink']:checked) {
+    --neon: var(--neon-pink);
+  }
+  :global(.has-name) .flat {
+    color: color-mix(in srgb, var(--neon) 45%, white);
+    text-shadow: 0 0 0.12em var(--neon), 0 0 0.5em var(--neon), 0 0 1.1em var(--neon);
+  }
+  :global(.street-live) .flat,
+  :global(html:not(.js)) .flat,
+  :global(html:not(.js)) .yours {
+    display: none;
+  }
+
+  /* ── Morning: the words stand in the fresh snow, and the snow runs on into the footer ── */
+  .shop--dawn .shop__in {
+    align-items: end;
+    padding-bottom: calc(var(--s-9) + var(--s-3));
+  }
+  .shop--dawn .shop__copy {
+    max-width: none;
+    width: 100%;
+  }
+  .shop--dawn .shop__pin::before {
+    background: linear-gradient(0deg, var(--snow) 0%, rgb(238 242 248 / 0.82) 24%, rgb(238 242 248 / 0) 46%);
+  }
+  .shop--dawn .lk,
+  .shop--dawn .call {
+    text-decoration-color: var(--line-strong);
+  }
+
+  /* ── The clock, the windows (one lights at each stop) and the pause button ── */
+  /* One small sign, floating over the bottom of the street. */
+  .hud {
+    position: sticky;
+    bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    width: max-content;
+    max-width: calc(100% - 2 * var(--margin));
+    height: 3rem;
+    margin: calc(-3rem - var(--s-4)) auto var(--s-4);
+    padding-inline: var(--s-4) var(--s-1);
+    border-radius: var(--r-md);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .hud__clock {
+    min-width: 5.25rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-ui);
+  }
+  .hud__windows {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+  .hud__w {
+    display: grid;
+    place-items: center;
+    width: clamp(1.5rem, 2.4vw, 1.75rem);
+    height: var(--tap);
+  }
+  .hud__w::before {
+    content: '';
+    width: 0.625rem;
+    height: 0.875rem;
+    border: 1.5px solid var(--line-strong);
+    transition: background-color var(--dur-4) var(--ease-out), box-shadow var(--dur-4) var(--ease-out), border-color var(--dur-4) var(--ease-out);
+  }
+  .hud__w.is-lit::before {
+    border-color: var(--window);
+    background: var(--window);
+  }
+  .hud__w[aria-current]::before {
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--window);
+  }
+  .hud__pause {
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    display: none;
+  }
+  :global(.street-live) .hud__pause {
+    display: grid;
+  }
+  .hud__pause span {
+    width: 0.75rem;
+    height: 0.875rem;
+    border: solid currentColor;
+    border-width: 0 0.25rem;
+  }
+  .hud__pause[aria-pressed='true'] span {
+    width: 0;
+    border-color: transparent transparent transparent currentColor;
+    border-width: 0.4375rem 0 0.4375rem 0.75rem;
+  }
+  :global(html:not(.js)) .hud {
+    display: none;
+  }
+
+  /* ── Portrait windows: the shop above, the words below it ── */
+  @media (max-aspect-ratio: 1/1) {
+    .shop__in,
+    .shop--sky .shop__in {
+      align-items: end;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    .shop--right .shop__copy,
+    .shop__copy {
+      justify-self: start;
+      width: 100%;
+      max-width: 36rem;
+      gap: var(--s-4);
+    }
+    .shade--left,
+    .shop--left .shop__pin::before,
+    .shade--right,
+    .shop--right .shop__pin::before,
+    .shop--sky .shop__pin::before {
+      background: linear-gradient(0deg, rgb(8 12 32 / 0.95) 0%, rgb(8 12 32 / 0.86) 34%, rgb(8 12 32 / 0) 62%);
+    }
+    .things__a {
+      min-height: var(--tap);
+      font-size: var(--fs-lead);
+    }
+    .shop--dawn .shop__pin::before {
+      background: linear-gradient(0deg, var(--snow) 0%, rgb(238 242 248 / 0.88) 30%, rgb(238 242 248 / 0) 52%);
+    }
   }
 </style>

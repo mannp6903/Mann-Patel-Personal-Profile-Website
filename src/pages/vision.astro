@@ -10,7 +10,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Ix from '../components/plain/Ix.astro';
-import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
 import ContactActions from '../components/ContactActions.astro';
 import SocialLinks from '../components/SocialLinks.astro';
@@ -69,8 +68,7 @@ const crumbs = breadcrumbJsonLd([
   description="What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Vision' }]} />
-  <PageHead
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Vision' }]}
     lines={['Local businesses do the work. Software should run the rest.']}
     lead="Many small businesses lose customers between the search and the booking: old details on Google, missed calls, slow replies. I build the tools that fix that, and I test them on my own business first."
   >

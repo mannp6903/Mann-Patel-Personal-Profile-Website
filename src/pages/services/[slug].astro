@@ -9,7 +9,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import Ix from '../../components/plain/Ix.astro';
 import PriceRows from '../../components/plain/PriceRows.astro';
-import Crumbs from '../../components/Crumbs.astro';
 import Button from '../../components/ui/Button.astro';
 import EnquiryDemo from '../../components/EnquiryDemo.astro';
 import DemoLine from '../../components/DemoLine.astro';
@@ -117,9 +116,8 @@ const fmtDate = (iso: string) =>
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[...(page.pilot ? [] : [serviceLd]), faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} />
 
-  <PageHead lines={lines} lead={page.lead} question={offer?.question} compact>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} lines={lines} lead={page.lead} question={offer?.question} compact>
     <div class="sp__actions">
       <div class="btn-row">
         <Button href={action.href} data-head-cta data-offer={offer?.id}>{action.label}</Button>

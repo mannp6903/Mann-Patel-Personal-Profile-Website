@@ -401,6 +401,14 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
       pkgSelect.value = pkg;
       root.querySelector<HTMLElement>('[data-package-field]')!.hidden = false;
     }
+    // "The street": the name a visitor put up in neon on Home comes along (this tab only, never in the address).
+    try {
+      const sign = sessionStorage.getItem('street:name');
+      const business = form.elements.namedItem('business') as HTMLInputElement;
+      if (sign && !business.value) business.value = sign;
+    } catch {
+      /* storage is off: the field is simply empty */
+    }
     const single = params.get('service');
     if (single) svcs.push(single);
     // "Cut": a package link also ticks its service (?package=website-launch → Website Design & Redesign), and older area

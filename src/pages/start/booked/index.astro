@@ -14,6 +14,7 @@ import Button from '../../../components/ui/Button.astro';
 import { welcomeVideo, callAgenda, callPrep } from '../../../data/inbound';
 import { businesses, profile } from '../../../data/site';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
+import Place from '../../../components/street/Place.astro';
 
 const work = [
   { name: 'Samp Hair & Spa', href: '/work/samp-hair-spa/', what: 'A salon website built around booking' },
@@ -29,8 +30,9 @@ const faq = [
 ---
 
 <BaseLayout title="You’re booked" description="Your call with Mann Patel is booked. What we’ll cover, and three things to have ready." noindex footerCta={false}>
-  <section class="sb">
-    <div class="container sb__inner">
+  <section class="scenehead ink sb">
+    <Place />
+    <div class="container scenehead__in sb__inner">
       <svg class="sb__mark" viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="40" r="36"></circle>
         <path d="m25 41 10 10 21-23"></path>
@@ -137,21 +139,6 @@ const faq = [
 </script>
 
 <style>
-  .sb {
-    padding-block: var(--section-tight) var(--s-6);
-  }
-  .sb__inner {
-    display: grid;
-    gap: var(--head-gap-2);
-    justify-items: start;
-  }
-  .sb__title {
-    font-size: var(--fs-h1);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-    max-width: 16ch;
-    text-wrap: balance;
-  }
   .sb__mark {
     width: 5rem;
     height: 5rem;

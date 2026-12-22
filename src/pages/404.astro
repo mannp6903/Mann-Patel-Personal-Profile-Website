@@ -1,11 +1,11 @@
 ---
 /**
- * 404. Round 12 "Plain" (docs/32-plain-redesign.md): a plain sentence and the pages that do exist. The dot field
- * and the particle "404" are gone with the rest of the site's effects.
+ * 404 ("The street", docs/45-the-street.md): the empty shop, a plain sentence, and the pages that do exist.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
 import { businesses } from '../data/site';
+import Place from '../components/street/Place.astro';
 
 const nest = businesses[0];
 const links = [
@@ -18,12 +18,18 @@ const links = [
 ---
 
 <BaseLayout title="Page not found" description="This page doesn’t exist." noindex>
-  <section class="nf">
-    <div class="container nf__grid">
-      <div class="nf__text">
-        <h1 class="nf__title">This page doesn’t exist.</h1>
-        <p class="nf__lead">The link may be old, or the address mistyped. These pages do exist:</p>
+  <section class="scenehead ink nf">
+    <Place shot="yours" />
+    <div class="container scenehead__in">
+      <h1>There’s no shop at this address.</h1>
+      <p class="scenehead__lead">The link may be old, or the address mistyped. This page doesn’t exist, but these do.</p>
+      <div class="btn-row">
+        <Button href="/" data-head-cta>Go to the home page</Button>
       </div>
+    </div>
+  </section>
+  <section class="paper nf__more" aria-label="Pages that do exist">
+    <div class="container nf__grid">
       <ul class="rows nf__links" role="list">
         {
           links.map((l) => (
@@ -43,35 +49,18 @@ const links = [
           </p>
         )
       }
-      <div class="btn-row">
-        <Button href="/" data-head-cta>Go to the home page</Button>
-      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .nf {
+  .nf__more {
     padding-block: var(--section-tight) var(--section);
   }
   .nf__grid {
     display: grid;
     gap: var(--s-7);
     justify-items: start;
-  }
-  .nf__text {
-    display: grid;
-    gap: var(--s-4);
-  }
-  .nf__title {
-    font-size: var(--fs-h1);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-  }
-  .nf__lead {
-    font-size: var(--fs-lead);
-    color: var(--text-2);
-    max-width: 46ch;
   }
   .nf__links {
     width: 100%;

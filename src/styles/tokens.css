@@ -56,6 +56,31 @@
   descent-override: 25.3%;
   line-gap-override: 0%;
 }
+/* Shop-sign lettering, "The street" (22 Dec 2026, docs/45-the-street.md): Tilt Warp for headings (7 KB) and Tilt Neon for
+   the visitor's own sign on Home (12 KB, fetched only there). Both by Andy Clymer, OFL (THIRD-PARTY-NOTICES.md). */
+@font-face {
+  font-family: 'Tilt Warp';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/tilt-warp.sub.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Tilt Neon';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/tilt-neon.sub.woff2') format('woff2');
+}
+/* Arial Bold scaled to Tilt Warp's widths, so headlines keep their line breaks while it loads. */
+@font-face {
+  font-family: 'Tilt Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 95.7%;
+  ascent-override: 103.4%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
 /* Metric-adjusted fallback keeps layout steady while Geist loads (Arial scaled to Geist's widths). */
 @font-face {
   font-family: 'Geist Fallback';
@@ -81,8 +106,8 @@
   /* ── Brand constants ── */
   --lime: #d4f84a;
   --cream: #f2f1ec;
-  --ink: #0b0b0a;
-  --paper: #f2f1ec;
+  --ink: #0b1026;
+  --paper: #eef2f8;
   /* Behind Mann's portrait while it loads: the photo's own darkest green-black, so the box never flashes. */
   --portrait-bg: #0e120c;
   --cut-tan: 0.3125;
@@ -94,8 +119,9 @@
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-serif: 'Newsreader', 'Newsreader Fallback', ui-serif, Georgia, serif;
-  /* Headings are Geist now; the name stays for the components that ask for "the display face". */
-  --font-display: var(--font-sans);
+  /* "The street": headings are painted like the signs over the shops. */
+  --font-display: 'Tilt Warp', 'Tilt Fallback', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-neon: 'Tilt Neon', 'Tilt Warp', ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid sizes, 375 → 1440px. The Home H1: 42px on a 390 phone, 77px at 1440, 95px at 1920 (the brief: 42–54 on a
      phone, 76–112 on a wide screen). */
@@ -111,6 +137,8 @@
   --fs-h1: clamp(2.5rem, 1.6rem + 3.9vw, 6rem);
   /* Internal pages with a compact head (PageHead compact). */
   --fs-h1-compact: clamp(2.25rem, 1.5rem + 3vw, 4.75rem);
+  /* "The street": a page title beside its place on the street. */
+  --fs-h1-scene: clamp(2.25rem, 1.55rem + 2.1vw, 4.25rem);
   --fs-h1-short: min(var(--fs-h1), 7svh);
   --fs-h2: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
   --fs-q: clamp(1.375rem, 1.15rem + 0.95vw, 2.25rem);
@@ -189,8 +217,18 @@
   --dur-page-out: 160ms;
   --dur-page-in: 240ms;
 
+  /* ── "The street": the neon a visitor can choose for their own sign (Home), and the glow of a lit window ── */
+  --neon-coral: #ff6a4d;
+  --neon-gold: #ffb52e;
+  --neon-mint: #35e0a1;
+  --neon-sky: #4fb4ff;
+  --neon-pink: #ff62b8;
+  --window: #ffd98a;
+  --night: #0b1026;
+  --snow: #eef2f8;
+
   /* ── Fixed colours shared by both surfaces ── */
-  --on-signal: #0b0b0a;
+  --on-signal: #0b1026;
   --frame-screen: #ffffff;
   /* Krish Consultancy's own page colours, for the drawn quote panel in Home's Krish switch (KrishSwitch.astro). */
   --krish-page: #f4f6f9;
@@ -205,14 +243,14 @@
   --frame-bar: #e9e9ec;
   --frame-bezel: #1c1c20;
   --frame-phone-bezel: #1c1c20;
-  --focus-on-light: #0b0b0a;
+  --focus-on-light: #0b1026;
   --accent-on-light: #526505;
   --signal-glow: 0 0 0 1px rgb(212 248 74 / 0.45);
-  --paper-section: #f2f1ec;
-  --paper-text: #0b0b0a;
-  --paper-text-2: #43473b;
-  --paper-text-3: #575a50;
-  --paper-line: #c9c8bf;
+  --paper-section: #eef2f8;
+  --paper-text: #0b1026;
+  --paper-text-2: #38435f;
+  --paper-text-3: #4e5975;
+  --paper-line: #c2cddf;
   --lambda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1102 0 628 710'%3E%3Cpath d='M1102 710 1358 0 1474 0 1582 299 1502 324 1416 75 1196 710ZM1603 359 1730 710 1636 710 1523 384Z'/%3E%3C/svg%3E");
   --graph-stroke-fine: 1;
   --graph-stroke: 1.5;
@@ -236,20 +274,28 @@
   }
 }
 
-/* ── Ink: the opening, the close, and the Story pages ── */
+/* The page's own ground, for the snowdrift that ends a night opening (Place.astro): snow by day, night on Story pages. */
+:root {
+  --page: #0b1026;
+}
+:root[data-theme='day'] {
+  --page: #eef2f8;
+}
+
+/* ── Ink: the night. Openings, the close, and the Story pages ── */
 :root,
 .ink {
   color-scheme: dark;
-  --bg: #0b0b0a;
-  --bg-2: #121211;
-  --surface: #161614;
-  --surface-2: #1f1f1c;
-  --line: #34342f;
-  --line-strong: #5c5c55;
-  --control: #74746c;
+  --bg: #0b1026;
+  --bg-2: #10173a;
+  --surface: #141c3f;
+  --surface-2: #1d2650;
+  --line: #2d386a;
+  --line-strong: #5d6aa3;
+  --control: #7884b8;
   --text: #f2f1ec;
-  --text-2: #b3b2ab;
-  --text-3: #8d8c86;
+  --text-2: #bcc3dc;
+  --text-3: #949dc2;
   --signal: #d4f84a;
   --signal-strong: #e4ff73;
   --signal-ink: #d4f84a;
@@ -257,15 +303,15 @@
   --signal-a60: rgb(212 248 74 / 0.6);
   --accent: #d4f84a;
   --focus: #d4f84a;
-  --scrim: rgb(11 11 10 / 0.8);
-  --scrim-soft: rgb(11 11 10 / 0.6);
+  --scrim: rgb(11 16 38 / 0.8);
+  --scrim-soft: rgb(11 16 38 / 0.6);
   --error: #ff8a78;
   --error-wash: rgb(255 138 120 / 0.1);
   --warn: #f2f1ec;
   --warn-wash: rgb(242 241 236 / 0.08);
-  --card: #161614;
-  --card-line: #34342f;
-  --frame-line: #34342f;
+  --card: #141c3f;
+  --card-line: #2d386a;
+  --frame-line: #2d386a;
   --grid-paper: rgb(242 241 236 / 0.045);
   --dot-grid: rgb(242 241 236 / 0.06);
   --dot-field: rgb(242 241 236 / 0.12);
@@ -277,7 +323,7 @@
   --pill-fg: #0b0b0a;
   --pill-hover: #ffffff;
   --pill-shadow: none;
-  --chip-bg: rgb(11 11 10 / 0.82);
+  --chip-bg: rgb(11 16 38 / 0.82);
   --chip-fg: #f2f1ec;
   --chip-lead-bg: #f2f1ec;
   --chip-lead-fg: #0b0b0a;
@@ -288,26 +334,26 @@
   --graph-mesh: #3a3e2c;
   --graph-spoke: #5b6236;
   --graph-node: #8d9a4a;
-  --media-bg-1: #1a1a17;
-  --media-bg-2: #222220;
+  --media-bg-1: #161f45;
+  --media-bg-2: #1d2650;
   /* The filled action: lime on ink. */
   --action-line: #d4f84a;
 }
 
-/* ── Paper: the work, services, prices and every page about them ── */
+/* ── Paper: the snow. The work, services, prices and every page about them ── */
 :root[data-theme='day'],
 .paper {
   color-scheme: light;
-  --bg: #f2f1ec;
-  --bg-2: #e9e8e1;
-  --surface: #f8f7f3;
-  --surface-2: #e4e3dc;
-  --line: #c9c8bf;
-  --line-strong: #8f8e86;
-  --control: #7a7b70;
-  --text: #0b0b0a;
-  --text-2: #43473b;
-  --text-3: #575a50;
+  --bg: #eef2f8;
+  --bg-2: #e2e9f3;
+  --surface: #f9fbfe;
+  --surface-2: #dbe4f0;
+  --line: #c2cddf;
+  --line-strong: #8492ae;
+  --control: #6b7896;
+  --text: #0b1026;
+  --text-2: #38435f;
+  --text-3: #4e5975;
   --signal: #d4f84a;
   --signal-strong: #e4ff73;
   /* Lime can't be read on paper (1.07:1): where it would be a line, a dot or a word, it is this darker accent (5.8:1). */
@@ -315,42 +361,42 @@
   --signal-wash: rgb(82 101 5 / 0.1);
   --signal-a60: rgb(82 101 5 / 0.6);
   --accent: #526505;
-  --focus: #0b0b0a;
-  --scrim: rgb(242 241 236 / 0.82);
-  --scrim-soft: rgb(242 241 236 / 0.6);
+  --focus: #0b1026;
+  --scrim: rgb(238 242 248 / 0.82);
+  --scrim-soft: rgb(238 242 248 / 0.6);
   --error: #b3321c;
   --error-wash: rgb(179 50 28 / 0.08);
-  --warn: #0b0b0a;
-  --warn-wash: rgb(11 11 10 / 0.06);
-  --card: #f8f7f3;
-  --card-line: #c9c8bf;
-  --frame-line: #c9c8bf;
-  --grid-paper: rgb(11 11 10 / 0.045);
-  --dot-grid: rgb(11 11 10 / 0.06);
-  --dot-field: rgb(11 11 10 / 0.1);
+  --warn: #0b1026;
+  --warn-wash: rgb(11 16 38 / 0.06);
+  --card: #f9fbfe;
+  --card-line: #c2cddf;
+  --frame-line: #c2cddf;
+  --grid-paper: rgb(11 16 38 / 0.045);
+  --dot-grid: rgb(11 16 38 / 0.06);
+  --dot-field: rgb(11 16 38 / 0.1);
   --glow: rgb(212 248 74 / 0.5);
   --glow-core: rgb(212 248 74 / 0.9);
-  --shadow-media: 0 16px 28px rgb(11 11 10 / 0.14);
-  --shadow-pop: 0 0 0 1px rgb(11 11 10 / 0.1), 0 24px 48px -20px rgb(11 11 10 / 0.3);
-  --pill-bg: #0b0b0a;
+  --shadow-media: 0 16px 28px rgb(11 16 38 / 0.14);
+  --shadow-pop: 0 0 0 1px rgb(11 16 38 / 0.1), 0 24px 48px -20px rgb(11 16 38 / 0.3);
+  --pill-bg: #0b1026;
   --pill-fg: #f2f1ec;
-  --pill-hover: #2a2a26;
+  --pill-hover: #1d2650;
   --pill-shadow: none;
-  --chip-bg: rgb(11 11 10 / 0.84);
+  --chip-bg: rgb(11 16 38 / 0.84);
   --chip-fg: #f2f1ec;
   --chip-lead-bg: #ffffff;
   --chip-lead-fg: #0b0b0a;
   --lime-ink: #526505;
   --lime-wash: #e6efc0;
-  --mono-wash: #e4e3dc;
-  --mono-mark: rgb(11 11 10 / 0.16);
+  --mono-wash: #dbe4f0;
+  --mono-mark: rgb(11 16 38 / 0.16);
   --graph-mesh: #c9cbbb;
   --graph-spoke: #9aa07a;
   --graph-node: #526505;
-  --media-bg-1: #e4e3dc;
-  --media-bg-2: #d9d8d0;
+  --media-bg-1: #dbe4f0;
+  --media-bg-2: #cdd8e8;
   /* The filled action on paper: still lime, held by an ink hairline so its edge reads (lime on paper is 1.07:1). */
-  --action-line: #0b0b0a;
+  --action-line: #0b1026;
 }
 
 .ink,

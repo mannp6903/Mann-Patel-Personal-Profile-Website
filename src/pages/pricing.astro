@@ -9,7 +9,6 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
 import PriceList from '../components/plain/PriceList.astro';
@@ -118,8 +117,7 @@ const faqLd = {
   noindex={!pricesPublished}
   jsonLd={[faqLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Prices' }]} />
-  <PageHead
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Prices' }]}
     lines={['Toronto website prices, and what they cover.']}
     lead="Fixed prices where the work is fixed, quotes where it isn’t, and a free check if you’re not sure where to start. Canadian dollars, plus tax."
   >

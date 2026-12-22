@@ -1,7 +1,7 @@
 ---
 /**
  * Visible breadcrumb trail (the structured-data BreadcrumbList is passed to BaseLayout separately). The last item is
- * the current page. "Cut": it sits in the ink opening, above the page head, as small grey text.
+ * the current page. "The street": it sits above the title, inside the page's opening (PageHead.astro), as small text.
  */
 interface Props {
   items: { label: string; href?: string }[];
@@ -9,22 +9,18 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav class="crumbs ink" aria-label="Breadcrumb">
-  <div class="container">
-    <ol role="list">
-      {items.map((it) => (it.href ? <li><a href={it.href}>{it.label}</a></li> : <li aria-current="page">{it.label}</li>))}
-    </ol>
-  </div>
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol role="list">
+    {items.map((it) => (it.href ? <li><a href={it.href}>{it.label}</a></li> : <li aria-current="page">{it.label}</li>))}
+  </ol>
 </nav>
 
 <style>
   .crumbs {
-    padding-top: var(--s-3);
+    margin-bottom: calc(-1 * var(--s-3));
     font-size: var(--fs-sm);
-    color: var(--text-3);
+    color: var(--text-2);
   }
-  /* Its own list inside the page's container, so the trail starts on the grid's left edge (a list's reset padding
-     would otherwise cancel the container's margins). */
   .crumbs ol {
     margin: 0;
     padding: 0;
@@ -39,7 +35,7 @@ const { items } = Astro.props;
   .crumbs li + li::before {
     content: '/';
     margin-right: var(--s-2);
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .crumbs a {
     display: inline-flex;

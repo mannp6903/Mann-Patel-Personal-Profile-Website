@@ -16,6 +16,7 @@ import FitCheck from '../../components/FitCheck.astro';
 import Button from '../../components/ui/Button.astro';
 import { profile, businesses } from '../../data/site';
 import { packageById, priceLabel } from '../../data/packages';
+import Place from '../../components/street/Place.astro';
 
 const title = 'Is your project a fit?';
 const description =
@@ -31,8 +32,9 @@ const work = [
 ---
 
 <BaseLayout title={title} description={description} noindex footerCta={false}>
-  <header class="st-hero">
-    <div class="container st-hero__inner">
+  <header class="scenehead ink st-hero">
+    <Place />
+    <div class="container scenehead__in st-hero__inner">
       <h1 class="st-hero__title">Let’s see if we’re a fit.</h1>
       <p class="st-hero__lead">
         A few quick questions about your business. If it’s a fit, you pick a time for a free 15-minute call. If it isn’t yet,
@@ -96,27 +98,6 @@ const work = [
 </BaseLayout>
 
 <style>
-  .st-hero {
-    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
-  }
-  .st-hero__inner {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-  }
-  .st-hero__title {
-    font-size: var(--fs-h1);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-    max-width: 14ch;
-    text-wrap: balance;
-  }
-  .st-hero__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 52ch;
-  }
   .st-hero__meta {
     font-size: var(--fs-sm);
     color: var(--text-3);

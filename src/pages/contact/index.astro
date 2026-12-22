@@ -8,7 +8,6 @@ import Icon from '../../components/ui/Icon.astro';
 import BookingButton from '../../components/ui/BookingButton.astro';
 import { contact, emailHref } from '../../lib/contact';
 import { availability, bookingUrl, profile } from '../../data/site';
-import Crumbs from '../../components/Crumbs.astro';
 import { breadcrumbJsonLd, businessJsonLd } from '../../lib/seo';
 
 const mail = emailHref();
@@ -30,8 +29,7 @@ const description = contact.phone
   jsonLd={[businessJsonLd(), ...(crumbs ? [crumbs] : [])]}
   footerCta={false}
 >
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} />
-  <PageHead
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
     lines={['Tell me about your business.']}
     lead="Send a short brief or ask for the free check. I read every message myself and reply by email."
   >

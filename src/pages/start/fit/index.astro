@@ -14,11 +14,13 @@ import ContactActions from '../../../components/ContactActions.astro';
 import { bookingUrl } from '../../../data/site';
 import { callAgenda } from '../../../data/inbound';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
+import Place from '../../../components/street/Place.astro';
 ---
 
 <BaseLayout title="It sounds like a fit" description="Pick a time for a free 15-minute call with Mann Patel about your website, Google listing or bookings." noindex footerCta={false}>
-  <header class="sf-hero">
-    <div class="container sf-hero__inner">
+  <header class="scenehead ink sf-hero">
+    <Place />
+    <div class="container scenehead__in sf-hero__inner">
       <h1 class="sf-hero__title">Good news: it sounds like a fit.</h1>
       {
         bookingUrl ? (
@@ -97,27 +99,6 @@ import NeedsRecap from '../../../components/NeedsRecap.astro';
 </script>
 
 <style>
-  .sf-hero {
-    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
-  }
-  .sf-hero__inner {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-  }
-  .sf-hero__title {
-    font-size: var(--fs-h1);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-    max-width: 14ch;
-    text-wrap: balance;
-  }
-  .sf-hero__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 52ch;
-  }
   .sf-hero__meta {
     font-size: var(--fs-sm);
     color: var(--text-3);

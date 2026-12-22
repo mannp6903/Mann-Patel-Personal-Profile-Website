@@ -23,6 +23,7 @@ import { absoluteUrl } from '../../lib/mode';
 import { projectSite } from '../../lib/work';
 import { industryPageForWork } from '../../data/industry-pages';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
+import Place from '../../components/street/Place.astro';
 
 export async function getStaticPaths() {
   const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -93,8 +94,9 @@ const workLd = {
   ogAlt={`Case study: ${d.title}. ${[d.relationship, site.websiteStatus, d.businessStatus].filter(Boolean).join(', ')}.`}
 >
   <article>
-    <header class="cs-head ink">
-      <div class="container cs-head__inner">
+    <header class="scenehead ink cs-head">
+      <Place />
+      <div class="container scenehead__in">
         <div class="cs-head__text">
           {
             /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself.
@@ -120,6 +122,21 @@ const workLd = {
           {d.statusConfirm && <Confirm note={d.statusConfirm} />}
           <h1 class="cs-title">{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
           <p class="lead">{d.summary}</p>
+          {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
+          <div class="btn-row">
+            <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
+            {site.links.map((l) => (
+              <Button href={l.url} variant="ghost" icon="arrow-ne" rel="noopener">
+                {l.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="paper cs-open">
+      <div class="container cs-open__in">
+        <div class="cs-open__text">
           {
             /* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */
             d.scopeNote && (
@@ -148,21 +165,12 @@ const workLd = {
               </p>
             )
           }
-          {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
-          <div class="btn-row">
-            <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
-            {site.links.map((l) => (
-              <Button href={l.url} variant="ghost" icon="arrow-ne" rel="noopener">
-                {l.label}
-              </Button>
-            ))}
-          </div>
         </div>
         <div class:list={['cs-head__fig', d.scene === 'samp' && 'cs-head__fig--pull']}>
           {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} /> : <DetailFigure proof={proof} meta={proofMeta} />}
         </div>
       </div>
-    </header>
+    </div>
 
     <div class="container cs-hero">
       <ProjectMedia scene={d.scene} sizes="(min-width: 80em) 1130px, 86vw" phoneSizes="(min-width: 64em) 168px, 22vw" />
@@ -447,19 +455,23 @@ const workLd = {
 </script>
 
 <style>
-  /* "Cut" (21 Dec 2026): the opening is ink, like every page's; the capture and the rest are paper. */
-  .cs-head {
-    padding-block: var(--s-5) var(--s-8);
-    background: var(--bg);
-    color: var(--text);
+  /* "The street": the opening is at the project's own shop; the capture and the rest are in the snow. */
+  .cs-open {
+    padding-block: var(--section-tight);
+  }
+  .cs-open__in {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .cs-open__text {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    min-width: 0;
   }
   .cs-hero {
     margin-top: var(--s-7);
-  }
-  .cs-head__inner {
-    display: grid;
-    gap: var(--s-8);
-    align-items: start;
   }
   .cs-head__text {
     display: grid;
@@ -484,13 +496,12 @@ const workLd = {
     color: var(--text-3);
   }
   @media (min-width: 64em) {
-    .cs-head__inner {
+    .cs-open__in {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--s-6);
     }
-    .cs-head__text {
-      grid-column: 1 / span 7;
-      padding-top: var(--s-4);
+    .cs-open__text {
+      grid-column: 1 / span 6;
     }
     .cs-head__fig {
       grid-column: 8 / -1;
@@ -550,13 +561,6 @@ const workLd = {
     flex-wrap: wrap;
     gap: var(--s-3);
     align-items: center;
-  }
-  .cs-title {
-    font-size: var(--fs-h1);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-display);
-    line-height: 1.02;
-    text-wrap: balance;
   }
   .cs-head .lead {
     max-width: 50ch;

@@ -1,9 +1,14 @@
 ---
 /**
- * The opening of an inner page ("Cut", 21 Dec 2026): an ink band under the header, the H1 large on the grid, one or two
- * plain sentences, then any extras (an action, a status). Inner pages then turn to paper (or stay ink at night).
+ * The opening of an inner page ("The street", 22 Dec 2026, docs/45-the-street.md): the page's own place on the street,
+ * with its H1, one or two plain sentences and any extras (an action, a status) beside it, or under it on a phone. The
+ * night ends in a snowdrift, and the page goes on in the snow.
  * `eyebrow` is kept for callers but not shown; `lines` are joined into one heading.
  */
+import Crumbs from './Crumbs.astro';
+import Place from './street/Place.astro';
+import type { ShotName } from '../street/shots';
+
 interface Props {
   eyebrow?: string;
   lines: string[];
@@ -11,26 +16,24 @@ interface Props {
   class?: string;
   /** Longer, descriptive titles (a service and a place): a smaller size and a wider measure. */
   compact?: boolean;
-  /** The customer's question this page answers ("Cut": the five services), set above the title. */
+  /** The customer's question this page answers (the five services), set above the title. */
   question?: string;
+  /** The page's place on the street, where the address alone doesn't say (src/street/places.ts). */
+  shot?: ShotName;
+  /** The breadcrumb trail, above the title. */
+  crumbs?: { label: string; href?: string }[];
+  /** Describes the picture, only where it says something the words don't (About: Mann's portrait). */
+  alt?: string;
 }
-const { lines, lead, class: cls, compact = false, question } = Astro.props;
+const { lines, lead, class: cls, compact = false, question, shot, alt, crumbs } = Astro.props;
 const title = lines.join(' ');
-/** A picture beside the title (About: Mann's portrait), five columns on the right from 40em, half the width above the
- *  title on phones. */
-const media = Astro.slots.has('media');
 ---
 
-<header class:list={['ph', 'ink', compact && 'ph--compact', media && 'ph--media', cls]}>
-  <div class="container grid ph__inner">
-    {
-      media && (
-        <div class="ph__media">
-          <slot name="media" />
-        </div>
-      )
-    }
+<header class:list={['ph', 'ink', compact && 'ph--compact', cls]}>
+  <Place shot={shot} alt={alt} />
+  <div class="container ph__inner">
     <div class="ph__text">
+      {crumbs && <Crumbs items={crumbs} />}
       {question && <p class="ph__q">{question}</p>}
       <h1 class="ph__title" set:html={title} />
       {lead && <p class="ph__lead">{lead}</p>}
@@ -41,31 +44,42 @@ const media = Astro.slots.has('media');
 
 <style>
   .ph {
-    padding-block: clamp(var(--s-6), 5vw, var(--s-9)) var(--section-tight);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: min(92svh, 54rem);
+    padding-block: calc(var(--header-h) + var(--s-6)) clamp(6rem, 11vw, 10rem);
   }
   .ph__inner {
-    row-gap: var(--s-5);
-    align-items: start;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .ph__text {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+    max-width: 38rem;
+    pointer-events: auto;
+  }
+  .ph:has(:global(.place--right)) .ph__text {
+    margin-left: auto;
+    max-width: 34rem;
   }
   .ph__title {
-    font-size: var(--fs-h1);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-    max-width: 16ch;
+    font-size: var(--fs-h1-scene);
+    line-height: 1.03;
     text-wrap: balance;
   }
   /* Words a title keeps together, so its last line is never one short word (gate R6). */
   .ph__title :global(.ph__keep) {
     white-space: nowrap;
   }
-  .ph--compact .ph__title {
-    font-size: var(--fs-h1-compact);
-    max-width: 20ch;
-  }
   /* The customer's question, as they'd ask it: quiet, above the title. */
   .ph__q {
-    margin: 0 0 calc(var(--s-2) - var(--s-5));
-    color: var(--text-2);
+    margin-bottom: calc(var(--s-3) - var(--s-5));
+    color: var(--window);
     font-size: var(--fs-lead);
     line-height: 1.35;
     max-width: 40ch;
@@ -73,8 +87,9 @@ const media = Astro.slots.has('media');
   .ph__lead {
     font-size: var(--fs-lead);
     line-height: 1.45;
-    color: var(--text-2);
-    max-width: 46ch;
+    color: var(--text);
+    max-width: 42ch;
+    text-wrap: pretty;
   }
   .ph__more {
     display: flex;
@@ -85,56 +100,18 @@ const media = Astro.slots.has('media');
   .ph__more:empty {
     display: none;
   }
-  /* The words are one column beside the media (from 40em); without media they sit straight on the grid. */
-  .ph__text {
-    display: contents;
-  }
-  .ph__text > * {
-    grid-column: 1 / -1;
-  }
-  .ph__media {
-    grid-column: 1 / span 2;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    background: var(--portrait-bg);
-  }
-  .ph__media :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 30%;
-  }
-  @media (min-width: 40em) {
-    .ph--media .ph__media {
-      grid-column: 6 / -1;
-      grid-row: 1;
-    }
-    .ph--media .ph__text {
-      grid-column: 1 / span 5;
-      grid-row: 1;
-      display: flex;
-      flex-direction: column;
+  @media (max-aspect-ratio: 1/1) {
+    .ph {
       align-items: start;
-      gap: var(--s-5);
+      min-height: 0;
+      padding-top: 50svh;
+      padding-bottom: clamp(5rem, 14vw, 8rem);
     }
-  }
-  @media (min-width: 64em) {
-    .ph--media .ph__media {
-      grid-column: 9 / -1;
-    }
-    .ph__title {
-      grid-column: 1 / span 10;
-    }
-    .ph__lead,
-    .ph__q {
-      grid-column: 1 / span 6;
-    }
-    .ph__more {
-      grid-column: 1 / span 8;
-    }
-    .ph--media .ph__text {
-      grid-column: 1 / span 7;
+    .ph .ph__text,
+    .ph:has(:global(.place--right)) .ph__text {
+      max-width: 38rem;
+      margin-left: 0;
+      gap: var(--s-4);
     }
   }
 </style>

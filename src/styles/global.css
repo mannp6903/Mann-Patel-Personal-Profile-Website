@@ -118,16 +118,13 @@ h4 {
   line-height: var(--lh-snug);
   text-wrap: balance;
 }
-/* "Cut" (21 Dec 2026): Geist carries every heading. Size, breaks and space make the hierarchy, not a second face. */
-
-/* Round 13 "Proof" (docs/33-proof-redesign.md): page and section titles are the display serif at its one weight
-   (Instrument Serif, then Newsreader from round 15). H3 and
-   below stay Geist, so item names, prices and labels keep the engineered face of the wordmark. */
+/* "The street" (22 Dec 2026): page and section titles are lettered like shop signs (Tilt Warp, one weight). H3 and below
+   stay Geist, so item names, prices and labels keep the face of the wordmark. */
 h1,
 h2 {
-  font-family: var(--font-sans);
-  font-weight: var(--w-ui);
-  letter-spacing: var(--track-display);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
 }
 h1 {
   font-size: var(--fs-h1);
@@ -1648,5 +1645,85 @@ html[data-present] .hdr__clock {
   .ix--tone .ix__q::before {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+}
+
+/* ═══════════════ "The street" (22 Dec 2026, docs/45-the-street.md) ═══════════════ */
+/* A page opening on its own place on the street, for pages whose words don't fit PageHead.astro. Same shape as .ph. */
+.scenehead {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: min(92svh, 54rem);
+  padding-block: calc(var(--header-h) + var(--s-6)) clamp(6rem, 11vw, 10rem);
+}
+.scenehead__in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+  pointer-events: none;
+}
+.scenehead__in > * {
+  max-width: 38rem;
+  pointer-events: auto;
+}
+.scenehead:has(.place--right) .scenehead__in {
+  justify-items: end;
+}
+.scenehead:has(.place--right) .scenehead__in > * {
+  width: min(100%, 34rem);
+}
+.scenehead h1 {
+  font-size: var(--fs-h1-scene);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.scenehead__lead,
+.scenehead [class*='hero__lead'],
+.scenehead .lead {
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  color: var(--text);
+  max-width: 42ch;
+}
+@media (max-aspect-ratio: 1/1) {
+  .scenehead {
+    align-items: start;
+    min-height: 0;
+    padding-top: 50svh;
+    padding-bottom: clamp(5rem, 14vw, 8rem);
+  }
+  .scenehead .scenehead__in,
+  .scenehead:has(.place--right) .scenehead__in {
+    justify-items: start;
+    gap: var(--s-4);
+  }
+}
+
+/* Walking on to the next page: this page's place falls back into the dark as the next one comes up. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(place) {
+    animation: place-out var(--dur-4) var(--ease-in) both;
+  }
+  ::view-transition-new(place) {
+    animation: place-in var(--dur-5) var(--ease-out) both;
+  }
+  @keyframes place-out {
+    to {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+  @keyframes place-in {
+    from {
+      opacity: 0;
+      transform: scale(1.06);
+    }
   }
 }

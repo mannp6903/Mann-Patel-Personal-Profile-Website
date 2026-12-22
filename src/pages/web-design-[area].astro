@@ -10,7 +10,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import Crumbs from '../components/Crumbs.astro';
 import DraftNote from '../components/DraftNote.astro';
 import Confirm from '../components/Confirm.astro';
 import Button from '../components/ui/Button.astro';
@@ -71,21 +70,7 @@ const crumbs = breadcrumbJsonLd([
 ]);
 ---
 <BaseLayout title={area.title} description={area.description} jsonLd={[businessJsonLd(), faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} />
-  {
-    draft && (
-      <DraftNote
-        note={`It is left out of the live site, the sitemap and every link until ${[
-          !area.neighbourhoods?.length && 'the neighbourhoods',
-          area.localExample === null && 'a local example',
-        ]
-          .filter(Boolean)
-          .join(' and ')} ${area.localExample === null && !area.neighbourhoods?.length ? 'are' : 'is'} added in src/data/areas.ts.`}
-      />
-    )
-  }
-
-  <PageHead lines={lines} lead={area.lead} compact>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} lines={lines} lead={area.lead} compact>
     <div class="ar__actions">
       <div class="btn-row">
         <Button href="/contact/#brief" data-head-cta>Ask for a quote</Button>
@@ -98,6 +83,18 @@ const crumbs = breadcrumbJsonLd([
       </a>
     </div>
   </PageHead>
+  {
+    draft && (
+      <DraftNote
+        note={`It is left out of the live site, the sitemap and every link until ${[
+          !area.neighbourhoods?.length && 'the neighbourhoods',
+          area.localExample === null && 'a local example',
+        ]
+          .filter(Boolean)
+          .join(' and ')} ${area.localExample === null && !area.neighbourhoods?.length ? 'are' : 'is'} added in src/data/areas.ts.`}
+      />
+    )
+  }
 
   {
     // "Cut" (21 Dec 2026): the worked example from a real project here (src/data/areas.ts → example).

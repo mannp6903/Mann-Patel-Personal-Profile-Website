@@ -8,7 +8,6 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
@@ -88,8 +87,7 @@ void servicePageBySlug;
   description="Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses."
   jsonLd={[faqLd, servicesJsonLd(), ...(crumbs ? [crumbs] : [])]}
 >
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services' }]} />
-  <PageHead
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
     lines={['Website, booking and search services']}
     lead="Five services for owner-run businesses in Toronto. You work directly with me, and you own the site and every account."
   >

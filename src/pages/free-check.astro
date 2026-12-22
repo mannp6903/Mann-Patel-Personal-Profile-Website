@@ -18,6 +18,7 @@ import Button from '../components/ui/Button.astro';
 import CheckForm from '../components/CheckForm.astro';
 import { checkUp, packageById, priceLabel } from '../data/packages';
 import { profile } from '../data/site';
+import Place from '../components/street/Place.astro';
 
 const title = 'Free Website & Google Check';
 const description =
@@ -44,8 +45,9 @@ const faq = [
 
 <BaseLayout title={title} fullTitle={`${title} | ${profile.name}`} description={description} noindex footerCta={false}>
   <!-- The reel's closing line. -->
-  <header class="lp-hero">
-    <div class="container lp-hero__inner">
+  <header class="scenehead ink lp-hero">
+    <Place />
+    <div class="container scenehead__in lp-hero__inner">
       <h1 class="lp-hero__title">Don’t miss the next call.</h1>
       <p class="lp-hero__lead">
         Get a free website check. I look your business up the way a customer would, test what happens when someone calls
@@ -173,27 +175,6 @@ const faq = [
 </BaseLayout>
 
 <style>
-  .lp-hero {
-    padding-block: clamp(var(--s-7), 7vw, var(--s-10)) var(--section-tight);
-  }
-  .lp-hero__inner {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-  }
-  .lp-hero__title {
-    font-size: var(--fs-hero);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-    max-width: 14ch;
-    text-wrap: balance;
-  }
-  .lp-hero__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 50ch;
-  }
   .lp-hero__meta {
     font-size: var(--fs-sm);
     color: var(--text-3);

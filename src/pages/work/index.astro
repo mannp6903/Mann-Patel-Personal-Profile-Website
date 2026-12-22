@@ -9,7 +9,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import Crumbs from '../../components/Crumbs.astro';
 import Button from '../../components/ui/Button.astro';
 import Ix from '../../components/plain/Ix.astro';
 import MediaFrame from '../../components/work/MediaFrame.astro';
@@ -45,8 +44,7 @@ const detailSizes = (src: ImageMetadata) => {
   description="See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks."
   jsonLd={crumbs ?? undefined}
 >
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Work' }]} />
-  <PageHead
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Work' }]}
     lines={['Website projects for Toronto service businesses']}
     lead="Each project says whether it’s live or still a preview, and what I did. No made-up results."
   >

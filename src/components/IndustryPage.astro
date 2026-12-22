@@ -9,7 +9,6 @@
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from './PageHead.astro';
-import Crumbs from './Crumbs.astro';
 import Button from './ui/Button.astro';
 import Ix from './plain/Ix.astro';
 import PriceRows from './plain/PriceRows.astro';
@@ -78,9 +77,8 @@ const crumbs = breadcrumbJsonLd([
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} />
 
-  <PageHead lines={lines} lead={page.lead} compact>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} lines={lines} lead={page.lead} compact>
     <div class="ip__actions">
       <div class="btn-row">
         <Button href={`/contact/?package=${main.id}#brief`} data-head-cta>Ask for a quote</Button>

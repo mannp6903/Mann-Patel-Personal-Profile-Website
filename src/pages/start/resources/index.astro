@@ -18,6 +18,7 @@ import { packageById, priceLabel, checkUp } from '../../../data/packages';
 import { resourceGuides } from '../../../data/inbound';
 import { cta, profile, social } from '../../../data/site';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
+import Place from '../../../components/street/Place.astro';
 
 const guides = await visibleGuides();
 const pick = (slugs: readonly string[]) => slugs.flatMap((s) => guides.filter((g) => g.id === s && !g.data.draft));
@@ -43,8 +44,9 @@ const intros = {
 ---
 
 <BaseLayout title="Free help for where you are" description="Free guides, a free website and Google check, and smaller starting points for Toronto small businesses." noindex footerCta={false}>
-  <header class="sr-hero">
-    <div class="container sr-intro">
+  <header class="scenehead ink sr-hero">
+    <Place />
+    <div class="container scenehead__in sr-intro">
       <h1 class="sr-hero__title">
         {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].head}</span>)}
       </h1>
@@ -121,27 +123,6 @@ const intros = {
 </script>
 
 <style>
-  .sr-hero {
-    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
-  }
-  .sr-intro {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-  }
-  .sr-hero__title {
-    font-size: var(--fs-h1);
-    line-height: var(--lh-display);
-    letter-spacing: var(--track-display);
-    max-width: 16ch;
-    text-wrap: balance;
-  }
-  .sr-hero__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 52ch;
-  }
   .sr-guide {
     text-decoration: none;
     color: inherit;

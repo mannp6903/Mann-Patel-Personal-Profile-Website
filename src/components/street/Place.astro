@@ -1,0 +1,132 @@
+---
+/** The picture behind a page's opening: that page's place on the street (src/street/places.ts), as a still, then live
+ *  where the device can. Goes first inside a positioned header; the words sit over it. It ends in a drift of the page's
+ *  own snow, so the street runs into the page. */
+import Still from './Still.astro';
+import { placeFor } from '../../street/places';
+import type { ShotName } from '../../street/shots';
+
+interface Props {
+  shot?: ShotName;
+  /** Only where the picture says something the words don't (About: Mann's portrait). */
+  alt?: string;
+}
+const { shot = placeFor(Astro.url.pathname), alt = '' } = Astro.props;
+/** Shots framed with the subject on the left keep the words on the right (src/street/shots.ts, shift). */
+const right = ['nest', 'who', 'yours'].includes(shot);
+---
+
+<div class:list={['place', right && 'place--right']} data-place-side={right ? 'right' : 'left'}>
+  <div class="place__view" data-place={shot} aria-hidden={alt ? undefined : 'true'}>
+    <Still shot={shot} first alt={alt} />
+  </div>
+  <svg class="place__drift" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path class="place__drift-b" d="M0 96V58C70 34 150 26 250 30S430 52 520 56C600 34 720 20 850 24S1070 46 1170 54C1250 36 1350 30 1440 36V96Z"></path>
+    <path class="place__drift-f" d="M0 96V74C90 66 170 52 290 54S500 72 640 78C760 62 880 56 1000 60S1200 78 1290 80C1340 70 1390 64 1440 62V96Z"></path>
+  </svg>
+  <button class="place__pause" type="button" data-street-pause aria-pressed="false" aria-label="Pause the animation">
+    <span aria-hidden="true"></span>
+  </button>
+</div>
+
+<script>
+  import '../../street/head';
+</script>
+
+<style>
+  .place {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .place__view {
+    position: absolute;
+    inset: 0;
+    view-transition-name: place;
+  }
+  .place__view :global(.street__canvas) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--dur-5) linear;
+  }
+  :global(.street-live) .place__view :global(.street__canvas) {
+    opacity: 1;
+  }
+  .place__view::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgb(8 12 32 / 0.62) 0, rgb(8 12 32 / 0) 9rem),
+      linear-gradient(90deg, rgb(8 12 32 / 0.93) 0%, rgb(8 12 32 / 0.8) 32%, rgb(8 12 32 / 0) 68%);
+  }
+  .place--right .place__view::after {
+    background: linear-gradient(180deg, rgb(8 12 32 / 0.62) 0, rgb(8 12 32 / 0) 9rem),
+      linear-gradient(270deg, rgb(8 12 32 / 0.93) 0%, rgb(8 12 32 / 0.8) 32%, rgb(8 12 32 / 0) 68%);
+  }
+  .place__drift {
+    position: absolute;
+    inset: auto 0 -1px;
+    z-index: 2;
+    display: block;
+    width: max(100%, 48rem);
+    height: clamp(3rem, 6vw, 5.5rem);
+  }
+  .place__drift-f {
+    fill: var(--page);
+  }
+  .place__drift-b {
+    fill: color-mix(in srgb, var(--page) 78%, #5d7bc4);
+  }
+  .place__pause {
+    position: absolute;
+    right: var(--margin);
+    bottom: clamp(3rem, 7vw, 6.5rem);
+    z-index: 3;
+    display: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  :global(.street-live) .place__pause {
+    display: grid;
+  }
+  .place__pause span {
+    width: 0.75rem;
+    height: 0.875rem;
+    border: solid currentColor;
+    border-width: 0 0.25rem;
+  }
+  .place__pause[aria-pressed='true'] span {
+    width: 0;
+    border-color: transparent transparent transparent currentColor;
+    border-width: 0.4375rem 0 0.4375rem 0.75rem;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    /* Portrait: the picture is the first screen, and the words start under the shop. */
+    .place__view {
+      inset: 0 0 auto;
+      height: 100svh;
+    }
+    .place__view::after,
+    .place--right .place__view::after {
+      background: linear-gradient(180deg, rgb(8 12 32 / 0.62) 0, rgb(8 12 32 / 0) 7rem),
+        linear-gradient(0deg, var(--bg) 0%, var(--bg) 26%, rgb(11 16 38 / 0.9) 46%, rgb(11 16 38 / 0) 66%);
+    }
+    .place__pause {
+      top: calc(var(--header-h) + var(--s-1));
+      bottom: auto;
+    }
+  }
+</style>

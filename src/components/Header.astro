@@ -1,12 +1,11 @@
 ---
 /**
- * Header ("Cut", 21 Dec 2026, docs/44-cut.md). An ink bar on every page: the compact MΛNN PΛTEL wordmark (left out on
- * Home, where the full-width name in the opening is the home link), Work, Services, About and Contact, and a menu with
- * the whole site index.
+ * Header ("The street", 22 Dec 2026, docs/45-the-street.md). The compact MΛNN PΛTEL wordmark, Work, Services, About and
+ * Contact, and a menu with the whole site index.
  * - Phones keep Contact in the bar; Work, Services and About move into the menu.
  * - The menu is a <details> disclosure, so it opens without JavaScript. With JavaScript it closes on Escape (focus
  *   returns to its button), on a link, or on the space around it, and the page behind it is inert while it is open.
- * - The bar is not sticky: nothing floats over the work.
+ * - Home: the bar stays with you along the street. Every other page: it scrolls away with the page's opening.
  */
 import { cta, footerPages, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
@@ -47,17 +46,11 @@ const pages = [
 const mail = emailHref();
 ---
 
-<header class="hdr ink" data-header>
+<header class:list={['hdr', 'ink', home && 'hdr--home']} data-header>
   <div class="container hdr__bar">
-    {
-      home ? (
-        <span class="hdr__lead" aria-hidden="true" />
-      ) : (
-        <a class="hdr__home" href="/" aria-label={`${profile.name}, home`}>
-          <Wordmark class="hdr__wm" cut="small" height={15} />
-        </a>
-      )
-    }
+    <a class="hdr__home" href="/" aria-label={`${profile.name}, home`} data-home-name={home ? '' : undefined}>
+      <Wordmark class="hdr__wm" cut="small" height={15} />
+    </a>
 
     <nav class="hdr__nav" aria-label="Main">
       <ul role="list">
@@ -160,7 +153,27 @@ const mail = emailHref();
     position: relative;
     z-index: 30;
   }
+  /* Home: the bar floats over the street, on a shade of its own so it reads over a lit sign or the morning sky. */
+  .hdr--home {
+    position: fixed;
+    inset: 0 0 auto;
+    background: none;
+  }
+  .hdr--home::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1.5rem;
+    background: linear-gradient(180deg, rgb(8 12 32 / 0.92) 0%, rgb(8 12 32 / 0.7) 55%, rgb(8 12 32 / 0) 100%);
+    pointer-events: none;
+  }
+  /* A page that opens on its place on the street: the bar lies over the picture. */
+  :global(body:has([data-place])) .hdr:not(.hdr--home) {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
+  }
   .hdr__bar {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--s-4);
@@ -172,9 +185,6 @@ const mail = emailHref();
     min-height: var(--tap);
     margin-right: auto;
     color: var(--text);
-  }
-  .hdr__lead {
-    margin-right: auto;
   }
   /* The small cut: at least 13px tall on phones, 16px from 1024 (gate C4, DESIGN.md → The wordmark). The svg belongs to
      Wordmark.astro, so this page's scoped class doesn't reach it: :global() under the link does. */
@@ -220,11 +230,6 @@ const mail = emailHref();
      wordmark; gate G5). */
   .hdr__nav a[aria-current='page'] {
     text-decoration-thickness: 2px;
-  }
-  /* On Home the nav starts the bar, on the grid's first column. */
-  .hdr__lead + .hdr__nav {
-    order: -1;
-    margin-left: calc(-1 * var(--s-2));
   }
   @media (max-width: 39.99em) {
     .hdr__wide {
