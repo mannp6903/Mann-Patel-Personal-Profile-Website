@@ -133,6 +133,13 @@ const room = roomClass[shown.tone];
       max-width: 40rem;
       gap: var(--s-4);
     }
+    /* Here the words stand on the shape itself, so the shade runs from edge to edge: an oval left the first line, a case
+       study's breadcrumb, on the pale part of a project's screen. */
+    .scene__copy::before {
+      inset: -5rem -100vw -50vh;
+      background: linear-gradient(transparent, var(--bg) 5.5rem);
+      opacity: 0.93;
+    }
   }
 </style>
 

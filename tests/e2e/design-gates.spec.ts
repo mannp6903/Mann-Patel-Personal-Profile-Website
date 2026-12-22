@@ -1306,7 +1306,11 @@ test.describe('design gates: accessibility (Phase 8)', () => {
       // (The quick menu was removed in round 12 "Plain", 10 Dec 2026.)
       // A question open ("Cut": Home has no questions; the pricing page's are the first).
       await page.goto('/pricing/');
-      const question = page.locator('main details.acc').first();
+      // "Pieces" (22 Dec 2026): a section is a question itself, and the first smaller question is inside one.
+      const section = page.locator('main details[data-fold]:has(details.acc)').first();
+      await section.locator('summary').first().click();
+      await expect(section).toHaveAttribute('open', '');
+      const question = section.locator('details.acc').first();
       await question.locator('summary').click();
       await expect(question).toHaveAttribute('open', '');
       await check('a question open');

@@ -351,17 +351,19 @@ test.describe('Pieces: live', () => {
   test('the pause button stops the drawing and starts it again (WCAG 2.2.2)', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 700 });
     await live(page);
+    // One button that says what it does next: its name changes, so there is no pressed state to contradict it.
     const pause = page.getByRole('button', { name: 'Pause the animation' });
+    const play = page.getByRole('button', { name: 'Play the animation' });
     await expect(pause).toBeVisible();
     await pause.focus();
     await page.keyboard.press('Enter');
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await expect(play).toBeFocused();
     await page.waitForTimeout(400);
     const a = await page.locator('.film__canvas').screenshot();
     await page.waitForTimeout(500);
     expect((await page.locator('.film__canvas').screenshot()).equals(a)).toBe(true);
-    await pause.click();
-    await expect(pause).toHaveAttribute('aria-pressed', 'false');
+    await play.click();
+    await expect(pause).toBeVisible();
   });
 
   test('an inner page opens live on its own scene, with its own pause button', async ({ page }) => {
