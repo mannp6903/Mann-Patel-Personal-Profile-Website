@@ -24,7 +24,7 @@
     U+2026, U+2191-2193;
 }
 /* Shop-sign lettering, "The street" (22 Dec 2026, docs/45-the-street.md): Tilt Warp for headings (7 KB) and Tilt Neon for
-   the visitor's own sign on Home (12 KB, fetched only there). Both by Andy Clymer, OFL (THIRD-PARTY-NOTICES.md). */
+   the visitor’s own sign on Home (15 KB with accents, fetched only there). Both by Andy Clymer, OFL (THIRD-PARTY-NOTICES.md). */
 @font-face {
   font-family: 'Tilt Warp';
   font-style: normal;
@@ -64,10 +64,7 @@
      <html data-theme>, and any band can switch with .ink or .paper: every colour below is a custom property, so a
      component written once reads right on both.
    - Type: Tilt Warp paints the headings, like the signs over the shops; Geist says everything else; Geist Mono only for
-     the few figures that must align.
-   - The motif: the slanted break in the right leg of each Λ in the MΛNN PΛTEL wordmark. Its edges run from
-     (1582, 299) to (1502, 324) in the wordmark's own units: 25 down for 80 across, 17.354° (tan 0.3125). --cut-tan and
-     --cut-angle carry it to the portrait's edge and the Krish wipe; nothing else on the site is slanted. */
+     the few figures that must align. */
 
 :root {
   /* ── Brand constants ── */
@@ -75,8 +72,6 @@
   --cream: #f2f1ec;
   --ink: #0b1026;
   --paper: #eef2f8;
-  --cut-tan: 0.3125;
-  --cut-angle: 17.354deg;
   /* The site's one link sign: an arrow, drawn as a mask so it takes the text colour and is never read out. */
   --arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 7.25h11.2L7.6 2.65 8.66 1.6 15.06 8l-6.4 6.4-1.06-1.05 4.6-4.6H1z'/%3E%3C/svg%3E");
 

@@ -1,0 +1,19 @@
+---
+/** The whole street from across the road, at night: along the foot of every page and of the open menu. A picture of what the
+ *  words already say, so it is hidden from screen readers. Rendered by tools/street/stills.mjs. */
+interface Props {
+  class?: string;
+  /** Always the wide strip (the menu); otherwise phones get their own closer crop. */
+  strip?: boolean;
+  sizes?: string;
+}
+const { class: cls, strip = false, sizes = '100vw' } = Astro.props;
+const pics = import.meta.glob<string>('../../assets/street/stills/whole*.{avif,webp}', { eager: true, query: '?url', import: 'default' });
+const set = (kind: string, widths: number[]) => widths.map((w) => `${pics[`../../assets/street/stills/whole-${kind}-${w}.avif`]} ${w}w`).join(', ');
+---
+
+<picture class={cls} aria-hidden="true">
+  {!strip && <source media="(max-width: 47.99em)" type="image/avif" srcset={set('crop', [560, 840])} sizes="100vw" data-src-w="840" />}
+  <source type="image/avif" srcset={set('strip', [1280, 1920, 2560])} sizes={sizes} data-src-w="2560" />
+  <img src={pics['../../assets/street/stills/whole.webp']} width="1280" height="500" alt="" loading="lazy" decoding="async" />
+</picture>

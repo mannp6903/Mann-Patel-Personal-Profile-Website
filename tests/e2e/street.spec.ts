@@ -176,12 +176,40 @@ test.describe('The street: with still pictures', () => {
     await expect(clock).toHaveText('11:58 PM');
     for (const [i, id] of STOPS.entries()) {
       await goTo(page, id);
-      await expect(page.locator('[data-window].is-lit'), id).toHaveCount(i + 1);
+      await expect(page.locator('.hud__w.is-lit'), id).toHaveCount(i + 1);
       await expect(page.locator('[data-window][aria-current="step"]')).toHaveAttribute('href', `#${id}`);
     }
     await expect(clock).toHaveText('8:59 AM');
     // Each window is also a link to its stop, with a name for a screen reader.
     await expect(page.getByRole('navigation', { name: 'Along the street' }).getByRole('link', { name: 'The empty shop' })).toHaveAttribute('href', '#yours');
+  });
+
+  test('on a touch screen the windows are one control: tap or drag along them, and it settles on a stop', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto('/?street=still');
+    const slider = page.getByRole('slider', { name: 'Walk along the street' });
+    await expect(slider).toBeVisible();
+    await expect(page.locator('[data-window]').first()).toBeHidden();
+    const row = (await page.locator('[data-walk]').boundingBox())!;
+    expect(row.height).toBeGreaterThanOrEqual(44);
+    const x = (i: number) => row.x + (row.width / STOPS.length) * (i + 0.5);
+    const y = row.y + row.height / 2;
+    const at = (id: string) => expect.poll(() => page.evaluate((i) => Math.round(Math.abs(scrollY - document.getElementById(i)!.offsetTop)), id), { message: id }).toBeLessThanOrEqual(1);
+    await page.touchscreen.tap(x(3), y);
+    await at(STOPS[3]);
+    await expect(slider).toHaveAttribute('aria-valuetext', 'Nest & Rest Cleaning');
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', px?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: px === undefined ? [] : [{ x: px, y }] });
+    await touch('touchStart', x(3));
+    for (let k = 1; k <= 8; k++) await touch('touchMove', x(3) + ((x(7) - x(3)) * k) / 8 + 4);
+    await touch('touchEnd');
+    await at(STOPS[7]);
+    await slider.focus();
+    await page.keyboard.press('ArrowRight');
+    await at(STOPS[8]);
+    await expect(page.locator('.hud__w.is-lit')).toHaveCount(STOPS.length);
+    await ctx.close();
   });
 });
 

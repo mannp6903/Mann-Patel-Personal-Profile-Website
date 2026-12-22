@@ -894,8 +894,10 @@ async function imagesOn(page: Page) {
   return page.evaluate(() =>
     [...document.images].map((i) => {
       const pic = i.parentElement?.tagName === 'PICTURE' ? i.parentElement : null;
-      const avif = pic?.querySelector('source[type="image/avif"]') as HTMLSourceElement | null;
       const path = i.currentSrc ? new URL(i.currentSrc).pathname : '';
+      // "The street" (22 Dec 2026): a scene has a wide and a tall picture, so the source is the one in use, else the first.
+      const sources = [...(pic?.querySelectorAll<HTMLSourceElement>('source[type="image/avif"]') ?? [])];
+      const avif = sources.find((s) => path && s.srcset.includes(path)) ?? sources[0] ?? null;
       const sets = [avif?.srcset ?? '', i.srcset ?? ''];
       const cands = sets.flatMap((set) =>
         set
@@ -920,7 +922,7 @@ async function imagesOn(page: Page) {
         drawn: i.getClientRects().length > 0,
         chosen: own.find((c) => c.path === path)?.w ?? null,
         widths: [...new Set(own.map((c) => c.w))].sort((a, b) => a - b),
-        source: Number(i.dataset.srcW) || null,
+        source: Number(avif?.dataset.srcW ?? i.dataset.srcW) || null,
         top: i.getBoundingClientRect().top + scrollY,
       };
     }),
@@ -1467,11 +1469,8 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
     for (const [width, height] of MATRIX) {
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
-      // "Cut" (21 Dec 2026): Home's bar has no logo (the opening's full-width name is the home link, as the brief asks),
-      // so the compact wordmark is checked where it is: every other page.
-      await page.goto('/');
-      expect(await page.locator('[data-header] .hdr__home, [data-header] svg[data-cut]').count(), `/ at ${width}×${height}: no header logo`).toBe(0);
-      for (const path of ['/services/', '/about/']) {
+      // "The street" (22 Dec 2026): the same small wordmark on every page, Home included.
+      for (const path of ['/', '/services/', '/about/']) {
         await page.goto(path);
         const r = await page.evaluate(() => {
           const svg = document.querySelector<SVGSVGElement>('[data-header] .hdr__home svg[data-cut]')!;

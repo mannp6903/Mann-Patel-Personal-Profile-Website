@@ -425,10 +425,10 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--lime` | `#d4f84a` | The brand lime (#D4F84A), fixed: the filled main action, the Krish wipe, the Λ cut sliver, the wordmark |
+| `--lime` | `#d4f84a` | The brand lime (#D4F84A), fixed: the filled main action, focus at night, the wordmark’s Λs |
 | `--cream` | `#f2f1ec` | The brand cream, fixed: text on ink |
 | `--ink` | `#0b1026` | The brand ink, fixed: text on paper and on lime |
-| `--paper` | `#eef2f8` | Warm paper, fixed: the work, services and prices bands |
+| `--paper` | `#eef2f8` | Snow, fixed: everything below a page’s opening |
 | `--on-signal` | `#0b1026` | Text and icons on a lime fill |
 | `--frame-screen` | `#ffffff` | Inside a capture frame and the Krish frame |
 | `--frame-bar` | `#e9e9ec` | Phone chrome in older frames |
@@ -453,7 +453,7 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 
 ### Surfaces
 
-Contrast is measured on that surface’s `--bg` (ink `#0B0B0A`, paper `#F2F1EC`).
+Contrast is measured on that surface’s `--bg` (night `#0B1026`, snow `#EEF2F8`).
 
 | Token | Ink | Paper | Role | Contrast (ink / paper) |
 | --- | --- | --- | --- | --- |
@@ -562,6 +562,13 @@ reads as the plain Λ there; it shows from the header wordmark up.
 - **Minimum size:** 12px tall for the small cut, 20px for the regular cut. Below 12px, use the favicon's stacked mark.
 
 ## Typography
+
+**"The street" (22 Dec 2026; `docs/45-the-street.md`).** Headings are set in **Tilt Warp** (`--font-display`, 7 KB, preloaded),
+drawn after painted shop signs; the visitor's own name on Home is **Tilt Neon** (`--font-neon`, 15 KB, fetched only there, with
+the accents a business name may have). Geist says everything else, and every price stays in its tabular figures. Both Tilt files
+are fixed at no rotation and cut by `scripts/subset-fonts.py`; `'Tilt Fallback'` (Arial Bold, scaled) keeps the same line breaks
+while they load. Home's sizes: `--fs-sign` for the headline (always two lines, down to 320px) and `--fs-stop` for a stop's
+heading, which is never as large. `--fs-h1-scene` is the H1 over an inner page's picture. Newsreader and `--font-serif` are gone.
 
 **Round 15 video pass (11 Dec 2026; `docs/35-day-and-night.md`, section 7).** The display serif is **Newsreader**
 Regular and Italic (OFL, Production Type), instanced at its 16 pt optical size so the letters are wider and calmer than

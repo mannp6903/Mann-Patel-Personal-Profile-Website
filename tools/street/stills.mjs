@@ -38,7 +38,7 @@ fs.mkdirSync(out, { recursive: true });
 const sizes = { wide: [960, 1440, 1920], tall: [480, 640, 840], strip: [1280, 1920, 2560], crop: [560, 840] };
 const encode = async (png, n, kind) => {
   for (const w of sizes[kind]) await sharp(png).resize({ width: w }).avif({ quality: 56, effort: 3 }).toFile(`${out}/${n}-${kind}-${w}.avif`);
-  if (kind === 'wide') await sharp(png).resize({ width: 1280 }).webp({ quality: 74 }).toFile(`${out}/${n}.webp`);
+  if (kind === 'wide' || kind === 'strip') await sharp(png).resize({ width: 1280 }).webp({ quality: 74 }).toFile(`${out}/${n}.webp`);
 };
 const jobs = [];
 const all = only ?? [...fs.readFileSync(`${root}src/street/shots.ts`, 'utf8').matchAll(/^  (\w+): \{$|(thing\d): thing\(/gm)].map((m) => m[1] ?? m[2]).filter((n) => !['wide', 'tall'].includes(n));

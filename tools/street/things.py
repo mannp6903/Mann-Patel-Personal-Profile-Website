@@ -1,5 +1,6 @@
 """The five services as cut-out pictures for the Services list: python things.py [samples]  (about 5 s each)
 Same models as the studio window (street.objects), lit warm from the left and cool from the right, on nothing."""
+from PIL import Image
 import os, sys, math
 import build as B
 import bpy
@@ -55,4 +56,10 @@ for i, o in enumerate(obs):
     cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = f'{out}/thing{i}.png'
     bpy.ops.render.render(write_still=True)
+    im = Image.open(sc.render.filepath)
+    for w in (320, 560):
+        im.resize((w, w), Image.LANCZOS).save(f'{out}/thing{i}-{w}.avif', quality=62)
+    im.resize((560, 560), Image.LANCZOS).save(f'{out}/thing{i}.webp', quality=80)
+    im.close()
+    os.remove(sc.render.filepath)
 print('things done')

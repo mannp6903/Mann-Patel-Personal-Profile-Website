@@ -752,29 +752,6 @@ a.row:focus-visible {
   mask: var(--arrow-mask) center / contain no-repeat;
   transform: rotate(-45deg);
 }
-/* The cut ("Cut", 21 Dec 2026): one edge at the angle of the wordmark's Λ gap (17.354°: it drops 25 units across 80).
-   The portrait wears it on its bottom-right corner, with a lime hairline along the cut, like the Λ's lime stroke.
-   --cut-run is how far along the bottom edge the cut reaches; the rise follows from the angle. */
-.cut-edge {
-  --cut-run: clamp(3rem, 12vw, 10rem);
-  --cut-rise: calc(var(--cut-run) * var(--cut-tan));
-  position: relative;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-rise)), calc(100% - var(--cut-run)) 100%, 0 100%);
-}
-.cut-edge::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--lime);
-  pointer-events: none;
-  clip-path: polygon(
-    calc(100% - var(--cut-run) - 6.4px) 100%,
-    100% calc(100% - var(--cut-rise) - 2px),
-    100% calc(100% - var(--cut-rise)),
-    calc(100% - var(--cut-run)) 100%
-  );
-}
-
 /* Arrows after link text are gone (round 12); the north-east arrow stays where a link leaves the site. */
 .link-arrow .icon:not(.icon--arrow-ne) {
   display: none;

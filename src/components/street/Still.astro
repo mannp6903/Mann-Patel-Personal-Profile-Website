@@ -17,9 +17,9 @@ const url = (name: string) => all[`../../assets/street/stills/${name}`];
 const set = (kind: 'wide' | 'tall', widths: number[]) => widths.map((w) => `${url(`${shot}-${kind}-${w}.avif`)} ${w}w`).join(', ');
 ---
 
-<picture class:list={['still', cls]}>
-  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall', [480, 640, 840])} sizes="max(100vw, 50svh)" />
-  <source type="image/avif" srcset={set('wide', [960, 1440, 1920])} sizes="max(100vw, 160svh)" />
+<picture class:list={['still', cls]} aria-hidden={alt ? undefined : 'true'}>
+  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall', [480, 640, 840])} sizes="max(100vw, 50svh)" data-src-w="840" />
+  <source type="image/avif" srcset={set('wide', [960, 1440, 1920])} sizes="max(100vw, 160svh)" data-src-w="1920" />
   <img
     src={url(`${shot}.webp`)}
     width="1280"

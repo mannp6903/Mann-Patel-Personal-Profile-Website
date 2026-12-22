@@ -439,7 +439,9 @@ export class World {
     show('nest', A.screenN);
     show('samp', A.screenS);
     const lit = 0.16 + L.power.studio * 0.78 * M.lit;
-    put(A.portrait, 0).i('uMode', 1).tex('uT', 0, this.pics.portrait.tex).f('uK', lit, lit * 0.96, lit * 0.9);
+    // A little larger than its opening, so its edges sit behind the frame and no wall shows between them.
+    const [x, y, z, w, h] = A.portrait;
+    put([x, y, z, w + 0.06, h + 0.06], 0).i('uMode', 1).tex('uT', 0, this.pics.portrait.tex).f('uK', lit, lit * 0.96, lit * 0.9);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

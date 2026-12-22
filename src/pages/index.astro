@@ -236,14 +236,18 @@ const windows = [
 
     <div class="hud" data-hud>
       <p class="hud__clock num" aria-hidden="true" data-night-clock>11:58 PM</p>
-      <nav class="hud__windows" aria-label="Along the street">
+      {/* A lit window for each stop: nine links under a mouse; one control to tap or drag under a thumb. */}
+      <nav class="hud__windows" aria-label="Along the street" data-walk>
         {
           windows.map((w) => (
-            <a class="hud__w" href={`#${w.id}`} data-window>
-              <span class="visually-hidden">{w.label}</span>
-            </a>
+            <span class="hud__w">
+              <a class="hud__a" href={`#${w.id}`} data-window>
+                <span class="visually-hidden">{w.label}</span>
+              </a>
+            </span>
           ))
         }
+        <input class="hud__drag" type="range" min="0" max={windows.length - 1} step="1" value="0" aria-label="Walk along the street" data-walk-to />
       </nav>
       <button class="hud__pause" type="button" data-street-pause aria-pressed="false" aria-label="Pause the animation">
         <span aria-hidden="true"></span>
@@ -378,8 +382,9 @@ const windows = [
   :global(.street-live) .shop__copy {
     opacity: var(--near, 1);
   }
+  /* The headline takes the width its two lines need; the picture leaves it room at every size. */
   #hero .shop__copy {
-    max-width: 42rem;
+    max-width: none;
   }
   .shop--right .shop__copy {
     justify-self: end;
@@ -639,11 +644,46 @@ const windows = [
     font-size: var(--fs-ui);
   }
   .hud__windows {
+    position: relative;
     display: flex;
     justify-content: center;
     min-width: 0;
+    touch-action: pan-y;
+  }
+  .hud__a,
+  .hud__drag {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-sm);
+  }
+  /* The slider speaks for the row to a keyboard or a screen reader; the thumb itself is read off the row (home.ts). */
+  .hud__drag {
+    display: none;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    pointer-events: none;
+  }
+  .hud__drag::-webkit-slider-thumb {
+    appearance: none;
+    width: 0;
+  }
+  .hud__drag::-moz-range-thumb {
+    width: 0;
+    border: 0;
+  }
+  @media (pointer: coarse) {
+    .hud__a {
+      display: none;
+    }
+    .hud__drag {
+      display: block;
+    }
   }
   .hud__w {
+    position: relative;
     display: grid;
     place-items: center;
     width: clamp(1.5rem, 2.4vw, 1.75rem);
@@ -667,7 +707,7 @@ const windows = [
   .hud__w.is-lit::after {
     opacity: 1;
   }
-  .hud__w[aria-current]::after {
+  .hud__w.is-here::after {
     outline: 1.5px solid var(--window);
     outline-offset: 3px;
   }

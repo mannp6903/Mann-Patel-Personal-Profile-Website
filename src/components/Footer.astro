@@ -20,10 +20,7 @@ import { pricesPublished } from '../data/packages';
 import { getCollection } from 'astro:content';
 import { businessHref } from '../lib/work';
 import SocialLinks from './SocialLinks.astro';
-
-/** The street from across the road, rendered by tools/street/stills.mjs. */
-const pics = import.meta.glob<string>('../assets/street/stills/whole-*.avif', { eager: true, query: '?url', import: 'default' });
-const pic = (n: string) => pics[`../assets/street/stills/whole-${n}.avif`];
+import Whole from './street/Whole.astro';
 
 interface Props {
   cta?: boolean;
@@ -122,19 +119,7 @@ const nest = businesses[0];
   </div>
   {
     !minimal && (
-      <picture class="ftr__street">
-        <source media="(max-width: 47.99em)" type="image/avif" srcset={`${pic('crop-560')} 560w, ${pic('crop-840')} 840w`} sizes="100vw" />
-        <img
-          src={pic('strip-1920')}
-          srcset={`${pic('strip-1280')} 1280w, ${pic('strip-1920')} 1920w, ${pic('strip-2560')} 2560w`}
-          sizes="100vw"
-          width="2560"
-          height="1000"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
+      <Whole class="ftr__street" />
     )
   }
 </footer>
@@ -148,13 +133,13 @@ const nest = businesses[0];
     padding-block: 0 var(--s-4);
   }
   /* The street rises out of the page's own night: its sky fades into the ground colour above it. */
-  .ftr__street {
+  .ftr :global(.ftr__street) {
     display: block;
     margin-top: calc(-1 * var(--s-5));
     aspect-ratio: 2560 / 1000;
     overflow: hidden;
   }
-  .ftr__street img {
+  .ftr :global(.ftr__street img) {
     display: block;
     width: 100%;
     height: 100%;
@@ -164,7 +149,7 @@ const nest = businesses[0];
     mask-image: linear-gradient(180deg, transparent 0, black 16%);
   }
   @media (max-width: 47.99em) {
-    .ftr__street {
+    .ftr :global(.ftr__street) {
       margin-top: 0;
       aspect-ratio: 420 / 460;
     }

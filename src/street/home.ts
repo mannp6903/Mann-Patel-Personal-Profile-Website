@@ -40,7 +40,9 @@ const within = (name: ShotName) => {
 const shades = [...document.querySelectorAll<HTMLElement>('[data-shade]')];
 const clock = document.querySelector<HTMLElement>('[data-night-clock]');
 const windows = [...document.querySelectorAll<HTMLAnchorElement>('[data-window]')];
-let shown = '';
+const row = document.querySelector<HTMLElement>('[data-walk]');
+const slider = document.querySelector<HTMLInputElement>('[data-walk-to]');
+let shown = '', at = -1;
 function read(): void {
   target = place(scrollY);
   const y = scrollY;
@@ -57,17 +59,49 @@ function read(): void {
     if (y >= s.top - vh / 2) here = i;
   });
   for (const el of shades) el.style.opacity = String(weight[el.dataset.shade!] ?? 0);
-  windows.forEach((w, i) => {
-    w.classList.toggle('is-lit', i <= here);
-    if (i === here) w.setAttribute('aria-current', 'step');
-    else w.removeAttribute('aria-current');
-  });
+  if (here !== at) {
+    at = here;
+    windows.forEach((w, i) => {
+      w.parentElement!.classList.toggle('is-lit', i <= here);
+      w.parentElement!.classList.toggle('is-here', i === here);
+      if (i === here) w.setAttribute('aria-current', 'step');
+      else w.removeAttribute('aria-current');
+    });
+    if (slider) (slider.value = String(here)), slider.setAttribute('aria-valuetext', windows[here].textContent!.trim());
+  }
   const i = Math.floor(target), t = target - i;
   const min = Math.round(lerp(stops[i].time, stops[Math.min(i + 1, stops.length - 1)].time, t)) % 1440;
   const h = Math.floor(min / 60), text = `${h % 12 || 12}:${String(min % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   if (clock && text !== shown) clock.textContent = shown = text;
   stage.nudge();
 }
+
+/* ── Under a thumb the windows are one control: drag along them and the night goes by; let go and you're at the nearest stop ── */
+const walkTo = (n: number, how: ScrollBehavior = 'instant') => {
+  const i = Math.min(Math.floor(n), stops.length - 2);
+  scrollTo({ top: lerp(stops[i].top, stops[i + 1].top, n - i), behavior: how });
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let drag = -1;
+const under = (x: number) => {
+  const r = row!.getBoundingClientRect(), w = r.width / windows.length;
+  return clamp((x - r.left - w / 2) / (r.width - w)) * (stops.length - 1);
+};
+row?.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return;
+  row.setPointerCapture(e.pointerId);
+  walkTo((drag = under(e.clientX)));
+});
+row?.addEventListener('pointermove', (e) => {
+  if (drag >= 0) walkTo((drag = under(e.clientX)));
+});
+const settle = () => {
+  if (drag >= 0) walkTo(Math.round(drag), calm.matches ? 'instant' : 'smooth');
+  drag = -1;
+};
+row?.addEventListener('pointerup', settle);
+row?.addEventListener('pointercancel', settle);
+slider?.addEventListener('input', () => walkTo(Number(slider.value)));
 
 /* ── The empty shop: whatever you type goes up in lights ── */
 const form = document.querySelector<HTMLFormElement>('[data-yours]');
@@ -138,15 +172,15 @@ const stage: Stage = new Stage(host, {
     // Krish's own page scrolls inside its window while you stand there
     L.scroll.krish = lerp(L.scroll.krish, within('krish') * 0.55, 1 - Math.exp(-dt * 3));
     // The things on the plinths
-    const at = stops.findIndex((s) => s.name === 'studio');
-    const next = held >= 0 ? held : Math.abs(pos - at) < 0.25 ? Math.min(4, Math.floor(within('studio') * 5)) : -1;
+    const shop = stops.findIndex((s) => s.name === 'studio');
+    const next = held >= 0 ? held : Math.abs(pos - shop) < 0.25 ? Math.min(4, Math.floor(within('studio') * 5)) : -1;
     if (next !== thing) {
       thing = next;
       rows.forEach((r, k) => r.classList.toggle('is-up', k === thing));
     }
     L.thing = thing;
     // A narrow window can't hold all five, so the camera slides along the shelf to the one in hand
-    const reach = clamp(1 - Math.abs(pos - at) * 2.2);
+    const reach = clamp(1 - Math.abs(pos - shop) * 2.2);
     slide += ((thing < 0 ? 0 : (thing - 2) * lerp(0.12, 1.25, tall)) * reach - slide) * (1 - Math.exp(-dt * 3.4));
     L.eye[0] += slide;
     L.aim[0] += slide;
