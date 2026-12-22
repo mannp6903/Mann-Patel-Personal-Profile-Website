@@ -327,7 +327,8 @@ const tones = ['krish', ...more.map((m) => m.tone)];
     }
   }
   /* 320px phones: a closer set, so the button and the phone number both clear the consent prompt on a 568px-tall
-     screen (gate H7). */
+     screen (gate H7). The type is a step smaller, so a browser that sets it a little wider still gets the same lines:
+     CI's did not, and one more line put the phone number behind the prompt (22 Dec 2026). */
   @media (max-width: 22.5em) {
     .hero__name {
       --name-mb: var(--s-3);
@@ -335,11 +336,16 @@ const tones = ['krish', ...more.map((m) => m.tone)];
     .hero__face {
       aspect-ratio: 3 / 2;
     }
+    .hero__intro,
+    .hero__own {
+      font-size: var(--fs-ui);
+    }
     .hero__h {
-      margin-top: var(--s-4);
+      margin-top: var(--s-3);
+      font-size: var(--fs-display-narrow);
     }
     .hero__own {
-      margin-top: var(--s-3);
+      margin-top: var(--s-2);
     }
     .hero__go {
       margin-top: var(--s-3);

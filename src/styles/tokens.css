@@ -104,6 +104,9 @@
   --fs-display-fit: var(--fs-display);
   /* Landscape phones (Home opening under 30em tall): the headline fits beside the portrait, CTA on the first screen. */
   --fs-display-land: min(var(--fs-display), 11svh);
+  /* The narrowest phones: 40px at 320, the full 42px from 336 up, so "I build websites" keeps one line with room to
+     spare. */
+  --fs-display-narrow: min(var(--fs-display), 12.5vw);
   /* Page titles. */
   --fs-h1: clamp(2.5rem, 1.6rem + 3.9vw, 6rem);
   /* Internal pages with a compact head (PageHead compact). */

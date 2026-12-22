@@ -54,6 +54,10 @@ const media = Astro.slots.has('media');
     max-width: 16ch;
     text-wrap: balance;
   }
+  /* Words a title keeps together, so its last line is never one short word (gate R6). */
+  .ph__title :global(.ph__keep) {
+    white-space: nowrap;
+  }
   .ph--compact .ph__title {
     font-size: var(--fs-h1-compact);
     max-width: 20ch;

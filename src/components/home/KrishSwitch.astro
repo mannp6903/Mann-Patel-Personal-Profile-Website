@@ -295,8 +295,7 @@ const frameId = 'kx-frame';
   .kx__layer :global(img) {
     display: block;
   }
-  /* Each view's own capture fills the frame: its picture is as tall as the frame, so the image's height: 100% holds
-     (the quote form is wider than 16:10 and otherwise left a strip of its page colour under it). */
+  /* Each view's own capture fills the frame: its picture is as tall as the frame, so the image's height holds. */
   .kx__layer--site picture,
   .kx__layer--quote :global(.kx__shot) {
     height: 100%;
@@ -316,11 +315,13 @@ const frameId = 'kx-frame';
   .kx[data-view='quote'] .kx__layer--quote {
     clip-path: none;
   }
+  /* The capture's last 122 of 1,800 rows are the white start of the next section on Krish's page. Drawn 7.5% taller than
+     the frame, they fall outside it; the crop comes off the empty right side, so the icon rail on the left stays whole. */
   .kx__layer--quote :global(.kx__shot img) {
     width: 100%;
-    height: 100%;
+    height: 107.5%;
     object-fit: cover;
-    object-position: 50% 0;
+    object-position: 0 0;
   }
   .kx__layer--quote :global(.kx__detail) {
     display: none;

@@ -111,8 +111,13 @@ The brief was read again line by line, and these places were brought into line w
   - The header wordmark's size rules hadn't reached the svg, because Astro scopes a component's classes. They now use
     `:global()`. The mark is 15px on phones, 13px on 320px phones so it isn't squeezed, and 16px from 1024.
   - On the menu's first column, the free-check button had lost its lime fill (`.menu__col a:not(.btn)`).
-  - The Krish quote capture now fills the frame. It is wider than 16:10, and had left a strip of the page colour under
-    it.
+  - The Krish quote capture ended in a white strip: its last 122 of 1,800 rows are the start of the next section on
+    Krish's page. From 40em it is drawn 7.5% taller than the frame, so they fall outside. (Fixed after the first live
+    push of 22 December; an earlier CSS change had not removed it.)
+  - Two 320px fixes that CI found on the live commit (888cead): its browser sets text a little wider than the one used
+    here. Home's opening is a step smaller up to 360px (the H1 is 40px at 320, `--fs-display-narrow`), so the phone
+    number clears the visit-counting prompt (it had overlapped by 5px, and one more line hid it). About's title keeps "of my own." together, so "own." is
+    never left alone.
   - Buttons put their focus ring 4px off again.
   - /pricing/ names the free check "Free website check", as the form, the footer and the button do.
 

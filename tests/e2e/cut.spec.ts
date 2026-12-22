@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's own checks. Home answers who, what, why trust, what I've built and how
 // to reach me in at most 95 visible words; the featured project is on the first screen; the Krish switch is a pair of
@@ -129,6 +130,33 @@ test.describe('Cut: the Krish switch', () => {
     await expect(page.locator('[data-kx-layer="quote"] img').first()).toBeVisible();
     await site.click();
     await expect(site).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('the quote view fills its frame to the bottom edge, with no white strip', async ({ page }) => {
+    // The capture's last rows are the white start of the next section on Krish's page; the frame must crop them out.
+    for (const width of [640, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const frame = page.locator('[data-kx-frame]');
+      await frame.evaluate((f) => f.scrollIntoView({ block: 'end' }));
+      const quote = page.getByRole('button', { name: 'Quote form', exact: true });
+      await quote.click();
+      await expect(quote).toHaveAttribute('aria-pressed', 'true');
+      await page.waitForFunction(() => {
+        const img = document.querySelector<HTMLImageElement>('[data-kx-layer="quote"] .kx__shot img');
+        return img?.complete && img.naturalWidth > 0;
+      });
+      await page.waitForTimeout(600);
+      const { data, info } = await sharp(await frame.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      // A row 4px up from the bottom edge (clear of the outline): Krish's night blue all the way across.
+      const row = info.height - 5;
+      let light = 0;
+      for (let x = 4; x < info.width - 4; x++) {
+        const i = (row * info.width + x) * info.channels;
+        if (Math.min(data[i], data[i + 1], data[i + 2]) > 200) light++;
+      }
+      expect(light / info.width, `light pixels along the bottom of the quote view at ${width}px`).toBeLessThan(0.02);
+    }
   });
 
   test('works from the keyboard (Enter and Space) and by touch', async ({ browser }) => {
