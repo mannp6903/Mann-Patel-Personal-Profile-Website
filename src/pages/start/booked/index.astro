@@ -12,15 +12,12 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Ix from '../../../components/plain/Ix.astro';
 import Button from '../../../components/ui/Button.astro';
 import { welcomeVideo, callAgenda, callPrep } from '../../../data/inbound';
-import { businesses, profile } from '../../../data/site';
+import { profile } from '../../../data/site';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
-import Opening from '../../../components/pieces/Opening.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Qs from '../../../components/plain/Qs.astro';
+import Links from '../../../components/plain/Links.astro';
 
-const work = [
-  { name: 'Samp Hair & Spa', href: '/work/samp-hair-spa/', what: 'A salon website built around booking' },
-  { name: 'Krish Consultancy', href: '/work/krish-consultancy/', what: 'A travel and visa consultancy, live since December 2026' },
-  { name: businesses[0].name, href: businesses[0].caseStudy, what: 'My own cleaning business and its website' },
-];
 const faq = [
   { q: 'Is the call really free?', a: 'Yes. Fifteen minutes, no charge and no obligation.' },
   { q: 'Will you try to sell me something?', a: 'I’ll tell you what I’d do first and what it costs. If you want to go ahead, you get a written quote by email and decide in your own time.' },
@@ -30,9 +27,8 @@ const faq = [
 ---
 
 <BaseLayout title="You’re booked" description="Your call with Mann Patel is booked. What we’ll cover, and three things to have ready." noindex footerCta={false}>
-  <Opening>
-    <h1>You’re booked<span data-first-name></span>. Talk soon.</h1>
-    <p data-when-line>A calendar invite is on its way to your email.</p>
+  <PageHead title="You’re booked<span data-first-name></span>" brick="BOOKED">
+    <p class="sb__when" data-when-line>A calendar invite is on its way to your email.</p>
     <div class="go-row">
       {
         welcomeVideo ? (
@@ -41,73 +37,51 @@ const faq = [
           </Button>
         ) : (
           <Button href="#prep" data-head-cta>
-            Get ready in five minutes
+            What to have ready
           </Button>
         )
       }
     </div>
     <NeedsRecap />
-  </Opening>
+  </PageHead>
+
+  <section class="side" id="prep" aria-labelledby="prep-h">
+    <div class="container">
+      <h2 id="prep-h">Have these ready</h2>
+      <div class="side__a">
+        <ul class="points" role="list">{callPrep.map((p) => <li>{p}</li>)}</ul>
+      </div>
+    </div>
+  </section>
 
   <Ix q="What we’ll cover" id="agenda">
-    <ol class="rows" role="list">
-      {
-        callAgenda.map((a, i) => (
-          <li class="row">
-            <span class="row__name">
-              <span class="num sb-n">{i + 1}</span> {a.name}
-            </span>
-            <span class="row__text">{a.text}</span>
-          </li>
-        ))
-      }
+    <ol class="points" role="list">
+      {callAgenda.map((a) => <li><b>{a.name}.</b> {a.text}</li>)}
     </ol>
   </Ix>
 
-  <Ix q="Five minutes before" id="prep">
-    <p class="ix__say">Have these ready and we’ll get twice as far.</p>
-    <ul class="points" role="list">{callPrep.map((p) => <li>{p}</li>)}</ul>
-  </Ix>
-
-  <Ix q="Some of my work" id="work">
-    <ul class="rows" role="list">
-      {
-        work.map((w) => (
-          <li>
-            <a class="row sb-work" href={w.href}>
-              <span class="row__name">{w.name}</span>
-              <span class="row__text muted">{w.what}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Ix>
-
-  <Ix q="Questions people ask" id="faq">
-    <div>
-      {
-        faq.map((f) => (
-          <details class="acc" name="sb-faq">
-            <summary>
-              <h3 class="acc__q">{f.q}</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body">
-              <p>{f.a}</p>
-            </div>
-          </details>
-        ))
-      }
-    </div>
+  <Ix q="Questions" id="faq">
+    <Qs items={faq} name="sb-faq" />
     {
       profile.contact.email && (
-        <p class="ix__note small">
+        <p class="ix__note">
           Anything else: <a class="link" href={`mailto:${profile.contact.email}`} data-contact="email">{profile.contact.email}</a>
         </p>
       )
     }
   </Ix>
+
+  <section class="container sb__out">
+    <Links
+      label="My work"
+      id="work"
+      items={[
+        { label: 'Krish Consultancy', href: '/work/krish-consultancy/' },
+        { label: 'Nest & Rest Cleaning', href: '/work/nest-and-rest-cleaning/' },
+        { label: 'Samp Hair & Spa', href: '/work/samp-hair-spa/' },
+      ]}
+    />
+  </section>
 </BaseLayout>
 
 <script>
@@ -124,7 +98,7 @@ const faq = [
     const at = new Date(start);
     if (!Number.isNaN(at.getTime())) {
       const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-      line.textContent = `${fmt.format(at)}, Toronto time. A calendar invite is on its way to your email. Here’s how to get the most from our 15 minutes.`;
+      line.textContent = `${fmt.format(at)}, Toronto time. A calendar invite is on its way to your email.`;
     }
   }
   // One event per booking (Cal.com's uid), never with a name or email.
@@ -132,37 +106,12 @@ const faq = [
 </script>
 
 <style>
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .sb__mark circle {
-      animation: sb-ring var(--dur-5) var(--ease-out) both;
-    }
-    :global(.js) .sb__mark path {
-      animation: sb-tick var(--dur-4) var(--ease-spring) var(--dur-4) both;
-    }
+  .sb__when {
+    max-width: 38ch;
+    font-size: var(--fs-lead);
+    line-height: 1.4;
   }
-  @keyframes sb-ring {
-    from {
-      opacity: 0;
-      transform: scale(0.82) rotate(-40deg);
-    }
-  }
-  @keyframes sb-tick {
-    from {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-  }
-  .sb-work {
-    text-decoration: none;
-    color: inherit;
-  }
-  .sb-work:hover .row__name,
-  .sb-work:focus-visible .row__name {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .sb-n {
-    color: var(--text-3);
-    margin-right: var(--s-2);
+  .sb__out {
+    padding-block: 0 var(--section-tight);
   }
 </style>

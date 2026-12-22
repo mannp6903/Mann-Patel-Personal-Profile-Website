@@ -2,29 +2,24 @@
 /**
  * /free-check/ · Campaign landing page for the launch posts (Instagram, Facebook, LinkedIn).
  *
- * One goal: the free website and Google check. The copy matches the posts that link here: the reel's
- * "10:42" missed-call story and its closing line ("Don't miss the next call"), and the receipt post's
- * published prices. Every price and check comes from src/data/packages.ts.
+ * One goal: the free website and Google check. "Sharp" (22 Dec 2026, docs/47-sharp.md): the form is on the first screen; what
+ * is checked and the questions open below. Every check comes from src/data/packages.ts.
  *
  * noindex and left out of the sitemap on purpose: the free check already lives on / and /contact/ for
  * search, and this page is only reached from campaign links (tag them with UTMs; GA4 records them).
  * scripts/prelaunch-check.mjs allows it as an unlisted, unlinked campaign page.
  */
-import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Ix from '../components/plain/Ix.astro';
-import PriceRows from '../components/plain/PriceRows.astro';
-import Button from '../components/ui/Button.astro';
+import Qs from '../components/plain/Qs.astro';
+import FormRoom from '../components/FormRoom.astro';
 import CheckForm from '../components/CheckForm.astro';
-import { checkUp, packageById, priceLabel } from '../data/packages';
+import { checkUp } from '../data/packages';
 import { profile } from '../data/site';
-import Opening from '../components/pieces/Opening.astro';
 
 const title = 'Free Website & Google Check';
 const description =
   'A free website and Google check for Toronto small businesses: I look you up the way a customer would and send a short list of fixes. No obligation.';
-
-const enquiry = packageById('website-enquiry')!;
 
 const email = profile.contact.email;
 
@@ -44,169 +39,33 @@ const faq = [
 ---
 
 <BaseLayout title={title} fullTitle={`${title} | ${profile.name}`} description={description} noindex footerCta={false}>
-  <!-- The reel's closing line. -->
-  <Opening>
-    <h1>Don’t miss the next call.</h1>
-    <p>Get a free website check.</p>
-    <div class="go-row">
-      <Button href="#check" data-head-cta>Get my free check</Button>
-      <a class="lk" href="#what">What I check</a>
+  <FormRoom title="Free website check" brick="FREE" label="Request your free check">
+    <div slot="say" class="lp">
+      <p>I look you up the way a customer would, then email you a short list of what to fix first.</p>
+      {email && <p><a class="link link--tap" href={`mailto:${email}`} data-contact="email">{email}</a></p>}
     </div>
-  </Opening>
-
-  <Ix q="Request your free check" id="check" class="lp-form" open wide>
-    <p class="ix__note">Your website, or your business name if you don’t have one yet. That’s all I need to start.</p>
-    <div class="lp-form__grid">
-      <CheckForm />
-      <aside class="lp-me" aria-label="Who does the check">
-        {
-          profile.portrait && (
-            <Picture
-              class="lp-me__photo"
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              formats={['avif']}
-              fallbackFormat="webp"
-              data-src-w={profile.portrait.src.width}
-              widths={[96, 192, 288]}
-              sizes="96px"
-              loading="lazy"
-            />
-          )
-        }
-        <p class="lp-me__name">{profile.name}</p>
-        <p class="muted small">Web designer in {profile.location}, working across {profile.serviceArea}.</p>
-        <p>I read every request myself and reply by email.</p>
-        <ul class="points" role="list">
-          <li>Published prices</li>
-          <li>A written quote first</li>
-          <li>Every login in your name</li>
-        </ul>
-        {
-          email && (
-            <p class="small">
-              Rather email? <a class="link" href={`mailto:${email}`} data-contact="email">{email}</a>
-            </p>
-          )
-        }
-      </aside>
-    </div>
-  </Ix>
+    <section id="check" aria-label="Request your free check"><CheckForm /></section>
+  </FormRoom>
 
   <Ix q="What do you check?" id="what">
-    <ol class="lp-checks" role="list">
-      {
-        checkUp.includes.map((item, i) => (
-          <li>
-            <span class="num lp-checks__n">{i + 1}</span>
-            <span>{item}</span>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="ix__note small">Not included: {checkUp.notIncluded.join('; ')}.</p>
-  </Ix>
-
-  <!-- The reel's 10:42 story, as a labelled example. -->
-  <Ix q="An example" id="example">
-    <p class="ix__say">The same missed call, answered.</p>
-    <ol class="rows lp-call" role="list" aria-label="Example: missed-call text-back">
-      <li class="row">
-        <span class="row__name num">10:42</span>
-        <span class="row__text"><b>Missed call</b> from a new customer. You were on a job.</span>
-      </li>
-      <li class="row">
-        <span class="row__name num">10:42</span>
-        <span class="row__text">An automatic text: “Sorry we missed you! We’re with a client. Book a time here.”</span>
-      </li>
-      <li class="row">
-        <span class="row__name num">10:43</span>
-        <span class="row__text">The customer replies: “Perfect, booking now.”</span>
-      </li>
-      <li class="row">
-        <span class="row__name num">10:46</span>
-        <span class="row__text"><b>Booked</b> for Thursday, 10:30 AM. Confirmation and reminder sent.</span>
-      </li>
-    </ol>
-    <p class="ix__note small">
-      One follow-up workflow, part of {enquiry.name} ({priceLabel(enquiry).text}). How fast a customer books depends on them
-      and your booking tool; this is not a promise of bookings.
-    </p>
-  </Ix>
-
-  <Ix q="What if I want the fixes done?" id="prices">
-    <p class="ix__say">The check is free either way. These are my prices for the work.</p>
-    <PriceRows anchorBase="/pricing/#pkg-" />
-    <p class="ix__note">Canadian dollars, plus tax. You get a written quote before any work starts. No hidden fees.</p>
-    <p><a class="link link--tap" href="/pricing/">See every price in full</a></p>
+    <ul class="points" role="list">
+      {checkUp.includes.map((item) => <li>{item}</li>)}
+    </ul>
+    <p class="ix__note">Not included: {checkUp.notIncluded.join('; ')}.</p>
   </Ix>
 
   <Ix q="Before you send it" id="faq">
-    <div>
-      {
-        faq.map((f) => (
-          <details class="acc" name="lp-faq">
-            <summary>
-              <h3 class="acc__q">{f.q}</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body">
-              <p>{f.a}</p>
-            </div>
-          </details>
-        ))
-      }
-    </div>
+    <Qs items={faq} name="lp-faq" />
+    <p><a class="link link--tap" href="/pricing/">What the fixes cost</a></p>
   </Ix>
 </BaseLayout>
 
 <style>
-  .lp-checks {
+  .lp {
     display: grid;
-  }
-  .lp-checks li {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    gap: var(--s-4);
-    padding-block: var(--s-4);
-    border-top: 1px solid var(--line);
+    gap: var(--s-2);
+    max-width: 36ch;
     font-size: var(--fs-lead);
-    max-width: 48rem;
-  }
-  .lp-checks li:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .lp-checks__n {
-    color: var(--text-3);
-  }
-  .lp-call .row__name {
-    font-size: var(--fs-lead);
-    color: var(--text-3);
-  }
-  .lp-form__grid {
-    display: grid;
-    gap: var(--s-7);
-  }
-  @media (min-width: 64em) {
-    .lp-form__grid {
-      grid-template-columns: minmax(0, 1fr) 16rem;
-      gap: var(--s-8);
-    }
-  }
-  .lp-me {
-    display: grid;
-    align-content: start;
-    gap: var(--s-3);
-  }
-  .lp-me :global(.lp-me__photo) {
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .lp-me__name {
-    font-size: var(--fs-lead);
-    font-weight: var(--w-ui);
+    line-height: 1.4;
   }
 </style>

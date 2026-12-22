@@ -278,26 +278,6 @@ export const sampBookingPath: { src: ImageMetadata; alt: string; title: string; 
 ];
 
 /**
- * Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the picture on each project's card (Home and
- * /work/), the first screen of the site on desktop. The card's tags name the project, so the picture is decoration there.
- */
-export const cardShots: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadata> = {
-  samp: sampDesktop,
-  'nest-and-rest': nrDesktop,
-  krish: krishDesktop,
-};
-
-/**
- * Round 18 "Showcase" (13 Dec 2026, docs/38-showcase-and-pricing.md): the phone screen that stands in front of each
- * project's desktop screen in the showcase. The newest phone capture of each site.
- */
-export const cardPhones: Record<'nest-and-rest' | 'samp' | 'krish', ImageMetadata> = {
-  samp: sampProofShot,
-  'nest-and-rest': nrMobile,
-  krish: krishMobile,
-};
-
-/**
  * Round 15: small parts of the real screens, on Home's strip of tilted cards. Each answers a question a customer has
  * before they book. All are crops of the captures above; none is mocked up.
  */

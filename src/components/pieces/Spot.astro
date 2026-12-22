@@ -1,0 +1,146 @@
+---
+/**
+ * A place on the page where the bricks build something (docs/47-sharp.md). It is an ordinary box in the layout: give it a
+ * size where it is used. Its picture stands in it from the first paint; the live bricks (src/pieces/film.ts) land in the
+ * very same place, so nothing jumps and no word is ever behind a brick.
+ *   scene: 'name', 'krish', 'nest', 'samp', 'face', or the words themselves ('$1,950', 'HI').
+ */
+import { fileName, isPicture } from '../../pieces/scenes';
+import type { ImageMetadata } from 'astro';
+import sizes from '../../assets/pieces/stills.json';
+
+interface Props {
+  scene: string;
+  /** The room it stands in: the letters' colours come from it. */
+  tone?: 'ink' | 'lime' | 'cream';
+  /** What can change it: the visitor's name, a greeting with that name, the row pointed at, or a form sent. */
+  asks?: 'name' | 'hello' | 'rows' | 'sent';
+  /** On the first screen: fetched at once. */
+  first?: boolean;
+  /** Says what the picture shows, only where the words beside it don't. */
+  alt?: string;
+  /** How wide its box is on the page, for choosing a file ('60vw'), on wide windows and on tall ones. */
+  wide?: string;
+  tall?: string;
+  /** How tall the box is on a wide window ('34vh'): a short word fills that before it fills the width. */
+  high?: string;
+  class?: string;
+  /** The page's own style mark, so the page can size the box. */
+  [key: string]: unknown;
+}
+const { scene, tone = 'ink', asks, first = false, alt = '', wide = '100vw', tall = '100vw', high, class: cls, ...rest } = Astro.props;
+const pic = isPicture(scene);
+const all = import.meta.glob<ImageMetadata>('../../assets/pieces/{stills,pics}/*.{avif,webp}', { eager: true, import: 'default' });
+const file = `${fileName(scene)}-${tone}`;
+const get = (f: string) => all[`../../assets/pieces/${f}`];
+const widths = pic ? { wide: [800, 1280, 1920, 2560], tall: [480, 780, 1170] } : { wide: [720, 1200, 1800], tall: [480, 840] };
+const set = (kind: 'wide' | 'tall') =>
+  widths[kind]
+    .map((w) => `${get(pic ? `pics/${scene}-${kind}-${w}.avif` : `stills/${file}-${kind}-${w}.avif`)?.src} ${w}w`)
+    .join(', ');
+/** For browsers that can't read AVIF: one WebP for each way the window can stand. */
+const plain = (kind: 'wide' | 'tall') => get(pic ? `pics/${scene === 'face' ? 'face' : `${scene}-${kind}`}.webp` : `stills/${file}-${kind}.webp`);
+/** The shape's own proportions, and how much of the picture round it is only shadow. */
+type Cut = { r: number; l: number; t: number; w: number };
+const cut = (sizes as Record<string, { wide: Cut; tall: Cut }>)[file];
+if (!pic && !cut) throw new Error(`No still for ${file}: run tools/pieces/stills.mjs`);
+const wideSizes = cut && high ? `min(${wide}, ${(cut.wide.r * cut.wide.w) / 100} * ${high})` : wide;
+const style = cut && (['wide', 'tall'] as const).map((k) => `--${k}-r:${cut[k].r};--${k}-l:${cut[k].l}%;--${k}-t:${cut[k].t}%;--${k}-w:${cut[k].w}%`).join(';');
+---
+
+<div class:list={['spot', pic && 'spot--pic', !first && 'spot--later', cls]} data-spot={scene} data-asks={asks} style={style || undefined} {...rest}>
+  <picture class="spot__p" aria-hidden={alt ? undefined : 'true'}>
+    <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={tall} data-src-w={widths.tall.at(-1)} />
+    <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={plain('tall')?.src} />
+    <source type="image/avif" srcset={set('wide')} sizes={wideSizes} data-src-w={widths.wide.at(-1)} />
+    <img class="spot__i" src={plain('wide')?.src} width={plain('wide')?.width} height={plain('wide')?.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} />
+  </picture>
+  {asks && <span class="spot__say" data-yours-flat aria-hidden="true" />}
+</div>
+
+<style>
+  .spot {
+    --r: var(--wide-r);
+    --l: var(--wide-l);
+    --t: var(--wide-t);
+    --w: var(--wide-w);
+    position: relative;
+    display: grid;
+    place-items: center;
+    container-type: size;
+  }
+  /* The shape, as large as fits its box; its shadow falls outside, as shadows do. */
+  .spot__p {
+    position: relative;
+    display: block;
+    width: min(100cqw, 100cqh * var(--r));
+    aspect-ratio: var(--r);
+  }
+  .spot__i {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    max-width: none;
+    height: auto;
+  }
+  :global(.pieces-live) .spot:not(.spot--pic) .spot__p {
+    visibility: hidden;
+  }
+  /* A slow phone fetches the first picture alone (the class goes once the page has loaded: BaseLayout.astro). */
+  :global(.early) .spot--later .spot__p {
+    display: none;
+  }
+
+  /* A project's screen fills its box. While the bricks run it waits for them to build it, then takes over from them. */
+  .spot--pic {
+    aspect-ratio: 1440 / 893;
+  }
+  .spot--pic .spot__p,
+  .spot--pic .spot__i {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  :global(.pieces-live) .spot--pic:not(:global(.is-built)) .spot__i {
+    opacity: 0;
+  }
+  :global(.pieces-live) .spot--pic:global(.is-built) .spot__i {
+    transition: opacity var(--dur-2) linear;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .spot {
+      --r: var(--tall-r);
+      --l: var(--tall-l);
+      --t: var(--tall-t);
+      --w: var(--tall-w);
+    }
+    .spot--pic {
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  /* Without the live bricks, the visitor's name is set in type where the bricks would have built it. */
+  .spot__say {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--fs-fit);
+    line-height: 0.9;
+    letter-spacing: var(--track-display);
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  :global(html:not(.pieces-live)) .spot:global(.is-yours) .spot__say {
+    display: grid;
+  }
+  :global(html:not(.pieces-live)) .spot:global(.is-yours) .spot__p {
+    visibility: hidden;
+  }
+</style>

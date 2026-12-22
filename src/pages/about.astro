@@ -1,25 +1,18 @@
 ---
 /**
- * About ("Cut", reworked 22 Dec 2026, docs/44-cut.md). Personal and short, in the brief's order:
- * 1. The opening line as the brief gives it, beside Mann's real portrait.
- * 2. One specific story: what planning Nest & Rest taught a programmer from Seneca about customers, and the one decision
- *    it led to (the price before any form, the owner on the first screen), shown on the live site's own screens.
- *    The longer biography, in Mann's confirmed words, is there for anyone who opens it.
- * 3. Handover: who owns each account, and what happens at launch and if you stop.
- * 4. How a project works (#process), where I'm going (a plan, labelled as one) and the profiles elsewhere.
- * Old anchors: #story, #process, #handover, #vision and #elsewhere are here; #rules, #glance and #businesses forward to the
- * section that answers the same question now.
+ * About ("Sharp", 22 Dec 2026, docs/47-sharp.md): Mann, built from the same bricks, one sentence on who they are, and what
+ * the client owns. The story, the steps and the plans open below. Old anchors: #story, #process, #handover, #vision and
+ * #elsewhere are here; #rules, #glance, #businesses and #why forward to the section that answers the same question now.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
-import Scene from '../components/pieces/Scene.astro';
 import Ix from '../components/plain/Ix.astro';
+import Links from '../components/plain/Links.astro';
 import Steps from '../components/plain/Steps.astro';
 import PageHead from '../components/PageHead.astro';
 import MediaFrame from '../components/work/MediaFrame.astro';
 import { businesses, gbp, social, cta, profile } from '../data/site';
 import { proofs, detailStrip } from '../data/captures';
-import { businessHref } from '../lib/work';
 import { breadcrumbJsonLd, personJsonLd } from '../lib/seo';
 
 const nest = businesses[0];
@@ -71,7 +64,7 @@ const chapters = [
 // The proof column: at most 44rem, inside the answer column (full width below 64em, between the page margins).
 const proofSizes = '(min-width: 64em) 44rem, (min-width: 40em) min(88vw, 44rem), calc(100vw - 2.5rem)';
 // Anchors from before this rework → the section that answers the same question now.
-const forward: Record<string, string> = { rules: '#handover', glance: '#story', businesses: '#story', why: '#story' };
+const forward: Record<string, string> = { rules: '#handover', glance: '#handover', businesses: '#story', why: '#story' };
 // The page about Mann himself is the profile page; the home page carries the WebSite (src/lib/seo.ts).
 const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd() };
 // SEO report follow-up (19 Nov 2026): a breadcrumb, as on the service, area and guide pages.
@@ -87,19 +80,45 @@ const crumbs = breadcrumbJsonLd([
   description="Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]} alt={profile.portrait?.alt} title="I’m Mann. I build websites in Scarborough." lead="And I’m opening a business of my own.">
+  <PageHead
+    brick="face"
+    alt={profile.portrait?.alt}
+    title="I’m Mann. I build websites in Scarborough."
+    lead={`I studied computer programming at Seneca College. I’m also opening ${nest.name}, my own home-cleaning business, in summer 2027.`}
+  >
     <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <a class="lk" href="/work/">My work</a>
+      <a class="link link--tap" href="/work/">My work</a>
     </div>
-    <Scene slot="scenes" scene="lock" id="yours" labelledby="yours-h" hold>
-      <h2 id="yours-h" data-words>You own everything.</h2>
-      <a class="lk" href="#handover">How that works</a>
-    </Scene>
   </PageHead>
 
-  <Ix q="Who are you?" id="who">
-    <p class="ix__say">I studied computer programming at Seneca College. Today I design and build websites for Toronto service businesses, and I’m opening Nest & Rest, a home-cleaning business, in summer 2027.</p>
+  <section class="side" id="handover" aria-labelledby="handover-h">
+    <div class="container">
+      <h2 id="handover-h">You own everything</h2>
+      <div class="side__a">
+        <table class="own">
+          <caption class="visually-hidden">Who owns each account</caption>
+          <tbody>
+            {
+              owns.map((o) => (
+                <tr>
+                  <th scope="row">{o.what}</th>
+                  <td>{o.who}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="ix__note">
+          At launch you get every login, a short guide to editing your site and the results of the tests I ran on your forms
+          and booking links. If you stop, you keep the site and every account.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <Ix q="How a project works" id="process">
+    <Steps />
   </Ix>
 
   <Ix q="What my own business taught me" id="story">
@@ -108,9 +127,8 @@ const crumbs = breadcrumbJsonLd([
       cost?” and the name of the person who’ll turn up.
     </p>
     <p class="ix__note">
-      A new business has no reviews yet. So on the {nest.name} site you choose your bedrooms and bathrooms and see the price
-      before any form, and my name is on the first screen. Every site I build starts from that decision: let people check the
-      price, or reach the owner, without hunting for it.
+      So on the {nest.name} site you see the price before any form, and my name is on the first screen. Every site I build
+      starts from that decision.
     </p>
     <figure class="ab__proof">
       <div class="ab__shots">
@@ -127,87 +145,35 @@ const crumbs = breadcrumbJsonLd([
       </div>
       <figcaption class="ab__cap">{nest.name}, live: the price before any form, and the owner on the first screen.</figcaption>
     </figure>
-    <p class="ab__links">
+    <div class="go-row">
+      <a class="link link--tap" href={nest.caseStudy}>Read the case study</a>
+      {nest.siteLive && <a class="link link--tap" href={nest.url} rel="noopener">Visit {nest.name}</a>}
+    </div>
+  </Ix>
+
+  <Ix q="How I got here" id="longer-story">
+    <ol class="ab__story" role="list" aria-label="My story, in five places">
       {
-        nest.siteLive ? (
-          <a class="go" href={nest.url} rel="noopener">
-            Visit {nest.name}
-          </a>
-        ) : (
-          <a class="go" href={businessHref(nest)}>
-            The {nest.name} website
-          </a>
-        )
+        chapters.map((c) => (
+          <li class="row">
+            <span class="row__name">{c.place}</span>
+            <span class="row__text">{c.text}</span>
+          </li>
+        ))
       }
-      <a class="go" href={nest.caseStudy}>Read the case study</a>
-    </p>
-    <details class="ab__more" id="longer-story">
-      <summary class="ab__more-sum">The longer story</summary>
-      <ol class="ab__story" role="list" aria-label="My story, in five places">
-        {
-          chapters.map((c) => (
-            <li class="row">
-              <span class="row__name">{c.place}</span>
-              <span class="row__text">{c.text}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </details>
-  </Ix>
-
-  <Ix q="Handover and ownership" id="handover">
-    <p class="ix__say">Everything is in your name from the first day. I’m added as a helper, never the owner.</p>
-    <table class="own">
-      <caption class="visually-hidden">Who owns each account</caption>
-      <thead>
-        <tr>
-          <th scope="col">Account</th>
-          <th scope="col">Who owns it</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          owns.map((o) => (
-            <tr>
-              <th scope="row">{o.what}</th>
-              <td>{o.who}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-    <p class="ix__note">
-      At launch you get every login, a short guide to editing your site and the results of the tests I ran on your forms and
-      booking links. If you stop, you keep the site and every account, and Website Care stops any month.
-    </p>
-  </Ix>
-
-  <Ix q="How a project works" id="process">
-    <Steps />
+    </ol>
   </Ix>
 
   {/* A plan, kept apart from the finished work above and labelled as one. */}
   <Ix q="Where I’m going" id="vision">
     <p class="ab__plan">A plan, not finished work</p>
     <p class="ix__say">To be the person Toronto’s small-business owners call to set up their Google listing, website and replies properly, and explain them plainly.</p>
-    <p><a class="go" href="/vision/">What I’m building</a></p>
+    <p><a class="link link--tap" href="/vision/">What I’m building</a></p>
   </Ix>
 
-  <Ix q="Find me elsewhere" id="elsewhere">
-    <ul class="rows" role="list">
-      {
-        elsewhere.map((p) => (
-          <li>
-            <a class="row" href={p.url} rel={p.me ? 'me noopener' : 'noopener'} data-contact={p.id}>
-              <span class="row__name">{p.t === 'Google Business Profile' ? 'Google Maps' : p.t}</span>
-              <span class="row__text">{p.d}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Ix>
+  <section class="container ab__out">
+    <Links label="Find me on" id="elsewhere" items={elsewhere.map((p) => ({ label: p.t === 'Google Business Profile' ? 'Google Maps' : p.t, href: p.url, rel: p.me ? 'me noopener' : 'noopener', contact: p.id }))} />
+  </section>
 
   <script is:inline define:vars={{ forward }}>
     (function () {
@@ -228,9 +194,6 @@ const crumbs = breadcrumbJsonLd([
 
 <style>
   /* The proof: the live site's own screens, the price builder above the owner's line. */
-  .ab__proof {
-    margin: var(--s-6) 0 0;
-  }
   .ab__shots {
     display: grid;
     gap: var(--s-4);
@@ -252,58 +215,9 @@ const crumbs = breadcrumbJsonLd([
   }
   .ab__cap {
     margin-top: var(--s-3);
-    color: var(--text-3);
+    color: var(--text-2);
     font-size: var(--fs-sm);
     max-width: 52ch;
-  }
-  .ab__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-6);
-  }
-
-  /* The longer story: closed until someone asks for it. */
-  .ab__more {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .ab__more-sum {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    min-height: var(--tap);
-    padding-block: var(--s-4);
-    font-size: var(--fs-lead);
-    cursor: pointer;
-    list-style: none;
-  }
-  .ab__more-sum::-webkit-details-marker {
-    display: none;
-  }
-  /* A plus that turns to a minus, drawn with two lines. */
-  .ab__more-sum::after {
-    content: '';
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    background:
-      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
-      linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
-    transition: transform var(--dur-2) var(--ease-out);
-  }
-  .ab__more[open] > .ab__more-sum::after {
-    transform: rotate(90deg);
-    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
-  }
-  .ab__more-sum:hover,
-  .ab__more-sum:focus-visible {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
-  }
-  .ab__story {
-    padding-bottom: var(--s-5);
   }
   .ab__story > li + li {
     border-top: 1px solid var(--line);
@@ -314,42 +228,33 @@ const crumbs = breadcrumbJsonLd([
   .ab__story .row__text {
     max-width: 60ch;
   }
-
-  /* Who owns what: a real table, two columns, hairlines between rows. */
+  /* Who owns what: a real table, two columns. */
   .own {
     width: 100%;
-    max-width: 44rem;
+    max-width: 48rem;
     border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
   }
   .own th,
   .own td {
     padding: var(--s-3) var(--s-4) var(--s-3) 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
     text-align: left;
     vertical-align: baseline;
   }
-  .own thead th {
+  .own tbody tr:first-child > * {
     padding-top: 0;
-    color: var(--text-3);
-    font-size: var(--fs-label);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-label);
-    border-bottom-color: var(--line-strong);
   }
   .own tbody th {
     font-weight: var(--w-body);
     color: var(--text);
   }
   .own td {
-    color: var(--text-2);
-  }
-
-  :global(#elsewhere) .row__name {
-    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
   }
   .ab__plan {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+    color: var(--text-2);
+  }
+  .ab__out {
+    padding-block: 0 var(--section-tight);
   }
 </style>

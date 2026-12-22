@@ -129,9 +129,4 @@ export function offerPrice(o: Offer): { text: string; quoted: boolean } {
   return { text: main.price.max ? l.text : `${l.text} CAD`, quoted: false };
 }
 
-/** The five rows as the menu, the footer and the lists read them. */
-export function publicServices(pilotPage: boolean) {
-  return offers.map((o) => ({ id: o.id, name: o.name, href: offerHref(o, pilotPage), pilot: Boolean(o.pilot), question: o.question }));
-}
-
 export const offerBySlug = (slug: string) => offers.find((o) => o.slug === slug);

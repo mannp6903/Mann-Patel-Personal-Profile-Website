@@ -35,16 +35,9 @@ const draft = (t: (typeof trips)[number], date: string) =>
 const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value}|${d.value}`, draft(t, d.label)])));
 ---
 
-<section class="section section--rule qd" id={id} aria-labelledby={`${id}-title`} data-quote-demo>
-  <div class="container qd__grid">
-    <div class="qd__head">
-      <p class="qd__tag"><span class="tag">Demo</span> Example trips, nothing is sent</p>
-      <h2 id={`${id}-title`}>Try the quote form.</h2>
-      <p class="qd__lead">
-        Pick a trip and a date. The draft changes to the message the real form writes for the owner. Here it stays on
-        this page: nothing is sent and WhatsApp doesn’t open.
-      </p>
-    </div>
+<div class="qd" id={id} role="group" aria-labelledby={`${id}-title`} data-quote-demo>
+  <div class="qd__grid">
+    <p class="qd__head" id={`${id}-title`}>Pick a trip and a date, and read the message the form writes for the owner. A demo: nothing is sent.</p>
 
     <form class="qd__form" data-qd-form hidden aria-label="Example trip">
       <fieldset class="qd__set">
@@ -69,7 +62,7 @@ const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value
           ))
         }
       </fieldset>
-      <button class="go qd__reset" type="reset">Reset the example</button>
+      <button class="link link--tap qd__reset" type="reset">Start again</button>
     </form>
 
     <figure class="qd__out">
@@ -79,7 +72,7 @@ const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value
     </figure>
   </div>
   <script type="application/json" data-qd-drafts set:html={JSON.stringify(all)} />
-</section>
+</div>
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>('[data-quote-demo]')) {
@@ -105,28 +98,8 @@ const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value
     gap: var(--s-6);
   }
   .qd__head {
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-  }
-  .qd__head h2 {
     margin: 0;
-    max-width: 14ch;
-  }
-  .qd__lead {
-    margin: 0;
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 40ch;
-  }
-  .qd__tag {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+    max-width: 60ch;
   }
   .qd__form {
     display: grid;
@@ -200,7 +173,7 @@ const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value
     padding: var(--s-5);
     border: 1px solid var(--line);
     background: var(--surface);
-    font-family: var(--font-mono);
+    font-family: inherit;
     font-size: var(--fs-sm);
     line-height: 1.7;
     white-space: pre-wrap;
@@ -212,19 +185,14 @@ const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value
     color: var(--text-3);
     max-width: 44ch;
   }
-  @media (min-width: 64em) {
+  @media (min-width: 40em) {
     .qd__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gap);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-7);
+      max-width: 56rem;
     }
     .qd__head {
-      grid-column: 1 / span 4;
-    }
-    .qd__form {
-      grid-column: 5 / span 4;
-    }
-    .qd__out {
-      grid-column: 9 / -1;
+      grid-column: 1 / -1;
     }
   }
 </style>

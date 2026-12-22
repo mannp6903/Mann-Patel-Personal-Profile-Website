@@ -6,6 +6,7 @@
  * A page is a draft until Mann lists the neighbourhoods he serves (`neighbourhoods: null`): built in previews
  * and `astro dev` with a "To confirm" note, never in production (src/lib/published.ts). It carries the full
  * business node (city-level address only), real local proof and the Google Business Profile link.
+ * "Sharp" (22 Dec 2026, docs/47-sharp.md): the place's name in bricks, one local sentence, then three things to open.
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -13,11 +14,11 @@ import PageHead from '../components/PageHead.astro';
 import DraftNote from '../components/DraftNote.astro';
 import Confirm from '../components/Confirm.astro';
 import Button from '../components/ui/Button.astro';
-import BookingButton from '../components/ui/BookingButton.astro';
 import { areaSay, says } from '../data/says';
 import Ix from '../components/plain/Ix.astro';
+import Links from '../components/plain/Links.astro';
 import PriceRows from '../components/plain/PriceRows.astro';
-import FreeCheck from '../components/home/FreeCheck.astro';
+import Qs from '../components/plain/Qs.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { bookingUrl, cta, gbp, profile } from '../data/site';
 import { areaIsDraft, areaPath, type Area } from '../data/areas';
@@ -40,7 +41,6 @@ const draft = areaIsDraft(area);
 const path = areaPath(area);
 // Local proof: the projects in this area, with their honest labels.
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).filter((w) => w.data.location?.includes(area.name));
-// Round 12 "Plain": one plain heading line.
 // "What I found in <area>" (SEO report follow-up, 19 Nov 2026): shown only once Mann fills it in.
 const findings = area.localFindings?.points.length ? area.localFindings : null;
 // Guides listed with the services (SEO audit, 1 Dec 2026), only while published.
@@ -69,13 +69,14 @@ const crumbs = breadcrumbJsonLd([
   { name: `Web design in ${area.name}`, path },
 ]);
 ---
+
 <BaseLayout title={area.title} description={area.description} jsonLd={[businessJsonLd(), faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} title={area.h1} lead={says[path] ?? areaSay}>
+  <PageHead title={area.h1} lead={says[path] ?? areaSay} brick={area.name.toUpperCase()} long>
     <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       {/* Mann's booking page (src/data/site.ts → bookingUrl). */}
       {bookingUrl && (
-        <a class="lk" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>{cta.booking}</a>
+        <a class="link link--tap" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>{cta.booking}</a>
       )}
     </div>
   </PageHead>
@@ -92,35 +93,50 @@ const crumbs = breadcrumbJsonLd([
     )
   }
 
+
+  <section class="side" id="ar-areas" aria-labelledby="ar-areas-h">
+    <div class="container">
+      {/* SEO audit, 20 Dec 2026: a few plain sentences on where in the area (src/data/areas.ts → local), in place of the
+          list of every neighbourhood, which read as keyword stuffing. Drafts still show their "To confirm" note. */}
+      <h2 id="ar-areas-h">{area.local?.length && !draft ? `Where in ${area.name}?` : 'Which neighbourhoods?'}</h2>
+      <div class="side__a">
+        <div data-neighbourhoods>
+          {
+            area.local?.length && !draft ? (
+              <div class="ar__local" data-local>
+                {area.local.map((line) => (
+                  <p>{line}</p>
+                ))}
+              </div>
+            ) : area.neighbourhoods?.length ? (
+              <>
+                <p class="ix__note">{area.neighbourhoodsLead ?? `Every neighbourhood in ${area.name}, including:`}</p>
+                <ul class="ar__hoods" role="list">
+                  {area.neighbourhoods.map((n) => (
+                    <li>{n}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p>
+                <Confirm note={`the ${area.name} neighbourhoods Mann serves (src/data/areas.ts)`} />
+              </p>
+            )
+          }
+        </div>
+        <p><a class="link link--tap" href={gbp.url} rel="noopener">{profile.name} on Google Maps</a></p>
+      </div>
+    </div>
+  </section>
+
+  {/* Real client reviews only (src/data/reviews.ts); renders nothing until there are some. */}
+  <ReviewsStrip />
+
   {
-    // "Cut" (21 Dec 2026): the worked example from a real project here (src/data/areas.ts → example).
-    area.example && (
-      <Ix q={area.example.q} id="example">
-        <p class="ix__say">{area.example.lead}</p>
-        <ol class="rows ar__steps" role="list" data-area-example>
-          {area.example.steps.map((st, i) => (
-            <li class="row">
-              <span class="row__name">
-                <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {st.k}
-              </span>
-              <span class="row__text">{st.v}</span>
-            </li>
-          ))}
-        </ol>
-        <p class="ix__note small">{area.example.note}</p>
-        <p>
-          <a class="go" href={area.example.href}>
-            {area.example.link}
-          </a>
-        </p>
-      </Ix>
-    )
-  }
-  {
-    // Local work (16 Nov 2026): shown when there is a project in this area or a local example (or, in previews, the
-    // "To confirm" note while a needed example is missing), so a published page never shows an empty list.
-    (work.length > 0 || area.localExample !== undefined) && (
-      <Ix q={`Have you worked in ${area.name}?`} id="ar-work">
+    // Local work (16 Nov 2026) and, since "Cut", one worked example from a real project here (src/data/areas.ts →
+    // example): shown only when there is something real to show.
+    (work.length > 0 || area.localExample !== undefined || area.example) && (
+      <Ix q={`Work in ${area.name}`} id="ar-work">
         {work.length > 0 && (
           <ul class="rows" role="list">
             {work.map((w) => (
@@ -142,6 +158,24 @@ const crumbs = breadcrumbJsonLd([
             <Confirm note={`a real ${area.name} example, in Mann’s words (src/data/areas.ts → localExample)`} />
           </p>
         )}
+        {area.example && (
+          <section id="example" class="ar__ex" aria-labelledby="example-h">
+            <h3 id="example-h">{area.example.q}</h3>
+            <p>{area.example.lead}</p>
+        <ol class="rows ar__steps" role="list" data-area-example>
+              {area.example.steps.map((st) => (
+                <li class="row">
+                  <span class="row__name">
+                    {st.k}
+                  </span>
+                  <span class="row__text">{st.v}</span>
+                </li>
+              ))}
+            </ol>
+            <p>{area.example.note}</p>
+            <p><a class="link link--tap" href={area.example.href}>{area.example.link}</a></p>
+          </section>
+        )}
       </Ix>
     )
   }
@@ -162,106 +196,32 @@ const crumbs = breadcrumbJsonLd([
     )
   }
 
-  {/* Real client reviews only (src/data/reviews.ts); renders nothing until there are some. */}
-  <ReviewsStrip />
-
-  {/* SEO audit, 20 Dec 2026: a few plain sentences on where in the area (src/data/areas.ts → local), in place of the
-      list of every neighbourhood, which read as keyword stuffing. Drafts still show their "To confirm" note. */}
-  <Ix q={area.local?.length && !draft ? `Where in ${area.name}?` : 'Which neighbourhoods?'} id="ar-areas">
-    <div data-neighbourhoods>
-      {
-        area.local?.length && !draft ? (
-          <div class="ar__local" data-local>
-            {area.local.map((line) => (
-              <p>{line}</p>
-            ))}
-          </div>
-        ) : area.neighbourhoods?.length ? (
-          <>
-            <p class="ix__note">{area.neighbourhoodsLead ?? `Every neighbourhood in ${area.name}, including:`}</p>
-            <ul class="ar__hoods" role="list">
-              {area.neighbourhoods.map((n) => (
-                <li>{n}</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p>
-            <Confirm note={`the ${area.name} neighbourhoods Mann serves (src/data/areas.ts)`} />
-          </p>
-        )
-      }
-    </div>
-    <p class="ix__note" data-area-lead>{area.lead}</p>
-    <p>
-      <a class="go go--ne" href={gbp.url} rel="noopener">{profile.name} on Google Maps</a>
-    </p>
-  </Ix>
-
   <Ix q="What does it cost?" id="ar-prices">
-    <p class="ix__say">Fixed prices, written down before I start.</p>
     <PriceRows check anchorBase="/pricing/#pkg-" />
     {siteCovers && <p class="ix__note" data-site-covers>{siteCovers}</p>}
-    <p class="ix__note">Canadian dollars, plus tax.</p>
-    <p><a class="link link--tap" href="/contact/#brief">Ask for a quote</a></p>
-    <p><a class="link link--tap" href="/pricing/">All prices, and what each one leaves out</a></p>
-    {costGuide && <p><a class="link link--tap" href={`/guides/${costGuide.id}/`}>What a website costs in Toronto, and why</a></p>}
-  </Ix>
-
-  <Ix q="What do you do?" id="ar-services">
-    <ul class="rows" role="list">
-      {
-        servicePages.map((s) => (
-          <li>
-            <a class="row" href={`/services/${s.slug}/`}>
-              <span class="row__name">{s.short}</span>
-              <span class="row__text">{s.card}</span>
-            </a>
-          </li>
-        ))
-      }
-      {
-        industryPages.map((p) => (
-          <li>
-            <a class="row" href={`/${p.slug}/`}>
-              <span class="row__name">{p.linkLabel}</span>
-              <span class="row__text">{p.title}</span>
-            </a>
-          </li>
-        ))
-      }
-      {
-        guides.map((g) => (
-          <li>
-            <a class="row" href={`/guides/${g.id}/`}>
-              <span class="row__name">{g.label}</span>
-              <span class="row__text">{g.description}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <p class="ix__note">Canadian dollars, plus tax. Fixed in writing before I start.</p>
+    <div class="go-row">
+      <a class="link link--tap" href="/contact/#brief">Ask for a quote</a>
+      {costGuide && <a class="link link--tap" href={`/guides/${costGuide.id}/`}>What a website costs in Toronto, and why</a>}
+    </div>
   </Ix>
 
   <Ix q="Questions" id="ar-faq">
-    <div>
-      {
-        area.faqs.map((f) => (
-          <details class="acc" name="ar-faq">
-            <summary>
-              <h3 class="acc__q">{f.q}</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body">
-              <p>{f.a}</p>
-            </div>
-          </details>
-        ))
-      }
-    </div>
+    <p data-area-lead>{area.lead}</p>
+    <Qs items={area.faqs} name="ar-faq" />
   </Ix>
 
-  <FreeCheck id="check" />
+  <section class="container ar__out">
+    <Links
+      label="What I do"
+      id="ar-services"
+      items={[
+        ...servicePages.map((s) => ({ label: s.short, href: `/services/${s.slug}/` })),
+        ...industryPages.map((p) => ({ label: p.linkLabel, href: `/${p.slug}/` })),
+        ...guides.map((g) => ({ label: g.label, href: `/guides/${g.id}/` })),
+      ]}
+    />
+  </section>
 </BaseLayout>
 
 <style>
@@ -271,14 +231,25 @@ const crumbs = breadcrumbJsonLd([
   .ar__local {
     display: grid;
     gap: var(--s-3);
-    max-width: 60ch;
+    max-width: 52ch;
     font-size: var(--fs-lead);
+    line-height: 1.4;
   }
   .ar__hoods {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2) var(--s-5);
     margin-top: var(--s-4);
+  }
+  .ar__ex {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 60ch;
+  }
+  .ar__ex h3 {
     font-size: var(--fs-lead);
+  }
+  .ar__out {
+    padding-block: 0 var(--section-tight);
   }
 </style>

@@ -116,13 +116,14 @@ test.describe('Cut: the offer and the brief', () => {
 });
 
 test.describe('Cut: pricing layout', () => {
-  test('the website and the booking website sit side by side wide, and stack on a phone', async ({ page }) => {
+  // "Sharp" (22 Dec 2026): five prices in one list, beside the price in bricks when there is room.
+  test('the five prices are one list, beside the bricks wide and under them on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/pricing/');
-    const a = (await page.locator('#pkg-website-launch').boundingBox())!;
-    const b = (await page.locator('#pkg-website-enquiry').boundingBox())!;
-    expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+    const a = (await page.locator('.prices__spot').boundingBox())!;
+    const b = (await page.locator('#list').boundingBox())!;
     expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+    await expect(page.locator('#pkg-care > summary')).toBeInViewport();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     const c = (await page.locator('#pkg-website-launch').boundingBox())!;

@@ -11,9 +11,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Ix from '../components/plain/Ix.astro';
 import Button from '../components/ui/Button.astro';
-import ContactActions from '../components/ContactActions.astro';
-import SocialLinks from '../components/SocialLinks.astro';
-import { profile, businesses } from '../data/site';
+import Links from '../components/plain/Links.astro';
+import { businesses, social } from '../data/site';
 import { packageById, priceLabel } from '../data/packages';
 import { breadcrumbJsonLd, personJsonLd } from '../lib/seo';
 
@@ -23,7 +22,6 @@ const local = packageById('local-visibility')!;
 
 const ventures = [
   {
-    tag: 'A',
     name: 'Digital services',
     status: 'Taking clients',
     text: `Websites that make booking easy, search and Google profile work, for owner-run service businesses in Toronto and the GTA. Prices are published: ${priceLabel(launch).text} for a website, ${priceLabel(local).text} for ChatGPT & Google Business Profiles.`,
@@ -31,7 +29,6 @@ const ventures = [
     link: 'Services and prices',
   },
   {
-    tag: 'B',
     name: nest.name,
     status: 'Website live, bookings open summer 2027',
     text: 'A home-cleaning business I’m getting ready to open in Scarborough and North York. People do the cleaning; the plan is for software and AI to handle the rest: marketing, scheduling, supply orders, payroll and customer feedback. It is where I test every system before I sell it.',
@@ -68,36 +65,32 @@ const crumbs = breadcrumbJsonLd([
   description="What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Vision' }]} title="Local businesses do the work. Software should run the rest.">
+  <PageHead title="Local businesses do the work. Software should run the rest.">
     <div class="go-row">
-      <Button href="#ventures" data-head-cta>What I’m building</Button>
-      <a class="lk" href="/about/#story">My story</a>
+      <Button href="/contact/#brief" data-head-cta>Build something with me</Button>
+      <a class="link link--tap" href="/about/#longer-story">My story</a>
     </div>
   </PageHead>
 
-  <Ix q="What are you building?" id="ventures">
-    <p class="ix__note">Many small businesses lose customers between the search and the booking: old details on Google, missed calls, slow replies. I build the tools that fix that, and I test them on my own business first.</p>
-    <ul class="rows" role="list">
-      {
-        ventures.map((v) => (
-          <li class="row">
-            <h3 class="row__name">{v.name}</h3>
-            <span class="row__text">
-              {v.text}{' '}
-              {v.href && (
-                <a class="link" href={v.href}>
-                  {v.link}
-                </a>
-              )}
-            </span>
-            <span class="row__end vi-status vi-status--wrap">{v.status}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </Ix>
+  <section class="side" id="ventures" aria-labelledby="ventures-h">
+    <div class="container">
+      <h2 id="ventures-h">What I’m building</h2>
+      <div class="side__a">
+        {
+          ventures.map((v) => (
+            <div class="vi">
+              <h3>{v.name}</h3>
+              <p class="vi__status">{v.status}</p>
+              <p>{v.text}</p>
+              <p><a class="link link--tap" href={v.href}>{v.link}</a></p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 
-  <Ix q="What have you built so far?" id="shipped">
+  <Ix q="What I’ve built so far" id="shipped">
     <p class="ix__note">Everything here is online and dated. The case studies show the real tests, including what is still open.</p>
     <ul class="rows" role="list">
       {
@@ -106,7 +99,7 @@ const crumbs = breadcrumbJsonLd([
             <a class="row" href={s.href}>
               <span class="row__name">{s.what}</span>
               <span class="row__text">{s.note}</span>
-              <time class="row__end num vi-status">{s.date}</time>
+              <time class="row__end num">{s.date}</time>
             </a>
           </li>
         ))
@@ -115,7 +108,7 @@ const crumbs = breadcrumbJsonLd([
   </Ix>
 
   {/* "Cut" (21 Dec 2026): plans, kept apart from the finished work above and labelled as plans. */}
-  <Ix q="What comes next?" id="next">
+  <Ix q="What comes next" id="next">
     <p class="ix__note">Plans, not finished work. Dates are goals.</p>
     <ol class="rows" role="list">
       {
@@ -135,40 +128,31 @@ const crumbs = breadcrumbJsonLd([
       overnight retail while I learned to build. Today I work overnight and build by day.
     </p>
     <p class="ix__note">
-      I design, code, test and sell everything myself, and I write down what works and what doesn’t. That is the habit I
-      want to grow.
+      I design, code, test and sell everything myself, and I write down what works and what doesn’t.
     </p>
-    <p><a class="link link--tap" href="/about/#story">The full story</a></p>
   </Ix>
 
-  <Ix q="Want to build something together?" id="talk">
-    <p class="ix__say">If you have an idea, a skill or a project and want to build something together, I’m open to it.</p>
-    <p class="ix__note">I answer every message myself.</p>
-    <ContactActions label={`Reach ${profile.name.split(' ')[0]}`} />
-    <SocialLinks label="Find me online" />
-  </Ix>
+  <section class="container vi__out">
+    <Links label="Find me on" id="talk" items={social.filter((x) => x.url).map((x) => ({ label: x.label, href: x.url!, rel: 'me noopener', contact: x.id }))} />
+  </section>
 </BaseLayout>
 
 <style>
-  .vi-status {
-    font-size: var(--fs-base);
+  .vi {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 60ch;
+  }
+  .vi + .vi {
+    margin-top: var(--s-4);
+  }
+  .vi h3 {
+    font-size: var(--fs-lead);
+  }
+  .vi__status {
     color: var(--text-2);
   }
-  /* A long status ("Website live, bookings open summer 2027") must wrap and sit under the name on phones; as a
-     no-wrap column beside the name it squeezed the name to one letter per line. */
-  .vi-status--wrap {
-    line-height: 1.5;
-  }
-  @media (max-width: 47.99em) {
-    .vi-status--wrap {
-      white-space: normal;
-    }
-    .row:has(> .vi-status--wrap) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .row:has(> .vi-status--wrap) > .vi-status--wrap {
-      grid-row: 3;
-      text-align: left;
-    }
+  .vi__out {
+    padding-block: 0 var(--section-tight);
   }
 </style>

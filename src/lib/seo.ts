@@ -1,7 +1,7 @@
 import { profile, sameAs, businessSameAs, gbp, logo } from '../data/site';
 import { groups, addOns, servicesInGroup } from '../data/services';
 import { servicePages, moreServicePages, serviceHref } from '../data/service-pages';
-import { packages, packageById, type Package } from '../data/packages';
+import { packages, type Package } from '../data/packages';
 import { areas, areaIsDraft, areaPath } from '../data/areas';
 import { contact } from './contact';
 import type { Video } from '../data/videos';

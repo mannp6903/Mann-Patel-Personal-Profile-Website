@@ -435,5 +435,3 @@ export const areas: Area[] = [
     ],
   },
 ];
-
-export const areaBySlug = (slug: string) => areas.find((a) => a.slug === slug);

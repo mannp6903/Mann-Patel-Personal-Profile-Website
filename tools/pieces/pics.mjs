@@ -1,7 +1,22 @@
+/** The pictures the bricks build, and the sharp ones the page shows once they have (src/assets/pieces/pics): three real
+ *  screens, taken from the live sites on 22 Dec 2026, and a photo of Mann. Cut to the shapes in src/pieces/scenes.ts (RATIO).
+ *    node tools/pieces/pics.mjs */
+import fs from 'node:fs';
 import sharp from 'sharp';
-const w='src/assets/work/', o='src/assets/pieces/pics/';
-const wide={krish:'krish-consultancy/live-2026-12-18-desktop.png',nest:'nest-and-rest/live-2026-12-18-desktop.png',samp:'samp-hair-spa/preview-2026-10-31-desktop.png'};
-const tall={krish:'krish-consultancy/live-2026-12-18-mobile.png',nest:'nest-and-rest/live-2026-12-18-mobile.png',samp:'samp-hair-spa/preview-2026-12-10-mobile.png'};
-for (const [k,f] of Object.entries(wide)) await sharp(w+f).resize(1440,893,{fit:'cover',position:'top'}).webp({quality:78}).toFile(`${o}${k}-wide.webp`);
-for (const [k,f] of Object.entries(tall)) await sharp(w+f).resize(640,1280,{fit:'cover',position:'top'}).webp({quality:76}).toFile(`${o}${k}-tall.webp`);
-await sharp('src/assets/mann-patel-portrait.png').resize(1000,1000).webp({quality:80}).toFile(`${o}face.webp`);
+
+const from = 'src/assets/pieces/src/', to = 'src/assets/pieces/pics/';
+fs.rmSync(to, { recursive: true, force: true });
+fs.mkdirSync(to, { recursive: true });
+/** Samp's screen stops above the salon's review score: that is theirs to show, not Mann's. */
+const wide = { krish: [0, 0, 2880, 1786], nest: [0, 0, 2880, 1786], samp: [160, 0, 2580, 1600] };
+const jobs = [];
+for (const [n, [left, top, width, height]] of Object.entries(wide)) {
+  const cut = () => sharp(`${from}${n}-2026-12-22-desktop.webp`).extract({ left, top, width, height });
+  jobs.push(cut().resize(1440, 893, { fit: 'fill' }).webp({ quality: 78 }).toFile(`${to}${n}-wide.webp`));
+  for (const w of [800, 1280, 1920, 2560]) jobs.push(cut().resize({ width: w }).avif({ quality: 52, effort: 5 }).toFile(`${to}${n}-wide-${w}.avif`));
+  const phone = () => sharp(`${from}${n}-2026-12-22-phone.webp`).extract({ left: 0, top: 0, width: 1170, height: 1560 });
+  jobs.push(phone().resize(768, 1024, { fit: 'fill' }).webp({ quality: 74 }).toFile(`${to}${n}-tall.webp`));
+  for (const w of [480, 780, 1170]) jobs.push(phone().resize({ width: w }).avif({ quality: 48, effort: 5 }).toFile(`${to}${n}-tall-${w}.avif`));
+}
+jobs.push(sharp('src/assets/mann-patel-hero.jpg').extract({ left: 200, top: 60, width: 860, height: 860 }).webp({ quality: 78 }).toFile(`${to}face.webp`));
+await Promise.all(jobs);

@@ -4,7 +4,7 @@
  * Turn it on with ?present=1 (it stays on for the browser tab, across pages) and off with ?present=0.
  * The inline script in BaseLayout sets html[data-present] before the first paint; this file adds the
  * keyboard: → / PageDown jump to the next section and ← / PageUp to the previous one, so a slide
- * clicker works. Larger type and no cursor effects come from CSS and fx/pointer.ts.
+ * clicker works. The larger type is in global.css.
  */
 const root = document.documentElement;
 

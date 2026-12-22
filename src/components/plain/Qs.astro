@@ -1,0 +1,25 @@
+---
+/** Questions with their answers, one open at a time. The same text feeds the page's FAQPage data. */
+interface Props {
+  items: readonly { q: string; a: string; id?: string }[];
+  /** Names the set, so opening one closes the last. */
+  name: string;
+}
+const { items, name } = Astro.props;
+---
+
+<div class="qs">
+  {
+    items.map((f) => (
+      <details class="acc" name={name} id={f.id}>
+        <summary>
+          <h3 class="acc__q">{f.q}</h3>
+          <span class="plus" aria-hidden="true" />
+        </summary>
+        <div class="acc__body">
+          <p>{f.a}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>

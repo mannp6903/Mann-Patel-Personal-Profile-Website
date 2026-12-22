@@ -1,44 +1,45 @@
 ---
 /**
- * Home ("Pieces", 22 Dec 2026, docs/46-pieces.md). One film of a few thousand small bricks in the logo's black, cream and
- * lime: they spell Mann's name, fly apart, and come back as a website, a phone, a full diary, the three projects, the five
- * services, Mann's own face, whatever name the visitor types, and a row of dominoes. A few words stand beside each.
+ * Home ("Sharp", 22 Dec 2026, docs/47-sharp.md): four rooms. A few thousand bricks spell Mann's name (or the visitor's, as
+ * they type it), fly down and lay the three projects' real screens, build each price as its row is pointed at, and end as
+ * Mann's own face beside the ways to reach him.
  *
- * The page is ordinary: headings, words and links in order, native scrolling, a picture behind each scene. Where the
- * device can, src/pieces draws the same scenes live behind those same words (src/pieces/film.ts).
+ * The page is ordinary: headings, words and links in order, native scrolling, a picture in every spot. Where the device
+ * can, src/pieces/film.ts puts the live bricks in the very same places.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Film from '../components/pieces/Film.astro';
-import Scene from '../components/pieces/Scene.astro';
+import Spot from '../components/pieces/Spot.astro';
+import Jobs from '../components/work/Jobs.astro';
+import Prices from '../components/plain/Prices.astro';
 import { cta } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
 import { packageById, priceLabel, pricesPublished } from '../data/packages';
-import { publicServices } from '../data/offer';
-import { showDrafts } from '../lib/published';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import { contact, emailHref } from '../lib/contact';
-import { placeFor } from '../pieces/places';
 
 const launch = packageById('website-launch')!;
 const description = `Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from ${priceLabel(launch).text} CAD. You own the site. Free website check.`;
 
-// Links shared before this round point at Home's old sections and at sections that moved off Home; each goes to the
-// place that answers the same question now. #hero, #work and #what are still here.
+// Links shared before this round point at Home's old sections; each goes to the place that answers the same question now.
 const forward: Record<string, string> = {
-  'what-i-do': '#what',
+  what: '/services/',
+  'what-i-do': '/services/',
+  designed: '#work',
+  phones: '#work',
   'shop-krish': '#work',
   'shop-nest': '#nest',
   'shop-samp': '#samp',
-  morning: '#talk',
+  yours: '#hero',
+  morning: '#me',
+  talk: '#me',
   'with-me': '/about/',
   who: '/about/',
   'how-i-work': '/about/#process',
   how: '/about/#process',
-  prices: '/pricing/',
   where: '/services/#faq',
-  details: '/work/#details',
-  samp: '/work/samp-hair-spa/',
+  details: '/work/',
   'nest-and-rest': '/work/nest-and-rest-cleaning/',
   krish: '/work/krish-consultancy/',
   check: cta.checkHref,
@@ -48,33 +49,7 @@ for (const g of groups) {
   if (page) forward[g.id] = `/services/${page.slug}/`;
 }
 
-/** Each service has a shape of its own; the pieces make it as you reach or point at its name. */
-const shapeOf: Record<string, string> = { 'web-design': 'page', booking: 'diary', search: 'search', profiles: 'pin', 'ai-receptionist': 'call' };
-const services = publicServices(showDrafts).map((s) => ({ ...s, shape: shapeOf[s.id] ?? placeFor(s.href) }));
 const mail = emailHref();
-const projects = [
-  { id: 'work', scene: 'krish', name: 'Krish Consultancy', status: 'My client. Live now.', href: '/work/krish-consultancy/' },
-  { id: 'nest', scene: 'nest', name: 'Nest & Rest Cleaning', status: 'My own business. Opens summer 2027.', href: '/work/nest-and-rest-cleaning/' },
-  { id: 'samp', scene: 'samp', name: 'Samp Hair & Spa', status: 'A design preview.', href: '/work/samp-hair-spa/' },
-];
-/** The visitor's sign: the room it stands in. */
-const roomsToPick = [
-  { id: 'ink', label: 'Black' },
-  { id: 'lime', label: 'Lime' },
-  { id: 'cream', label: 'Cream' },
-];
-/** The bricks along the bottom: one per scene. */
-const bricks = [
-  { id: 'hero', label: 'Mann Patel' },
-  { id: 'designed', label: 'Designed for you' },
-  { id: 'phones', label: 'Made for phones' },
-  { id: 'booked', label: 'Easy to book' },
-  ...projects.map((p) => ({ id: p.id, label: p.name })),
-  { id: 'what', label: 'Services' },
-  { id: 'me', label: 'About Mann' },
-  { id: 'yours', label: 'Your name' },
-  { id: 'talk', label: 'Get in touch' },
-];
 ---
 
 <BaseLayout
@@ -85,101 +60,43 @@ const bricks = [
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: false }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
-  <Film bricks={bricks}>
-    <Scene scene="logo" id="hero" side="foot" labelledby="hero-title" first hold>
-      <div class="hero">
+  <Film>
+    <section class="room lime hero" id="hero" data-room aria-labelledby="hero-title">
+      <div class="container room__in hero__in">
+        <Spot scene="name" tone="lime" asks="name" first class="hero__spot" wide="88vw" tall="96vw" high="66vh" />
         <div class="hero__say">
           <h1 id="hero-title">I build websites.</h1>
           <p>Web designer in Scarborough, Toronto.</p>
         </div>
-        <div class="go-row">
+        <form class="ask" data-ask>
+          <label class="ask__l" for="y-name">Your business name</label>
+          <input class="ask__i" id="y-name" type="text" maxlength="24" autocomplete="organization" spellcheck="false" enterkeyhint="go" data-yours />
           <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
-          {
-            contact.phone && (
-              <a class="lk num" href={contact.phone.tel} data-contact="phone" data-hero-call>
-                {contact.phone.display}
-              </a>
-            )
-          }
+        </form>
+      </div>
+    </section>
+
+    <section class="room ink" id="work" data-room aria-labelledby="work-h">
+      <h2 class="visually-hidden" id="work-h">Work</h2>
+      <Jobs />
+    </section>
+
+    {pricesPublished && <Prices />}
+
+    <section class="room lime" id="me" data-room aria-labelledby="me-h">
+      <div class="container room__in me">
+        <div class="me__say">
+          <h2 id="me-h">Hi, I’m Mann.</h2>
+          <p>You deal with me directly, and the site is yours. <a class="link" href="/about/">About me</a></p>
+          <div class="me__reach">
+            {contact.phone && <a class="me__big num" href={contact.phone.tel} data-contact="phone" data-hero-call>{contact.phone.display}</a>}
+            {mail && <a class="me__big" href={mail} data-contact="email">{contact.email}</a>}
+          </div>
+          <a class="btn" href={cta.checkHref}>{cta.check}</a>
         </div>
+        <Spot scene="face" tone="lime" class="me__spot" wide="44vw" tall="84vw" alt="Mann Patel, smiling" />
       </div>
-    </Scene>
-
-    <Scene scene="site" id="designed" labelledby="designed-h" hold>
-      <h2 id="designed-h" data-words>Designed for you.</h2>
-    </Scene>
-    <Scene scene="phone" id="phones" side="right" labelledby="phones-h" hold>
-      <h2 id="phones-h" data-words>Made for phones.</h2>
-    </Scene>
-    <Scene scene="booked" id="booked" labelledby="booked-h" hold>
-      <h2 id="booked-h" data-words>Easy to book.</h2>
-    </Scene>
-
-    {
-      projects.map((p) => (
-        <Scene scene={p.scene} id={p.id} labelledby={`${p.id}-h`} hold class="project">
-          <h2 id={`${p.id}-h`} data-words>{p.name}</h2>
-          <p>{p.status}</p>
-          <a class="lk" href={p.href}>
-            See it<span class="visually-hidden">: {p.name}</span>
-          </a>
-        </Scene>
-      ))
-    }
-
-    <Scene scene={services.map((s) => s.shape).join(' ')} id="what" labelledby="what-h">
-      <h2 class="visually-hidden" id="what-h">Services</h2>
-      <ul class="things" role="list">
-        {
-          services.map((s) => (
-            <li data-shape={s.shape}>
-              <a class="things__a" href={s.href} data-service={s.id}>
-                {s.name}
-                {s.pilot && <span class="things__tag">Pilot</span>}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      {pricesPublished && <a class="lk" href="/pricing/">Prices</a>}
-    </Scene>
-
-    <Scene scene="face" id="me" labelledby="me-h" hold>
-      <h2 id="me-h" data-words>Hi, I’m Mann.</h2>
-      <p>You work with me. You own the site.</p>
-      <a class="lk" href="/about/">About me</a>
-    </Scene>
-
-    <Scene scene="yours" id="yours" side="foot" labelledby="yours-h" hold>
-      <h2 id="yours-h" data-words>Now your name.</h2>
-      {/* Where the live bricks aren't running, the name typed below shows here. */}
-      <p class="flat" data-yours-sign aria-hidden="true"></p>
-      <form class="yours" action="/contact/" data-yours data-hash="?package=check-up#check">
-        <label class="visually-hidden" for="y-name">Your business name</label>
-        <input class="input yours__i" id="y-name" type="text" maxlength="24" placeholder="Your business name" autocomplete="organization" spellcheck="false" enterkeyhint="done" />
-        <fieldset class="picks">
-          <legend class="visually-hidden">Colour</legend>
-          {
-            roomsToPick.map((r, i) => (
-              <label class={`pick pick--${r.id}`}>
-                <input type="radio" name="room" value={r.id} checked={i === 0} />
-                <span class="visually-hidden">{r.label}</span>
-              </label>
-            ))
-          }
-        </fieldset>
-        <button class="btn" type="submit">Build it</button>
-      </form>
-    </Scene>
-
-    <Scene scene="dominoes" id="talk" labelledby="talk-h">
-      <h2 id="talk-h" data-words data-hello="One message starts it.">One message starts it.</h2>
-      <div class="go-row">
-        <a class="btn" href={cta.checkHref}>{cta.check}</a>
-        {contact.phone && <a class="lk num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
-        {mail && <a class="lk" href={mail} data-contact="email">{contact.email}</a>}
-      </div>
-    </Scene>
+    </section>
   </Film>
 
   <script is:inline define:vars={{ forward }}>
@@ -200,171 +117,161 @@ const bricks = [
 </BaseLayout>
 
 <style>
-  .hero {
-    display: flex;
-    flex-wrap: wrap;
+  /* ── The name, the first words, and the field that changes the name ── */
+  .hero__in {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 26rem);
     align-items: end;
-    justify-content: space-between;
     gap: var(--s-5) var(--s-7);
-    width: 100%;
+    min-height: calc(100svh - var(--header-h));
+    padding-block: var(--s-4) clamp(var(--s-5), 5svh, var(--s-8));
   }
-  .hero__say {
-    display: grid;
-    gap: var(--s-3);
+  .hero__spot {
+    grid-column: 1 / -1;
+    align-self: stretch;
+    min-height: 13rem;
+    max-height: 62vw;
   }
-  /* The projects' names are long: a step down, so they stay beside their screens. */
-  :global(.project.project) h2 {
-    max-width: 6.5em;
-    font-size: var(--fs-h1-scene);
-  }
-  @media (max-height: 30em) and (orientation: landscape) {
-    :global(.project.project) h2 {
-      font-size: var(--fs-scene-land);
-    }
-  }
-
-  /* ── The five services, each with a shape of its own ── */
-  .things {
-    display: grid;
-    gap: var(--s-2);
-    width: 100%;
-  }
-  .things__a {
-    display: inline-block;
-    padding-block: var(--s-2);
-    color: var(--text);
-    font-size: var(--fs-row);
-    font-weight: var(--w-head);
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    text-decoration: none;
-    transition: transform var(--dur-4) var(--ease-out);
-  }
-  .is-up .things__a,
-  .things__a:hover,
-  .things__a:focus-visible {
-    transform: translateX(0.4em);
-  }
-  .things li::before {
-    content: '';
-    position: absolute;
-    width: 0.5rem;
-    height: 1.25rem;
-    margin: 0.85rem 0 0 -0.25rem;
-    border-radius: 2px;
-    background: var(--text);
-    opacity: 0;
-    transform: scaleY(0);
-    transition: transform var(--dur-4) var(--ease-spring), opacity var(--dur-1) linear;
-  }
-  .things li.is-up::before {
-    opacity: 1;
-    transform: none;
-  }
-  .things__tag {
-    display: inline-block;
-    padding: 0.25em 0.6em;
-    border-radius: 2px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: var(--fs-label);
-    font-weight: var(--w-ui);
-    letter-spacing: 0;
-    vertical-align: middle;
-  }
-
-  /* ── The visitor's own sign ── */
-  .yours {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3);
-  }
-  .yours__i {
-    width: min(100%, 20rem);
-    min-height: 3rem;
-    font-size: var(--fs-lead);
-  }
-  .picks {
-    display: flex;
-    padding: 0;
-    border: 0;
-  }
-  .pick {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    cursor: pointer;
-  }
-  .pick input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .pick::before {
-    content: '';
-    width: 1.625rem;
-    height: 1.625rem;
-    border: 2px solid var(--control);
-    border-radius: 4px;
-    background: var(--c);
-    transition: transform var(--dur-3) var(--ease-spring);
-  }
-  .pick:has(:checked)::before {
-    border-color: var(--text);
-    transform: rotate(-10deg) scale(1.18);
-  }
-  .pick:has(:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-    border-radius: var(--r-sm);
-  }
-  .pick--ink {
-    --c: var(--ink);
-  }
-  .pick--lime {
-    --c: var(--lime);
-  }
-  .pick--cream {
-    --c: var(--cream);
-  }
-  .flat {
-    max-width: none;
-    color: var(--lime);
-    font-size: var(--fs-h1);
-    font-weight: var(--w-head);
+  .hero h1 {
+    font-size: var(--fs-display);
+    line-height: 0.95;
     letter-spacing: var(--track-display);
-    line-height: 1;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
   }
-  .paper .flat {
-    color: var(--text);
+  .hero__say p {
+    margin-top: var(--s-3);
+    font-size: var(--fs-lead);
+    line-height: 1.3;
   }
-  .flat:empty,
-  :global(.pieces-live) .flat,
-  :global(html:not(.js)) .yours {
+  .ask {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .ask__l {
+    margin-bottom: calc(-1 * var(--s-1));
+    font-weight: var(--w-head);
+  }
+  .ask__i {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0 var(--s-4);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+  }
+  .ask__i:focus {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .ask .btn {
+    min-height: 3.5rem;
+  }
+  /* The field changes the bricks, so without a script it would do nothing. */
+  :global(html:not(.js)) :is(.ask__l, .ask__i) {
     display: none;
   }
-  @media (max-aspect-ratio: 1/1) {
-    .hero {
+  @media (max-width: 55.99em) {
+    .hero__in {
+      grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    }
+    .hero__spot {
+      max-height: none;
+    }
+  }
+  /* The smallest phones: the button is on the first screen too. */
+  @media (max-width: 55.99em) and (max-height: 41em) {
+    .hero__in {
       gap: var(--s-4);
+      padding-block: var(--s-2) var(--s-4);
     }
-    .things {
-      gap: 0;
+    .hero__spot {
+      min-height: 7rem;
     }
-    .things__a {
-      padding-block: var(--s-3);
-      font-size: var(--fs-h3);
+    .hero__say p {
+      margin-top: var(--s-2);
+      font-size: var(--fs-ui);
     }
-    .things li::before {
-      height: 1.125rem;
+    .ask {
+      gap: var(--s-2);
+    }
+    .ask :is(.ask__i, .btn) {
+      min-height: 3rem;
+    }
+    /* While the visit-counting question stands along the bottom edge, the button ends above it. */
+    :global(body:has([data-consent]:not([hidden]))) .hero__in {
+      padding-bottom: 5.25rem;
+    }
+  }
+  /* A phone on its side: the name on the left, the words beside it. */
+  @media (max-height: 30em) and (min-width: 36em) {
+    .hero__in {
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--s-3) var(--s-6);
+      padding-block: var(--s-2) var(--s-4);
+    }
+    .hero__spot {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+    .hero__say p {
+      margin-top: var(--s-1);
+    }
+  }
+
+  /* ── Mann, and how to reach him ── */
+  .me {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-6) clamp(var(--s-6), 6vw, var(--s-10));
+    min-height: calc(100svh - var(--header-h));
+    padding-block: var(--section);
+  }
+  .me__spot {
+    height: min(38rem, 72svh);
+  }
+  .me__say {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+  }
+  .me h2 {
+    font-size: var(--fs-display);
+    line-height: 0.95;
+  }
+  .me p {
+    max-width: 30ch;
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+  }
+  .me__reach {
+    display: grid;
+    justify-items: start;
+  }
+  .me__big {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: var(--fs-row);
+    font-weight: var(--w-head);
+    letter-spacing: var(--track-head);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .me__big:hover,
+  .me__big:focus-visible {
+    text-decoration-color: currentColor;
+  }
+  @media (max-width: 55.99em) {
+    .me {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+    .me__spot {
+      height: min(84vw, 50svh);
     }
   }
 </style>

@@ -1,4 +1,18 @@
-# DESIGN.md · "Pieces" (22 Dec 2026) over "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
+# DESIGN.md · "Sharp" (22 Dec 2026) over "Pieces" (22 Dec 2026), "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
+
+> **"Sharp" (22 Dec 2026; `docs/47-sharp.md`). Overrides every round below where they differ.**
+> - **One idea**: words built out of real-looking bricks. One brick picture per page, and it always says something: the name,
+>   the price of the row you opened, HI, FIX, 404. Bricks never decorate, float about, sparkle or glow.
+> - **Fewer things**: Home is four rooms (name, work, prices, Mann). An inner page is an opening, one short answer and a few
+>   questions that open. If a block repeats what another page says, link to it instead.
+> - **Navigation**: four links (Work, Prices, About, Contact). Every other page is at most three taps from Home; a test checks.
+>   The footer is one line.
+> - **Never**: a small label over a heading, icons in rows, slogans, three equal cards, numbered steps that aren't steps, a
+>   glow, a gradient, a pill, an arrow after a link.
+> - **Type**: Anybody at 600 for headings, the same letters the bricks are cut from. Archivo for everything you read.
+> - **Edges**: square corners, 2px rules between rows, flat colour. Shadows belong to the bricks only.
+> - **Motion answers a person**: the bricks lay your name as you type it and the price as you open it, and part under the
+>   pointer. The rest is still. Pause button in the header while it runs.
 
 > **"Pieces" (22 Dec 2026; `docs/46-pieces.md`). Overrides every round below where they differ.**
 > - **One idea**: the site is built from thousands of small 3D bricks in ink, cream and lime. They build a scene, and fly into
@@ -422,7 +436,10 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 > is the main action, the focus ring and the Λs; in the lime room the main action is ink. Lime is never text on cream.
 > Gate C6 checks that every colour token is listed here with its value; gate C2 that no hex lives outside `tokens.css`
 > (the 3D engine’s own copies in `src/pieces` are numbers, checked against the tokens by `tests/unit/pieces.test.ts`);
-> gate C7 the tone pairs; gate G5 where lime may appear.
+> gate G5 where lime may appear.
+>
+> **"Sharp" (`docs/47-sharp.md`)** keeps the three rooms and their values, and drops the tokens nothing used any more (tones,
+> glows, dot grids, chips, scrims, line art). A room is a flat colour: nothing glows and nothing is washed.
 
 ### Fixed colours (every room)
 
@@ -431,19 +448,11 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 | `--lime` | `#d4f84a` | The brand lime (#D4F84A), fixed: the filled main action, focus at night, the wordmark’s Λs |
 | `--cream` | `#f2f1ec` | The brand cream, fixed: text on ink |
 | `--ink` | `#0b0b0a` | The brand ink, fixed: the dark room, text on cream and on lime |
-| `--paper` | `#f2f1ec` | The brand cream as a ground, fixed |
 | `--on-signal` | `#0b0b0a`; `#f2f1ec` in the lime room | Text and icons on the main action’s fill |
 | `--frame-screen` | `#ffffff` | Inside a capture frame and the Krish frame |
-| `--frame-bar` | `#e9e9ec` | Phone chrome in older frames |
 | `--frame-bezel` | `#1c1c20` | A phone capture’s bezel |
 | `--frame-phone-bezel` | `#1c1c20` | The same, for the phone frame |
 | `--focus-on-light` | `#0b0b0a` | The focus ring where lime would vanish (cream) |
-| `--accent-on-light` | `#526505` | The darker accent for lime-family text on cream |
-| `--paper-section` | `#f2f1ec` | The cream band (kept for components that name it) |
-| `--paper-text` | `#0b0b0a` | Text on the cream band |
-| `--paper-text-2` | `#43473b` | Secondary text on the cream band |
-| `--paper-text-3` | `#575a50` | Labels on the cream band |
-| `--paper-line` | `#c9c8bf` | Hairlines on the cream band |
 
 ### Rooms
 
@@ -466,56 +475,14 @@ keeps the value it stands in.
 | `--signal-strong` | `#e4ff73` | `#e4ff73` | The main action, pointed at | `#2a2a26` | — |
 | `--signal-ink` | `#d4f84a` | `#526505` | Lime as a line or a word; the darker accent on cream; ink in the lime room | `#0b0b0a` | 16.25:1 / 5.76:1 / 16.25:1 |
 | `--signal-wash` | `rgb(212 248 74 / 0.12)` | `rgb(82 101 5 / 0.1)` | A chosen chip or a soft highlight | — | — |
-| `--signal-a60` | `rgb(212 248 74 / 0.6)` | `rgb(82 101 5 / 0.6)` | A lime-tipped rule | — | — |
-| `--accent` | `#d4f84a` | `#526505` | Accent text, the same way | `#0b0b0a` | 16.25:1 / 5.76:1 / 16.25:1 |
 | `--focus` | `#d4f84a` | `#0b0b0a` | The focus ring | `#0b0b0a` | — |
-| `--scrim` | `rgb(11 11 10 / 0.8)` | `rgb(242 241 236 / 0.82)` | Behind the menu | `rgb(212 248 74 / 0.86)` | — |
-| `--scrim-soft` | `rgb(11 11 10 / 0.6)` | `rgb(242 241 236 / 0.6)` | A lighter scrim | — | — |
 | `--error` | `#ff8a78` | `#b3321c` | Errors | `#8a1f0c` | 8.59:1 / 5.48:1 / 7.59:1 |
 | `--error-wash` | `rgb(255 138 120 / 0.1)` | `rgb(179 50 28 / 0.08)` | Behind an error | — | — |
 | `--warn` | `#f2f1ec` | `#0b0b0a` | “In progress” and preview notes: the page’s own ink | `#0b0b0a` | 17.41:1 / 17.41:1 / 16.25:1 |
 | `--warn-wash` | `rgb(242 241 236 / 0.08)` | `rgb(11 11 10 / 0.06)` | Behind those notes | — | — |
 | `--card` | `#161614` | `#f8f7f3` | Card and email-box fill | — | — |
 | `--card-line` | `#34342f` | `#c9c8bf` | Card and email-box border | — | — |
-| `--frame-line` | `#34342f` | `#c9c8bf` | Frame edges and band hairlines | — | — |
-| `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(11 11 10 / 0.045)` | Faint graph-paper lines (where a page still draws them) | — | — |
-| `--dot-grid` | `rgb(242 241 236 / 0.06)` | `rgb(11 11 10 / 0.06)` | A dot grid (where a page still draws one) | — | — |
-| `--dot-field` | `rgb(242 241 236 / 0.12)` | `rgb(11 11 10 / 0.1)` | A denser dot field | — | — |
-| `--glow` | `rgb(212 248 74 / 0.12)` | `rgb(212 248 74 / 0.5)` | A soft lime light (unused) | — | — |
-| `--glow-core` | `rgb(212 248 74 / 0.24)` | `rgb(212 248 74 / 0.9)` | Its core | — | — |
-| `--pill-bg` | `#f2f1ec` | `#0b0b0a` | The secondary filled button | `#0b0b0a` | — |
-| `--pill-fg` | `#0b0b0a` | `#f2f1ec` | Its label | `#f2f1ec` | — |
-| `--pill-hover` | `#ffffff` | `#2a2a26` | Its hover and focus | `#2a2a26` | — |
-| `--chip-bg` | `rgb(11 11 10 / 0.82)` | `rgb(11 11 10 / 0.84)` | The dark tag | — | — |
-| `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tag | — | — |
-| `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag | — | — |
-| `--chip-lead-fg` | `#0b0b0a` | `#0b0b0a` | Text on the light tag | — | — |
-| `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon in the calculator and tones | `#0b0b0a` | 16.25:1 / 5.76:1 / 16.25:1 |
-| `--lime-wash` | `rgb(212 248 74 / 0.14)` | `#e6efc0` | A soft lime face for a cell | — | — |
-| `--mono-wash` | `rgb(242 241 236 / 0.08)` | `#e4e3dc` | A soft grey face | — | — |
-| `--mono-mark` | `rgb(242 241 236 / 0.18)` | `rgb(11 11 10 / 0.16)` | A grey highlighter | — | — |
-| `--graph-mesh` | `#3a3e2c` | `#c9cbbb` | Line art: mesh | — | — |
-| `--graph-spoke` | `#5b6236` | `#9aa07a` | Line art: spokes | — | — |
-| `--graph-node` | `#8d9a4a` | `#526505` | Line art: nodes | — | — |
-| `--media-bg-1` | `#1a1a17` | `#e4e3dc` | Backdrop behind a capture | — | — |
-| `--media-bg-2` | `#222220` | `#d9d8d0` | A second backdrop | — | — |
 | `--action-line` | `#d4f84a` | `#0b0b0a` | The main action’s 1px edge: lime on ink, an ink hairline on cream and lime | `#0b0b0a` | — |
-
-### Tones (gate C7)
-
-Kept from round 19 for the price calculator and the service rows: a component sets `.tone-lime` or `.tone-mono`
-and reads the parts.
-
-| Token | `.tone-lime` | `.tone-mono` | Role |
-| --- | --- | --- | --- |
-| `--tone` | `var(--lime)` | `var(--text)` | The fill |
-| `--tone-on` | `var(--ink)` | `var(--bg)` | Text or an icon on the fill |
-| `--tone-ink` | `var(--lime-ink)` | `var(--text)` | The tone as text, a line or a stroke |
-| `--tone-wash` | `var(--lime-wash)` | `var(--mono-wash)` | A soft face for a cell |
-| `--tone-mark` | `var(--lime)` | `var(--mono-mark)` | A highlighter under text |
-
-Retired in "Cut": the work scenes with tone discs (`WorkCards.astro`) and the six price cards (`PriceCards.astro`);
-the files stay in the repo, unused. The work is a numbered, image-led index; prices are `PriceList.astro`.
 
 Every hex colour lives in `tokens.css`; components use the tokens (gate C2, `tests/unit/design-tokens.test.ts`).
 
@@ -557,7 +524,11 @@ reads as the plain Λ there; it shows from the header wordmark up.
 
 ## Typography
 
-**"Pieces" (22 Dec 2026; `docs/46-pieces.md`).** Geist says everything. Headings are Geist at 600 with tight tracking
+**"Sharp" (22 Dec 2026; `docs/47-sharp.md`).** Two families, both open source and served from the site. **Anybody** (`--font-display`,
+weight 600, wide) sets headings, row titles and the menu; the bricks use its letters too, so the picture and the page speak in one
+voice. **Archivo** (`--font-sans`, 400 to 600) sets everything you read, with tabular figures for prices. Geist is gone.
+
+**"Pieces" (22 Dec 2026; `docs/46-pieces.md`).** Geist said everything. Headings are Geist at 600 with tight tracking
 (`--font-display` is Geist under another name), in sentence case, and never more than four lines on a phone. Sizes over a
 scene: `--fs-display` for Home's H1, `--fs-h1-scene` for an inner page's H1, `--fs-h1` for a scene's own heading, `--fs-row` for a
 folded question. The biggest type on the site is not type: it is the bricks (the name, the prices, WORK, Q&A, 404). Tilt Warp,

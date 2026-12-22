@@ -90,7 +90,8 @@ Rendering is WebGL in headless Chromium. On a machine without a GPU it falls bac
 
 ## Putting it on the site
 
-**On the site now** (9 Dec 2026): About → "Where I'm going", through `src/components/LiquidLogo.astro`. It uses
+**Not on the site any more** ("Sharp", 22 Dec 2026). It was on About, through a component that is in the git history
+(`git show 4be6c5b:src/components/LiquidLogo.astro`). That used
 `public/brand/mann-patel-liquid-metal.mp4` (a copy of `exports/site/web.mp4`), a VP9 `.webm` made from that MP4 for
 browsers without H.264, and `src/assets/mann-patel-liquid-metal.jpg` (a copy of `web-poster.jpg`) as the still. After a
 new export, refresh all three:

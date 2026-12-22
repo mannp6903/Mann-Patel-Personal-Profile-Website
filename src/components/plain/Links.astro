@@ -1,0 +1,51 @@
+---
+/** A few links to other pages, as plain text one after another: the pages stay reachable without a menu of their own. */
+interface Props {
+  /** Says where they lead ("Also", "For your trade"). */
+  label: string;
+  items: readonly { label: string; href: string; rel?: string; contact?: string }[];
+  id?: string;
+}
+const { label, items, id } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav class="lks" id={id} aria-label={label}>
+      <p aria-hidden="true">{label}</p>
+      <ul role="list">
+        {items.map((l) => (
+          <li>
+            <a class="link link--tap" href={l.href} rel={l.rel} data-contact={l.contact}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .lks {
+    display: grid;
+    gap: 0 var(--s-5);
+  }
+  .lks p {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--text-2);
+  }
+  .lks ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    padding: 0;
+  }
+  @media (min-width: 48em) {
+    .lks {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+</style>

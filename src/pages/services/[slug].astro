@@ -1,16 +1,15 @@
 ---
 /**
- * Focused service pages (round 10): /services/web-design/, /services/local-visibility/,
- * /services/enquiry-follow-up/. Content: src/data/service-pages.ts. Packages and prices:
- * src/data/packages.ts. "Pieces" (22 Dec 2026, docs/46-pieces.md): the service as a scene, its price in bricks, then
- * the rest as questions that open.
+ * One service ("Sharp", 22 Dec 2026, docs/47-sharp.md): what it is, its price in bricks, what you get and how to ask. How it
+ * works, an example, the fine print and the questions open below. Content: src/data/service-pages.ts; prices:
+ * src/data/packages.ts.
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import Scene from '../../components/pieces/Scene.astro';
 import Ix from '../../components/plain/Ix.astro';
-import PriceRows from '../../components/plain/PriceRows.astro';
+import Links from '../../components/plain/Links.astro';
+import Qs from '../../components/plain/Qs.astro';
 import Button from '../../components/ui/Button.astro';
 import EnquiryDemo from '../../components/EnquiryDemo.astro';
 import DemoLine from '../../components/DemoLine.astro';
@@ -21,7 +20,6 @@ import { profile } from '../../data/site';
 import { servicePages, moreServicePages, pilotServicePages, type ServicePage } from '../../data/service-pages';
 import { says } from '../../data/says';
 import { offerBySlug, enquiryHref, offerPrice } from '../../data/offer';
-import FreeCheck from '../../components/home/FreeCheck.astro';
 import { packageById, priceBricks, priceLabel, type Package } from '../../data/packages';
 import { absoluteUrl } from '../../lib/mode';
 import { breadcrumbJsonLd, businessRef, packageOffer, videoJsonLd } from '../../lib/seo';
@@ -54,9 +52,9 @@ const action = offer
     ? { label: 'Ask for a quote', href: `/contact/?package=${main.id}#brief` }
     : { label: 'Ask for a quote', href: '/contact/#brief' };
 const priceLine = offer ? offerPrice(offer).text : main ? priceLabel(main).text : 'Quoted by scope';
-// The price in bricks, as the page's second scene, where the page has one fixed price.
-const brick = main && !(offer && offerPrice(offer).quoted) ? priceBricks(main) : null;
-const brickSays = main?.price.unit === 'month' ? 'Each month.' : 'One price.';
+// The price in bricks where the page has one fixed price; a word where it is quoted.
+const priced = main && !(offer && offerPrice(offer).quoted) ? priceBricks(main) : null;
+const brick = priced ?? (page.pilot ? 'HELLO' : 'AI');
 // Phase 4 pages carry no "Service by service" details (those live on the main page for their area, so they are
 // never repeated) and, as new pages, end with the free check.
 const isMain = servicePages.some((p) => p.slug === page.slug);
@@ -100,10 +98,17 @@ const serviceLd = {
       }
     : {}),
 };
+/** Every question the page answers: the same list is shown and given to search engines. */
+const questions = [
+  ...page.faqs,
+  { q: 'What are the limits?', a: page.limits.join(' ') },
+  { q: 'What do I pay other companies?', a: page.costs },
+  { q: 'What do I have at the end?', a: page.handover },
+];
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: page.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: questions.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
@@ -118,36 +123,33 @@ const fmtDate = (iso: string) =>
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[...(page.pilot ? [] : [serviceLd]), faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
-
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[path]}>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[path]} brick={brick}>
     <div class="go-row">
       <Button href={action.href} data-head-cta data-offer={offer?.id}>{action.label}</Button>
-      {!brick && <span data-price>{priceLine}</span>}
+      <span data-price>{priceLine}</span>
     </div>
-    {
-      brick && (
-        <Scene slot="scenes" scene={brick} id="price" labelledby="price-h" hold>
-          <h2 id="price-h" data-words>{brickSays}</h2>
-          <p><span data-price>{priceLine}</span>, in writing before I start.</p>
-          <a class="lk" href="#offer">What’s included</a>
-        </Scene>
-      )
-    }
   </PageHead>
 
-  <Ix q="Is this for me?" id="fit">
-    <p class="ix__say">{page.lead}</p>
-    <ul class="points" role="list">
-      {page.forWho.map((f) => <li>{f}</li>)}
-    </ul>
-    <p class="ix__note"><b>Not a fit:</b> {page.notFor}</p>
-    {/* SEO audit Phase 2 (14 Nov 2026): where I'm based. */}
-    <p class="ix__note" data-local>
-      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. You work directly with me, and you own the site and every account.
-    </p>
-  </Ix>
+  <section class="side" id="offer" aria-labelledby="offer-h">
+    <div class="container">
+      <h2 id="offer-h">What you get</h2>
+      <div class="side__a">
+        <p class="ix__say">{page.card}</p>
+        <ul class="points" role="list">
+          {(priced && main ? main.points : page.steps.map((s) => `${s.title}.`)).map((d) => <li>{d}</li>)}
+        </ul>
+        {priced && main ? (
+          <p><a class="link link--tap" href={`/pricing/#pkg-${main.id}`}>Everything in the {priceLabel(main).text}</a></p>
+        ) : (
+          <p class="ix__note">You get a written quote after a short brief, before any work starts.</p>
+        )}
+      </div>
+    </div>
+  </section>
 
-  <Ix q="What happens?" id="work-steps">
+  <ReviewsStrip />
+
+  <Ix q="How it works" id="work-steps">
     <ol class="sp__steps" role="list">
       {
         page.steps.map((s, i) => (
@@ -159,79 +161,32 @@ const fmtDate = (iso: string) =>
         ))
       }
     </ol>
+    {
+      page.asides?.map((a) => (
+        <section class="sp__part" id={a.id} aria-labelledby={`${a.id}-h`}>
+          <h3 id={`${a.id}-h`}>{a.title}</h3>
+          <p>{a.body}</p>
+          <ul class="points" role="list">
+            {a.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          {a.note && <p>{a.note}</p>}
+          {a.cta && (
+            <p>
+              <a class="link link--tap" href={a.cta.href}>
+                {a.cta.label}
+              </a>
+            </p>
+          )}
+        </section>
+      ))
+    }
   </Ix>
 
   {
-    page.asides?.map((a) => (
-      <Ix q={a.title} id={a.id}>
-        <p class="ix__note">{a.body}</p>
-        <ul class="points" role="list">
-          {a.items.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-        {a.note && <p class="ix__note small">{a.note}</p>}
-        {a.cta && (
-          <p>
-            <a class="link link--tap" href={a.cta.href}>
-              {a.cta.label}
-            </a>
-          </p>
-        )}
-      </Ix>
-    ))
-  }
-
-  {
-    page.demo && (
-      <Ix q="What does it look like?" id="demo">
-        <p class="ix__note">
-          A made-up business and customer, to show how the replies work. It’s not a real client. Choose any step.
-        </p>
-        {page.proof && <DemoLine />}
-        <EnquiryDemo id="demo-walkthrough" />
-      </Ix>
-    )
-  }
-
-  {
-    shownVideos.length > 0 && (
-      <Ix q="See it on a real screen" id="videos">
-        <p class="ix__note">Short screen recordings with test data. Each transcript is below its video.</p>
-        <ul class="rows" role="list">
-          {shownVideos.map((v) => (
-            <li class="sp__video">
-              <h3>{v.title}</h3>
-              <p class="muted small">
-                {v.description}
-                {videoLength(v.duration) && <span class="num"> ({videoLength(v.duration)})</span>}
-              </p>
-              <a class="link link--tap" href={v.url} rel="noopener">
-                Watch the video<span class="visually-hidden">: {v.title}</span>
-              </a>
-              <details class="sp__transcript">
-                <summary>Transcript</summary>
-                <p>{v.transcript}</p>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </Ix>
-    )
-  }
-
-  {
-    page.proof && (
-      <Ix q="What are missed calls worth?" id="calculator">
-        <p class="ix__note">Type four numbers from your own week. The result uses only what you type.</p>
-        <MissedCallCalculator id="calc" />
-      </Ix>
-    )
-  }
-
-  {
-    (work.length > 0 || samples.length > 0 || page.checklist) && (
-      <Ix q={work.length ? 'Have you done this before?' : 'What do I get?'} id="proof">
+    (page.demo || page.proof || work.length > 0 || samples.length > 0 || page.checklist || shownVideos.length > 0) && (
+      <Ix q="Examples" id="proof">
         {work.length > 0 && (
           <ul class="rows" role="list">
             {work.map((w) => (
@@ -293,62 +248,66 @@ const fmtDate = (iso: string) =>
             </ul>
           </div>
         )}
+
+        {page.demo && (
+          <section class="sp__part" id="demo" aria-labelledby="demo-h">
+            <h3 id="demo-h">See the replies</h3>
+        <p class="ix__note">
+              A made-up business and customer, to show how the replies work. It’s not a real client. Choose any step.
+            </p>
+            {page.proof && <DemoLine />}
+            <EnquiryDemo id="demo-walkthrough" />
+          </section>
+        )}
+        {shownVideos.length > 0 && (
+          <section class="sp__part" id="videos" aria-label="Videos">
+        <ul class="rows" role="list">
+          {shownVideos.map((v) => (
+            <li class="sp__video">
+              <h3>{v.title}</h3>
+              <p class="muted small">
+                {v.description}
+                {videoLength(v.duration) && <span class="num"> ({videoLength(v.duration)})</span>}
+              </p>
+              <a class="link link--tap" href={v.url} rel="noopener">
+                Watch the video<span class="visually-hidden">: {v.title}</span>
+              </a>
+              <details class="sp__transcript">
+                <summary>Transcript</summary>
+                <p>{v.transcript}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+          </section>
+        )}
+        {page.proof && (
+          <section class="sp__part" id="calculator" aria-labelledby="calculator-h">
+            <h3 id="calculator-h">What are missed calls worth?</h3>
+            <p>Type four numbers from your own week. The result uses only what you type.</p>
+            <MissedCallCalculator id="calc" />
+          </section>
+        )}
       </Ix>
     )
   }
 
-  <ReviewsStrip />
-
-  <Ix q="What does it cost?" id="offer">
-    <p class="ix__say">Fixed prices, written down before I start.</p>
-    {page.packages.length > 0 && <PriceRows ids={page.packages} anchorBase="/pricing/#pkg-" />}
-    {offer && offerPrice(offer).quoted && <p class="sp__scope">{offerPrice(offer).text}: a written quote after a short brief, before any work starts.</p>}
-    {
-      main && (
-        <ul class="points" role="list" aria-label={`What ${main.name} includes`}>
-          {main.includes.map((d) => <li>{d}</li>)}
-        </ul>
-      )
-    }
-    <dl class="sp__facts">
-      <div>
-        <dt>Limits</dt>
-        <dd>
-          <ul role="list">{page.limits.map((l) => <li>{l}</li>)}</ul>
-        </dd>
-      </div>
-      <div>
-        <dt>Paid to other providers</dt>
-        <dd>{page.costs}</dd>
-      </div>
-      <div>
-        <dt>When it’s done</dt>
-        <dd>{page.handover}</dd>
-      </div>
-    </dl>
-    <div class="btn-row">
-      <Button href={action.href} variant="ghost">{action.label}</Button>
-    </div>
+  <Ix q="Is it for me?" id="fit">
+    <p>{page.lead}</p>
+    <ul class="points" role="list">
+      {page.forWho.map((f) => <li>{f}</li>)}
+    </ul>
+    <p class="ix__note"><b>Not a fit:</b> {page.notFor}</p>
+    {/* SEO audit Phase 2 (14 Nov 2026): where I'm based. */}
+    <p class="ix__note" data-local>
+      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. You work directly with me, and you own the site and every account.
+    </p>
   </Ix>
 
   {isMain && <ServiceDetails group={page.group} />}
 
   <Ix q="Questions" id="sp-faq">
-    <div>
-      {
-        page.faqs.map((f) => (
-          <details class="acc" name="sp-faq">
-            <summary>
-              <h3 class="acc__q">{f.q}</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body">
-              <p>{f.a}</p>
-            </div>
-          </details>
-        ))
-      }
-    </div>
+    <Qs items={questions} name="sp-faq" />
     {
       page.sources && (
         <p class="small subtle">
@@ -364,60 +323,28 @@ const fmtDate = (iso: string) =>
         </p>
       )
     }
-    <ul class="sp__links" role="list">
-      <li>
-        <a class="link link--tap" href="/pricing/#pr-faq">Prices, payments and ownership</a>
-      </li>
-      {
-        guides.map((g) => (
-          <li>
-            <a class="link link--tap" href={`/guides/${g.id}/`}>
-              Guide: {g.data.title}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
   </Ix>
 
-  <Ix q="Other services" id="more">
-    <ul class="rows" role="list">
-      {
-        others.map((o) => (
-          <li>
-            <a class="row" href={`/services/${o.slug}/`}>
-              <span class="row__name">{o.short}</span>
-              <span class="row__text">{o.title}</span>
-            </a>
-          </li>
-        ))
-      }
-      {
-        industries.map((ip) => (
-          <li>
-            <a class="row" href={`/${ip.slug}/`}>
-              <span class="row__name">{ip.linkLabel}</span>
-              <span class="row__text">{ip.title}</span>
-            </a>
-          </li>
-        ))
-      }
-      <li>
-        <a class="row" href="/services/">
-          <span class="row__name">All services</span>
-          <span class="row__text">Every service and add-on, with prices.</span>
-        </a>
-      </li>
-    </ul>
-  </Ix>
-
-  {!isMain && <FreeCheck id="check" />}
+  <section class="container sp__out">
+    <Links label="Read more" items={[{ label: 'All prices', href: '/pricing/' }, ...guides.map((g) => ({ label: g.data.title, href: `/guides/${g.id}/` }))]} />
+    <Links label="Other services" id="more" items={[...others.map((o) => ({ label: o.short, href: `/services/${o.slug}/` })), ...industries.map((ip) => ({ label: ip.linkLabel, href: `/${ip.slug}/` }))]} />
+  </section>
 </BaseLayout>
 
 <style>
-  .sp__scope {
-    max-width: 60ch;
+  .sp__part {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 44rem;
+    scroll-margin-top: var(--s-3);
+  }
+  .sp__part h3 {
     font-size: var(--fs-lead);
+  }
+  .sp__out {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: 0 var(--section-tight);
   }
   .sp__steps {
     display: grid;
@@ -506,34 +433,6 @@ const fmtDate = (iso: string) =>
   .sp__table td {
     color: var(--text-2);
   }
-  .sp__facts {
-    display: grid;
-    gap: var(--s-5);
-  }
-  @media (min-width: 56em) {
-    .sp__facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--s-6);
-    }
-  }
-  .sp__facts > div {
-    display: grid;
-    align-content: start;
-    gap: var(--s-2);
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--line);
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-  }
-  .sp__facts dt {
-    font-size: var(--fs-ui);
-    font-weight: var(--w-ui);
-    color: var(--text);
-  }
-  .sp__facts ul {
-    display: grid;
-    gap: var(--s-2);
-  }
   .sp__video {
     display: grid;
     gap: var(--s-2);
@@ -564,8 +463,5 @@ const fmtDate = (iso: string) =>
   .sp__transcript p {
     max-width: var(--measure);
     white-space: pre-line;
-  }
-  .sp__links {
-    display: grid;
   }
 </style>

@@ -13,8 +13,8 @@
 //   M8: every :hover rule has a :focus-visible (or :focus-within / :focus) twin, apart from Phase 4's hover-only list.
 //   C6: DESIGN.md → Colour lists every colour token in tokens.css with its value.
 // Round 17 "Colour" (13 Dec 2026, docs/37-colour.md):
-//   C7: the two tones (lime, and mono since round 19) set a fill, the colour on it, an ink, a wash and a mark, and
-//       every pair a visitor reads passes 4.5:1.
+//   C7 (since "Sharp", 22 Dec 2026, docs/47-sharp.md): the three rooms (ink, paper, lime). Every colour set for words
+//       passes 4.5:1 on every ground of its room, and every edge or ring that marks a control passes 3:1.
 // "CSS" here is every .css file and every <style> block and style="" attribute in .astro files under src/components,
 // src/pages and src/layouts, plus src/styles/global.css. Comments are ignored.
 import { describe, expect, it } from 'vitest';
@@ -100,11 +100,11 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
 
   it('T1: the type scale exists in tokens.css with the plan’s values', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
-    for (const name of ['--fs-hero', '--fs-h1', '--fs-h2', '--fs-h3', '--fs-lead', '--fs-base', '--fs-sm', '--fs-label'])
+    for (const name of ['--fs-display', '--fs-h1', '--fs-h2', '--fs-q', '--fs-row', '--fs-h3', '--fs-lead', '--fs-base', '--fs-sm', '--fs-label'])
       expect(tokens, name).toMatch(new RegExp(`${name}:`));
     expect(tokens).toMatch(/--fs-label:\s*0\.8125rem;/);
-    expect(tokens).toMatch(/--track-hero:\s*-0\.035em;/);
-    expect(tokens).toMatch(/--track-head:\s*-0\.025em;/);
+    expect(tokens).toMatch(/--track-display:\s*-0\.03em;/);
+    expect(tokens).toMatch(/--track-head:\s*-0\.02em;/);
     expect(tokens).toMatch(/--w-body:\s*400;/);
     expect(tokens).toMatch(/--w-ui:\s*500;/);
     expect(tokens).toMatch(/--w-head:\s*600;/);
@@ -128,25 +128,17 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
 
   it('M1: one motion token set in tokens.css, with the plan’s values, all 0 under reduced motion', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
-    // "Cut" (21 Dec 2026, docs/44-cut.md): the brief asks for quieter motion: 120–200ms feedback on links and buttons,
-    // and 280–420ms for the one transition that shows something change (the Krish switch). No load-in rises and no page
-    // transitions, so the long reveal values (520ms, 800ms) and the page pair (220/420ms) came down. Same token set,
-    // same rules: one set, nothing literal, all 0 under reduced motion.
+    // "Cut" (21 Dec 2026, docs/44-cut.md): 120–200ms feedback on links and buttons, and 280–420ms for a transition that
+    // shows something change. "Sharp" (22 Dec 2026, docs/47-sharp.md) kept only the ones the site uses: the motion is the
+    // bricks, which run on their own clock (src/pieces) and not in CSS.
     const want: Record<string, string> = {
       '--ease-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
-      '--ease-in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
-      '--ease-in': 'cubic-bezier(0.7, 0, 0.84, 0)',
-      '--ease-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       '--dur-1': '140ms',
       '--dur-2': '200ms',
       '--dur-3': '280ms',
       '--dur-4': '380ms',
       '--dur-5': '420ms',
       '--stagger': '40ms',
-      '--dur-loop': '4200ms',
-      '--dur-page-out': '160ms',
-      // "Pieces" (22 Dec 2026): the next page opens as a circle from where you clicked (was a 240ms fade). M4's 450ms holds.
-      '--dur-page-in': '420ms',
     };
     for (const [name, value] of Object.entries(want)) expect(tokens, name).toContain(`${name}: ${value};`);
     // Every duration token, and only those, is in the set above.
@@ -156,7 +148,7 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     const reduced = tokens.slice(tokens.indexOf('@media (prefers-reduced-motion: reduce)'));
     for (const name of durations) expect(reduced, name).toMatch(new RegExp(`${name}:\\s*0ms;`));
     // The old sets are gone everywhere.
-    const old = /--(?:t-(?:fast|base|slow|reveal)|dur-(?:instant|fast|base|slow|hero)|ease-standard)\b/;
+    const old = /--(?:t-(?:fast|base|slow|reveal)|dur-(?:instant|fast|base|slow|hero|loop|page-out|page-in)|ease-(?:standard|in|in-out|spring))\b/;
     const files = [...SCANNED_DIRS.flatMap(walk), ...EXTRA_FILES, 'src/styles/tokens.css'];
     expect(files.filter((f) => old.test(readFileSync(join(ROOT, f), 'utf8')))).toEqual([]);
   });
@@ -195,21 +187,23 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     expect(scripts.length).toBeGreaterThan(5);
   });
 
-  it('M4: page transitions take at most 450ms and read only the page-transition tokens', () => {
+  it('M4: page transitions take at most 450ms, read the duration tokens, and only run where motion is welcome', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
-    for (const name of ['--dur-page-out', '--dur-page-in']) {
-      const ms = Number(tokens.match(new RegExp(`${name}:\\s*(\\d+)ms;`))?.[1]);
-      expect(ms, name).toBeGreaterThan(0);
-      expect(ms, name).toBeLessThanOrEqual(450);
-    }
     const { css } = cssOf('src/styles/global.css');
     const blocks = [...css.matchAll(/::view-transition-[\w-]+\([^)]*\)\s*\{([^}]*)\}/g)];
-    expect(blocks.length).toBeGreaterThan(3);
+    expect(blocks.length).toBeGreaterThan(0);
     for (const b of blocks)
-      for (const m of b[1].matchAll(/animation-duration\s*:\s*([^;]+);/g))
-        expect(m[1].trim(), b[0].split('{')[0].trim()).toMatch(/^(var\(--dur-page-(out|in)\)|0s)$/);
+      for (const m of b[1].matchAll(/animation-duration\s*:\s*([^;]+);/g)) {
+        const name = m[1].trim().match(/^var\((--dur-\d)\)$/)?.[1];
+        expect(name, m[1]).toBeTruthy();
+        expect(Number(tokens.match(new RegExp(`${name}:\\s*(\\d+)ms;`))?.[1]), name).toBeLessThanOrEqual(450);
+      }
     // No shorthand animation on the root transition, so every duration is one of the above.
     for (const b of blocks.filter((x) => /\(root\)/.test(x[0]))) expect(b[1]).not.toMatch(/(^|[\s;])animation\s*:/);
+    // The transition itself is switched on only inside "no preference".
+    const at = css.indexOf('@view-transition');
+    expect(at).toBeGreaterThan(0);
+    expect(css.slice(css.lastIndexOf('@media', at), at)).toContain('prefers-reduced-motion: no-preference');
   });
 
   it('G3: every shadow is a token (media, pop-up, glow), a focus ring, or a lime glow on a live mark', () => {
@@ -233,8 +227,7 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   });
 
   it('G3: one frame system: captures are drawn only by MediaFrame.astro, on token backdrops', () => {
-    const frameFiles = ['src/components/work/MediaFrame.astro', 'src/components/work/ProjectMedia.astro'];
-    for (const f of frameFiles) {
+    for (const f of ['src/components/work/MediaFrame.astro']) {
       const { css } = cssOf(f);
       // Colours, backdrops and shadows come from tokens only.
       expect(css, f).not.toMatch(/rgb\(|hsl\(|#[0-9a-f]{3,8}\b|color-mix\(/i);
@@ -274,11 +267,9 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   it('G5: lime marks only the main action, focus, the wordmark, live status and the proof annotation', () => {
     const ALLOWED_FILES = [
       'src/styles/global.css',
+      'src/components/Header.astro',
       'src/components/ui/Wordmark.astro',
       'src/components/DraftNote.astro',
-      'src/components/proof/ProofFigure.astro',
-      'src/components/proof/DetailFigure.astro',
-      'src/components/Footer.astro',
       'src/components/plain/PriceCalculator.astro',
       'src/components/proof/SampDemo.astro',
     ];
@@ -358,72 +349,42 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     }
     expect(missing).toEqual([]);
   });
-  it('C7: the two tones (lime, and mono since round 19) set every part, and every pair a visitor reads passes 4.5:1', () => {
+  it('C7: the three rooms: every word colour passes 4.5:1 on every ground of its room, every edge and ring 3:1', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    // The values a token takes at night (the first :root that sets it) and by day (the day block that sets it).
-    // "Cut" (21 Dec 2026): each surface block also names its band class (`:root, .ink` and
-    // `:root[data-theme='day'], .paper`), so a band can switch inside a page; the block is read by its :root selector.
-    const blocks = [...tokens.matchAll(/(:root(?:\[data-theme='day'\])?)(?:,\s*\.(?:ink|paper))?\s*\{([^}]*)\}/g)];
-    const value = (name: string, day: boolean): string | undefined => {
-      const set = (sel: string) =>
-        blocks.filter(([, s]) => s === sel).map(([, , body]) => body.match(new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+);`))?.[1].trim());
-      const atNight = set(':root').find(Boolean);
-      return day ? (set(":root[data-theme='day']").filter(Boolean).pop() ?? atNight) : atNight;
+    // The last class in a room's selector list names it: `:root, .ink`, `:root[data-theme='day'], .paper`, `.lime`.
+    const block = (cls: string) => {
+      const m = tokens.match(new RegExp(`(?:^|\\n)(?:[^{}]*,\\s*)?\\.${cls}\\s*\\{([^}]*--bg:[^}]*)\\}`));
+      expect(m, `.${cls}`).toBeTruthy();
+      return Object.fromEntries([...m![1].matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((x) => [x[1], x[2].trim()]));
     };
-    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-    const rgb = (v: string, under: number[]): number[] => {
-      if (v.startsWith('#')) return hex(v);
-      const m = v.match(/^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/);
-      expect(m, v).toBeTruthy();
-      const a = Number(m![4]);
-      return [1, 2, 3].map((i, k) => (Number(m![i]) / 255) * a + under[k] * (1 - a));
-    };
-    const lum = (c: number[]) => {
-      const [r, g, b] = c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    const lum = (h: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const ratio = (a: number[], b: number[]) => {
+    const ratio = (a: string, b: string) => {
       const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
       return (hi + 0.05) / (lo + 0.05);
     };
-    const paper = hex('#f2f1ec');
-    const night = hex('#0b0b0a');
-    const nightSurface = hex('#1a1a17');
-    const ink = hex('#181a13');
+    const shared = { '--on-signal': tokens.match(/--on-signal:\s*(#[0-9a-f]{6});/i)![1] };
     const fails: string[] = [];
-    const need = (label: string, r: number) => r >= 4.5 || fails.push(`${label}: ${r.toFixed(2)}:1`);
-    // Round 19 (docs/39-black-white-lime.md): three colours only. Sky, coral and lilac are gone for good.
-    expect(tokens).not.toMatch(/--(sky|coral|lilac)\b|\.tone-(sky|coral|lilac)\b/);
-    for (const t of ['lime', 'mono']) {
-      expect(tokens, `.tone-${t}`).toMatch(
-        new RegExp(`\\.tone-${t}\\s*\\{[^}]*--tone:[^}]*--tone-on:[^}]*--tone-ink:[^}]*--tone-wash:[^}]*--tone-mark:`),
-      );
+    for (const room of ['ink', 'paper', 'lime']) {
+      const c: Record<string, string> = { ...shared, ...block(room) };
+      const need = (a: string, b: string, least: number) => {
+        expect(c[a], `${room} ${a}`).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(c[b], `${room} ${b}`).toMatch(/^#[0-9a-f]{6}$/i);
+        const r = ratio(c[a], c[b]);
+        if (r < least) fails.push(`${room}: ${a} on ${b}: ${r.toFixed(2)}:1`);
+      };
+      for (const ground of ['--bg', '--bg-2', '--surface']) {
+        for (const words of ['--text', '--text-2', '--text-3', '--signal-ink', '--error', '--warn']) need(words, ground, 4.5);
+        for (const mark of ['--control', '--focus']) need(mark, ground, 3);
+      }
+      // The filled action: its words on it, and its edge on the room.
+      need('--on-signal', '--signal', 4.5);
+      need('--action-line', '--bg', 3);
     }
-    // Lime: ink on the fill (an icon tile, a highlighted word); by day its ink on the paper and on its wash, and text on
-    // the wash; at night its ink on the page, the surface and its wash.
-    const lime = value('--lime', false);
-    expect(lime, '--lime').toMatch(/^#[0-9a-f]{6}$/i);
-    need('ink on --lime', ratio(ink, hex(lime!)));
-    const dayInk = hex(value('--lime-ink', true)!);
-    const dayWash = rgb(value('--lime-wash', true)!, paper);
-    need('--lime-ink on paper', ratio(dayInk, paper));
-    need('--lime-ink on --lime-wash', ratio(dayInk, dayWash));
-    need('text on --lime-wash', ratio(ink, dayWash));
-    const nightInk = hex(value('--lime-ink', false)!);
-    need('--lime-ink on the night page', ratio(nightInk, night));
-    need('--lime-ink on the night surface', ratio(nightInk, nightSurface));
-    need('--lime-ink on its night wash', ratio(nightInk, rgb(value('--lime-wash', false)!, night)));
-    // Mono is the page's own text colour: the page colour on it (a number pill, an icon tile), and the text on its wash
-    // by day and at night, and on its highlighter (18% of the text colour, mixed here in sRGB as an estimate).
-    const cream = hex('#f2f1ec');
-    need('the day page on the mono fill', ratio(paper, ink));
-    need('the night page on the mono fill', ratio(night, cream));
-    need('text on --mono-wash by day', ratio(ink, rgb(value('--mono-wash', true)!, paper)));
-    need('text on --mono-wash at night', ratio(cream, rgb(value('--mono-wash', false)!, night)));
-    need('text on --mono-wash on the night surface', ratio(cream, rgb(value('--mono-wash', false)!, nightSurface)));
-    const mark = (text: number[], page: number[]) => text.map((c, k) => c * 0.18 + page[k] * 0.82);
-    need('text on the mono mark by day', ratio(ink, mark(ink, paper)));
-    need('text on the mono mark at night', ratio(cream, mark(cream, night)));
     expect(fails).toEqual([]);
+    // Three colours and no others (docs/39-black-white-lime.md): sky, coral and lilac are gone for good.
+    expect(tokens).not.toMatch(/--(sky|coral|lilac)\b/);
   });
 });

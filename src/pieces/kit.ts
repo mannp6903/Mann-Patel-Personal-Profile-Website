@@ -1,4 +1,4 @@
-/** Builds shapes out of pieces (docs/46-pieces.md). A shape is a list of small rounded boxes: where each one sits, which
+/** Builds shapes out of pieces (docs/47-sharp.md). A shape is a list of small rounded boxes: where each one sits, which
  *  way it faces, its size, colour, glow and the group it moves with. Everything here is made in the browser from a few
  *  lines of code, so a new shape costs no download. */
 import { lin, type V3 } from './gl';
@@ -8,34 +8,6 @@ export type Q = [number, number, number, number];
 export const STRIDE = 16;
 export const INK = lin('#191917'), CREAM = lin('#f2f1ec'), LIME = lin('#d4f84a'), GREY = lin('#8d8c86');
 
-export const qAxis = (x: number, y: number, z: number, a: number): Q => {
-  const s = Math.sin(a / 2);
-  return [x * s, y * s, z * s, Math.cos(a / 2)];
-};
-export const qMul = (a: Q, b: Q): Q => [
-  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
-  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
-  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
-  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
-];
-/** The turn that puts a box's own axes on x, y and z (three unit vectors at right angles). */
-export function qBasis(x: V3, y: V3, z: V3): Q {
-  const t = x[0] + y[1] + z[2];
-  if (t > 0) {
-    const s = Math.sqrt(t + 1) * 2;
-    return [(y[2] - z[1]) / s, (z[0] - x[2]) / s, (x[1] - y[0]) / s, s / 4];
-  }
-  if (x[0] > y[1] && x[0] > z[2]) {
-    const s = Math.sqrt(1 + x[0] - y[1] - z[2]) * 2;
-    return [s / 4, (y[0] + x[1]) / s, (z[0] + x[2]) / s, (y[2] - z[1]) / s];
-  }
-  if (y[1] > z[2]) {
-    const s = Math.sqrt(1 + y[1] - x[0] - z[2]) * 2;
-    return [(y[0] + x[1]) / s, s / 4, (z[1] + y[2]) / s, (z[0] - x[2]) / s];
-  }
-  const s = Math.sqrt(1 + z[2] - x[0] - y[1]) * 2;
-  return [(z[0] + x[2]) / s, (z[1] + y[2]) / s, s / 4, (x[1] - y[0]) / s];
-}
 /** The same "random" numbers every time, so a still picture and the live scene match. */
 export function dice(seed: number): () => number {
   let a = seed >>> 0;
@@ -128,61 +100,6 @@ export class Kit {
           }
         }
       }
-    }
-  }
-
-  /** A solid described by a distance function, clad in small tiles that follow its surface. */
-  clad(f: (x: number, y: number, z: number) => number, lo: V3, hi: V3, s: { pitch: number; thick?: number; c: V3 | ((p: V3, n: V3) => V3); g?: number; e?: number; fill?: number }): void {
-    const p = s.pitch, st = p / 2, th = s.thick ?? p * 0.22, half = p * (s.fill ?? 0.46), min = (p * 0.93) ** 2;
-    const seen = new Map<number, number[]>(), key = (x: number, y: number, z: number) => (Math.floor(x / p) + 512) * 1048576 + (Math.floor(y / p) + 512) * 1024 + Math.floor(z / p) + 512;
-    const grad = (x: number, y: number, z: number): V3 => {
-      const h = 0.004, a = f(x + h, y, z) - f(x - h, y, z), b = f(x, y + h, z) - f(x, y - h, z), c = f(x, y, z + h) - f(x, y, z - h), l = Math.hypot(a, b, c) || 1;
-      return [a / l, b / l, c / l];
-    };
-    for (let z = lo[2]; z <= hi[2]; z += st)
-      for (let y = lo[1]; y <= hi[1]; y += st)
-        for (let x = lo[0]; x <= hi[0]; x += st) {
-          let d = f(x, y, z);
-          if (Math.abs(d) > st * 0.95) continue;
-          let q: V3 = [x, y, z], n = grad(x, y, z);
-          for (let i = 0; i < 2; i++) {
-            q = [q[0] - n[0] * d, q[1] - n[1] * d, q[2] - n[2] * d];
-            d = f(...q);
-            n = grad(...q);
-          }
-          if (Math.abs(d) > p * 0.2) continue;
-          let clash = false;
-          for (let i = -1; i <= 1 && !clash; i++)
-            for (let j = -1; j <= 1 && !clash; j++)
-              for (let k = -1; k <= 1 && !clash; k++) {
-                const l = seen.get(key(q[0] + i * p, q[1] + j * p, q[2] + k * p));
-                if (l) for (let m = 0; m < l.length; m += 3) if ((l[m] - q[0]) ** 2 + (l[m + 1] - q[1]) ** 2 + (l[m + 2] - q[2]) ** 2 < min) clash = true;
-              }
-          if (clash) continue;
-          const id = key(...q), l = seen.get(id);
-          if (l) l.push(...q);
-          else seen.set(id, [...q]);
-          // The tile's upright edge stays as upright as the surface lets it
-          const up: V3 = Math.abs(n[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1], k = up[0] * n[0] + up[1] * n[1] + up[2] * n[2];
-          const v: V3 = [up[0] - n[0] * k, up[1] - n[1] * k, up[2] - n[2] * k], m = Math.hypot(...v);
-          const V: V3 = [v[0] / m, v[1] / m, v[2] / m], U: V3 = [V[1] * n[2] - V[2] * n[1], V[2] * n[0] - V[0] * n[2], V[0] * n[1] - V[1] * n[0]];
-          this.add(...q, half, half, th, typeof s.c === 'function' ? s.c(q, n) : s.c, { q: qBasis(U, V, n), g: s.g, e: s.e });
-        }
-  }
-
-  /** Loose pieces lying about on the ground, thinning out with distance. */
-  scatter(count: number, r0: number, r1: number, c: V3[], size = 0.07, z = 0): void {
-    for (let i = 0; i < count; i++) {
-      const a = this.rnd() * 6.2832, r = r0 + (r1 - r0) * this.rnd() ** 1.6, s = size * (0.6 + this.rnd() * 0.8);
-      this.add(Math.cos(a) * r, Math.sin(a) * r * 0.7, z + s * 0.5, s * 1.3, s, s * 0.5, c[Math.floor(this.rnd() * c.length)], { q: qAxis(0, 0, 1, this.rnd() * 3.14) });
-    }
-  }
-  /** Loose pieces in the air around a shape; they turn slowly with the last group. */
-  orbit(count: number, r0: number, r1: number, z: number, dz: number, c: V3[], size = 0.06): void {
-    for (let i = 0; i < count; i++) {
-      const a = this.rnd() * 6.2832, r = r0 + (r1 - r0) * this.rnd(), s = size * (0.5 + this.rnd());
-      const q = qMul(qAxis(0, 0, 1, this.rnd() * 6), qAxis(1, 0, 0, this.rnd() * 6));
-      this.add(Math.cos(a) * r, Math.sin(a) * r, z + (this.rnd() - 0.5) * dz, s, s, s * 0.45, c[Math.floor(this.rnd() * c.length)], { q, g: 11 });
     }
   }
 

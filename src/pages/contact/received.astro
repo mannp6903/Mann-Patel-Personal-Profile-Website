@@ -1,25 +1,23 @@
 ---
 // Confirmation page for the no-JavaScript form path (the API redirects here after acceptance).
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Opening from '../../components/pieces/Opening.astro';
+import PageHead from '../../components/PageHead.astro';
 import Button from '../../components/ui/Button.astro';
 import { bookingUrl, cta } from '../../data/site';
 ---
 
-<BaseLayout title="Brief accepted" description="Your brief was accepted by the website." noindex footerCta={false}>
-  <Opening>
-    <h1>Thanks. Your brief is on its way.</h1>
-    <p>I read every one myself and reply by email.</p>
+<BaseLayout title="Message sent" description="Your message reached me." noindex footerCta={false}>
+  <PageHead title="Thanks. Your brief is on its way." lead="I read every one myself and reply by email." brick="THANKS">
     <div class="go-row">
       <Button href="/work/" data-head-cta>See my work</Button>
       {
         // Upgrade report §7 (22 Nov 2026): the 15-minute call, once Mann adds his booking link (src/data/site.ts).
         bookingUrl && (
-          <a class="lk" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>
+          <a class="link link--tap" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>
             {cta.booking}
           </a>
         )
       }
     </div>
-  </Opening>
+  </PageHead>
 </BaseLayout>

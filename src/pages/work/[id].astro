@@ -1,14 +1,15 @@
 ---
+/**
+ * One project ("Sharp", 22 Dec 2026, docs/47-sharp.md): its screen, built by the bricks as large as the window allows; what
+ * it is; the one decision that shaped it; and the part you can try. The story, the screens and the tests open below.
+ */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Button from '../../components/ui/Button.astro';
-import Icon from '../../components/ui/Icon.astro';
 import MediaFrame from '../../components/work/MediaFrame.astro';
 import Confirm from '../../components/Confirm.astro';
 import { serviceById } from '../../data/services';
 import { captures, proofs } from '../../data/captures';
-import ProofFigure from '../../components/proof/ProofFigure.astro';
-import DetailFigure from '../../components/proof/DetailFigure.astro';
 import BookingPath from '../../components/proof/BookingPath.astro';
 import QuoteDemo from '../../components/proof/QuoteDemo.astro';
 import SampDemo from '../../components/proof/SampDemo.astro';
@@ -21,10 +22,10 @@ import { absoluteUrl } from '../../lib/mode';
 import { projectSite } from '../../lib/work';
 import { industryPageForWork } from '../../data/industry-pages';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
-import Opening from '../../components/pieces/Opening.astro';
-import Crumbs from '../../components/Crumbs.astro';
+import Film from '../../components/pieces/Film.astro';
+import Spot from '../../components/pieces/Spot.astro';
+import Links from '../../components/plain/Links.astro';
 import Ix from '../../components/plain/Ix.astro';
-import { cta } from '../../data/site';
 
 export async function getStaticPaths() {
   const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -39,7 +40,7 @@ const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const c = captures[d.scene];
-// Round 13 "Proof": the opener's customer question, magnified detail and design-choice sentence (src/data/captures.ts).
+// The one decision that shaped it, in a sentence (src/data/captures.ts).
 const proof = proofs[d.scene];
 /** Its website, on a wall of bricks. */
 const wall = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' }[d.scene];
@@ -64,7 +65,6 @@ const checked = new Intl.DateTimeFormat('en-CA', { day: 'numeric', month: 'long'
 );
 const where = d.status === 'launched' ? 'the live site' : 'the preview';
 const site = projectSite(d);
-const proofMeta = `${site.live ? 'Live site' : 'Preview site, not launched yet'}. Captured ${new Date(`${proof.captured}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}.`;
 // The focused service pages this project is evidence for (each named once).
 const servicePagesShown = [...new Set(services.map((s) => servicePageForGroup(s.group)).filter(Boolean))] as ServicePage[];
 // The industry page this project leads (SEO audit Phase 3, 14 Nov 2026).
@@ -93,80 +93,69 @@ const workLd = {
   title={d.seoTitle}
   description={d.description}
   jsonLd={[workLd, ...(crumbs ? [crumbs] : [])]}
-  ogImage={`/og/work-${entry.id}.jpg`}
   ogAlt={`Case study: ${d.title}. ${[d.relationship, site.websiteStatus, d.businessStatus].filter(Boolean).join(', ')}.`}
 >
   <article>
-    <Opening scene={wall} class="cs-head">
-      <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Work', href: '/work/' }, { label: d.title }]} />
-      <h1>{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
-      <p>
-        {site.websiteStatus}.{d.businessStatus && ` ${d.businessStatus}.`}
-      </p>
-      {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-      <div class="go-row">
-        {site.links.map((l) => (
-          <Button href={l.url} icon="arrow-ne" rel="noopener" data-head-cta>
-            {l.label}
-          </Button>
-        ))}
-        <a class="lk" href={cta.checkHref}>{cta.check}</a>
-      </div>
-      {
-        /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself. Only when
-           `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
-        d.clientListingUrl && (
-          <p class="cs-visitor">
-            Looking for the salon? <a class="lk" href={d.clientListingUrl} rel="noopener">Find it on Google Maps</a>
-          </p>
-        )
-      }
-    </Opening>
-
-    <Ix q="What is it?" id="glance">
-      <p class="ix__say">{d.summary}</p>
-      <dl class="rows cs-facts">
-        <div class="row"><dt class="row__name">Relationship</dt><dd class="row__text">{d.relationship}</dd></div>
-        <div class="row"><dt class="row__name">Website</dt><dd class="row__text">{site.websiteStatus}. Checked <time datetime={d.checked}>{checked}</time>.</dd></div>
-        {d.businessStatus && <div class="row"><dt class="row__name">Business</dt><dd class="row__text">{d.businessStatus}</dd></div>}
-        <div class="row"><dt class="row__name">My role</dt><dd class="row__text">{d.roleShort}</dd></div>
-        <div class="row"><dt class="row__name">The problem</dt><dd class="row__text">{d.problem}</dd></div>
-      </dl>
-      {/* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */}
-      {d.scopeNote && <p class="cs-scope ix__note">{d.scopeNote}</p>}
-      {site.note && <p class="cs-paused ix__note">{site.note}</p>}
-      {
-        offered.length > 0 && (
-          <p class="cs-offers ix__note" data-offers>
-            Services like this:{' '}
-            {offered.map((o, i) => (
-              <>
-                {i > 0 && ', '}
-                <a class="link" href={`/services/${o.slug}/`}>
-                  {o.name}
-                </a>
-              </>
+    <Film>
+      <section class="room ink" data-room>
+        <div class="container room__in cs">
+          <div class="cs__say">
+            <nav aria-label="Breadcrumb"><a class="link link--tap" href="/work/">Work</a></nav>
+            <h1>{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
+          </div>
+          <div class="cs__go">
+            <p>
+              {site.websiteStatus}.{d.businessStatus && ` ${d.businessStatus}.`}
+            </p>
+            {d.statusConfirm && <Confirm note={d.statusConfirm} />}
+            {site.links.map((l) => (
+              <Button href={l.url} rel="noopener" data-head-cta>
+                {l.label}
+              </Button>
             ))}
-          </p>
-        )
-      }
-    </Ix>
+          </div>
+          <Spot scene={wall} first class="cs__spot" wide="88vw" tall="92vw" />
+        </div>
+      </section>
+    </Film>
 
-    <Ix q="What was the big decision?" id="choice" wide>
-      <p class="ix__say cs-choice">{proof.sentence}</p>
-      <div class:list={['cs-head__fig', d.scene === 'samp' && 'cs-head__fig--pull']}>
-        {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} priority={false} /> : <DetailFigure proof={proof} meta={proofMeta} />}
+    <section class="side" id="glance" aria-labelledby="glance-h">
+      <div class="container">
+        <h2 id="glance-h">{d.relationship}</h2>
+        <div class="side__a">
+          <p class="ix__say">{d.summary}</p>
+          <p class="ix__note" id="choice">{proof.sentence}</p>
+          {/* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */}
+          {d.scopeNote && <p class="cs-scope ix__note">{d.scopeNote}</p>}
+          {site.note && <p class="cs-paused ix__note">{site.note}</p>}
+          {
+            /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself. Only when
+               `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
+            d.clientListingUrl && (
+              <p class="cs-visitor">
+                Looking for the salon? <a class="link link--tap" href={d.clientListingUrl} rel="noopener">Find it on Google Maps</a>
+              </p>
+            )
+          }
+        </div>
       </div>
-    </Ix>
+    </section>
 
-    <Ix q="Can I try it?" id="try" wide>
-    {d.scene === 'samp' && <BookingPath />}
-    {d.scene === 'samp' && <SampDemo />}
-    {d.scene === 'krish' && <QuoteDemo />}
-    {d.scene === 'nest-and-rest' && <NestDemo id="area" />}
-    </Ix>
+    <section class="side" id="try" aria-labelledby="try-h">
+      <div class="container">
+        <h2 id="try-h">Try it</h2>
+        <div class="side__a">
+          {d.scene === 'samp' && <SampDemo />}
+          {d.scene === 'krish' && <QuoteDemo />}
+          {d.scene === 'nest-and-rest' && <NestDemo id="area" />}
+        </div>
+      </div>
+    </section>
 
-    <Ix q="How did it go?" id="story" wide>
+    {/* What this client said about this project, once they have said it and agreed (SEO audit, 20 Dec 2026). */}
+    <ReviewsStrip project={entry.id} />
+
+    <Ix q="The full story" id="story" wide>
       <div class="cs-body">
         <aside class="facts" aria-label="Project facts">
           <dl>
@@ -194,7 +183,7 @@ const workLd = {
                     <span class="subtle">Offered as:</span>{' '}
                     {servicePagesShown.map((sp, i) => (
                       <>
-                        {i > 0 && ' · '}
+                        {i > 0 && ', '}
                         <a class="link" href={`/services/${sp.slug}/`}>
                           {sp.short} service
                         </a>
@@ -212,19 +201,6 @@ const workLd = {
                 )}
               </dd>
             </div>
-            <div>
-              <dt>Highlights</dt>
-              <dd>
-                <ul role="list" class="hl">
-                  {d.highlights.map((h) => (
-                    <li>
-                      <Icon name="check" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
           </dl>
         </aside>
         <div class="cs-story">
@@ -235,10 +211,25 @@ const workLd = {
       </div>
     </Ix>
 
-    {/* What this client said about this project, once they have said it and agreed (SEO audit, 20 Dec 2026). */}
-    <ReviewsStrip project={entry.id} />
-
-    <Ix q="What else did you decide, and why?" id="closer" wide>
+    <Ix q="Screens and decisions" id="screens" wide>
+        <div class="gallery rail" role="group" aria-label="Screen captures" data-rail>
+          {
+            gallery.map((g, i) => (
+              <figure class:list={['g', i === 1 && 'g--phone', i === 2 && 'g--earlier']}>
+                <MediaFrame
+                  kind={i === 1 ? 'phone' : 'browser'}
+                  class="g__frame"
+                  src={g.src}
+                  alt={g.alt}
+                  widths={i === 1 ? [160, 240, 320, 460, 560, 720] : [400, 560, 720, 960, 1280, 1440, 2060]}
+                  sizes={gallerySizes[i === 1 ? 'phone' : i === 2 ? 'earlier' : 'main']}
+                />
+                <figcaption class="small subtle">{g.caption}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+        <div id="closer">
         <ol class="closer rail rail--wide" role="list" aria-label="Design decisions" data-rail>
           {
             c.details.map((x, i) => (
@@ -263,9 +254,11 @@ const workLd = {
             ))
           }
         </ol>
+        </div>
+        {d.scene === 'samp' && <BookingPath />}
     </Ix>
 
-    <Ix q={`What was tested on ${where}?`} id="tested" wide>
+    <Ix q="What I tested" id="tested" wide>
           <p class="muted tested__note">
             Checked on <time datetime={d.checked}>{checked}</time> with automated browser tests (Playwright) and an automated
             accessibility scan (axe-core). Only what was actually run is listed.
@@ -313,111 +306,56 @@ const workLd = {
         </div>
     </Ix>
 
-    <Ix q="Can I see the screens?" id="screens" wide>
-        <div class="gallery rail" role="group" aria-label="Screen captures" data-rail>
-          {
-            gallery.map((g, i) => (
-              <figure class:list={['g', i === 1 && 'g--phone', i === 2 && 'g--earlier']}>
-                <MediaFrame
-                  kind={i === 1 ? 'phone' : 'browser'}
-                  class="g__frame"
-                  src={g.src}
-                  alt={g.alt}
-                  widths={i === 1 ? [160, 240, 320, 460, 560, 720] : [400, 560, 720, 960, 1280, 1440, 2060]}
-                  sizes={gallerySizes[i === 1 ? 'phone' : i === 2 ? 'earlier' : 'main']}
-                />
-                <figcaption class="small subtle">{g.caption}</figcaption>
-              </figure>
-            ))
-          }
-        </div>
-    </Ix>
-
-    <nav class="next lime" aria-label="Next project">
-      <a class="next__link container" href={`/work/${next.id}/`}>
-        <span class="next__label">Next project</span>
-        <span class="next__title">{next.data.title}</span>
-      </a>
-    </nav>
+    <section class="container cs-out">
+      {offered.length > 0 && <Links label="Services like this" items={offered.map((o) => ({ label: o.name, href: `/services/${o.slug}/` }))} />}
+      <Links label="Next project" items={[{ label: next.data.title, href: `/work/${next.id}/` }]} />
+    </section>
   </article>
 </BaseLayout>
 
 <style>
-  /* One under another: the screen begins where the words end. */
-  :global(.cs-head) .go-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .cs-head__fig {
-    min-width: 0;
-  }
-  .cs-choice {
+  .cs {
     display: grid;
-    gap: var(--s-2);
-    max-width: 46ch;
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--line);
-    font-size: var(--fs-lead);
-    line-height: 1.45;
+    gap: var(--s-5) var(--gap);
+    padding-block: clamp(var(--s-4), 3svh, var(--s-7)) var(--section-tight);
   }
-  @media (min-width: 64em) {
-    .cs-head__fig {
-      grid-column: 8 / -1;
+  .cs__say h1 {
+    font-size: var(--fs-h1);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .cs__go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+  }
+  @media (min-width: 56em) {
+    .cs {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
     }
-    /* The pull-back figure keeps the cover's four columns: wider, its stage (the full screen's height) would push the
-       caption below the first screen. */
-    .cs-head__fig--pull {
-      grid-column: 9 / -1;
+    /* The whole screen fits under the title in one window. */
+    .cs :global(.cs__spot) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(100%, (100svh - var(--header-h) - 13rem) * 1.6125);
     }
   }
-  /* Phones: the Samp crop runs edge to edge in its own band, as on Home; tablets inset it at a readable size. */
-  @media (max-width: 47.99em) {
-    .cs-head__fig :global(.proof) {
-      margin-inline: calc(-1 * var(--gutter));
-    }
-  }
-  @media (min-width: 48em) and (max-width: 63.99em) {
-    .cs-head__fig :global(.proof) {
-      --band-pad: var(--s-5);
-      width: min(100%, 34rem);
-    }
-    .cs-head__fig :global(.df) {
-      max-width: 40rem;
-    }
+  #try {
+    padding-top: 0;
   }
   .cs-visitor {
     max-width: 62ch;
   }
-  /* The scope note (13 Dec 2026) uses the paused note's quiet box. */
-  .cs-paused,
-  .cs-scope {
-    max-width: 62ch;
-    padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    color: var(--text-2);
-  }
   .cs-offered {
     margin-top: var(--s-3);
   }
-  .crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+  .cs-out {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: 0 var(--section-tight);
   }
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: var(--s-2);
-  }
-  .crumbs a {
-    color: var(--text-2);
-  }
-  .cs-head .lead {
-    max-width: 50ch;
-  }
-
   .cs-body {
     display: grid;
     gap: var(--s-7);
@@ -438,15 +376,6 @@ const workLd = {
   .facts ul {
     display: grid;
     gap: var(--s-2);
-  }
-  .hl li {
-    display: flex;
-    gap: var(--s-2);
-    align-items: flex-start;
-  }
-  .hl .icon {
-    margin-top: 0.12em;
-    color: var(--text-3);
   }
   @media (min-width: 64em) {
     .cs-body {
@@ -486,20 +415,12 @@ const workLd = {
     }
   }
 
-  /* ── At a glance ── */
-  .glance {
-    margin-top: clamp(var(--s-6), 4vw, var(--s-8));
-  }
-  /* Wide screens: one row where it fits; short facts take their width, role and problem share the
-     rest (and drop to a second row when a longer status leaves them too little room). */
-
   /* ── Evidence ── */
   .tested__note {
     max-width: 60ch;
   }
   .table-wrap {
     border: 1px solid var(--line);
-    border-radius: var(--r-md);
     overflow: hidden;
   }
   .tests {
@@ -634,73 +555,4 @@ const workLd = {
     }
   }
 
-  .next {
-    border-top: 1px solid var(--line);
-  }
-  .next__link {
-    display: grid;
-    gap: var(--s-3);
-    padding-block: var(--s-8);
-    text-decoration: none;
-  }
-  .next__label {
-    font-size: var(--fs-lead);
-    color: var(--text-3);
-  }
-  .next__title {
-    font-family: var(--font-display);
-    font-size: var(--fs-h1);
-    letter-spacing: var(--track-display);
-    line-height: var(--lh-display);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.15em;
-    transition: text-decoration-color var(--dur-2);
-  }
-  .next__link:hover .next__title,
-  .next__link:focus-visible .next__title {
-    text-decoration-color: currentColor;
-  }
-
-  /* Phones: decisions and captures swipe sideways instead of stacking. */
-  @media (max-width: 47.99em) {
-    .cs-head {
-      padding-bottom: var(--s-6);
-    }
-    .cs-body {
-      gap: var(--s-6);
-    }
-    .facts dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s-4) var(--s-5);
-    }
-    .facts dl > div:last-child {
-      grid-column: 1 / -1;
-    }
-    .closer figcaption {
-      grid-template-columns: 1.75rem 1fr;
-      font-size: var(--fs-sm);
-    }
-    .gallery {
-      align-items: start;
-    }
-    .gallery > .g--phone {
-      flex-basis: 58%;
-      max-width: none;
-    }
-    .next__link {
-      padding-block: var(--s-7);
-    }
-  }
-  @media (max-width: 47.99em) {
-    /* The evidence previews its first check; the button shows the rest. */
-    /* Keep each close-up's own shape (wide crops would lose their sides in a fixed box); cap tall ones. */
-    .closer :global(.closer__img img) {
-      width: 100%;
-      max-height: 18rem;
-      object-fit: cover;
-      object-position: top;
-    }
-  }
 </style>

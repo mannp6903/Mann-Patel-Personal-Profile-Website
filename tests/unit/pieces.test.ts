@@ -6,7 +6,7 @@ import { lin } from '../../src/pieces/gl';
 import { barColour } from '../../src/pieces/places';
 
 /**
- * "Pieces" (22 Dec 2026, docs/46-pieces.md): WebGL can't read CSS custom properties, so the 3D engine holds its own copy
+ * "Sharp" (22 Dec 2026, docs/47-sharp.md): WebGL can't read CSS custom properties, so the 3D engine holds its own copy
  * of the brand's colours. These checks keep the copies the same as src/styles/tokens.css.
  */
 const tokens = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8');
@@ -29,6 +29,6 @@ describe('pieces: the 3D engine wears the brand’s colours', () => {
   });
 
   it('the browser’s own bar takes the colour of the room you are in', () => {
-    expect(barColour).toEqual({ ink: token('--ink'), lime: token('--lime'), paper: token('--paper') });
+    expect(barColour).toEqual({ ink: token('--ink'), lime: token('--lime'), paper: token('--cream') });
   });
 });

@@ -4,11 +4,8 @@
  * and only while at least one guide is visible (published, or any guide in previews): with every guide still
  * a draft, production has no /guides/ page and nothing links to it.
  */
-import Button from '../../components/ui/Button.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import FreeCheck from '../../components/home/FreeCheck.astro';
-import { cta } from '../../data/site';
 import { breadcrumbJsonLd } from '../../lib/seo';
 import { visibleGuides } from '../../lib/published';
 
@@ -30,12 +27,9 @@ const crumbs = breadcrumbJsonLd([
   description="Plain answers for Toronto small business owners about websites, Google Maps and local SEO: what things cost and what to check first. By Mann Patel."
   jsonLd={crumbs ?? undefined}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Guides' }]} title="Guides for small business owners">
-    {/* U4 (design upgrade Phase 3): a main button within the first two phone screens. */}
-    <div class="go-row"><Button href={cta.checkHref} data-head-cta>{cta.check}</Button></div>
-  </PageHead>
+  <PageHead title="Guides for small business owners" />
 
-  <section class="section section--tight" aria-label="Guides">
+  <section class="gl__list" aria-label="Guides">
     <div class="container">
       <ol class="gl" role="list">
         {
@@ -51,11 +45,16 @@ const crumbs = breadcrumbJsonLd([
       </ol>
     </div>
   </section>
-
-  <FreeCheck id="check" />
 </BaseLayout>
 
 <style>
+  .gl__list {
+    padding-bottom: var(--section);
+  }
+  .gl {
+    padding: 0;
+    border-bottom: 2px solid var(--text);
+  }
   .gl__a {
     display: flex;
     flex-wrap: wrap;
@@ -63,22 +62,23 @@ const crumbs = breadcrumbJsonLd([
     justify-content: space-between;
     gap: var(--s-1) var(--s-6);
     padding-block: var(--s-4);
+    border-top: 2px solid var(--text);
     color: var(--text);
     text-decoration: none;
   }
   .gl__title {
+    max-width: 30em;
     font-size: var(--fs-row);
-    letter-spacing: -0.035em;
     line-height: 1.1;
-    max-width: 22em;
-    transition: transform var(--dur-3) var(--ease-out);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
   }
   .gl__a:hover .gl__title,
   .gl__a:focus-visible .gl__title {
-    transform: translateX(0.35em);
+    text-decoration-color: currentColor;
   }
   .gl__meta {
-    color: var(--text-3);
-    font-size: var(--fs-sm);
+    color: var(--text-2);
   }
 </style>

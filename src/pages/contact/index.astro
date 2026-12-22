@@ -1,13 +1,15 @@
 ---
+/**
+ * Contact ("Sharp", 22 Dec 2026, docs/47-sharp.md): the number, the address and the form, all on the first screen. The
+ * bricks greet the visitor by the name they typed on Home, if they typed one.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHead from '../../components/PageHead.astro';
+import FormRoom from '../../components/FormRoom.astro';
+import Ix from '../../components/plain/Ix.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import CheckForm from '../../components/CheckForm.astro';
-import ContactActions from '../../components/ContactActions.astro';
-import Icon from '../../components/ui/Icon.astro';
-import BookingButton from '../../components/ui/BookingButton.astro';
 import { contact, emailHref } from '../../lib/contact';
-import { bookingUrl, profile } from '../../data/site';
+import { bookingUrl, cta, profile } from '../../data/site';
 import { breadcrumbJsonLd, businessJsonLd } from '../../lib/seo';
 
 const mail = emailHref();
@@ -29,88 +31,61 @@ const description = contact.phone
   jsonLd={[businessJsonLd(), ...(crumbs ? [crumbs] : [])]}
   footerCta={false}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} title="Tell me about your business." lead="I read every message myself.">
-    <a class="btn" href="#brief">Write to me</a>
-    {contact.phone && <a class="lk num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
-  </PageHead>
-
-  <section class="section band contact" aria-label="Project brief, free check and direct contact">
-    <div class="container contact__grid">
-      <div class="contact__form">
-        {/* Two ways in. Without JavaScript both forms show, one after the other. */}
-        <nav class="choose" aria-label="What would you like to send?" data-choose>
-          <a class="choose__opt" href="#brief" data-choose-opt="brief" aria-current="true">
-            <b>Project brief</b>
-            <span>2 minutes. For a project, a price or a quote.</span>
-          </a>
-          <a class="choose__opt" href="#check" data-choose-opt="check">
-            <b>Free check</b>
-            <span>1 minute. I check your website or Google listing for free.</span>
-          </a>
-        </nav>
-        <div class="panel" data-panel="brief">
-          <ContactForm />
-        </div>
-        <section class="panel panel--check" id="check" data-panel="check" aria-labelledby="check-title" tabindex="-1">
-          <h2 id="check-title" class="panel__title">Free website check</h2>
-          <p class="muted panel__lead">
-            I look you up the way a customer would, then send a short list of what to fix first. Just tell me where to look.
-          </p>
-          <CheckForm />
-        </section>
-      </div>
-
-      <aside class="contact__aside" id="reach" aria-labelledby="reach-title">
-        <div class="aside__card">
-          <h2 id="reach-title" class="aside__title">Prefer to talk?</h2>
-          {/* Mann's booking page first, once he adds it (upgrade report §7, 22 Nov 2026; src/data/site.ts → bookingUrl). */}
-          <BookingButton size="sm" />
-          {/* "Cut" (21 Dec 2026): if the booking page won't load, or no time suits, the same call by email. */}
-          {bookingUrl && mail && (
-            <p class="small subtle" data-schedule-fallback>
-              No time that suits, or the booking page won’t open? <a class="link" href={`${mail}${mail.includes('?') ? '&' : '?'}subject=${encodeURIComponent('A time for a 15-minute call')}`} data-contact="email">Email me two times</a> and I’ll send an invite.
-            </p>
-          )}
-          <ContactActions showNumber />
-          {
-            contact.email && (
-              <p class="aside__email">
-                <a class="link link--tap" href={mail} data-contact="email" data-alt-email>
-                  {contact.email}
-                </a>
-                <button class="copy" type="button" data-copy={contact.email}>
-                  <Icon name="copy" />
-                  <span>Copy</span>
-                </button>
-              </p>
-            )
-          }
-          {profile.contact.replyTime && <p class="small" data-reply-time>{profile.contact.replyTime}</p>}
-          <p class="small subtle">
-            Based in {profile.location}, working across {profile.serviceArea}. I speak English, Gujarati and Hindi.
-          </p>
-        </div>
-
-        <details class="aside__card ix__d">
-          <summary class="ix__s"><h2 class="aside__title">What happens next?</h2><span class="ix__brick" aria-hidden="true"></span></summary>
-          <ol class="aside__steps" role="list">
-            <li><span class="num">1</span><span>I read your message and reply by email, often with a few questions.</span></li>
-            <li><span class="num">2</span><span>If I can help, you get a fixed price in writing. If not, I’ll tell you.</span></li>
-            <li><span class="num">3</span><span>Nothing starts, and you pay nothing, until you say yes.</span></li>
-          </ol>
-        </details>
-
-        <details class="aside__card ix__d">
-          <summary class="ix__s"><h2 class="aside__title">How do you take payment?</h2><span class="ix__brick" aria-hidden="true"></span></summary>
-          <p class="muted">
-            Invoices only come from <a href={mail} data-contact="email">{profile.contact.email}</a>. I never ask for gift
-            cards, crypto or payment to another name, and you never pay through this website. If something looks wrong,
-            message me before you pay.
-          </p>
-        </details>
-      </aside>
+  <FormRoom title="Tell me about your business" brick="HI" asks="hello" label="Write to me">
+    <div slot="say" class="reach" id="reach">
+      {contact.phone && <a class="reach__big num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
+      {contact.email && <a class="reach__big" href={mail} data-contact="email" data-alt-email>{contact.email}</a>}
+      <ul class="reach__more" role="list">
+        {
+          contact.phone && (
+            <>
+              <li><a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">WhatsApp</a></li>
+              <li><a class="link link--tap" href="/contact/#reach" data-reach="text" data-k={contact.phone.key} data-contact="text">Text</a></li>
+            </>
+          )
+        }
+        {bookingUrl && <li><a class="link link--tap" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>{cta.booking}</a></li>}
+      </ul>
+      {profile.contact.replyTime && <p data-reply-time>{profile.contact.replyTime}</p>}
     </div>
-  </section>
+
+    {/* Two ways in. Without JavaScript both forms show, one after the other. */}
+    <nav class="choose" aria-label="What would you like to send?" data-choose>
+      <a class="choose__opt" href="#brief" data-choose-opt="brief" aria-current="true">A project</a>
+      <a class="choose__opt" href="#check" data-choose-opt="check">A free check</a>
+    </nav>
+    <div class="panel" data-panel="brief">
+      <ContactForm />
+    </div>
+    <section class="panel panel--check" id="check" data-panel="check" aria-labelledby="check-title" tabindex="-1">
+      <h2 id="check-title" class="panel__title">Free website check</h2>
+      <p>I look you up the way a customer would, then email you a short list of what to fix first.</p>
+      <CheckForm />
+    </section>
+  </FormRoom>
+
+  <Ix q={'What happens\u00a0next?'} id="next">
+    <ol class="points" role="list">
+      <li>I read your message and reply by email, often with a few questions.</li>
+      <li>If I can help, you get a fixed price in writing. If not, I’ll tell you.</li>
+      <li>Nothing starts, and you pay nothing, until you say yes.</li>
+    </ol>
+    <p>I’m based in {profile.location}, work across {profile.serviceArea}, and speak English, Gujarati and Hindi.</p>
+    {/* "Cut" (21 Dec 2026): if the booking page won't load, or no time suits, the same call by email. */}
+    {bookingUrl && mail && (
+      <p data-schedule-fallback>
+        No time that suits, or the booking page won’t open? <a class="link" href={emailHref('A time for a 15-minute call')} data-contact="email">Email me two times</a> and I’ll send an invite.
+      </p>
+    )}
+  </Ix>
+
+  <Ix q="How do you take payment?" id="payment">
+    <p>
+      Invoices only come from <a class="link" href={mail} data-contact="email">{profile.contact.email}</a>. I never ask for gift
+      cards, crypto or payment to another name, and you never pay through this website. If something looks wrong,
+      message me before you pay.
+    </p>
+  </Ix>
 </BaseLayout>
 
 <script>
@@ -143,40 +118,61 @@ const description = contact.phone
 </script>
 
 <style>
+  .reach {
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .reach__big {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 3rem;
+    color: inherit;
+    font-size: var(--fs-row);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-head);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .reach__big:hover,
+  .reach__big:focus-visible {
+    text-decoration-color: currentColor;
+  }
+  .reach__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    padding: 0;
+  }
+  /* The two forms, as two tabs. */
   .choose {
     display: grid;
-    gap: var(--s-2);
+    grid-template-columns: 1fr 1fr;
     margin-bottom: var(--s-6);
-  }
-  @media (min-width: 30em) {
-    .choose {
-      grid-template-columns: 1fr 1fr;
-    }
+    border: 2px solid var(--text);
   }
   .choose__opt {
     display: grid;
-    gap: 0.15rem;
-    padding: var(--s-4) var(--s-5);
-    border: 1px solid var(--control);
-    border-radius: var(--r-md);
-    text-decoration: none;
-    transition: border-color var(--dur-1), background-color var(--dur-1);
-  }
-  .choose__opt b {
+    place-items: center;
+    min-height: 3.25rem;
+    padding: var(--s-2) var(--s-3);
+    color: var(--text);
     font-weight: var(--w-ui);
-  }
-  .choose__opt span {
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
   }
   .choose__opt:hover,
   .choose__opt:focus-visible {
-    border-color: var(--text-3);
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
   }
   .choose__opt[aria-current='true'] {
-    border-color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--text);
+    background: var(--text);
+    color: var(--bg);
   }
   .panel + .panel {
     margin-top: var(--s-8);
@@ -193,100 +189,10 @@ const description = contact.phone
   }
   .panel__title {
     font-size: var(--fs-h3);
-    font-weight: var(--w-ui);
   }
-  .panel__lead {
-    max-width: 56ch;
-  }
-  .contact {
-    padding-top: var(--section-tight);
-  }
-  .contact__grid {
-    display: grid;
-    gap: var(--s-8);
-  }
-  .contact__aside {
-    display: grid;
-    align-content: start;
-  }
-  .aside__card {
-    display: grid;
-    gap: var(--s-4);
-    padding-block: var(--s-6);
-    border-top: 1px solid var(--line);
-  }
-  .aside__card:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .aside__title {
-    font-size: var(--fs-lead);
-    font-weight: var(--w-ui);
-    color: var(--text-3);
-  }
-  .aside__email {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3);
-    overflow-wrap: anywhere;
-  }
-  .copy {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    min-height: var(--tap);
-    padding: 0 0.9rem;
-    border: 1px solid var(--control);
-    border-radius: var(--r-pill);
-    background: transparent;
-    font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
-    transition: background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1);
-  }
-  .copy:hover,
-  .copy:focus-visible {
-    background: var(--surface-2);
-  }
-  .copy:global(.is-copied) {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
-  }
-  .copy :global(.icon) {
-    width: 1rem;
-    height: 1rem;
-  }
-  .aside__steps {
-    display: grid;
-    gap: var(--s-3);
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-  .aside__steps li {
-    display: flex;
-    gap: var(--s-3);
-  }
-  .aside__steps .num {
-    color: var(--text);
-    min-width: 1ch;
-  }
-  @media (min-width: 64em) {
-    .contact__grid {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: var(--s-9);
-    }
-    .contact__aside {
-      position: sticky;
-      top: calc(var(--header-h) + 2rem);
-      align-self: start;
-    }
-  }
-  /* Forced colours (design upgrade Phase 8): the chosen card is marked only in colour; a heavier highlight border
-     marks it instead. */
   @media (forced-colors: active) {
     .choose__opt[aria-current='true'] {
-      border: 2px solid Highlight;
+      outline: 2px solid Highlight;
     }
   }
 </style>

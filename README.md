@@ -4,6 +4,8 @@ Personal profile and digital-services site for Mann Patel (production domain: **
 
 Built with **Astro 7** (static pages + one server endpoint for the project-brief form), vanilla TypeScript islands, and self-hosted OFL fonts. No CMS, no client framework, no tracking unless configured.
 
+**The design now is "Sharp" (22 Dec 2026)** ([`docs/47-sharp.md`](docs/47-sharp.md)): Mann's name in 3D bricks, four short rooms on Home, four links in the header, and one brick picture per page. The rounds below are how it got here.
+
 **SEO audit fixes (20 Dec 2026)** ([`docs/43-seo-audit-dec-20-2026.md`](docs/43-seo-audit-dec-20-2026.md)). An improvement pass, not a redesign: no new pages, URLs or prices. The structured data says which Mann Patel this is; Home gains a line under the H1, headings that name the service and place, a dated fact under each project, a line on who you'd work with and a quieter "Call 647-978-6903" beside the free check; the area pages say where in the area in sentences instead of long lists of names; Google Listing Setup and Website + Booking get "Review management" and "Online booking" sections that the pages mentioning them link to; the trade pages are linked from Home and every footer; the web design, booking and About titles, and four descriptions, say what, where and how much.
 
 **The inbound system (19 Dec 2026)** ([`docs/42-inbound-system.md`](docs/42-inbound-system.md)). A booking funnel for traffic Mann sends himself (ads, the Instagram bio, DMs): `/start/` asks a few quick questions one at a time, `src/lib/fit.ts` scores them in the browser and again on the server, a fit picks a time for the 15-minute call (`/start/fit/`, Cal.com), anyone else gets the smaller options and free guides that suit them (`/start/resources/`), and Cal.com returns bookers to a thank-you page that gets them ready (`/start/booked/`). Leads who don't book get up to six follow-up emails over ten days from a Google Sheet and Apps Script ([`tools/inbound-followup/`](tools/inbound-followup/README.md)), which stop on booking, reply or the stop link. GA4 gets `qualify_lead` / `disqualify_lead` and `booking_complete` for ad platforms. The pages are noindex and nothing links to them yet.
@@ -110,7 +112,8 @@ Cloudflare Workers, connected to GitHub: build command `npm run build:cloudflare
 | [`docs/43-seo-audit-dec-20-2026.md`](docs/43-seo-audit-dec-20-2026.md) | SEO audit fixes (20 Dec 2026): which Mann Patel, dated project facts, titles and headings, area pages in sentences, review management and online booking sections, the call link on Home, checks, going live and rollback |
 | [`docs/44-cut.md`](docs/44-cut.md) | The Cut redesign (Dec 2026), replaced by The street |
 | [`docs/45-the-street.md`](docs/45-the-street.md) | The street (Dec 2026): the 3D night street, and how to go back to it |
-| [`docs/46-pieces.md`](docs/46-pieces.md) | Pieces, the current design: thousands of 3D bricks that build every scene, how the engine, the stills and the few words work |
+| [`docs/47-sharp.md`](docs/47-sharp.md) | Sharp, the current design: four rooms on Home, four links, one brick picture per page |
+| [`docs/46-pieces.md`](docs/46-pieces.md) | Pieces (Dec 2026), the design before Sharp: the brick engine as a film down Home |
 | [`docs/42-inbound-system.md`](docs/42-inbound-system.md) | The inbound system (19 Dec 2026): the reel decoded box by box, the fit rules, the four `/start/` pages, the follow-up sheet, analytics events, switches, checks and rollback |
 | [`docs/39-black-white-lime.md`](docs/39-black-white-lime.md) | Round 19 "Black, white and lime" (13 Dec 2026): sky, coral and lilac removed, what each place became, the tone parts, gate C7, going live and rollback |
 | [`docs/38-showcase-and-pricing.md`](docs/38-showcase-and-pricing.md) | Round 18 "Showcase and prices" (13 Dec 2026): the work as open scenes, the price cards side by side, Krish Consultancy recaptured and rechecked, going live and rollback |
@@ -134,4 +137,4 @@ Cloudflare Workers, connected to GitHub: build command `npm run build:cloudflare
 
 ## Licences
 
-Fonts: Geist and Geist Mono (Vercel), SIL Open Font License 1.1 (`public/fonts/LICENSES.txt`). The MΛNN PΛTEL wordmark and monogram in `public/brand/` are outlined from Geist (Vercel, SIL OFL 1.1). The portrait is Mann's own photo. Nest & Rest captures are screenshots of Mann's own website, nestnrestcleaning.com (live site, 31 Oct and 8 Nov 2026).
+Fonts: Anybody (Etcetera Type Co) and Archivo (Omnibus-Type), SIL Open Font License 1.1 (`public/fonts/LICENSES.txt`). The MΛNN PΛTEL wordmark and monogram in `public/brand/` are outlined from Geist (Vercel, SIL OFL 1.1). The portrait is Mann's own photo. Nest & Rest captures are screenshots of Mann's own website, nestnrestcleaning.com (live site, 31 Oct and 8 Nov 2026).

@@ -15,16 +15,9 @@ const times = ['10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM'];
 const days = [0, 1, 2, 3, 4];
 ---
 
-<section class="section section--rule sd" id="samp-demo" aria-labelledby="sd-title" data-sd>
-  <div class="container sd__grid">
-    <div class="sd__head">
-      <h2 id="sd-title">Try the booking card.</h2>
-      <p class="sd__lead">
-        The same three steps as the preview, in the salon’s own words. Pick a service, a day and a time. Here nothing is
-        sent and nothing is saved.
-      </p>
-      <p class="sd__tag">Demonstration with sample times</p>
-    </div>
+<div class="sd" id="samp-demo" role="group" aria-labelledby="sd-title" data-sd>
+  <div class="sd__grid">
+    <p class="sd__head" id="sd-title">The three steps of the preview’s booking card, with sample times. A demo: nothing is sent or saved.</p>
 
     <div class="sd__phone" role="group" aria-label="Booking card demonstration">
       <p class="sd__count" data-sd-count data-n="1" aria-hidden="true">Step 1 of 3</p>
@@ -127,7 +120,7 @@ const days = [0, 1, 2, 3, 4];
       </div>
     </div>
   </div>
-</section>
+</div>
 
 <script>
   const zone = 'America/Toronto';
@@ -156,7 +149,7 @@ const days = [0, 1, 2, 3, 4];
     const chosen = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
     const summary = () => {
       const day = chosen('sd-day');
-      return `${chosen('sd-service')?.value} · ${dayText[Number(day?.value)]} · ${chosen('sd-time')?.value}`;
+      return `${chosen('sd-service')?.value}, ${dayText[Number(day?.value)]}, ${chosen('sd-time')?.value}`;
     };
     const show = (n: number) => {
       at = n;
@@ -203,25 +196,10 @@ const days = [0, 1, 2, 3, 4];
   }
   .sd__grid {
     display: grid;
-    gap: var(--s-7);
+    gap: var(--s-5);
   }
   .sd__head {
-    display: grid;
-    gap: var(--head-gap-2);
-    align-content: start;
-  }
-  .sd__head h2 {
-    max-width: 12ch;
-  }
-  .sd__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 40ch;
-  }
-  .sd__tag {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+    max-width: 60ch;
   }
   .sd__phone {
     display: grid;
@@ -230,9 +208,8 @@ const days = [0, 1, 2, 3, 4];
     width: min(100%, 24rem);
     padding: var(--s-5);
     border: 1px solid var(--card-line);
-    border-radius: var(--r-card);
+    
     background: var(--card);
-    box-shadow: var(--shadow-media);
   }
   .sd__count {
     font-size: var(--fs-sm);
@@ -244,7 +221,6 @@ const days = [0, 1, 2, 3, 4];
     display: block;
     height: 3px;
     margin-top: var(--s-2);
-    border-radius: var(--r-pill);
     background: linear-gradient(var(--signal-ink), var(--signal-ink)) left / 33.34% 100% no-repeat, var(--card-line);
   }
   .sd__count[data-n='2']::after {
@@ -309,7 +285,6 @@ const days = [0, 1, 2, 3, 4];
     min-height: var(--tap);
     padding: var(--s-2) var(--s-3);
     border: 1px solid var(--card-line);
-    border-radius: var(--r-md);
     cursor: pointer;
     transition: border-color var(--dur-1) var(--ease-out);
   }
@@ -394,7 +369,6 @@ const days = [0, 1, 2, 3, 4];
   }
   .sd__sum {
     padding: var(--s-3);
-    border-radius: var(--r-md);
     background: var(--bg-2);
   }
   .sd__fields {
@@ -415,18 +389,6 @@ const days = [0, 1, 2, 3, 4];
   @media (forced-colors: active) {
     :is(.sd__opt, .sd__day, .sd__time):has(input:checked) {
       outline: 2px solid Highlight;
-    }
-  }
-  @media (min-width: 64em) {
-    .sd__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--s-6);
-    }
-    .sd__head {
-      grid-column: 1 / span 5;
-    }
-    .sd__phone {
-      grid-column: 7 / span 5;
     }
   }
 </style>

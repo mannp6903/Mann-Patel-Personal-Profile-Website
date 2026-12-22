@@ -1,10 +1,9 @@
-// Generates favicon PNGs, the 512 px logo and the default Open Graph image (1200×630) from code, in the
-// MΛNN PΛTEL brand (Nov 2026): the outlined wordmark, lime Λ's, over "Found. Answered. Booked."
-// Run: npm run images   (when the portrait, favicon or headline changes)
-import { chromium } from '@playwright/test';
+// Generates the favicon PNGs, the 512 px logo and the default Open Graph image (1200×630).
+// Run: npm run images   (when the favicon or Home's headline changes)
 import sharp from 'sharp';
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { renderOgCard } from './og-images.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 await mkdir(`${root}public/og`, { recursive: true });
@@ -38,34 +37,6 @@ icoSizes.forEach((size, i) => {
 });
 await writeFile(`${root}public/favicon.ico`, Buffer.concat([icoHeader, ...icoImages]));
 
-const wordmark = (await readFile(`${root}public/brand/mann-patel-wordmark-lime.svg`, 'utf8'))
-  .replace(/<title>.*?<\/title>/, '')
-  .replace('<svg ', '<svg class="wm" aria-hidden="true" ');
-const font = (f) => `file://${root}public/fonts/${f}`;
-
-const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Mono;src:url(${font('geist-mono-latin-wght.woff2')}) format('woff2');font-weight:100 900}
-*{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#000;color:#ededed;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px}
-.wm{width:760px;height:auto;display:block}
-.tag{font-family:Mono;font-weight:400;font-size:15px;letter-spacing:.34em;text-transform:uppercase;color:#8f8f8f;padding-left:.34em}
-.url{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-family:Mono;font-size:15px;letter-spacing:.12em;color:#8f8f8f}
-</style></head><body>
-${wordmark}
-<p class="tag">Found. Answered. Booked.</p>
-<p class="url">mannpatel.me · Toronto</p>
-<script>document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });</script>
-</body></html>`;
-
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-// Load from a real file so file:// fonts are allowed (about:blank blocks them).
-const tmp = `${root}.og-template.tmp.html`;
-await writeFile(tmp, html);
-await page.goto(`file://${tmp}`, { waitUntil: 'load' });
-await page.evaluate(() => document.fonts.ready);
-await page.waitForSelector('body[data-ready="1"]');
-await page.screenshot({ path: `${root}public/og/default.png` });
-await browser.close();
-await rm(tmp);
-console.log('wrote favicon.ico, favicon-192.png, apple-touch-icon.png, og/default.png');
+// The shared sharing image, used only if a page's own can't be drawn at build time: the bricks from Home.
+await writeFile(`${root}public/og/default.png`, await sharp(await renderOgCard({ title: 'I build websites.', scene: 'name', room: 'lime' })).png({ palette: true }).toBuffer());
+console.log('wrote favicon.ico, favicon-192.png, apple-touch-icon.png, brand/mann-patel-logo.png, og/default.png');

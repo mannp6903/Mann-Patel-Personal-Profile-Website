@@ -1,0 +1,255 @@
+---
+/**
+ * The prices, as one list beside the price the bricks have built ("Sharp", 22 Dec 2026, docs/47-sharp.md). Point at a row,
+ * tap it or tab to it and its price is built. Home says each in a line; /pricing/ (`full`) opens to what is in it, what
+ * isn't, when it is paid and the way to ask for it. Every number comes from src/data/packages.ts.
+ */
+import Film from '../pieces/Film.astro';
+import Spot from '../pieces/Spot.astro';
+import { checkUp, packageById, priceBricks, priceLabel, upgradeNote, type Package, type PackageId } from '../../data/packages';
+import { cta } from '../../data/site';
+
+interface Props {
+  full?: boolean;
+}
+const { full = false } = Astro.props;
+const order: PackageId[] = ['website-launch', 'website-enquiry', 'local-visibility', 'website-fix', 'care'];
+const list = order.map((id) => packageById(id)!).filter((p) => priceBricks(p));
+const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** When it is paid. */
+const terms = (p: Package) => {
+  const a = p.price.amount!;
+  if (p.price.unit === 'month') return 'Paid monthly. Stop any month.';
+  if (p.id === 'website-fix') return 'Paid once the fix works.';
+  if (p.id === 'local-visibility') return 'Payment dates are set in your written scope.';
+  return `Two payments of ${cad.format(a / 2)}: at the start, and when the agreed checks pass.`;
+};
+/** The page that says more, and what the way to ask is called. */
+const more: Partial<Record<PackageId, string>> = {
+  'website-launch': '/services/web-design/',
+  'website-enquiry': '/services/enquiry-follow-up/',
+  'local-visibility': '/services/local-visibility/',
+  care: '/services/website-care/',
+};
+/** Anybody's plus sign is tiny at this size. */
+const nameOf = (p: Package) => p.name.replace(' + ', ' and ');
+const H = full ? 'h1' : 'h2';
+const Row = full ? 'h2' : 'h3';
+const Wrap = full ? Film : Fragment;
+---
+
+<Wrap>
+  <section class="room paper" id="prices" data-room aria-labelledby="prices-h">
+    <div class="container room__in prices">
+      <div class="prices__say">
+        <H id="prices-h">{full ? 'Toronto website prices' : 'Prices'}</H>
+        <p>Canadian dollars, plus tax.</p>
+      </div>
+      <Spot scene={priceBricks(list[0])!} tone="cream" asks="rows" first={full} class="prices__spot" wide="44vw" tall="80vw" />
+      <div class="prices__list" id="list">
+        {
+          list.map((p, i) => (
+            <details class="pr" name="prices" id={full ? `pkg-${p.id}` : undefined} data-package={p.id} data-shape={priceBricks(p)} open={i === 0}>
+              <summary>
+                <Row>{nameOf(p)}</Row>
+                <span class="num" data-price>
+                  {priceLabel(p).text}
+                </span>
+              </summary>
+              {full ? (
+                <div class="pr__in">
+                  <p>
+                    {p.short} {upgradeNote(p)}
+                  </p>
+                  <ul class="points" role="list">
+                    {p.points.map((d) => (
+                      <li>{d}</li>
+                    ))}
+                  </ul>
+                  <p>{terms(p)}</p>
+                  <div class="go-row">
+                    <a class="btn" href={`/contact/?package=${p.id}#brief`}>
+                      Ask for a quote<span class="visually-hidden">: {p.name}</span>
+                    </a>
+                    {more[p.id] && (
+                      <a class="link link--tap" href={more[p.id]}>
+                        How it works<span class="visually-hidden">: {p.name}</span>
+                      </a>
+                    )}
+                  </div>
+                  <details class="fine">
+                    <summary>
+                      Full list and fine print<span class="visually-hidden">: {p.name}</span>
+                      <span class="plus" aria-hidden="true" />
+                    </summary>
+                    <ul class="points" role="list">
+                      {p.includes.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                    <p>
+                      <b>Not included:</b> {p.notIncluded.map(lower).join('; ')}.
+                    </p>
+                    <p>
+                      <b>You provide:</b> {p.youProvide.map(lower).join('; ')}.
+                    </p>
+                    {p.thirdParty.length > 0 && (
+                      <p>
+                        <b>Paid to other companies:</b> {p.thirdParty.map(lower).join('; ')}.
+                      </p>
+                    )}
+                    <p>
+                      <b>Timing:</b> {p.timeline}
+                    </p>
+                  </details>
+                </div>
+              ) : (
+                <p>
+                  {p.short}{' '}
+                  <a class="link" href={`/pricing/#pkg-${p.id}`}>
+                    What’s included<span class="visually-hidden"> in {p.name}</span>
+                  </a>
+                </p>
+              )}
+            </details>
+          ))
+        }
+        {
+          full && (
+            <a class="pr pr--link" id="pkg-check-up" href={cta.checkHref}>
+              <h2>Free website check</h2>
+              <span class="num">{priceLabel(checkUp).text}</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Wrap>
+
+<style>
+  .prices {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-6) clamp(var(--s-6), 6vw, var(--s-10));
+    padding-block: var(--section);
+  }
+  .prices :is(h1, #prices-h) {
+    font-size: var(--fs-display);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .prices h1:is(#prices-h) {
+    font-size: var(--fs-h1);
+  }
+  .prices__say p {
+    margin-top: var(--s-3);
+    font-size: var(--fs-lead);
+  }
+  .prices__spot {
+    grid-area: 2 / 1;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+    height: min(24rem, 46svh);
+  }
+  .prices__list {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    border-bottom: 2px solid var(--text);
+  }
+  .pr {
+    border-top: 2px solid var(--text);
+    scroll-margin-top: var(--s-3);
+  }
+  .pr summary,
+  .pr--link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+    padding-block: var(--s-4);
+    list-style: none;
+    cursor: pointer;
+  }
+  .pr summary::-webkit-details-marker {
+    display: none;
+  }
+  .pr--link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pr :is(h2, h3) {
+    font-size: var(--fs-row);
+    line-height: 1.1;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .pr summary:hover :is(h2, h3),
+  .pr summary:focus-visible :is(h2, h3),
+  .pr--link:hover h2,
+  .pr--link:focus-visible h2 {
+    text-decoration-color: currentColor;
+  }
+  .pr .num {
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+  }
+  .pr > p {
+    max-width: 46ch;
+    padding-bottom: var(--s-5);
+  }
+  .pr__in {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 56ch;
+    padding-bottom: var(--s-7);
+  }
+  .pr__in > p:first-child {
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+  }
+  .fine > * + * {
+    margin-top: var(--s-4);
+  }
+  .pr .fine summary {
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: 0;
+    font-weight: var(--w-ui);
+  }
+  .fine .plus {
+    scale: 0.7;
+  }
+  .pr::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--dur-3) var(--ease-out), content-visibility var(--dur-3) allow-discrete;
+  }
+  .pr[open]::details-content {
+    block-size: auto;
+  }
+  @media (max-width: 55.99em) {
+    .prices {
+      grid-template: none / minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+    .prices__spot,
+    .prices__list {
+      grid-area: auto;
+    }
+    .prices__spot {
+      position: relative;
+      top: auto;
+      height: min(46vw, 34svh);
+    }
+    .pr summary,
+    .pr--link {
+      padding-block: var(--s-3);
+    }
+  }
+</style>

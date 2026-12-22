@@ -25,9 +25,7 @@ const fmt = (iso: string) =>
     <section class="section section--rule rv" aria-labelledby="rv-title" data-reviews>
       <div class="container stack" style="--stack: var(--s-6)">
         <div class="section-head">
-          <h2 id="rv-title" class="rv__h2">
-            In clients’ <span class="accent">own words.</span>
-          </h2>
+          <h2 id="rv-title" class="rv__h2">In clients’ own words.</h2>
         </div>
         <ul class="rv__list" role="list">
           {list.map((r) => (
@@ -41,7 +39,7 @@ const fmt = (iso: string) =>
                   {r.business && <span>, {r.business}</span>}
                   {r.area && <span>, {r.area}</span>}
                   <span class="subtle">
-                    {' · '}
+                    {', '}
                     {r.url ? (
                       <a class="link" href={r.url} rel="noopener">
                         {r.source}
@@ -82,7 +80,6 @@ const fmt = (iso: string) =>
     height: 100%;
     padding: clamp(1.25rem, 2.5vw, 2rem);
     border: 1px solid var(--line);
-    border-radius: var(--r-lg);
   }
   .rv__item blockquote {
     font-size: var(--fs-base);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ogCardTitle, ogImagePath, ogSection } from '../../src/lib/og';
+import { ogCardTitle, ogImagePath } from '../../src/lib/og';
 
 describe('per-page sharing images (Nov 2026 audit fixes)', () => {
   it('each page has its own image address, under /og/p/', () => {
@@ -17,12 +17,5 @@ describe('per-page sharing images (Nov 2026 audit fixes)', () => {
     expect(ogCardTitle('Contact Mann Patel | Web Design & Local SEO in Toronto')).toBe('Contact Mann Patel');
     expect(ogCardTitle('Vision | Mann Patel, Web Designer in Toronto')).toBe('Vision');
     expect(ogCardTitle('Mann Patel')).toBe('Mann Patel');
-  });
-
-  it('the small label names the section only', () => {
-    expect(ogSection('/guides/how-much-does-a-website-cost-in-toronto/')).toBe('Guide');
-    expect(ogSection('/services/web-design/')).toBe('Service');
-    expect(ogSection('/web-design-north-york/')).toBe('Service area');
-    expect(ogSection('/')).toBe('');
   });
 });

@@ -2,7 +2,7 @@
 Builds public/favicon.svg: the stacked MΛNN / PΛTEL app icon (black tile, white letters, lime Λ's, each with the
 signal gap in its right leg: scripts/lambda_gap.py).
 
-The letters are outlined from the site's own Geist variable font at a bold weight, so the icon
+The letters are outlined from the brand's Geist variable font at a bold weight, so the icon
 stays legible at 16-48 px. Both lines are justified to the same width, and the block sits inside
 the circle Google crops search-result icons to, so no letter is cut off.
 
@@ -21,7 +21,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-FONT = ROOT / 'public/fonts/geist-sans-wght.woff2'
+FONT = ROOT / 'tools/fonts/geist-sans-wght.woff2'
 OUT = ROOT / 'public/favicon.svg'
 
 WEIGHT = 700

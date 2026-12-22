@@ -1,44 +1,26 @@
 ---
 /**
- * Prices ("Pieces", 22 Dec 2026, docs/46-pieces.md): every fixed price is a scene, the number itself built of bricks.
- * Under them, as questions that open: the full list with each package's boundary (PriceList), the calculator, which one
- * you need, an example, what changes the price, what you pay others, and the questions. Every number and boundary comes
- * from src/data/packages.ts.
+ * Prices ("Sharp", 22 Dec 2026, docs/47-sharp.md): one list. Each price opens to what is in it, what isn't, and when it is
+ * paid, while the bricks build the number (Prices.astro). Under it, three things to open: which one fits, the sum for more
+ * than one, and the questions. Every number and boundary comes from src/data/packages.ts.
  * If every price is set back to null (`pricesPublished` false), this page leaves search and the menus.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
-import Button from '../components/ui/Button.astro';
-import Scene from '../components/pieces/Scene.astro';
-import FreeCheck from '../components/home/FreeCheck.astro';
 import Ix from '../components/plain/Ix.astro';
-import PriceList from '../components/plain/PriceList.astro';
+import Prices from '../components/plain/Prices.astro';
 import PriceCalculator from '../components/plain/PriceCalculator.astro';
+import Qs from '../components/plain/Qs.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
-import { packages, pricesPublished, packageById, priceBricks, priceLabel } from '../data/packages';
+import { pricesPublished, packageById, priceLabel } from '../data/packages';
 import { cta } from '../data/site';
 import { breadcrumbJsonLd } from '../lib/seo';
-import { visibleGuides, showDrafts } from '../lib/published';
+import { visibleGuides } from '../lib/published';
 
 const price = (id: string) => priceLabel(packageById(id)!).text;
 const care = packageById('care')!;
 const description = `Published prices in CAD: 5-page website ${price('website-launch')}, website + booking ${price('website-enquiry')}, fixes ${price('website-fix')}, local SEO setup ${price('local-visibility')}, care $${care.price.amount}/month. Toronto and GTA.`;
 
 const costGuide = (await visibleGuides()).find((g) => g.id === 'how-much-does-a-website-cost-in-toronto');
-
-/** The fixed prices as scenes: what each number buys, in a few words. */
-const shown = (
-  [
-    ['website-launch', 'A website.', 'Up to five pages, once.', '/services/web-design/'],
-    ['website-enquiry', 'A website that books.', 'Once, website included.', '/services/enquiry-follow-up/'],
-    ['local-visibility', 'Your Google profile.', 'Set up right, once.', '/services/local-visibility/'],
-    ['website-fix', 'One fix.', `${price('website-fix')}, paid once it works.`, '#pkg-website-fix'],
-    ['care', 'Care, each month.', 'Stop any month.', '/services/website-care/'],
-  ] as const
-).flatMap(([id, name, say, href]) => {
-  const bricks = priceBricks(packageById(id)!);
-  return bricks ? [{ id, name, say, href, bricks, text: price(id) }] : [];
-});
 
 const fits = [
   {
@@ -74,16 +56,7 @@ const fits = [
   },
 ];
 
-const costs = [...new Set(packages.flatMap((p) => p.thirdParty).filter((c) => !c.startsWith('Everything in')))];
-
-const affects = [
-  { t: 'More than five pages', d: 'Extra pages are quoted in writing, on top.' },
-  { t: 'Your text and photos', d: 'Send them ready and the price stays the same. Writing from scratch takes longer.' },
-  { t: 'Your tools', d: 'Some booking tools connect easily. Others need more work.' },
-  { t: 'What’s already there', d: 'An old listing with duplicates, or a broken site, may need a clean-up first.' },
-];
-
-const questions = [
+const questions: { q: string; a: string; id?: string }[] = [
   {
     q: 'Is the free check really free?',
     a: 'Yes, with no obligation. You get a short list of what to fix first. If you want me to fix them, I quote that separately.',
@@ -105,8 +78,14 @@ const questions = [
     a: 'I tell you the price first, in writing, before I do it.',
   },
   {
+    q: 'What can change the price?',
+    a: 'More than five pages, writing your text from scratch, a booking tool that is hard to connect, or an old listing or site that needs a clean-up first. I tell you before you decide.',
+    id: 'affects',
+  },
+  {
     q: 'Who pays for the domain, hosting and tools?',
     a: 'You do, directly to each company and in your name, so you keep them. They are listed in your scope before you decide.',
+    id: 'costs',
   },
   {
     q: 'Can I stop Website Care?',
@@ -132,31 +111,9 @@ const faqLd = {
   noindex={!pricesPublished}
   jsonLd={[faqLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Prices' }]} title="Toronto website prices" lead="Canadian dollars, plus tax.">
-    <div class="go-row">
-      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <a class="lk" href={cta.briefHref}>{cta.brief}</a>
-    </div>
-    <Fragment slot="scenes">
-      {
-        shown.map((x) => (
-          <Scene scene={x.bricks} id={`p-${x.id}`} labelledby={`p-${x.id}-h`} hold class="cost">
-            <h2 id={`p-${x.id}-h`} data-words>{x.name}</h2>
-            <p><span class="visually-hidden">{x.text}. </span>{x.say}</p>
-            <a class="lk" href={x.href}>
-              What’s included<span class="visually-hidden">: {x.name.replace('.', '')}</span>
-            </a>
-          </Scene>
-        ))
-      }
-    </Fragment>
-  </PageHead>
+  <Prices full />
 
-  <Ix q="What does each price cover?" id="all" wide>
-    <PriceList pilotPage={showDrafts} />
-  </Ix>
-
-  <PriceCalculator />
+  <ReviewsStrip />
 
   <Ix q="Which one do I need?" id="fit">
     <ul class="rows" role="list">
@@ -173,74 +130,10 @@ const faqLd = {
     </ul>
   </Ix>
 
-  <Ix q="Example: a salon website" id="example">
-    <p class="ix__say">What $1,950 looks like for a neighbourhood salon.</p>
-    <dl class="rows pr__dl">
-      <div class="row"><dt class="row__name">Pages</dt><dd class="row__text">Home, Services and Prices, About, Gallery and Contact.</dd></div>
-      <div class="row"><dt class="row__name">You send</dt><dd class="row__text">Your service menu, photos, opening hours and account access.</dd></div>
-      <div class="row"><dt class="row__name">Booking</dt><dd class="row__text">Messages reach your inbox, or the site links to your booking page. Connected booking is Websites That Book Appointments, $3,350 once, website included.</dd></div>
-      <div class="row"><dt class="row__name">Done when</dt><dd class="row__text">The menu reads well on a phone, a test message arrives, and I’ve shown you how to edit it.</dd></div>
-      <div class="row"><dt class="row__name">You pay</dt><dd class="row__text">$975 at the start and $975 when those checks pass, plus tax.</dd></div>
-    </dl>
-    <p class="ix__note">Like the <a class="link" href="/work/samp-hair-spa/">Samp Hair &amp; Spa website</a>.</p>
-  </Ix>
-
-  <Ix q="What changes the price?" id="affects">
-    <dl class="rows pr__dl">
-      {
-        affects.map((a) => (
-          <div class="row">
-            <dt class="row__name">{a.t}</dt>
-            <dd class="row__text">{a.d}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Ix>
-
-  <Ix q="Paid by you, in your name" id="costs">
-    <p class="ix__say">Each company bills you directly, so the accounts stay yours.</p>
-    <ul class="points" role="list">
-      {costs.map((c) => <li>{c}</li>)}
-    </ul>
-  </Ix>
-
-  <ReviewsStrip />
+  <PriceCalculator />
 
   <Ix q="Questions about prices" id="pr-faq">
-    <div>
-      {
-        questions.map((f) => (
-          <details class="acc" name="pr-faq">
-            <summary>
-              <h3 class="acc__q">{f.q}</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body">
-              <p>{f.a}</p>
-            </div>
-          </details>
-        ))
-      }
-    </div>
+    <Qs items={questions} name="pr-faq" />
     {costGuide && <p><a class="link link--tap" href={`/guides/${costGuide.id}/`}>Guide: {costGuide.data.title}</a></p>}
   </Ix>
-
-  <FreeCheck id="check" />
 </BaseLayout>
-
-<style>
-  :global(.cost.cost) h2 {
-    max-width: 6.5em;
-    font-size: var(--fs-h1-scene);
-  }
-  .pr__dl > div + div {
-    border-top: 1px solid var(--line);
-  }
-  .pr__dl .row:first-child {
-    padding-top: 0;
-  }
-  .pr__dl .row__name {
-    font-size: var(--fs-lead);
-  }
-</style>

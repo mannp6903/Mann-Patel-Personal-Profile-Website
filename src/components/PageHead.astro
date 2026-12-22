@@ -1,29 +1,103 @@
 ---
 /**
- * The opening of an inner page ("Pieces", 22 Dec 2026, docs/46-pieces.md): the page's own 3D scene, with its H1, at most
- * one short sentence and any extras (an action, a price) beside it, or under it on a phone.
+ * The opening of an inner page ("Sharp", 22 Dec 2026, docs/47-sharp.md): its H1, at most one short line and the action,
+ * in the page's own room (src/pieces/places.ts). With `brick`, one thing stands beside them, built by the bricks.
  */
-import Crumbs from './Crumbs.astro';
-import Opening from './pieces/Opening.astro';
+import Film from './pieces/Film.astro';
+import Spot from './pieces/Spot.astro';
+import { isPicture } from '../pieces/scenes';
+import { roomFor, toneOf } from '../pieces/places';
 
 interface Props {
   title: string;
   lead?: string;
   class?: string;
-  /** The page's scene, where the address alone doesn't say (src/pieces/places.ts). */
-  scene?: string;
-  /** The breadcrumb trail, above the title. */
-  crumbs?: { label: string; href?: string }[];
-  /** Describes the picture, only where it says something the words don't (About: Mann's portrait). */
+  /** What the bricks build beside the words: a few letters, a price, or a picture's name. */
+  brick?: string;
+  /** A long word: it runs the width of the page under the words instead of beside them. */
+  long?: boolean;
+  /** Describes the picture, only where it says something the words don't. */
   alt?: string;
+  /** The page's place in the site. Only the page above it is shown, as a way back. */
+  crumbs?: { label: string; href?: string }[];
 }
-const { title, lead, class: cls, scene, alt, crumbs } = Astro.props;
+const { title, lead, class: cls, brick, long = false, alt, crumbs = [] } = Astro.props;
+const up = crumbs.length > 2 ? crumbs[crumbs.length - 2] : undefined;
+const room = roomFor(Astro.url.pathname);
+const Wrap = brick ? Film : 'div';
 ---
 
-<Opening scene={scene} alt={alt} class={cls}>
-  {crumbs && <Crumbs items={crumbs} />}
-  <h1 set:html={title} />
-  {lead && <p>{lead}</p>}
-  <slot />
-  <slot name="scenes" slot="scenes" />
-</Opening>
+<Wrap>
+  <section class:list={['room', room, 'ph', brick && (long ? 'ph--long' : 'ph--brick'), cls]} data-room>
+    <div class="container room__in ph__in">
+      <div class="ph__say">
+        {up?.href && <nav aria-label="Breadcrumb"><a class="link link--tap" href={up.href}>{up.label}</a></nav>}
+        <h1 set:html={title} />
+        {lead && <p class="ph__lead">{lead}</p>}
+        <slot />
+      </div>
+      {brick && <Spot scene={brick} tone={toneOf[room]} class:list={['ph__spot', isPicture(brick) && 'ph__spot--pic']} first alt={alt} wide={long ? '92vw' : '44vw'} high={long ? '34vh' : undefined} tall="90vw" />}
+    </div>
+  </section>
+</Wrap>
+
+<style>
+  .ph__in {
+    display: grid;
+    gap: var(--s-6) clamp(var(--s-6), 5vw, var(--s-9));
+    padding-block: clamp(var(--s-6), 6svh, var(--s-9)) var(--section-tight);
+  }
+  .ph__say {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  .ph h1 {
+    max-width: 16ch;
+    font-size: var(--fs-h1);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .ph nav {
+    margin-bottom: calc(-1 * var(--s-3));
+  }
+  .ph__lead {
+    max-width: 38ch;
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+  }
+  .ph__spot {
+    width: 100%;
+    aspect-ratio: var(--r);
+    max-height: 34svh;
+  }
+  .ph__spot--pic {
+    max-height: none;
+    aspect-ratio: 3 / 4;
+  }
+  @media (min-aspect-ratio: 1/1) {
+    .ph__spot--pic {
+      aspect-ratio: 1440 / 893;
+    }
+  }
+  @media (min-width: 56em) {
+    .ph--brick .ph__in {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .ph--brick .ph__spot {
+      height: min(27rem, 58svh);
+      max-height: none;
+      aspect-ratio: auto;
+    }
+    .ph--long h1 {
+      max-width: 24ch;
+    }
+    .ph--brick .ph__spot--pic {
+      height: auto;
+      aspect-ratio: 1440 / 893;
+    }
+  }
+</style>

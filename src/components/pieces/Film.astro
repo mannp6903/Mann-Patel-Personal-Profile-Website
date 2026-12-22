@@ -1,39 +1,18 @@
 ---
 /**
- * A page's film (docs/46-pieces.md): the 3D scene, fixed behind the [data-scene] sections in the slot (Scene.astro), with
- * a button to stop or start it. `bricks` adds a row of small bricks along the bottom, one for each section.
- * Everything here works without it: the sections are ordinary sections, each with its own still picture.
+ * Lets the bricks into the part of a page in the slot (docs/47-sharp.md). Inside it, [data-room] elements are the bands of
+ * colour and Spot.astro marks the places where something is built. Everything works without it: the spots hold pictures.
+ * The one canvas lies over the rooms' colours and under their words (.room__in).
  */
 interface Props {
-  bricks?: { id: string; label: string }[];
   class?: string;
 }
-const { bricks = [], class: cls } = Astro.props;
+const { class: cls } = Astro.props;
 ---
 
 <div class:list={['film', cls]} data-film>
   <div class="film__view" data-film-view aria-hidden="true"></div>
   <slot />
-  <div class:list={['hud', bricks.length ? 'hud--row' : 'hud--one']} data-hud>
-    {
-      bricks.length > 0 && (
-        /* Nine or so links under a mouse; one control to tap or drag under a thumb. */
-        <nav class="hud__row" aria-label="On this page" data-bricks>
-          {bricks.map((b) => (
-            <span class="hud__b">
-              <a class="hud__a" href={`#${b.id}`} data-brick>
-                <span class="visually-hidden">{b.label}</span>
-              </a>
-            </span>
-          ))}
-          <input class="hud__drag" type="range" min="0" max={bricks.length - 1} step="1" value="0" aria-label="Move through the page" data-bricks-to />
-        </nav>
-      )
-    }
-    <button class="hud__btn" type="button" data-film-button data-state="play" aria-label="Play the 3D animation">
-      <span aria-hidden="true"></span>
-    </button>
-  </div>
 </div>
 
 <script>
@@ -45,7 +24,6 @@ const { bricks = [], class: cls } = Astro.props;
     gone = true;
     void import('../../pieces/film');
   };
-  // Idle, so it doesn't land in the frame that puts the later scenes' pictures in (.film-on, below)
   const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 800 }) : setTimeout(go, 200));
   const rested = () => requestAnimationFrame(() => setTimeout(idle, 0));
   if (document.readyState === 'complete') rested();
@@ -54,173 +32,28 @@ const { bricks = [], class: cls } = Astro.props;
   addEventListener('pointerdown', go, { once: true, passive: true });
 </script>
 
-<script is:inline>
-  // Pictures below the first wait for it: they load once it has, or at the first scroll. Without this a phone fetched
-  // three of them alongside the first.
-  (function () {
-    var on = function () {
-      document.documentElement.classList.add('film-on');
-    };
-    addEventListener('scroll', on, { once: true, passive: true });
-    addEventListener('load', function () {
-      requestAnimationFrame(function () {
-        setTimeout(on, 0);
-      });
-    });
-  })();
-</script>
-
 <style>
   .film {
     position: relative;
     isolation: isolate;
+    overflow: clip;
   }
-  /* The live scene sits still behind the page; the words scroll over it. It is as tall as the largest the window gets, so
-     a phone's address bar coming and going never resizes it. */
+  /* As tall as the largest the window gets, so a phone's address bar coming and going never resizes it. */
   .film__view {
-    position: fixed;
+    position: absolute;
     inset: 0 0 auto;
     height: 100lvh;
-    z-index: 0;
+    z-index: 1;
     pointer-events: none;
   }
   .film :global(.film__canvas) {
     display: block;
     width: 100%;
     height: 100%;
+    max-width: none;
     opacity: 0;
-    transition: opacity var(--dur-5) linear;
   }
   :global(.pieces-live) .film :global(.film__canvas) {
     opacity: 1;
-  }
-
-  /* ── The bricks, one laid at each scene, and the button ── */
-  .hud {
-    position: sticky;
-    bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    width: max-content;
-    max-width: calc(100% - 2 * var(--margin));
-    height: var(--tap);
-    margin: calc(-1 * var(--tap) - var(--s-4)) auto var(--s-4);
-    background: none;
-    color: var(--text);
-  }
-  .hud--one {
-    margin-right: var(--margin);
-  }
-  .hud__row {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    touch-action: pan-y;
-  }
-  .hud__a,
-  .hud__drag {
-    position: absolute;
-    inset: 0;
-  }
-  /* The slider speaks for the row to a keyboard or a screen reader; the thumb itself is read off the row (film.ts). */
-  .hud__drag {
-    display: none;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    appearance: none;
-    background: none;
-    pointer-events: none;
-  }
-  .hud__drag::-webkit-slider-thumb {
-    appearance: none;
-    width: 0;
-  }
-  .hud__drag::-moz-range-thumb {
-    width: 0;
-    border: 0;
-  }
-  @media (pointer: coarse) {
-    .hud__a {
-      display: none;
-    }
-    .hud__drag {
-      display: block;
-    }
-  }
-  .hud__b {
-    position: relative;
-    display: grid;
-    align-items: center;
-    width: clamp(1.5rem, 2.4vw, 1.875rem);
-    height: var(--tap);
-  }
-  .hud__b::before,
-  .hud__b::after {
-    content: '';
-    grid-area: 1 / 1;
-    height: 0.625rem;
-    margin-inline: 1px;
-    border-radius: 2px;
-    background: var(--bg);
-    box-shadow: inset 0 0 0 1.5px var(--control);
-  }
-  .hud__b::after {
-    background: var(--text);
-    box-shadow: none;
-    opacity: 0;
-    transform: translateY(-0.75rem) rotate(-14deg);
-    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-4) var(--ease-spring);
-  }
-  .hud__b.is-laid::after {
-    opacity: 1;
-    transform: none;
-  }
-  .hud__btn {
-    display: none;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    padding: 0;
-    border: 0;
-    border-radius: var(--r-md);
-    background: var(--text);
-    color: var(--bg);
-    cursor: pointer;
-  }
-  :global(.pieces-live) .hud__btn,
-  .film:global(.can-play) .hud__btn {
-    display: grid;
-  }
-  .hud__btn span {
-    width: 0;
-    height: 0.875rem;
-    margin-left: 0.15rem;
-    border: solid transparent;
-    border-left-color: currentColor;
-    border-width: 0.4375rem 0 0.4375rem 0.75rem;
-  }
-  .hud__btn[data-state='pause'] span {
-    width: 0.75rem;
-    margin-left: 0;
-    border-color: currentColor;
-    border-width: 0 0.25rem;
-  }
-  .hud__btn[data-busy] {
-    opacity: 0.5;
-  }
-  :global(html:not(.js)) .hud {
-    display: none;
-  }
-  /* Small windows keep the button only, in the corner: the words need the room. */
-  @media (max-height: 40em) and (max-width: 60em) {
-    .hud {
-      margin-right: var(--margin);
-    }
-    .hud__row {
-      display: none;
-    }
   }
 </style>

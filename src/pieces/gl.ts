@@ -1,4 +1,4 @@
-/** The few WebGL 2 and matrix helpers the pieces need (docs/46-pieces.md). World axes: x to the right, y away
+/** The few WebGL 2 and matrix helpers the pieces need (docs/47-sharp.md). World axes: x to the right, y away
  *  from the viewer, z up. */
 export type V3 = [number, number, number];
 export type M4 = Float32Array;
@@ -6,8 +6,6 @@ export type M4 = Float32Array;
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (t: number) => t * t * (3 - 2 * t);
-export const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-export const mix3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 /** '#rrggbb' to linear light. */
 export const lin = (h: string): V3 =>
   [1, 3, 5].map((i) => {
@@ -24,10 +22,10 @@ export function mul(a: M4, b: M4, o: M4 = new Float32Array(16)): M4 {
     }
   return o;
 }
-/** Vertical field of view in degrees; sx and sy slide the picture sideways (a lens shift), so words can sit beside it. */
-export function persp(fov: number, aspect: number, near: number, far: number, sx = 0, sy = 0): M4 {
-  const f = 1 / Math.tan((fov * Math.PI) / 360);
-  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
+/** A window `w` by `h` pixels wide, in which something one unit across at one unit's distance is `f` pixels and the line of
+ *  sight lands on (x, y): so a shape can stand in any box on the page. */
+export function lens(f: number, x: number, y: number, w: number, h: number, near: number, far: number): M4 {
+  return new Float32Array([(2 * f) / w, 0, 0, 0, 0, (2 * f) / h, 0, 0, 1 - (2 * x) / w, (2 * y) / h - 1, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
 }
 export function look(p: V3, t: V3): M4 {
   const n = (v: V3): V3 => {
@@ -55,12 +53,6 @@ export function invert(m: M4): M4 {
   ]);
   return o;
 }
-/** Place, turn about the vertical, tip about x, scale: enough for everything that moves here. */
-export function place(x: number, y: number, z: number, yaw = 0, tip = 0, s = 1): M4 {
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(tip), sx = Math.sin(tip);
-  return new Float32Array([cy * s, sy * s, 0, 0, -sy * cx * s, cy * cx * s, sx * s, 0, sy * sx * s, -cy * sx * s, cx * s, 0, x, y, z, 1]);
-}
-
 export class Prog {
   readonly p: WebGLProgram;
   private u = new Map<string, WebGLUniformLocation | null>();
@@ -114,6 +106,10 @@ export class Prog {
     this.gl.uniform2fv(this.at(n), v);
     return this;
   }
+  a3(n: string, v: Float32Array): this {
+    this.gl.uniform3fv(this.at(n), v);
+    return this;
+  }
   a4(n: string, v: Float32Array): this {
     this.gl.uniform4fv(this.at(n), v);
     return this;
@@ -125,40 +121,4 @@ export class Prog {
     g.uniform1i(this.at(n), unit);
     return this;
   }
-}
-
-/** A half-float picture to draw into, with mip levels when `mips` is set. */
-export interface Target {
-  fb: WebGLFramebuffer;
-  tex: WebGLTexture;
-  w: number;
-  h: number;
-  depth?: WebGLRenderbuffer;
-}
-export function target(gl: WebGL2RenderingContext, w: number, h: number, opts: { mips?: boolean; depth?: boolean } = {}): Target {
-  const tex = gl.createTexture()!;
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  const levels = opts.mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
-  gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA16F, w, h);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, opts.mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const fb = gl.createFramebuffer()!;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-  const t: Target = { fb, tex, w, h };
-  if (opts.depth) {
-    t.depth = gl.createRenderbuffer()!;
-    gl.bindRenderbuffer(gl.RENDERBUFFER, t.depth);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.depth);
-  }
-  return t;
-}
-export function drop(gl: WebGL2RenderingContext, t?: Target | null): void {
-  if (!t) return;
-  gl.deleteFramebuffer(t.fb);
-  gl.deleteTexture(t.tex);
-  if (t.depth) gl.deleteRenderbuffer(t.depth);
 }

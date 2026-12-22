@@ -3,8 +3,8 @@
  * Industry page template (SEO audit Phase 3, 14 Nov 2026): /websites-for-cleaning-companies/ and
  * /websites-for-salons-and-spas/. Content: src/data/industry-pages.ts.
  *
- * Order (plan B3): the case study first, with the honest labels from src/content/work/, then the package that
- * fits, the questions, related pages and the free check. Prices come from src/data/packages.ts.
+ * "Sharp" (22 Dec 2026, docs/47-sharp.md): the project this trade can see, built by the bricks beside the title, with its
+ * honest labels from src/content/work/; then what such a site must answer, the price and the questions. Prices come from src/data/packages.ts.
  */
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -12,9 +12,8 @@ import PageHead from './PageHead.astro';
 import Button from './ui/Button.astro';
 import { says } from '../data/says';
 import Ix from './plain/Ix.astro';
-import PriceRows from './plain/PriceRows.astro';
-import ProjectMedia from './work/ProjectMedia.astro';
-import FreeCheck from './home/FreeCheck.astro';
+import Links from './plain/Links.astro';
+import Qs from './plain/Qs.astro';
 import ReviewsStrip from './ReviewsStrip.astro';
 import { cta, profile } from '../data/site';
 import { industryPages, type IndustryPage } from '../data/industry-pages';
@@ -37,6 +36,7 @@ const work = await getEntry('work', page.caseStudy);
 if (!work) throw new Error(`${path}: case study "${page.caseStudy}" not found in src/content/work/`);
 const w = work.data;
 const site = projectSite(w);
+const picture = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' }[w.scene];
 const services = page.services.map((slug) => servicePageBySlug(slug)).filter(Boolean) as ServicePage[];
 const others = industryPages.filter((p) => p.slug !== page.slug);
 // Guides for this trade (SEO audit, 1 Dec 2026), only while published.
@@ -46,7 +46,6 @@ const guides = (page.guides ?? []).flatMap((g) => {
   return entry ? [{ ...g, title: entry.data.seoTitle }] : [];
 });
 const scarborough = areaHref('scarborough');
-// Round 12 "Plain": one plain heading line.
 
 // Structured data matches the page: the service, sold by the business, at the prices shown.
 const serviceLd = {
@@ -77,45 +76,25 @@ const crumbs = breadcrumbJsonLd([
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...(crumbs ? [crumbs] : [])]}>
-
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[`/${page.slug}/`]}>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[`/${page.slug}/`]} brick={picture}>
     <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <a class="lk" href={`/contact/?package=${main.id}#brief`}>Ask for a quote</a>
+      <a class="link link--tap" href={`/contact/?package=${main.id}#brief`}>Ask for a quote</a>
     </div>
   </PageHead>
 
-  <Ix q="Is this for me?" id="fit">
-    <p class="ix__say">{page.lead}</p>
-    <p class="ix__note">
-      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
-    </p>
-  </Ix>
-
-  <Ix q="Have you done this before?" id="case" class="ip__case-wrap">
-    <div class="ip__case" data-case-study>
-      <div class="ip__case-text">
-        <h3 class="ix__say">{w.title}</h3>
-        <p class="ip__status small">
+  <section class="side" id="case" aria-labelledby="case-h">
+    <div class="container">
+      <h2 id="case-h">{w.title}</h2>
+      <div class="side__a" data-case-study>
+        <p class="ix__say">
           {w.relationship}. {site.websiteStatus}.{w.businessStatus && ` ${w.businessStatus}.`}
         </p>
         <p class="ix__note">{page.caseIntro}</p>
-        {
-          w.result && (
-            <p class="ix__note">
-              <b>Results:</b> {w.result}
-            </p>
-          )
-        }
-        <p>
-          <a class="link link--tap" href={`/work/${work.id}/`}>
-            Read the case study
-          </a>
-        </p>
+        <p><a class="link link--tap" href={`/work/${work.id}/`}>Read the case study</a></p>
       </div>
-      <ProjectMedia scene={w.scene} sizes="(min-width: 80em) 311px, (min-width: 64em) calc(29vw - 3.5rem), 80vw" phoneSizes="(min-width: 90em) 105px, (min-width: 64em) 7.5vw, 20vw" />
     </div>
-  </Ix>
+  </section>
 
   {/* Real client words only, right after the project (SEO audit, 20 Dec 2026); nothing at all while there are none. */}
   <ReviewsStrip />
@@ -135,102 +114,46 @@ const crumbs = breadcrumbJsonLd([
   </Ix>
 
   <Ix q="What does it cost?" id="packages">
-    <div data-packages>
-      <p class="ix__say">
-        {main.name}, <span data-price>{priceLabel(main).text}</span>.
-      </p>
-    </div>
+    <p class="ix__say" data-packages>
+      {main.name}, <span data-price>{priceLabel(main).text}</span>.
+    </p>
     <p class="ix__note">{page.packageNote}</p>
-    <PriceRows ids={page.packages} anchorBase="/pricing/#pkg-" />
     <ul class="points" role="list" aria-label={`What ${main.name} includes`}>
-      {main.includes.map((d) => <li>{d}</li>)}
+      {main.points.map((d) => <li>{d}</li>)}
     </ul>
-    <p>
-      <a class="link link--tap" href="/pricing/">All prices, and what each one leaves out</a>
-    </p>
     {/* SEO audit, 20 Dec 2026: the two parts owners ask about, straight to the section that explains each. */}
-    <p>
-      <a class="link link--tap" href="/services/enquiry-follow-up/#online-booking">How online booking works</a>
-    </p>
-    <p>
-      <a class="link link--tap" href="/services/local-visibility/#review-management">Review management, in Google Listing Setup</a>
-    </p>
+    <Links
+      label="Read more"
+      items={[
+        { label: 'All prices', href: '/pricing/' },
+        { label: 'How online booking works', href: '/services/enquiry-follow-up/#online-booking' },
+        { label: 'Review management', href: '/services/local-visibility/#review-management' },
+      ]}
+    />
   </Ix>
 
   <Ix q="Questions" id="ip-faq">
-    <div>
-      {
-        page.faqs.map((f) => (
-          <details class="acc" name="ip-faq">
-            <summary>
-              <h3 class="acc__q">{f.q}</h3>
-              <span class="acc__plus" aria-hidden="true" />
-            </summary>
-            <div class="acc__body">
-              <p>{f.a}</p>
-            </div>
-          </details>
-        ))
-      }
-    </div>
+    <p>{page.lead}</p>
+    <p>
+      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
+    </p>
+    <Qs items={page.faqs} name="ip-faq" />
   </Ix>
 
-  <Ix q="Related" id="related">
-    <ul class="rows" role="list">
-      {
-        services.map((s) => (
-          <li>
-            <a class="row" href={`/services/${s.slug}/`}>
-              <span class="row__name">{s.short}</span>
-              <span class="row__text">{s.title}</span>
-            </a>
-          </li>
-        ))
-      }
-      {
-        guides.map((g) => (
-          <li>
-            <a class="row" href={`/guides/${g.id}/`}>
-              <span class="row__name">{g.label}</span>
-              <span class="row__text">{g.title}</span>
-            </a>
-          </li>
-        ))
-      }
-      {
-        others.map((o) => (
-          <li>
-            <a class="row" href={`/${o.slug}/`}>
-              <span class="row__name">{o.short}</span>
-              <span class="row__text">{o.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Ix>
-
-  <FreeCheck id="check" />
+  <section class="container ip__out">
+    <Links
+      label="Also"
+      id="related"
+      items={[
+        ...services.map((x) => ({ label: x.short, href: `/services/${x.slug}/` })),
+        ...guides.map((g) => ({ label: g.label, href: `/guides/${g.id}/` })),
+        ...others.map((o) => ({ label: o.linkLabel, href: `/${o.slug}/` })),
+      ]}
+    />
+  </section>
 </BaseLayout>
 
 <style>
-  .ip__case {
-    display: grid;
-    gap: var(--s-6);
-    align-items: start;
-  }
-  @media (min-width: 64em) {
-    .ip__case {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--s-7);
-    }
-  }
-  .ip__case-text > * + * {
-    margin-top: var(--s-4);
-  }
-  .ip__status {
-    color: var(--text-3);
-  }
   .ip__shows {
     display: grid;
   }
@@ -260,5 +183,8 @@ const crumbs = breadcrumbJsonLd([
     grid-column: 1;
     font-size: var(--fs-lead);
     color: var(--text-3);
+  }
+  .ip__out {
+    padding-block: 0 var(--section-tight);
   }
 </style>

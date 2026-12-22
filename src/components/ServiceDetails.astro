@@ -7,7 +7,6 @@
  */
 import Button from './ui/Button.astro';
 import Ix from './plain/Ix.astro';
-import Icon from './ui/Icon.astro';
 import { servicesInGroup, type GroupId } from '../data/services';
 
 /** One more closed section after the group's services, set the same way (e.g. the Brand & Content Sprint). */
@@ -49,41 +48,29 @@ const list = servicesInGroup(group);
                   <span class="svc__name">{s.name}</span>
                   <span class="svc__one">{s.summary}</span>
                 </span>
-                <span class="acc__plus" aria-hidden="true" />
+                <span class="plus" aria-hidden="true" />
               </summary>
               <div class="svc__body">
-                <p class="svc__problem">
-                  <span class="svc__k">Sounds familiar?</span> {s.problem}
-                </p>
                 <div class="svc__cols">
                   <div>
                     <h3 class="svc__h">What you get</h3>
-                    <ul class="svc__list svc__list--yes" role="list">
+                    <ul class="points" role="list">
                       {s.deliverables.map((d) => (
-                        <li>
-                          <Icon name="check" />
-                          <span>{d}</span>
-                        </li>
+                        <li>{d}</li>
                       ))}
                     </ul>
                   </div>
                   <div>
                     <h3 class="svc__h">What I need from you</h3>
-                    <ul class="svc__list" role="list">
+                    <ul class="points" role="list">
                       {s.inputs.map((d) => (
-                        <li>
-                          <Icon name="arrow" />
-                          <span>{d}</span>
-                        </li>
+                        <li>{d}</li>
                       ))}
                     </ul>
                     <h3 class="svc__h">Not included</h3>
-                    <ul class="svc__list svc__list--no" role="list">
+                    <ul class="points" role="list">
                       {s.exclusions.map((d) => (
-                        <li>
-                          <Icon name="close" />
-                          <span>{d}</span>
-                        </li>
+                        <li>{d}</li>
                       ))}
                     </ul>
                   </div>
@@ -91,21 +78,10 @@ const list = servicesInGroup(group);
                 <p class="svc__handover">
                   <span class="svc__k">At handover</span> {s.handover}
                 </p>
-                {s.terms && (
-                  <dl class="svc__terms">
-                    {s.terms.map((t) => (
-                      <div>
-                        <dt>{t.term}</dt>
-                        <dd>{t.plain}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
                 <div class="svc__cta">
                   <Button href={`/contact/?service=${s.id}#brief`} size="sm" variant="ghost">
                     Ask about this
                   </Button>
-                  <span class="small subtle">{s.nextStep}</span>
                 </div>
               </div>
             </details>
@@ -117,29 +93,23 @@ const list = servicesInGroup(group);
                   <span class="svc__name">{extra.name}</span>
                   <span class="svc__one">{extra.summary}</span>
                 </span>
-                <span class="acc__plus" aria-hidden="true" />
+                <span class="plus" aria-hidden="true" />
               </summary>
               <div class="svc__body">
                 <div class="svc__cols">
                   <div>
                     <h3 class="svc__h">What you get</h3>
-                    <ul class="svc__list svc__list--yes" role="list">
+                    <ul class="points" role="list">
                       {extra.includes.map((d) => (
-                        <li>
-                          <Icon name="check" />
-                          <span>{d}</span>
-                        </li>
+                        <li>{d}</li>
                       ))}
                     </ul>
                   </div>
                   <div>
                     <h3 class="svc__h">{extra.noLabel}</h3>
-                    <ul class="svc__list svc__list--no" role="list">
+                    <ul class="points" role="list">
                       {extra.no.map((d) => (
-                        <li>
-                          <Icon name="close" />
-                          <span>{d}</span>
-                        </li>
+                        <li>{d}</li>
                       ))}
                     </ul>
                   </div>
@@ -157,26 +127,6 @@ const list = servicesInGroup(group);
     </Ix>
   )
 }
-
-<script>
-  // Open the service named in the address (e.g. #booking), now and on later hash changes.
-  const openFromHash = () => {
-    let id = '';
-    try {
-      id = decodeURIComponent(location.hash.slice(1));
-    } catch {
-      return;
-    }
-    if (!id) return;
-    const el = document.getElementById(id);
-    if (el instanceof HTMLDetailsElement && el.hasAttribute('data-svc')) {
-      el.open = true;
-      requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
-    }
-  };
-  openFromHash();
-  addEventListener('hashchange', openFromHash);
-</script>
 
 <style>
   /* Accordion styles moved unchanged from the old /services/ page. */
@@ -216,10 +166,6 @@ const list = servicesInGroup(group);
     font-size: var(--fs-label);
     color: var(--text-3);
   }
-  .svc__problem {
-    color: var(--text);
-    max-width: 60ch;
-  }
   .svc__handover {
     max-width: 65ch;
   }
@@ -235,43 +181,6 @@ const list = servicesInGroup(group);
   }
   .svc__cols > div > .svc__h:first-child {
     margin-top: 0;
-  }
-  .svc__list {
-    display: grid;
-    gap: var(--s-2);
-    font-size: var(--fs-sm);
-  }
-  .svc__list li {
-    display: flex;
-    gap: var(--s-2);
-    align-items: flex-start;
-  }
-  .svc__list .icon {
-    margin-top: 0.12em;
-    width: 1.05rem;
-    height: 1.05rem;
-    color: var(--text-3);
-  }
-  .svc__list--yes li {
-    color: var(--text);
-  }
-  .svc__list--yes .icon {
-    color: var(--text-2);
-  }
-  .svc__list--no .icon {
-    color: var(--error);
-  }
-  .svc__terms {
-    display: grid;
-    gap: var(--s-3);
-    padding: var(--s-4) var(--s-5);
-    border: 1px dashed var(--line);
-    border-radius: var(--r-md);
-    font-size: var(--fs-sm);
-  }
-  .svc__terms dt {
-    color: var(--text);
-    font-weight: var(--w-ui);
   }
   .svc__cta {
     display: flex;
@@ -309,9 +218,6 @@ const list = servicesInGroup(group);
     .svc[open] .svc__name {
       flex: 1 1 0;
       min-width: 0;
-    }
-    .svc[open] .acc__plus {
-      order: 1;
     }
     /* "> summary" so it outranks the hover rule above: after a tap the summary stays hovered on phones. */
     .svc[open] > summary .svc__one {

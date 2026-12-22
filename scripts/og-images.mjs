@@ -1,31 +1,33 @@
-// Per-page Open Graph images (Nov 2026 audit fixes). Used by astro.config.mjs (`og-images`, after every build).
+// Per-page Open Graph images. Used by astro.config.mjs (`og-images`, after every build).
 //
 // Every built page whose og:image points at /og/p/… (BaseLayout's default, src/lib/og.ts) gets that image drawn here:
-// 1200 × 630, the page's own scene ("Pieces", docs/46-pieces.md: the still picture its opening shows, in the same room),
-// its title beside it in Geist, the wordmark and the address. Home's scene is the name itself, so it fills the card.
-// Drawn with sharp (already installed with Astro) from the site's own files, so no browser, network or new dependency is
-// needed, on Cloudflare's build machines too. JPEG, because some chat apps skip a preview picture over 300 KB.
+// 1200 × 630, in the page's own room, its title in the site's heavy type and what its bricks build under it ("Sharp",
+// docs/47-sharp.md). A page without bricks is type on lime. Drawn with sharp (already installed with Astro) from the site's
+// own files, so no browser, network or new dependency is needed, on Cloudflare's build machines too. JPEG, because some
+// chat apps skip a preview picture over 300 KB.
 import sharp from 'sharp';
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ogCardTitle, ogSection } from '../src/lib/og.ts';
+import { ogCardTitle, ogImagePath } from '../src/lib/og.ts';
+import { fileName } from '../src/pieces/names.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const W = 1200;
 const H = 630;
-const PAD = 80;
+const PAD = 64;
 /** The three rooms, as in src/styles/tokens.css. */
 const ROOMS = {
-  ink: { bg: '#0b0b0a', text: '#f2f1ec', muted: '#a6a59f', mark: '#d4f84a' },
-  lime: { bg: '#d4f84a', text: '#0b0b0a', muted: '#0b0b0a', mark: '#0b0b0a' },
-  paper: { bg: '#f2f1ec', text: '#0b0b0a', muted: '#4a4a46', mark: '#0b0b0a' },
+  ink: { bg: '#0b0b0a', text: '#f2f1ec', tone: 'ink' },
+  lime: { bg: '#d4f84a', text: '#0b0b0a', tone: 'lime' },
+  paper: { bg: '#f2f1ec', text: '#0b0b0a', tone: 'cream' },
 };
-const SANS = join(ROOT, 'public/fonts/geist-sans-wght.woff2');
-const STILLS = join(ROOT, 'src/assets/pieces/stills');
-const WORDMARK = join(ROOT, 'public/brand/mann-patel-wordmark-lime.svg');
+const HEAD = join(ROOT, 'tools/fonts/anybody-heavy.ttf');
+const TEXT = join(ROOT, 'tools/fonts/archivo-text.ttf');
+const PIECES = join(ROOT, 'src/assets/pieces');
+const PICTURES = ['krish', 'nest', 'samp'];
 /** Title sizes to try, largest first: the largest that fits wins. */
-const SIZES = [72, 64, 58, 52, 46, 40];
+const SIZES = [92, 80, 72, 64, 56, 48, 42];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const decode = (s) =>
@@ -38,75 +40,52 @@ const decode = (s) =>
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&');
 
-/** Text as a transparent PNG, sized to its ink. `font` is a Pango description, e.g. "Geist Semi-Bold 72". */
-async function text(markup, { font, fontfile, width }) {
+/** Text as a transparent PNG, sized to its ink. */
+async function text(words, { color, font, fontfile, width, tight = 0 }) {
+  const markup = `<span foreground="${color}" letter_spacing="${Math.round(tight * 1024)}">${esc(words)}</span>`;
   const { data, info } = await sharp({ text: { text: markup, font, fontfile, width, rgba: true, wrap: 'word', align: 'left' } })
     .png()
     .toBuffer({ resolveWithObject: true });
   return { input: data, width: info.width, height: info.height };
 }
 
-/** Tracking in Pango units (1/1024 pt; 1 pt = 1 px at the default 72 dpi). */
-const tracking = (em, size) => Math.round(em * size * 1024);
-
-let wordmark;
-async function wordmarkPng(height, room) {
-  wordmark ??= (await readFile(WORDMARK, 'utf8')).replace(/<title>.*?<\/title>/, '');
-  const svg = wordmark.replace('fill="#fff"', `fill="${room.text}"`).replace(/#d4f84a/gi, room.mark);
-  return sharp(Buffer.from(svg), { density: 144 }).resize({ height }).png().toBuffer({ resolveWithObject: true });
-}
-
-/** One card as a JPEG buffer. `scene`: the name of a still in src/assets/pieces/stills; `room`: ink, lime or paper. */
-export async function renderOgCard({ title, section = '', scene = 'lost', room = 'ink' }) {
-  const c = ROOMS[room] ?? ROOMS.ink;
-  const whole = scene === 'logo';
-  const width = whole ? W - PAD * 2 : 500;
-  const most = whole ? 60 : 300;
+let sizes;
+/** One card as a JPEG buffer. `scene`: what the page's first [data-spot] builds, or nothing; `room`: ink, lime or paper. */
+export async function renderOgCard({ title, scene = '', room = 'lime' }) {
+  const c = ROOMS[room] ?? ROOMS.lime;
+  sizes ??= JSON.parse(await readFile(join(PIECES, 'stills.json'), 'utf8'));
+  const pic = PICTURES.includes(scene), home = scene === 'name';
+  const site = await text('mannpatel.me', { color: c.text, font: 'Archivo Medium 26', fontfile: TEXT, width: 400 });
+  const width = W - PAD * 2, most = scene ? 200 : H - PAD * 3 - site.height;
   let t;
-  for (const size of whole ? [44, 40, 36] : SIZES) {
-    t = await text(`<span foreground="${c.text}" letter_spacing="${tracking(-0.035, size)}">${esc(title)}</span>`, {
-      font: `Geist Semi-Bold ${size}`,
-      fontfile: SANS,
-      width,
-    });
+  for (const size of home ? [40] : SIZES) {
+    t = await text(title, { color: c.text, font: `Anybody Ultra-Bold Semi-Expanded ${size}`, fontfile: HEAD, width, tight: -0.02 * size });
     if (t.height <= most && t.width <= width) break;
   }
-  const small = (s) => text(`<span foreground="${c.muted}">${esc(s)}</span>`, { font: 'Geist Medium 24', fontfile: SANS, width });
-  const site = await small('mannpatel.me');
-  // No label when it would only repeat the title (e.g. "Pricing" over a pricing title that starts with it).
-  const label = section && !title.toLowerCase().startsWith(section.toLowerCase()) ? await small(section) : null;
-  // The still is 16:10, so 120 of its 750 px are cut: from the top and the bottom alike, or on Home mostly from the top.
-  const picture = await sharp(join(STILLS, `${scene}-wide-1440.avif`)).resize(W).extract({ left: 0, top: whole ? 72 : 60, width: W, height: H }).toBuffer();
-  // The room's own colour behind the words, as on the page.
-  const shade = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>
-      <linearGradient id="g" ${whole ? 'x1="0" y1="1" x2="0" y2="0"' : 'x1="0" y1="0" x2="1" y2="0"'}>
-        <stop offset="0" stop-color="${c.bg}"/><stop offset="${whole ? 0.17 : 0.42}" stop-color="${c.bg}" stop-opacity="0.94"/><stop offset="${whole ? 0.27 : 0.6}" stop-color="${c.bg}" stop-opacity="0"/>
-      </linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
-  );
-  if (whole) {
-    return sharp(picture)
-      .composite([
-        { input: shade, left: 0, top: 0 },
-        { input: t.input, left: PAD, top: H - 56 - t.height },
-        ...(t.width + site.width + PAD < width ? [{ input: site.input, left: W - PAD - site.width, top: H - 56 - Math.round((t.height + site.height) / 2) }] : []),
-      ])
-      .jpeg({ quality: 84, mozjpeg: true })
-      .toBuffer();
+  const layers = [{ input: t.input, left: PAD, top: home ? H - PAD - t.height : PAD }];
+  if (!home || t.width < width - site.width - PAD) layers.push({ input: site.input, left: home ? W - PAD - site.width : PAD, top: H - PAD - site.height });
+  // The room under the title, or on Home over it
+  const top = home ? PAD : PAD + t.height + 40, box = home ? { x: PAD, w: width, h: H - PAD * 2 - t.height - 40 } : { x: PAD + 300, w: width - 300, h: H - top - PAD };
+  if (pic) {
+    // A project's own screen, running off the foot of the card
+    const w = 760, h = H - top;
+    layers.push({ input: await sharp(join(PIECES, `pics/${scene}-wide-1280.avif`)).resize(w).extract({ left: 0, top: 0, width: w, height: Math.min(h, Math.round((w * 893) / 1440)) }).png().toBuffer(), left: W - PAD - w, top });
+  } else if (scene) {
+    // The still's own proportions, and how much of the picture round it is only shadow (stills.json)
+    const file = `${scene}-${c.tone}`, cut = sizes[file]?.wide;
+    if (!cut) throw new Error(`no still for ${file}`);
+    const w = Math.min(box.w, box.h * cut.r), h = w / cut.r;
+    const input = await sharp(join(PIECES, `stills/${file}-wide-1200.avif`)).resize(Math.round((w * cut.w) / 100)).png().toBuffer({ resolveWithObject: true });
+    const left = Math.round(box.x + (home ? (box.w - w) / 2 : box.w - w) + (w * cut.l) / 100), y = Math.round(top + (home ? (box.h - h) / 2 : box.h - h) + (h * cut.t) / 100);
+    // What falls outside the card is cut off
+    const x0 = Math.max(0, -left), y0 = Math.max(0, -y);
+    layers.push({
+      input: await sharp(input.data).extract({ left: x0, top: y0, width: Math.min(input.info.width - x0, W - left - x0), height: Math.min(input.info.height - y0, H - y - y0) }).toBuffer(),
+      left: left + x0,
+      top: y + y0,
+    });
   }
-  const { data: wm } = await wordmarkPng(28, c);
-  const siteTop = H - PAD - site.height;
-  const titleTop = siteTop - 36 - t.height;
-  return sharp(picture)
-    .composite([
-      { input: shade, left: 0, top: 0 },
-      { input: wm, left: PAD, top: PAD },
-      ...(label ? [{ input: label.input, left: PAD, top: titleTop - 24 - label.height }] : []),
-      { input: t.input, left: PAD, top: titleTop },
-      { input: site.input, left: PAD, top: siteTop },
-    ])
-    .jpeg({ quality: 84, mozjpeg: true })
-    .toBuffer();
+  return sharp({ create: { width: W, height: H, channels: 3, background: c.bg } }).composite(layers).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 
 function walk(dir) {
@@ -130,14 +109,12 @@ export async function writeOgImages(clientDir) {
     const imagePath = new URL(decode(image), 'https://x.invalid').pathname;
     if (!imagePath.startsWith('/og/p/')) continue;
     const title = decode((html.match(/<meta property="og:title" content="([^"]*)"/) || [])[1] ?? '');
-    const rel = relative(clientDir, file).split(sep).join('/');
-    const pagePath = rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? `/${rel.slice(0, -'index.html'.length)}` : `/${rel}`;
-    // The page's first scene, and the room it stands in
-    const opening = html.match(/<[a-z]+ [^>]*data-scene="([^" ]+)[^>]*>/);
-    const room = (opening?.[0].match(/ class="([^"]*)"/)?.[1] ?? '').split(' ').find((c) => c in ROOMS);
-    // A still's file name, as fileName() in src/pieces/scenes.ts makes it
-    const scene = opening?.[1].replace(/^\$(\D*)/, 'price-');
-    jobs.set(imagePath, { title: ogCardTitle(title), section: ogSection(pagePath), scene, room });
+    // What the page's bricks build first, and the room they stand in
+    const spot = html.match(/<[a-z]+ [^>]*data-spot="([^"]+)"/);
+    const room = spot && [...html.slice(0, spot.index).matchAll(/ class="([^"]*)"/g)].flatMap((m) => m[1].split(' ')).findLast((c) => c in ROOMS);
+    // Home's own first words; every other page, its own part of its title
+    const h1 = decode((html.match(/<h1[^>]*>([^<]+)<\/h1>/) || [])[1] ?? '');
+    jobs.set(imagePath, { title: imagePath === ogImagePath('/') && h1 ? h1 : ogCardTitle(title), scene: spot ? fileName(decode(spot[1])) : '', room: room ?? 'lime' });
   }
   let fallback = null;
   await Promise.all(
@@ -159,9 +136,9 @@ export async function writeOgImages(clientDir) {
   return jobs.size;
 }
 
-// `node scripts/og-images.mjs "A title" [Section] [scene] [ink|lime|paper] [out.jpg]`: draw one card to look at.
+// `node scripts/og-images.mjs "A title" [scene] [ink|lime|paper] [out.jpg]`: draw one card to look at.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const [title = 'How much does a website cost in Toronto?', section = 'Guide', scene = 'read', room = 'paper', out = 'og-sample.jpg'] = process.argv.slice(2);
-  await writeFile(out, await renderOgCard({ title, section, scene, room }));
+  const [title = 'How much does a website cost in Toronto?', scene = '', room = 'lime', out = 'og-sample.jpg'] = process.argv.slice(2);
+  await writeFile(out, await renderOgCard({ title, scene, room }));
   console.log(`wrote ${out}`);
 }

@@ -13,8 +13,17 @@ const openFold = () => {
   if (own && !own.open) shut.push(own);
   for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) if (!d.open) shut.push(d);
   if (!shut.length) return;
+  // At once, not sliding: a row that opens (and the one that shuts for it) would carry the target away from where it was
+  // scrolled to. So `data-jump` holds the slide (global.css) until the page stands still.
+  const root = document.documentElement;
+  root.dataset.jump = '';
   shut.forEach((d) => (d.open = true));
-  requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  const land = () => el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  land();
+  requestAnimationFrame(() => {
+    land();
+    requestAnimationFrame(() => delete root.dataset.jump);
+  });
 };
 openFold();
 addEventListener('hashchange', openFold);

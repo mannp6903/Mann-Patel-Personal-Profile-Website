@@ -85,18 +85,9 @@ a {
   color: var(--on-signal);
 }
 :focus-visible {
-  /* 2px ring, 2px off the element: lime (#d4f84a) on the dark site, near-black (#0b0b0c) on light surfaces, which set
-     --focus to var(--focus-on-light) (Website Playbook, 16 Nov 2026). Buttons keep 4px so the ring clears their fill. */
+  /* Lime in the ink room, ink in the other two (--focus). */
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
-}
-/* Breadcrumb links (src/components/Crumbs.astro and the service and case-study trails): a 44 × 44px hit area around
-   the small text, without moving anything (Website Playbook, 16 Nov 2026). */
-.crumbs a {
-  display: inline-block;
-  padding: 0.85rem 0.45rem;
-  margin: -0.85rem -0.45rem;
 }
 main:focus,
 [tabindex='-1']:focus {
@@ -112,6 +103,7 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-display);
   font-weight: var(--w-head);
   letter-spacing: var(--track-head);
   line-height: var(--lh-snug);
@@ -125,14 +117,8 @@ h2 {
   font-size: var(--fs-h2);
   line-height: 1.02;
 }
-/* The old serif notes, in the body face since "Cut". */
-.serif {
-  font-family: var(--font-sans);
-  font-style: normal;
-}
 h3 {
   font-size: var(--fs-h3);
-  font-weight: var(--w-ui);
   letter-spacing: var(--track-head);
 }
 h4 {
@@ -145,8 +131,6 @@ strong,
 th {
   font-weight: var(--w-head);
 }
-/* Mono text is always medium (gate T3). */
-.mono,
 .num,
 code,
 kbd {
@@ -154,15 +138,6 @@ kbd {
 }
 p {
   text-wrap: pretty;
-}
-/* Two-tone headlines: the second half of a heading steps back to grey, same face and weight, the way tech product sites
-   set them (replaced the serif italic, Nov 2026). Lime budget (design upgrade Phase 1): a heading's only lime mark is
-   its full stop, <span class="stop">.</span>; whole phrases are never lime. */
-/* Round 12 "Plain": headlines are one colour. The two-tone half (.accent) and the lime full stop (.stop) are kept as
-   classes, so older markup still works, but they no longer change the colour. */
-.accent,
-.stop {
-  color: inherit;
 }
 .lead {
   font-size: var(--fs-lead);
@@ -180,27 +155,7 @@ p {
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
-.measure {
-  max-width: var(--measure);
-}
-.mono {
-  font-family: var(--font-mono);
-}
-/* The few labels that stay above a heading (upgrade report R4.2, 22 Nov 2026): the body face, a step smaller, sentence
-   case and untracked. They were Geist Mono 13px in tracked capitals with a Λ before each, the most common generated-page
-   tell; the Λ now lives only in the wordmark, the favicon and the footer name. Mono stays for figures (.num). */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-sans);
-  font-size: var(--fs-sm);
-  font-weight: var(--w-ui);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-2);
-  line-height: 1.4;
-}
-/* Figures line up (prices, dates); round 12 sets them in the body face, not mono. */
+/* Figures line up (prices, dates). */
 .num {
   font-variant-numeric: tabular-nums;
 }
@@ -222,74 +177,24 @@ p {
   grid-column: 1 / -1;
   min-width: 0;
 }
-/* A list's small label, and figures that must line up: the body face, tabular. */
-.idx {
-  font-size: var(--fs-sm);
-  font-weight: var(--w-ui);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  color: var(--text-3);
-}
 .section {
   padding-block: var(--section);
   position: relative;
 }
-.section--tight {
-  padding-block: var(--section-tight);
-}
-.section--alt {
-  background: var(--bg-2);
-}
 .section--rule {
   border-top: 1px solid var(--line);
-}
-/* A hairline with a lime tip between two dark sections (design upgrade task 3.8): at most three on Home (prices,
-   questions, footer). It spans the container's content width. */
-.rule-signal {
-  position: relative;
-}
-.rule-signal::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  inset-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-  height: 1px;
-  /* Round 12: a plain hairline (the lime tip is gone). */
-  background: var(--line);
-  pointer-events: none;
 }
 .stack > * + * {
   margin-top: var(--stack, var(--s-5));
 }
-/* An eyebrow sits --head-gap-1 above its heading wherever heads are stacked (design upgrade Phase 1, task 1.6). */
-.stack > .eyebrow + * {
-  margin-top: var(--head-gap-1);
-}
-/* Block-level in a stack, so it doesn't sit in a line box as tall as the body text's (that added 3–4px above the
-   heading: gate L4, re-audit 18 Nov 2026). */
-.stack > .eyebrow {
-  display: flex;
-  width: fit-content;
-}
-/* What follows an eyebrow and its heading (the intro) sits --head-gap-2 below the heading, whatever the stack's own
-   gap (gate L4, re-audit 18 Nov 2026: stacks at a fixed 16px left it short on wide screens). */
-.stack > .eyebrow + * + * {
-  margin-top: var(--head-gap-2);
-}
-.cluster {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cluster, var(--s-3));
-}
-/* ═══════════════ Questions ("Pieces", 22 Dec 2026, docs/46-pieces.md) ═══════════════ */
-/* A page's sections are its questions, one under another in large type; each opens in place. The brick beside a question
-   tips over as it opens. */
+/* ═══════════════ Sections that open ("Sharp", 22 Dec 2026, docs/47-sharp.md) ═══════════════ */
+/* What a page doesn't need to say at once: a short ruled list at its end, set like the price list on Home. */
 .ix__s {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-5);
+  min-height: var(--tap);
   padding-block: var(--s-4);
   cursor: pointer;
   list-style: none;
@@ -300,69 +205,54 @@ p {
 .ix__q {
   color: var(--text);
   font-size: var(--fs-row);
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  line-height: 1.1;
   text-wrap: balance;
-  transition: transform var(--dur-3) var(--ease-out);
 }
 .ix__s:hover .ix__q,
 .ix__s:focus-visible .ix__q {
-  transform: translateX(0.35em);
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
 }
-/* One of the bricks: a front, a top and a side. It turns to look at you, and stands up as its question opens. */
-.ix__brick {
-  --b: var(--text-3);
+/* A plus that becomes a minus. */
+.plus {
   position: relative;
   flex: none;
-  width: 2.75rem;
+  width: 1.125rem;
   height: 1.125rem;
-  margin-inline: 0.75rem;
-  border-radius: 2px;
-  background: var(--b);
-  transform-style: preserve-3d;
-  transform: perspective(12rem) rotateX(-24deg) rotateY(32deg);
-  transition: transform var(--dur-5) var(--ease-spring);
 }
-.ix__brick::before,
-.ix__brick::after {
+.plus::before,
+.plus::after {
   content: '';
   position: absolute;
-  border-radius: 2px;
-  background: var(--b);
+  inset: calc(50% - 1.5px) 0 auto;
+  height: 3px;
+  background: currentColor;
+  transition: transform var(--dur-2) var(--ease-out);
 }
-.ix__brick::before {
-  inset: 0 0 auto;
-  height: 1.125rem;
-  filter: brightness(1.35);
-  transform: rotateX(-90deg);
-  transform-origin: 50% 0;
+.plus::after {
+  transform: rotate(90deg);
 }
-.ix__brick::after {
-  inset: 0 auto 0 0;
-  width: 1.125rem;
-  filter: brightness(0.6);
-  transform: rotateY(90deg);
-  transform-origin: 0 50%;
-}
-.ix__s:hover .ix__brick,
-.ix__s:focus-visible .ix__brick {
-  --b: var(--text);
-  transform: perspective(12rem) rotateX(-24deg) rotateY(212deg);
-}
-.ix__d[open] .ix__brick {
-  --b: var(--signal);
-  transform: perspective(12rem) rotateX(-20deg) rotateY(28deg) rotateZ(90deg);
+[open] > summary > .plus::after {
+  transform: none;
 }
 .ix__d::details-content {
   block-size: 0;
   overflow: clip;
-  transition: block-size var(--dur-4) var(--ease-out), content-visibility var(--dur-4) allow-discrete;
+  transition: block-size var(--dur-3) var(--ease-out), content-visibility var(--dur-3) allow-discrete;
 }
 .ix__d[open]::details-content {
   block-size: auto;
 }
+/* Reading width, whatever the window. */
+.ix__a :is(p, li, dd) {
+  max-width: var(--measure);
+}
+/* A link into a fold lands at once (src/scripts/folds.ts). */
+[data-jump] details::details-content {
+  transition: none !important;
+}
 .ix__d > .ix__a {
-  padding-block: var(--s-4) var(--s-8);
+  padding-block: var(--s-3) var(--s-7);
 }
 .ix--open {
   padding-block: var(--section-tight);
@@ -370,7 +260,13 @@ p {
 .ix--open .ix__a {
   margin-top: var(--s-6);
 }
-/* The first question clears what is above it, and the last what is below (a component's script may stand between). */
+.ix--fold > .container::before {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--text);
+}
+/* The first of the list clears what is above it, and the last what is below (a component's script may stand between). */
 .ix--fold {
   padding-block: var(--section-tight);
 }
@@ -443,7 +339,6 @@ p {
     grid-row: 2;
   }
 }
-/* Names in an index are titles: serif, like a contents page. Figures at the end stay Geist (tabular). */
 .row__name {
   font-size: var(--fs-h3);
   font-weight: var(--w-ui);
@@ -507,20 +402,14 @@ a.row:focus-visible {
   outline-offset: 4px;
 }
 
-/* Section heads: eyebrow, heading, then a lead or intro, spaced by the two head gaps everywhere (design upgrade
-   Phase 1, task 1.6). Rows sit --head-gap-2 apart; the eyebrow pulls its heading up to --head-gap-1. */
+/* A section head that spans the page: the heading, then a line under it. */
 .section-head {
   display: grid;
   row-gap: var(--head-gap-2);
   column-gap: var(--s-5);
   margin-bottom: clamp(var(--s-6), 5vw, var(--s-9));
 }
-.section-head > .eyebrow,
-.head-eyebrow {
-  margin-bottom: calc(var(--head-gap-1) - var(--head-gap-2));
-}
-/* A note under a section heading keeps the body measure (gate T6, re-audit 18 Nov 2026: the area and trade pages'
-   price notes ran to 112 characters a line). :where() keeps it below .lead's own 44ch. */
+/* A note under a section heading keeps the body measure (gate T6). :where() keeps it below .lead's own 44ch. */
 :where(.section-head) > p {
   max-width: var(--measure);
 }
@@ -565,20 +454,12 @@ a.row:focus-visible {
   .rail-dots i {
     width: 6px;
     height: 6px;
-    border-radius: var(--r-sm);
     background: var(--control);
     transition: width var(--dur-3) var(--ease-out), background-color var(--dur-3);
   }
   .rail-dots i.is-on {
     width: 20px;
     background: var(--text);
-  }
-}
-@media (min-width: 64em) {
-  .section-head--split {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    align-items: end;
-    column-gap: var(--s-8);
   }
 }
 .section-head h2 {
@@ -607,7 +488,6 @@ a.row:focus-visible {
   background: var(--signal);
   color: var(--on-signal);
   font-weight: var(--w-head);
-  border-radius: var(--r-sm);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -615,23 +495,11 @@ a.row:focus-visible {
   transform: none;
 }
 
-/* ═══════════════ Icons ═══════════════ */
-.icon {
-  width: 1.25em;
-  height: 1.25em;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* ═══════════════ Buttons ═══════════════ */
-/* Round 12 "Plain" (10 Dec 2026, docs/32-plain-redesign.md): a plain pill with its label, no arrow, no label roll, no
-   glow. Lime for the one main action; an outline for the rest. Hover and keyboard focus look the same (gate M8). */
+/* A square label. Lime for the one main action (ink in the lime room); an outline for the rest. Hover and keyboard focus
+   look the same (gate M8). */
 .btn {
-  /* "Cut": one filled action, lime with ink type on both surfaces; on paper an ink hairline holds its edge. */
+  /* On paper an ink hairline holds the lime button's edge. */
   --btn-bg: var(--lime);
   --btn-fg: var(--ink);
   --btn-line: var(--action-line);
@@ -666,7 +534,7 @@ a.row:focus-visible {
 }
 .btn:focus-visible {
   --btn-bg: var(--signal-strong);
-  /* 4px off, as before the cut: the ring stays clear of the button's own edge (site.spec "focus rings"). */
+  /* 4px off: the ring stays clear of the button's own edge (site.spec "focus rings"). */
   outline-offset: 4px;
 }
 @media (hover: hover) {
@@ -690,10 +558,6 @@ a.row:focus-visible {
   place-items: center;
   flex: none;
 }
-.btn__icon .icon {
-  width: 1.1rem;
-  height: 1.1rem;
-}
 .btn--ghost {
   --btn-bg: transparent;
   --btn-fg: var(--text);
@@ -711,19 +575,6 @@ a.row:focus-visible {
     --btn-line: var(--text);
   }
 }
-.btn--ink {
-  --btn-bg: var(--text);
-  --btn-fg: var(--bg);
-  --btn-line: var(--text);
-}
-.btn--ink:focus-visible {
-  --btn-bg: var(--text-2);
-}
-@media (hover: hover) {
-  .btn--ink:hover {
-    --btn-bg: var(--text-2);
-  }
-}
 .btn--sm {
   min-height: 2.75rem;
   padding: 0.375rem 1.1rem;
@@ -736,29 +587,9 @@ a.row:focus-visible {
   align-items: center;
 }
 
-/* Small round icon button (copy, close, menu). */
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 0;
-  border: 1px solid var(--control);
-  background: transparent;
-  color: var(--text);
-  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
-}
-.icon-btn:hover,
-.icon-btn:focus-visible {
-  background: var(--surface-2);
-  border-color: var(--text-3);
-}
-
 /* ═══════════════ Links ═══════════════ */
-/* Round 12 "Plain": links are underlined text. Hover and focus drop the underline colour to the background, so the
-   word itself stays put. No swipe, no arrow that moves. */
-.link,
-.link-arrow {
+/* Links are underlined text; hover and focus darken the underline. */
+.link {
   color: var(--text);
   font-weight: var(--w-ui);
   text-decoration: underline 1px;
@@ -766,64 +597,21 @@ a.row:focus-visible {
   text-underline-offset: 0.3em;
   transition: text-decoration-color var(--dur-2) var(--ease-out);
 }
-.link:focus-visible,
-.link-arrow:focus-visible {
+.link:focus-visible {
   text-decoration-color: var(--text);
 }
 @media (hover: hover) {
-  .link:hover,
-  .link-arrow:hover {
+  .link:hover {
     text-decoration-color: var(--text);
   }
 }
 /* A text link that stands on its own (not inside a sentence): a 44px target on touch screens (gate R4). */
-.link--tap,
-.link-arrow {
+.link--tap {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
+  min-width: var(--tap);
   min-height: var(--tap);
-}
-.link--signal {
-  color: var(--signal-ink);
-}
-/* A quiet text link with an arrow that steps forward on hover and focus (120–200ms). The arrow is drawn, so it is
-   never read out or counted as a word. */
-.go {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  min-height: var(--tap);
-  color: var(--text);
-  font-weight: var(--w-ui);
-  text-decoration: underline 1.5px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color var(--dur-1) var(--ease-out);
-}
-.go:hover,
-.go:focus-visible {
-  text-decoration-color: currentColor;
-}
-/* Only a link that leaves this site carries an arrow. */
-.go--ne::after {
-  content: '';
-  flex: none;
-  width: 0.8em;
-  height: 0.8em;
-  background: currentColor;
-  -webkit-mask: var(--arrow-mask) center / contain no-repeat;
-  mask: var(--arrow-mask) center / contain no-repeat;
-  transform: rotate(-45deg);
-}
-/* Arrows after link text are gone (round 12); the north-east arrow stays where a link leaves the site. */
-.link-arrow .icon:not(.icon--arrow-ne) {
-  display: none;
-}
-.link-arrow .icon--arrow-ne {
-  width: 0.9em;
-  height: 0.9em;
-  color: var(--text-3);
 }
 .prose a:not([class]),
 .text-links a:not([class]) {
@@ -848,43 +636,10 @@ a.row:focus-visible {
   gap: 0.55em;
   padding: 0.35em 0.8em 0.35em 0.65em;
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
   font-size: var(--fs-label);
   font-weight: var(--w-ui);
   color: var(--text-2);
   white-space: nowrap;
-}
-.status__dot {
-  position: relative;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--signal-ink);
-}
-.status__dot::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--signal-ink);
-  opacity: 0;
-}
-@keyframes ping {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.9;
-  }
-  80%,
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-.status--progress .status__dot {
-  background: var(--warn);
-}
-.status--progress .status__dot::after {
-  border-color: var(--warn);
 }
 
 /* ═══════════════ Forms ═══════════════ */
@@ -912,7 +667,6 @@ a.row:focus-visible {
   padding: 0.85rem 1rem;
   background: var(--bg-2);
   border: 1px solid var(--control);
-  border-radius: var(--r-md);
   color: var(--text);
   font-size: var(--fs-base);
   line-height: 1.4;
@@ -979,7 +733,7 @@ a.row:focus-visible {
   margin-top: 0.12em;
   border-radius: 50%;
   background: var(--error);
-  /* Round 15: the page colour, so the mark reads on both lights' error red. */
+  /* The page colour, so the mark reads on every room's error red. */
   color: var(--bg);
   font-size: var(--fs-label);
   font-weight: var(--w-head);
@@ -999,7 +753,7 @@ fieldset > legend + * {
   clear: both;
 }
 
-/* Choice chips: real checkboxes/radios inside a pill label. */
+/* Choices: real checkboxes and radios inside a label. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1013,7 +767,6 @@ fieldset > legend + * {
   min-height: var(--tap);
   padding: 0.55rem 1rem 0.55rem 0.8rem;
   border: 1px solid var(--control);
-  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   font-weight: var(--w-ui);
   line-height: 1.25;
@@ -1034,7 +787,6 @@ fieldset > legend + * {
   width: 1.15rem;
   height: 1.15rem;
   border: 1.5px solid var(--control);
-  border-radius: 6px;
   transition: background-color var(--dur-1), border-color var(--dur-1);
 }
 .chip--radio .chip__box {
@@ -1077,7 +829,6 @@ fieldset > legend + * {
 /* Notices */
 .notice {
   padding: var(--s-4) var(--s-5);
-  border-radius: var(--r-md);
   border: 1px solid currentColor;
   font-weight: var(--w-ui);
   line-height: 1.5;
@@ -1120,7 +871,7 @@ fieldset > legend + * {
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
-/* The question is a real heading (16 Nov 2026), set exactly like the summary text around it. */
+/* The question is a real heading, set exactly like the summary text around it. */
 .acc__q {
   margin: 0;
   font: inherit;
@@ -1132,42 +883,10 @@ fieldset > legend + * {
 .acc > summary::-webkit-details-marker {
   display: none;
 }
-/* Round 12: the question underlines on hover and focus (it turned lime before). */
 .acc > summary:hover .acc__q,
 .acc > summary:focus-visible .acc__q {
   text-decoration: underline 1px;
   text-underline-offset: 0.25em;
-}
-.acc__plus {
-  position: relative;
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--control);
-  border-radius: 50%;
-  transition: transform var(--dur-3) var(--ease-out), background-color var(--dur-3), border-color var(--dur-3);
-}
-.acc__plus::before,
-.acc__plus::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0.8rem;
-  height: 1.5px;
-  background: currentColor;
-  transform: translate(-50%, -50%);
-  transition: transform var(--dur-3) var(--ease-out);
-}
-.acc__plus::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-.acc[open] > summary .acc__plus {
-  border-color: var(--text);
-  transform: rotate(180deg);
-}
-.acc[open] > summary .acc__plus::after {
-  transform: translate(-50%, -50%) rotate(0deg);
 }
 .acc__body {
   padding-bottom: var(--s-6);
@@ -1189,7 +908,7 @@ fieldset > legend + * {
 }
 .ix__a .acc:first-child > summary {
   padding-top: 0;
-  min-height: 0;
+  min-height: var(--tap);
 }
 
 /* ═══════════════ Prose ═══════════════ */
@@ -1235,14 +954,13 @@ fieldset > legend + * {
 
 /* ═══════════════ Toast (created by src/scripts/motion.ts) ═══════════════ */
 .toast {
-  /* Round 15: the theme's text colour as the toast, so it reads on paper and at night alike. */
+  /* The room's text colour as the toast, so it reads in every room. */
   position: fixed;
   left: 50%;
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   z-index: 120;
   max-width: calc(100% - 2rem);
   padding: 0.8rem 1.2rem;
-  border-radius: var(--r-sm);
   background: var(--text);
   color: var(--bg);
   font-size: var(--fs-sm);
@@ -1264,7 +982,6 @@ fieldset > legend + * {
   margin-block: var(--s-2);
   padding: 0.3em 0.7em;
   border: 1px dashed var(--warn);
-  border-radius: var(--r-sm);
   background: var(--warn-wash);
   color: var(--warn);
   font-family: var(--font-mono);
@@ -1275,52 +992,11 @@ fieldset > legend + * {
 }
 
 /* ═══════════════ Motion ═══════════════ */
-/* Design upgrade Phase 4 (17 Nov 2026; DESIGN.md → Motion). Reveals are for section heads and media only, and they are
-   scroll-driven CSS (no script), inside @supports so browsers without scroll timelines show everything at once.
-   Paragraphs, lists and buttons never start hidden. html.js-motion (set in <head> when motion is allowed) opts in, so
-   with JavaScript off nothing is hidden or moved (gate M6).
-   Every property is written out on purpose: given the `animation` shorthand plus `animation-timeline`, the CSS minifier
-   folds the timeline into the shorthand, which browsers reject (found 15 Nov 2026). */
-/* Round 12 "Plain": no scroll-driven reveals; headings and media are simply there. Only the first screen moves, once,
-   on load (below). */
-
-/* "Pieces" (22 Dec 2026, docs/46-pieces.md): the motion is the 3D film, and the next page opening in a circle. Everything
-   else is 120–200ms feedback on links and buttons; [data-reveal] marks are kept in the markup but don't animate. */
-::view-transition-group(root) {
-  animation-duration: var(--dur-page-in);
-}
-::view-transition-old(root) {
-  animation-name: none;
-  mix-blend-mode: normal;
-}
+/* The motion is the bricks (src/pieces). Everything else is 120–200ms feedback on links and buttons. */
+::view-transition-group(root),
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-name: vt-open;
-  animation-duration: var(--dur-page-in);
-  animation-timing-function: var(--ease-in-out);
-  animation-fill-mode: both;
-  mix-blend-mode: normal;
-}
-::view-transition-group(site-header) {
-  animation-duration: 0s;
-}
-/* Round 15: the lit half of the Work | Story switch slides across to the page you chose. */
-::view-transition-group(dn-lit) {
-  animation-duration: var(--dur-page-in);
-  animation-timing-function: var(--ease-out);
-}
-::view-transition-old(site-header) {
-  display: none;
-}
-::view-transition-new(site-header) {
-  animation: none;
-}
-@keyframes vt-open {
-  from {
-    clip-path: circle(0 at 50% 45%);
-  }
-  to {
-    clip-path: circle(142% at 50% 45%);
-  }
+  animation-duration: var(--dur-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1340,30 +1016,14 @@ fieldset > legend + * {
     color: black;
   }
   header,
-  footer,
-  .no-print {
+  footer {
     display: none !important;
   }
 }
 
-/* First-screen content animates on load in CSS, so it never waits for a script (fast LCP). Design upgrade Phase 4
-   (Mann's choice, 17 Nov 2026): page-head text and buttons are visible from the first frame and only rise into place;
-   the H1's lines rise out of their mask, and media settles. --d is a step count of --stagger. */
-@keyframes rise-in {
-  from {
-    transform: translateY(12px);
-  }
-}
-@keyframes media-in {
-  from {
-    transform: translateY(24px) scale(0.98);
-  }
-}
-
-/* Forced colours (Windows contrast themes; design upgrade Phase 8, task 8.2, gate A5). The mode swaps the palette for
-   the visitor's system colours and drops background fills, so anything drawn only with a fill, or marked only in lime,
-   gets an edge or an outline here. Components add their own rules for their own marks (the Menu lines, selected
-   cards, progress bars). */
+/* Forced colours (Windows contrast themes, gate A5). The mode swaps the palette for the visitor's system colours and
+   drops background fills, so anything drawn only with a fill, or marked only in lime, gets an edge or an outline here.
+   Components add their own rules for their own marks (selected cards, progress bars). */
 @media (forced-colors: active) {
   .btn {
     border-color: ButtonText;
@@ -1388,14 +1048,8 @@ html[data-present] {
   font-size: 112.5%;
   scroll-padding-top: 0;
 }
-html[data-present] .hdr__clock {
-  display: none;
-}
 
-/* ═══════════════ Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md) ═══════════════ */
-/* The blueprint frame: every page sits in one column with hairline edges that run the page's full height, over faint
-   graph paper. Bands inside it are split by hairlines that meet the edges at a small "+". The column is the container:
-   inside it, .container only pads (it no longer caps the width). */
+/* The page is at least as tall as the window, so a short one still ends with the footer at its foot. */
 .page-frame {
   display: flex;
   flex-direction: column;
@@ -1404,249 +1058,64 @@ html[data-present] .hdr__clock {
 .page-frame > main {
   flex: 1 0 auto;
 }
-/* "Cut" (21 Dec 2026): no blueprint frame. Bands are separated by space and, where two of the same surface meet, one
-   hairline inside the grid's margins. */
-.band {
-  position: relative;
-}
-.band + .band:not(.ink):not(.paper)::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: max(var(--margin), (100% - var(--page-max)) / 2);
-  right: max(var(--margin), (100% - var(--page-max)) / 2);
-  border-top: 1px solid var(--line);
-}
 
-/* A section's name, small and quiet: "How I got here", "What I do". */
-.lbl {
-  font-family: var(--font-sans);
-  font-weight: var(--w-ui);
-  font-size: var(--fs-sm);
-  letter-spacing: 0;
-  line-height: 1.3;
-  color: var(--text-3);
-}
-/* The grey sentence that opens a band ("Currently taking new projects"). */
-.say {
-  font-size: var(--fs-lead);
-  line-height: 1.5;
-  color: var(--text-2);
-  max-width: 44ch;
-  text-wrap: pretty;
-}
-
-/* Tags on the work cards: the project's name in a light tag, what I did in dark ones. */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-}
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.28em 0.62em;
-  border-radius: 7px;
-  background: var(--chip-bg);
-  color: var(--chip-fg);
-  font-size: var(--fs-label);
-  font-weight: var(--w-ui);
-  line-height: 1.35;
-  white-space: nowrap;
-}
-.tag--lead {
-  background: var(--chip-lead-bg);
-  color: var(--chip-lead-fg);
-  box-shadow: 0 0 0 1px rgb(24 26 19 / 0.12);
-}
-/* A live or in-progress mark inside a tag: lime on the dark tag reads (13:1), so the lime stays lime here. In progress
-   is an open ring in the tag's own colour (no new colour, Mann's palette rule). */
-.tag__dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--lime);
-}
-.tag__dot--progress {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-
-/* The email, in a box with a copy button beside it. */
-.mail {
-  display: inline-flex;
-  align-items: stretch;
-  max-width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: transparent;
-}
-.mail__addr {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3.25rem;
-  padding: 0.5rem 0.75rem 0.5rem 1.1rem;
-  color: var(--text);
-  font-size: var(--fs-lead);
-  font-weight: var(--w-ui);
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.mail__addr:hover,
-.mail__addr:focus-visible {
-  text-decoration: underline 1px;
-  text-underline-offset: 0.25em;
-}
-.mail__copy {
-  display: inline-grid;
-  place-items: center;
-  min-width: 3.25rem;
-  /* Transparent on three sides, so forced colours draw the button's whole edge (gate A5). */
-  border: 1px solid transparent;
-  border-left-color: var(--card-line);
-  border-radius: 0 var(--r-md) var(--r-md) 0;
-  background: transparent;
-  color: var(--text-2);
-  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
-}
-.mail__copy:hover,
-.mail__copy:focus-visible {
-  color: var(--text);
-  background: var(--surface-2);
-}
-.mail__copy.is-copied {
-  color: var(--signal-ink);
-}
-.mail__copy .icon {
-  width: 1.15rem;
-  height: 1.15rem;
-}
-
-/* The main pill's small play mark after its label, as on the reference's button. Drawn, so it's never read out. */
-.btn--go .btn__label::after {
-  content: '';
-  display: inline-block;
-  width: 0;
-  height: 0;
-  margin-left: 0.6em;
-  vertical-align: 0.06em;
-  border-block: 0.3em solid transparent;
-  border-left: 0.42em solid currentColor;
-  opacity: 0.75;
-}
 @media (forced-colors: active) {
-  .band::before,
-  .band::after {
-    forced-color-adjust: none;
-    background:
-      linear-gradient(CanvasText, CanvasText) center / 1px 100% no-repeat,
-      linear-gradient(CanvasText, CanvasText) center / 100% 1px no-repeat;
-  }
-  .tag {
-    border: 1px solid CanvasText;
-  }
-}
-
-/* The Story page's heading fades up into place as it loads, with JavaScript only (gate M6), never with reduced motion.
-   Opacity and movement only: the reference's blur repaints every frame (the motion test allows transform and opacity). */
-@keyframes soft-in {
-  from {
-    opacity: 0;
-    translate: 0 0.35em;
-  }
-}
-
-/* ═══════════════ Round 17 "Colour" (13 Dec 2026, docs/37-colour.md), three colours since round 19 ═══════════════
-   A service keeps its tone wherever it appears: lime for Websites and the free check, black and white (mono) for the
-   rest (docs/39-black-white-lime.md). The tones are set by .tone-* (tokens.css); everything here reads --tone*. */
-
-/* A word marked with a highlighter in its tone (Home's "found, chosen and booked"). By day, the fill sits behind the
-   lower part of the word, under ink (8.5:1 or better); at night the word itself takes the tone. The mark is the word's
-   own ::before, behind its text (the word is its own stacking context). With JavaScript and motion welcome, the marks
-   are drawn once, left to right, one after another (--d), by scaling them (transform only, like every animation on the
-   site), and then stay. */
-.hl {
-  position: relative;
-  isolation: isolate;
-}
-.hl::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: -0.04em;
-  right: -0.04em;
-  bottom: 0.2em;
-  height: 0.36em;
-  background: var(--tone);
-  transform-origin: 0 50%;
-}
-[data-theme='night'] .hl {
-  color: var(--tone-ink);
-}
-[data-theme='night'] .hl::before {
-  content: none;
-}
-@keyframes hl-in {
-  from {
-    scale: 0 1;
-  }
-}
-/* Round 19: a black mark under ink text would hide it, so a mono word is underlined instead: a short thick line drawn
-   the same way, under the word. */
-.hl.tone-mono::before {
-  bottom: 0.06em;
-  height: 0.08em;
-}
-
-/* A row of a price list: a dot in the package's tone before its name, and the price in the tone's ink. */
-.row--tone .row__name::before {
-  content: '';
-  display: inline-block;
-  width: 0.42em;
-  height: 0.42em;
-  margin-right: 0.4em;
-  border: 1.5px solid var(--tone-ink);
-  border-radius: 50%;
-  background: var(--tone);
-  vertical-align: 0.14em;
-}
-.row--tone .row__end {
-  color: var(--tone-ink);
-}
-
-/* Forced colours keep the marks as outlines, so the code survives without the fills. */
-@media (forced-colors: active) {
-  .hl::before {
-    content: none;
-  }
-  .hl {
-    background: none;
-    text-decoration: underline 0.12em;
-  }
-  .row--tone .row__name::before,
-  .ix__brick {
+  .plus::before,
+  .plus::after {
     forced-color-adjust: none;
     background: CanvasText;
   }
 }
 
-/* ═══════════════ "Pieces" (22 Dec 2026, docs/46-pieces.md) ═══════════════ */
-/* The page's own sections slide up over its film, which stays where it is behind them. */
-.film ~ *,
-main > article > .film ~ *,
-main ~ .ftr {
+/* ═══════════════ "Sharp" (22 Dec 2026, docs/47-sharp.md) ═══════════════ */
+/* A band of colour with the bricks in it: they lie over its colour and under its words. */
+.room {
   position: relative;
-  z-index: 1;
+  scroll-margin-top: var(--header-h);
 }
-.film ~ :not(.ink, .lime, .paper, script, style) {
-  background-color: var(--bg);
+.room__in {
+  position: relative;
+  z-index: 2;
 }
-
-/* On to the next page: its room opens in a circle, as one scene does to the next (src/pieces/shaders.ts, ROOM). */
+/* An open section: its heading at the left, what it says beside it, on the same line as the folds' answers. */
+.side {
+  padding-block: var(--section-tight);
+}
+.side > .container {
+  display: grid;
+  gap: var(--s-5);
+}
+.side h2 {
+  font-size: var(--fs-row);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.side__a {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+@media (min-width: 64em) {
+  .side > .container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0;
+  }
+  /* A long answer keeps its heading in view beside it. */
+  .side h2 {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+    align-self: start;
+    padding-right: var(--s-6);
+  }
+}
+/* An action, and a quieter one beside it. */
+.go-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+}
+/* The next page fades in over this one; the header stays where it is. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;

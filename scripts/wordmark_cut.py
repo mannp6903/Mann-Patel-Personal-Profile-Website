@@ -23,7 +23,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from lambda_gap import path as gap_path, split_lambda
 
 ROOT = Path(__file__).resolve().parent.parent
-FONT = ROOT / 'public/fonts/geist-sans-wght.woff2'
+FONT = ROOT / 'tools/fonts/geist-sans-wght.woff2'
 WEIGHT = 500
 TRACKING_DELTA = -60  # +26% (regular cut) → +20%, in font units (1000 to the em)
 CAP = 710

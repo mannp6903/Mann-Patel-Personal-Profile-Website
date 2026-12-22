@@ -15,7 +15,6 @@ import { HONEYPOT_FIELD } from '../lib/enquiry/spam';
 import { BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from '../lib/enquiry/options';
 import { FIT_FORM, FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS } from '../lib/fit';
 import { profile } from '../data/site';
-import Icon from './ui/Icon.astro';
 import Turnstile from './Turnstile.astro';
 
 const email = profile.contact.email;
@@ -105,22 +104,22 @@ const questions = [
           <p class="error-text" id="fe-email" data-error-for="email"></p>
         </div>
         <div class="field">
-          <label for="fit-business">Business name <span class="opt">Optional</span></label>
+          <label for="fit-business">Business name <span class="opt">optional</span></label>
           <input class="input" id="fit-business" name="business" type="text" autocomplete="organization" maxlength={LIMITS.business} aria-describedby="fe-business" />
           <p class="error-text" id="fe-business" data-error-for="business"></p>
         </div>
         <div class="field">
-          <label for="fit-website">Website <span class="opt">Optional</span></label>
+          <label for="fit-website">Website <span class="opt">optional</span></label>
           <input class="input" id="fit-website" name="website" type="text" inputmode="url" autocomplete="url" maxlength={LIMITS.website} placeholder="yourbusiness.ca" aria-describedby="fe-website" />
           <p class="error-text" id="fe-website" data-error-for="website"></p>
         </div>
         <div class="field">
-          <label for="fit-phone">Phone <span class="opt">Optional</span></label>
+          <label for="fit-phone">Phone <span class="opt">optional</span></label>
           <input class="input" id="fit-phone" name="phone" type="tel" autocomplete="tel" maxlength={LIMITS.phone} aria-describedby="fe-phone" />
           <p class="error-text" id="fe-phone" data-error-for="phone"></p>
         </div>
         <div class="field fit__span">
-          <label for="fit-message">Anything I should know? <span class="opt">Optional</span></label>
+          <label for="fit-message">Anything I should know? <span class="opt">optional</span></label>
           <textarea class="textarea fit__note" id="fit-message" name="message" rows="3" maxlength={LIMITS.message} aria-describedby="fe-message"></textarea>
           <p class="error-text" id="fe-message" data-error-for="message"></p>
         </div>
@@ -138,10 +137,7 @@ const questions = [
       <div class="fit__actions">
         <button class="btn" type="submit" data-submit>
           <span class="btn__label"><span data-submit-label>See my next step</span></span>
-          <span class="btn__icon" aria-hidden="true">
-            <span class="spinner" data-spinner hidden></span>
-            <Icon name="arrow" />
-          </span>
+          <span class="btn__icon" aria-hidden="true"><span class="spinner" data-spinner hidden></span></span>
         </button>
         <button class="fit__back" type="button" data-back data-step-nav hidden>Back</button>
       </div>
@@ -398,9 +394,9 @@ const questions = [
   .fit__q {
     font-family: var(--font-display);
     font-size: var(--fs-q);
-    font-weight: var(--w-body);
-    line-height: var(--lh-snug);
-    letter-spacing: var(--track-display);
+    font-weight: var(--w-head);
+    line-height: 1.1;
+    letter-spacing: var(--track-head);
     text-wrap: balance;
   }
   .fit__q:focus {
@@ -429,7 +425,6 @@ const questions = [
   }
   .fit__bar {
     height: 4px;
-    border-radius: var(--r-pill);
     background: var(--line);
     overflow: hidden;
   }
@@ -497,9 +492,6 @@ const questions = [
     border: 2px solid currentColor;
     border-right-color: transparent;
     animation: fit-spin var(--dur-5) linear infinite;
-  }
-  .spinner:not([hidden]) + :global(.icon) {
-    display: none;
   }
   @keyframes fit-spin {
     to {

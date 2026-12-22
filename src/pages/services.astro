@@ -1,27 +1,24 @@
 ---
 /**
- * Services ("Pieces", 22 Dec 2026, docs/46-pieces.md): each of the five services is a scene of its own, with its name, its
- * price and two links. Everything else on the page is a question that opens (Ix.astro). Old #anchors from the long page
- * still forward to where that content lives (the script at the end); the scenes keep the round 12 anchors (#google, #web,
- * #replies).
+ * Services ("Sharp", 22 Dec 2026, docs/47-sharp.md): the five services as one list, each with its price, beside the word
+ * the bricks build for the one pointed at. Then the smaller jobs, the trades and the areas as plain links. Old #anchors
+ * from the long page still forward to where that content lives (the script at the end); the rows keep the round 12 anchors
+ * (#google, #web, #replies).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from '../components/PageHead.astro';
-import Button from '../components/ui/Button.astro';
-import Scene from '../components/pieces/Scene.astro';
+import Film from '../components/pieces/Film.astro';
+import Spot from '../components/pieces/Spot.astro';
 import Ix from '../components/plain/Ix.astro';
-import FreeCheck from '../components/home/FreeCheck.astro';
+import Links from '../components/plain/Links.astro';
 import ServiceDetails from '../components/ServiceDetails.astro';
 import { groups, servicesInGroup, sprint } from '../data/services';
-import { servicePageBySlug, servicePageForGroup, serviceHref } from '../data/service-pages';
-import { offers, offerHref, enquiryHref, offerPrice } from '../data/offer';
+import { servicePageForGroup, serviceHref } from '../data/service-pages';
+import { offers, offerHref, offerPrice, type OfferId } from '../data/offer';
 import { packageById, priceLabel } from '../data/packages';
-import { cta, profile } from '../data/site';
 import { breadcrumbJsonLd, servicesJsonLd } from '../lib/seo';
-import { visibleGuides } from '../lib/published';
+import { showDrafts, visibleAreas, visibleGuides } from '../lib/published';
 import { industryPages } from '../data/industry-pages';
 import { areaIsDraft, areaPath } from '../data/areas';
-import { showDrafts, visibleAreas } from '../lib/published';
 import { overviewFaqs } from '../data/faqs';
 
 // The page asks one question as a section heading ("Where do you work?"); its FAQPage lists exactly that one.
@@ -35,52 +32,40 @@ const crumbs = breadcrumbJsonLd([
   { name: 'Services', path: '/services/' },
 ]);
 
-/** What each service is, in one sentence (the detail page says the rest). */
-const say: Record<string, string> = {
-  'web-design': 'A clear, fast website, new or rebuilt from the one you have: up to five pages, tested before launch, in your name.',
-  booking: 'Your website plus a way to book or ask for a time without calling, in the booking tool you use.',
-  search: 'What Google, ChatGPT, Gemini and Perplexity say about a business like yours, checked and fixed at the source.',
-  profiles: 'Your Google Business Profile and listings, with the right hours, services and booking link.',
-  'ai-receptionist': 'Answers the calls you miss, says it is automated and sends you a summary. A small pilot.',
+/** What each service is, in one line (its own page says the rest). */
+const say: Record<OfferId, string> = {
+  'web-design': 'Up to five pages, new or rebuilt.',
+  booking: 'A website, and a way to book without calling.',
+  search: 'What Google and ChatGPT say about you, checked and fixed.',
+  profiles: 'Your Google profile and listings, set up right.',
+  'ai-receptionist': 'Answers the calls you miss. A small pilot.',
 };
 /** The round 12 anchors, kept on the rows that answer the same question. */
-const anchor: Record<string, string> = { 'web-design': 'web', booking: 'replies', profiles: 'google', search: 'search', 'ai-receptionist': 'ai-receptionist' };
-/** Each service's own scene. */
-const scene: Record<string, string> = { 'web-design': 'phone', booking: 'booked', search: 'search', profiles: 'pin', 'ai-receptionist': 'call' };
-const rows = offers.map((o) => ({
-  o,
-  id: anchor[o.id],
-  href: offerHref(o, showDrafts),
-  page: !o.pilot || showDrafts,
-  price: offerPrice(o),
-  brief: enquiryHref(o),
-}));
+const anchor: Record<OfferId, string> = { 'web-design': 'web', booking: 'replies', profiles: 'google', search: 'search', 'ai-receptionist': 'ai-receptionist' };
+/** What the bricks build for each. */
+const word: Record<OfferId, string> = { 'web-design': 'SITE', booking: 'BOOK', search: 'FIND', profiles: 'MAPS', 'ai-receptionist': 'HELLO' };
+const rows = offers.map((o) => ({ o, id: anchor[o.id], href: offerHref(o, showDrafts), price: offerPrice(o).text }));
 
-// The two smaller paid packages carry their published price here too, so every price is on this page once.
-const fixPrice = priceLabel(packageById('website-fix')!).text;
-const carePrice = priceLabel(packageById('care')!).text;
 const smaller = [
-  { name: 'Website redesign', text: 'Your old site rebuilt, on the address you already have.', href: '/services/website-redesign/' },
-  { name: 'Website fix', text: `One problem on your current site, fixed and tested: ${fixPrice}.`, href: '/services/web-design/#redesign' },
-  { name: 'Website care', text: `${carePrice}: a monthly test of your enquiry form and booking link, and up to 30 minutes of small edits.`, href: '/services/website-care/' },
+  { label: `Website fix, ${priceLabel(packageById('website-fix')!).text}`, href: '/services/web-design/#repair' },
+  { label: `Website care, ${priceLabel(packageById('care')!).text}`, href: '/services/website-care/' },
+  { label: 'Website redesign', href: '/services/website-redesign/' },
   // The two parts other pages link to by name (SEO audit, 20 Dec 2026), each straight to its section.
-  { name: 'Online booking', text: 'What a booking request means.', href: '/services/enquiry-follow-up/#online-booking' },
-  { name: 'Review management', text: 'Asking for reviews, and replying.', href: '/services/local-visibility/#review-management' },
-  ...industryPages.map((ip) => ({ name: ip.linkLabel, text: 'Shown for your trade.', href: `/${ip.slug}/` })),
-  // SEO audit, 13 Dec 2026: one more way into the guides (also in the footer and the menu), while a guide is published.
-  ...((await visibleGuides()).length ? [{ name: 'Guides', text: 'Costs and choices, explained.', href: '/guides/' }] : []),
+  { label: 'Online booking', href: '/services/enquiry-follow-up/#online-booking' },
+  { label: 'Review management', href: '/services/local-visibility/#review-management' },
 ];
-const areas = visibleAreas();
+const trades = industryPages.map((ip) => ({ label: ip.linkLabel, href: `/${ip.slug}/` }));
+const areas = visibleAreas().map((a) => ({ label: `Web design in ${a.name}${areaIsDraft(a) ? ' (draft)' : ''}`, href: areaPath(a) }));
+const guides = (await visibleGuides()).length > 0;
 
 // Old anchors from the long page → where that content lives now.
-const forward: Record<string, string> = { process: '/about/#process', paths: '/services/#google', finder: '/pricing/#fit', packages: '/pricing/' };
+const forward: Record<string, string> = { process: '/about/#process', paths: '/services/#google', more: '/services/', five: '/services/', finder: '/pricing/#fit', packages: '/pricing/' };
 for (const g of groups) {
   const page = servicePageForGroup(g.id);
   if (!page) continue;
   forward[g.id] = `/services/${page.slug}/#details`;
   for (const svc of servicesInGroup(g.id)) forward[svc.id] = serviceHref(svc.id);
 }
-void servicePageBySlug;
 ---
 
 <BaseLayout
@@ -88,61 +73,43 @@ void servicePageBySlug;
   description="Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses."
   jsonLd={[faqLd, servicesJsonLd(), ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]} title="Website, booking and search services">
-    <div class="go-row">
-      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <a class="lk" href="/pricing/">Prices</a>
-    </div>
-    <Fragment slot="scenes">
-      {
-        rows.map((r) => (
-          <Scene scene={scene[r.o.id]} id={r.id} labelledby={`${r.id}-h`} hold class="svc">
-            <h2 id={`${r.id}-h`} data-words>{r.o.name}</h2>
-            {r.o.pilot && <p><span class="svc__tag">Pilot</span></p>}
-            <p class="num" data-price>{r.price.text}</p>
-            <div class="go-row">
-              {r.page && (
-                <a class="lk" href={r.href} aria-label={`Details: ${r.o.name}`}>
-                  Details
-                </a>
-              )}
-              <a class="lk" href={r.brief} data-offer={r.o.id}>
-                {r.o.action}
-              </a>
-            </div>
-          </Scene>
-        ))
-      }
-    </Fragment>
-  </PageHead>
-
-  <Ix q="What is each one?" id="five">
-    <dl class="rows">
-      {
-        rows.map((r) => (
-          <div class="row">
-            <dt class="row__name">{r.o.name}</dt>
-            <dd class="row__text">{r.o.question} {say[r.o.id]}</dd>
+  <Film>
+    <section class="room lime" data-room>
+      <div class="container room__in sv">
+        <div class="sv__say">
+          <div>
+            <h1>Websites, booking and Google search</h1>
+            <p class="sv__tax">Canadian dollars, plus tax.</p>
           </div>
-        ))
-      }
-    </dl>
-    <p class="ix__note">You work directly with me, and you own the site and every account. Prices are in Canadian dollars, plus tax.</p>
-  </Ix>
+          <Spot scene="SITE" tone="lime" asks="rows" first class="sv__spot" wide="44vw" tall="80vw" />
+        </div>
+        <ul class="sv__list" role="list" data-services>
+          {
+            rows.map((r) => (
+              <li id={r.id} data-shape={word[r.o.id]}>
+                <a class="sv__row" href={r.href} data-offer={r.o.id}>
+                  <h2>{r.o.name}</h2>
+                  <span class="num" data-price>
+                    {r.price}
+                  </span>
+                  <span class="sv__text">{say[r.o.id]}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </Film>
 
-  <Ix q="Something smaller?" id="more">
-    <ul class="rows" role="list">
-      {
-        smaller.map((x) => (
-          <li>
-            <a class="row" href={x.href}>
-              <span class="row__name">{x.name}</span>
-              <span class="row__text">{x.text}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <section class="container sv__more" aria-label="More">
+    <Links label="Also" id="more-services" items={smaller} />
+    <Links label="For your trade" id="trades" items={[...trades, ...(guides ? [{ label: 'Guides', href: '/guides/' }] : [])]} />
+  </section>
+
+  <Ix q={overviewFaqs[0].q} id="faq">
+    <p class="ix__say">{overviewFaqs[0].a}</p>
+    <Links label="Areas" id="areas" items={areas} />
   </Ix>
 
   {/* The add-ons in full, closed until opened (#print-design, #social-content, #brand-content open from a link). */}
@@ -161,28 +128,7 @@ void servicePageBySlug;
       cta: sprint.cta,
       note: 'Quoted in writing before anything starts.',
     }}
-  >
-    <p class="ix__say" slot="before">Flyers, business cards, posts and Reels, in one style that matches your website.</p>
-  </ServiceDetails>
-
-  <Ix q={overviewFaqs[0].q} id="faq">
-    <p class="ix__say">{overviewFaqs[0].a}</p>
-    <ul class="rows" role="list">
-      {
-        areas.map((a) => (
-          <li>
-            <a class="row" href={areaPath(a)}>
-              <span class="row__name">Web design in {a.name}</span>
-              <span class="row__text">{areaIsDraft(a) ? 'Draft, preview only.' : a.name === profile.location ? 'Where I’m based.' : 'Nearby, with a local example.'}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p><a class="link link--tap" href="/pricing/#pr-faq">Questions about prices and payments</a></p>
-  </Ix>
-
-  <FreeCheck id="check" />
+  />
 
   <script is:inline define:vars={{ forward }}>
     // Old links to a section that moved (e.g. /services/#booking) go to its new home.
@@ -203,15 +149,83 @@ void servicePageBySlug;
 </BaseLayout>
 
 <style>
-  :global(.svc.svc) h2 {
-    font-size: var(--fs-h1-scene);
+  .sv {
+    display: grid;
+    gap: var(--s-6) clamp(var(--s-6), 5vw, var(--s-9));
+    padding-block: clamp(var(--s-6), 6svh, var(--s-9)) var(--section);
   }
-  .svc__tag {
-    display: inline-block;
-    padding: 0.2em 0.6em;
-    border-radius: 2px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: var(--fs-sm);
+  .sv h1 {
+    max-width: 12ch;
+    font-size: var(--fs-h1);
+    line-height: 1;
+  }
+  .sv__say {
+    display: grid;
+    align-content: start;
+    gap: var(--s-6);
+    min-width: 0;
+  }
+  .sv__tax {
+    margin-top: var(--s-3);
+    font-size: var(--fs-lead);
+  }
+  .sv__spot {
+    height: min(38vw, 28svh);
+  }
+  .sv__list {
+    padding: 0;
+    border-bottom: 2px solid var(--text);
+  }
+  .sv__list li {
+    border-top: 2px solid var(--text);
+    scroll-margin-top: var(--s-3);
+  }
+  .sv__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-5);
+    padding-block: var(--s-4) var(--s-5);
+    color: inherit;
+    text-decoration: none;
+  }
+  .sv__row h2 {
+    font-size: var(--fs-row);
+    line-height: 1.1;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .sv__row:hover h2,
+  .sv__row:focus-visible h2 {
+    text-decoration-color: currentColor;
+  }
+  .sv__row .num {
+    font-size: var(--fs-base);
+    font-weight: var(--w-ui);
+  }
+  .sv__text {
+    grid-column: 1 / -1;
+  }
+  .sv__more {
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--section-tight) 0;
+  }
+  @media (max-width: 29.99em) {
+    .sv__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 56em) {
+    .sv {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .sv__say {
+      align-content: space-between;
+    }
+    .sv__spot {
+      height: min(24rem, 46svh);
+    }
   }
 </style>

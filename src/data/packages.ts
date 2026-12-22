@@ -242,15 +242,6 @@ export const packageById = (id: string) => {
   return current ? [...packages, checkUp].find((p) => p.id === current) : undefined;
 };
 
-/** The short line under a price: what the number covers. */
-export function priceTerms(p: Package): string {
-  if (p.free) return 'No obligation';
-  if (p.price.amount === null) return 'Quoted after a short brief';
-  if (p.price.unit === 'month') return 'CAD + tax · stop any month';
-  if (p.price.max) return 'CAD + tax · by size of the fix';
-  return 'CAD + tax · fixed for this scope';
-}
-
 /** True once at least one paid package has an approved price: /pricing/ is then linked and indexed. */
 export const pricesPublished = packages.some((p) => p.price.amount !== null);
 

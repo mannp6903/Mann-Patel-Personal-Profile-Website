@@ -11,19 +11,16 @@
  * `why`) the page shows the "budget" words, which suit every case.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Ix from '../../../components/plain/Ix.astro';
+import PriceRows from '../../../components/plain/PriceRows.astro';
 import Button from '../../../components/ui/Button.astro';
 import { visibleGuides } from '../../../lib/published';
-import { packageById, priceLabel, checkUp } from '../../../data/packages';
 import { resourceGuides } from '../../../data/inbound';
 import { cta, profile, social } from '../../../data/site';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
-import Opening from '../../../components/pieces/Opening.astro';
 
 const guides = await visibleGuides();
 const pick = (slugs: readonly string[]) => slugs.flatMap((s) => guides.filter((g) => g.id === s && !g.data.draft));
 const groups = (Object.keys(resourceGuides) as (keyof typeof resourceGuides)[]).map((why) => ({ why, list: pick(resourceGuides[why]) }));
-const smaller = ['website-fix', 'local-visibility'].map((id) => packageById(id)!).filter(Boolean);
 const youtube = social.find((s) => s.id === 'youtube')?.url;
 const instagram = social.find((s) => s.id === 'instagram')?.url;
 
@@ -33,7 +30,7 @@ const intros = {
     lead: 'Start smaller. The website can come later.',
   },
   'not-open': {
-    head: 'Thanks. You’re a little early, and that’s good.',
+    head: 'Thanks. You’re early, and that’s good.',
     lead: 'Get ready to be found first. These guides show you how.',
   },
   later: {
@@ -44,68 +41,70 @@ const intros = {
 ---
 
 <BaseLayout title="Free help for where you are" description="Free guides, a free website and Google check, and smaller starting points for Toronto small businesses." noindex footerCta={false}>
-  <Opening>
-    <h1>
-      {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].head}</span>)}
-    </h1>
-    <p>
-      {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].lead}</span>)}
-    </p>
-    <NeedsRecap />
-  </Opening>
-
-  <Ix q="A smaller start" id="smaller" class="sr-smaller" open>
-    <ul class="rows" role="list">
-      {
-        [...smaller, checkUp].map((p) => (
-          <li class="row">
-            <span class="row__name">{p.name}</span>
-            <span class="row__text">{p.short}</span>
-            <span class="row__end num">{priceLabel(p).text}</span>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="btn-row">
-      <Button href={cta.checkHref}>{cta.check}</Button>
-      <Button href="/pricing/" variant="ghost">See every price</Button>
+  <section class="room lime sr" data-room>
+    <div class="container room__in">
+      <h1>
+        {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].head}</span>)}
+      </h1>
+      <p>
+        {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].lead}</span>)}
+      </p>
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+      <NeedsRecap />
     </div>
-  </Ix>
+  </section>
+
+  <section class="side sr-smaller" id="smaller" aria-labelledby="smaller-h">
+    <div class="container">
+      <h2 id="smaller-h">A smaller start</h2>
+      <div class="side__a">
+        <PriceRows ids={['website-fix', 'local-visibility']} check anchorBase="/pricing/#pkg-" />
+        <p><a class="link link--tap" href="/pricing/">See every price</a></p>
+      </div>
+    </div>
+  </section>
 
   {
     groups.some((g) => g.list.length) && (
-      <Ix q="Free guides" id="guides" open>
-        {groups.map((g) => (
-          <ul class="rows" role="list" data-why={g.why} hidden={g.why !== 'budget'}>
-            {g.list.map((guide) => (
-              <li>
-                <a class="row sr-guide" href={`/guides/${guide.id}/`}>
-                  <span class="row__name">{guide.data.title}</span>
-                  <span class="row__text muted">{guide.data.description}</span>
-                </a>
-              </li>
+      <section class="side" id="guides" aria-labelledby="guides-h">
+        <div class="container">
+          <h2 id="guides-h">Free guides</h2>
+          <div class="side__a">
+            {groups.map((g) => (
+              <ul class="sr__guides" role="list" data-why={g.why} hidden={g.why !== 'budget'}>
+                {g.list.map((guide) => (
+                  <li>
+                    <a class="link link--tap" href={`/guides/${guide.id}/`}>
+                      {guide.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
-        ))}
-      </Ix>
+          </div>
+        </div>
+      </section>
     )
   }
 
-  <Ix q="Stay in touch" id="touch">
-    <p>
-      I post short, practical videos about getting found and booked.
-      {youtube && <a class="link" href={youtube} target="_blank" rel="noopener">YouTube</a>}
-      {youtube && instagram && ' and '}
-      {instagram && <a class="link" href={instagram} target="_blank" rel="noopener">Instagram</a>}.
-      {
-        profile.contact.email && (
-          <>
-            {' '}Questions any time: <a class="link" href={`mailto:${profile.contact.email}`} data-contact="email">{profile.contact.email}</a>.
-          </>
-        )
-      }
-    </p>
-  </Ix>
+  <section class="side" id="touch" aria-labelledby="touch-h">
+    <div class="container">
+      <h2 id="touch-h">Stay in touch</h2>
+      <p>
+        I post short, practical videos about getting found and booked, on
+        {youtube && <a class="link" href={youtube} target="_blank" rel="noopener">YouTube</a>}
+        {youtube && instagram && ' and '}
+        {instagram && <a class="link" href={instagram} target="_blank" rel="noopener">Instagram</a>}.
+        {
+          profile.contact.email && (
+            <>
+              {' '}Questions any time: <a class="link" href={`mailto:${profile.contact.email}`} data-contact="email">{profile.contact.email}</a>.
+            </>
+          )
+        }
+      </p>
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
@@ -120,13 +119,33 @@ const intros = {
 </script>
 
 <style>
-  .sr-guide {
-    text-decoration: none;
-    color: inherit;
+  .sr .container {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    padding-block: clamp(var(--s-6), 6svh, var(--s-9)) var(--section-tight);
   }
-  .sr-guide:hover .row__name,
-  .sr-guide:focus-visible .row__name {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  .sr h1 {
+    max-width: 18ch;
+    font-size: var(--fs-h1);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .sr p {
+    font-size: var(--fs-lead);
+  }
+  .side p {
+    max-width: var(--measure);
+  }
+  .side + .side {
+    padding-top: 0;
+  }
+  .sr__guides {
+    display: grid;
+    justify-items: start;
+    padding: 0;
+  }
+  .sr__guides[hidden] {
+    display: none;
   }
 </style>

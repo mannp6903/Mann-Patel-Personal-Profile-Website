@@ -1,166 +1,132 @@
 ---
 /**
- * Header ("Pieces", 22 Dec 2026, docs/46-pieces.md). The compact MΛNN PΛTEL wordmark, Work, Services, About and
- * Contact, and a menu with the whole site index.
- * - Phones keep Contact in the bar; Work, Services and About move into the menu.
- * - The menu is a <details> disclosure, so it opens without JavaScript. With JavaScript it closes on Escape (focus
- *   returns to its button), on a link, or on the space around it, and the page behind it is inert while it is open.
- * - The bar has no ground of its own: it takes the colours of the room it stands in (src/pieces/places.ts). On Home it
- *   stays with you and changes as the rooms do (src/pieces/film.ts); on every other page it scrolls away with the opening.
+ * Header ("Sharp", 22 Dec 2026, docs/47-sharp.md): the wordmark and four links. On a phone the same four are behind one
+ * Menu button, on one screen, with the phone number and the free check, and Call is beside it.
+ * - The menu is a <details> disclosure, so it opens without JavaScript. With JavaScript it closes on Escape (focus returns
+ *   to its button), on a link, or on the space around it, and the page behind it is inert while it is open.
+ * - The bricks' play and pause button is here too, so it never lies over anything on the page.
+ * - The bar stays with you and takes the colour of the room under it ([data-room]).
  */
-import { cta, footerPages, profile } from '../data/site';
-import { contact, emailHref } from '../lib/contact';
-import { publicServices } from '../data/offer';
-import { showDrafts, visibleAreas, visibleGuides } from '../lib/published';
-import { areaPath } from '../data/areas';
-import { industryPages } from '../data/industry-pages';
+import { cta, profile } from '../data/site';
+import { contact } from '../lib/contact';
 import { pricesPublished } from '../data/packages';
-import { getCollection } from 'astro:content';
-import { PUBLIC_GA4_ID } from 'astro:env/client';
 import Wordmark from './ui/Wordmark.astro';
-import { placeFor, roomFor } from '../pieces/places';
+import PlayButton from './pieces/PlayButton.astro';
+import { roomFor } from '../pieces/places';
 
 interface Props {
   home?: boolean;
 }
 const { home = false } = Astro.props;
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-
-const primary = [
-  { href: '/work/', label: 'Work', wide: true },
-  { href: '/services/', label: 'Services', wide: true },
-  { href: '/about/', label: 'About', wide: true },
-  { href: '/contact/', label: 'Contact', wide: false },
-];
-const hasGuides = (await visibleGuides()).length > 0;
-const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
-const services = publicServices(showDrafts);
-const pages = [
-  { href: '/', label: 'Home' },
+const links = [
   { href: '/work/', label: 'Work' },
-  { href: '/services/', label: 'Services' },
-  ...(pricesPublished ? [{ href: '/pricing/', label: 'Pricing' }] : []),
+  ...(pricesPublished ? [{ href: '/pricing/', label: 'Prices' }] : []),
   { href: '/about/', label: 'About' },
-  ...footerPages.filter((p) => p.href !== '/guides/' || hasGuides),
   { href: '/contact/', label: 'Contact' },
 ];
-const mail = emailHref();
-const room = roomFor(placeFor(path));
+const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 ---
 
-<header class:list={['hdr', room, home && 'hdr--home']} data-header>
+<header class:list={['hdr', roomFor(path)]} data-header>
   <div class="container hdr__bar">
     <a class="hdr__home" href="/" aria-label={`${profile.name}, home`} data-home-name={home ? '' : undefined}>
       <Wordmark class="hdr__wm" cut="small" height={15} ink />
     </a>
 
+    <div class="hdr__play"><PlayButton /></div>
+
     <nav class="hdr__nav" aria-label="Main">
       <ul role="list">
-        {
-          primary.map((item) => (
-            <li class:list={[item.wide && 'hdr__wide']}>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((l) => <li><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}
       </ul>
     </nav>
 
+    {contact.phone && <a class="hdr__call" href={contact.phone.tel} data-contact="phone" aria-label={`Call ${contact.phone.display}`}>Call</a>}
     <details class="menu" data-menu>
-      <summary class="menu__btn">
-        <span class="visually-hidden">Menu</span>
-        <span class="menu__icon" aria-hidden="true"><span></span><span></span></span>
-      </summary>
+      <summary class="menu__btn"><span class="menu__open">Menu</span><span class="menu__close">Close</span></summary>
       <div class="menu__panel ink" data-menu-panel>
-        <div class="container menu__in">
-          <nav class="menu__cols" aria-label="Site index">
-            <div class="menu__col">
-              <p class="menu__h idx">Pages</p>
-              <ul role="list" class="menu__big">
-                {pages.map((p) => <li><a href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.label}</a></li>)}
-              </ul>
-              {/* The ways to reach Mann follow the main pages, so on a phone they are on the menu's first screen. */}
-              <div class="menu__reach">
-                <a class="btn" href={cta.checkHref}>{cta.check}</a>
-                {mail && <a class="go" href={mail} data-contact="email">{contact.email}</a>}
-                {contact.phone && <a class="go num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
-              </div>
-            </div>
-            <div class="menu__col">
-              <p class="menu__h idx">Services</p>
-              <ul role="list">
-                {services.map((s) => <li><a href={s.href}>{s.name}{s.pilot && <span class="menu__tag"> Pilot</span>}</a></li>)}
-                <li><a href="/services/website-redesign/">Website redesign</a></li>
-                <li><a href="/services/website-care/">Website care</a></li>
-              </ul>
-              <p class="menu__h idx">Work</p>
-              <ul role="list">
-                {work.map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}
-              </ul>
-            </div>
-            <div class="menu__col">
-              <p class="menu__h idx">Areas and trades</p>
-              <ul role="list">
-                {visibleAreas().map((a) => <li><a href={areaPath(a)}>Web design in {a.name}</a></li>)}
-                {industryPages.map((ip) => <li><a href={`/${ip.slug}/`}>{ip.linkLabel}</a></li>)}
-              </ul>
-              <p class="menu__h idx">Small print</p>
-              <ul role="list">
-                <li><a href="/privacy/">Privacy</a></li>
-                <li><a href="/terms/">Terms</a></li>
-                {PUBLIC_GA4_ID && <li><button class="menu__linkbtn" type="button" data-consent-open>Privacy choices</button></li>}
-              </ul>
-            </div>
-          </nav>
-        </div>
+        <nav class="container menu__in" aria-label="Menu">
+          <ul class="menu__list" role="list">
+            {links.map((l) => <li><a href={l.href} aria-current={here(l.href)}>{l.label}</a></li>)}
+          </ul>
+          <div class="menu__reach">
+            <a class="btn" href={cta.checkHref}>{cta.check}</a>
+            {contact.phone && <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
+          </div>
+        </nav>
       </div>
     </details>
   </div>
 </header>
 
 <script>
+  import { barColour } from '../pieces/places';
+
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
   if (menu) {
     const btn = menu.querySelector('summary')!;
     const behind = () => document.querySelectorAll<HTMLElement>('main, footer, .skip-link, .hdr__nav');
-    const sync = () => {
-      const open = menu.open;
-      behind().forEach((el) => (el.inert = open));
-      document.documentElement.classList.toggle('menu-open', open);
-    };
-    menu.addEventListener('toggle', sync);
+    menu.addEventListener('toggle', () => {
+      behind().forEach((el) => (el.inert = menu.open));
+      document.documentElement.classList.toggle('menu-open', menu.open);
+    });
     const close = (focus = true) => {
       if (!menu.open) return;
       menu.open = false;
       if (focus) btn.focus();
     };
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && menu.open) {
-        e.preventDefault();
-        close();
-      }
+      if (e.key !== 'Escape' || !menu.open) return;
+      e.preventDefault();
+      close();
     });
     menu.querySelector('[data-menu-panel]')!.addEventListener('click', (e) => {
       const t = e.target as Element;
       if (t.closest('a')) close(false);
-      else if (!t.closest('.menu__cols, .menu__reach')) close();
+      else if (!t.closest('.menu__list, .menu__reach')) close();
     });
+    // A phone turned on its side can become wide enough for the four links: the menu has no button there
+    matchMedia('(min-width: 48em)').addEventListener('change', (e) => e.matches && close(false));
+  }
+
+  // The bar takes the colour of the room under it, and so does the browser's own bar
+  const bar = document.querySelector<HTMLElement>('[data-header]')!;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const rooms = [...document.querySelectorAll<HTMLElement>('[data-room]')];
+  type Room = keyof typeof barColour;
+  const kinds: Room[] = ['ink', 'lime', 'paper'];
+  const kindOf = (el: Element) => kinds.find((k) => el.classList.contains(k));
+  const own: Room = kindOf(bar) ?? 'paper';
+  let now = own, due = false;
+  const dress = () => {
+    due = false;
+    const y = bar.offsetHeight / 2;
+    const under = rooms.find((r) => {
+      const b = r.getBoundingClientRect();
+      return b.top <= y && b.bottom > y;
+    });
+    // The first room starts below the bar; above it, and between rooms, the page's own colour
+    const next = (under && kindOf(under)) ?? (scrollY < y ? own : kindOf(document.body) ?? (document.documentElement.dataset.theme === 'day' ? 'paper' : 'ink'));
+    if (next === now) return;
+    bar.classList.replace(now, next);
+    meta?.setAttribute('content', barColour[next]);
+    now = next;
+  };
+  if (rooms.length) {
+    const ask = () => {
+      if (!due) (due = true), requestAnimationFrame(dress);
+    };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('pageshow', ask);
   }
 </script>
 
 <style>
-  /* Over the page's opening, in that room's colours and with no ground of its own. */
   .hdr {
-    position: absolute;
-    inset: 0 0 auto;
+    position: sticky;
+    top: 0;
     z-index: 30;
-    background: none;
-  }
-  .hdr--home {
-    position: fixed;
   }
   /* The open menu is an ink room, whatever the page behind it. */
   .hdr:has(.menu[open]) {
@@ -172,6 +138,7 @@ const room = roomFor(placeFor(path));
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--s-4);
     min-height: var(--header-h);
   }
@@ -181,7 +148,6 @@ const room = roomFor(placeFor(path));
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    margin-right: auto;
     color: var(--text);
   }
   /* The small cut: at least 13px tall on phones, 16px from 1024 (gate C4, DESIGN.md → The wordmark). The svg belongs to
@@ -191,21 +157,15 @@ const room = roomFor(placeFor(path));
     height: 15px;
     width: auto;
   }
-  /* 320px phones: 13px (the phone minimum), so the mark fits beside Contact and Menu without being squeezed. */
-  @media (max-width: 22em) {
-    .hdr__home :global(.hdr__wm) {
-      height: 13px;
-    }
-  }
   @media (min-width: 64em) {
     .hdr__home :global(.hdr__wm) {
-      height: 16px;
+      height: 17px;
     }
   }
   .hdr__nav ul {
     display: flex;
-    align-items: center;
-    gap: clamp(var(--s-2), 2vw, var(--s-6));
+    gap: clamp(var(--s-3), 2.4vw, var(--s-6));
+    margin-right: calc(-1 * var(--s-2));
   }
   .hdr__nav a {
     display: inline-flex;
@@ -213,9 +173,9 @@ const room = roomFor(placeFor(path));
     min-height: var(--tap);
     padding-inline: var(--s-2);
     color: var(--text);
-    font-size: var(--fs-ui);
+    font-size: var(--fs-base);
     font-weight: var(--w-ui);
-    text-decoration: underline 1px transparent;
+    text-decoration: underline 2px transparent;
     text-underline-offset: 0.4em;
     transition: text-decoration-color var(--dur-1) var(--ease-out);
   }
@@ -224,172 +184,109 @@ const room = roomFor(placeFor(path));
   .hdr__nav a[aria-current='page'] {
     text-decoration-color: currentColor;
   }
-  /* The current page: a heavier underline in the text's own colour (lime stays for the action, focus and the
-     wordmark; gate G5). */
-  .hdr__nav a[aria-current='page'] {
-    text-decoration-thickness: 2px;
+  @media (max-width: 47.99em) {
+    .hdr__nav {
+      display: none;
+    }
   }
-  @media (max-width: 39.99em) {
-    .hdr__wide {
+  .hdr__play {
+    margin-left: auto;
+    color: var(--text);
+  }
+  .hdr:has(.menu[open]) :is(.hdr__play, .hdr__call) {
+    visibility: hidden;
+  }
+  @media (min-width: 48em) {
+    .menu,
+    .hdr .hdr__call {
       display: none;
     }
   }
 
-  /* ── The menu ── */
-  .menu {
-    position: static;
-  }
-  .menu__btn {
+  /* ── The menu: one screen ── */
+  .menu__btn,
+  .hdr__call {
     position: relative;
     z-index: 2;
     display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
+    align-items: center;
+    min-height: var(--tap);
+    padding-inline: var(--s-2);
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: var(--w-head);
+    text-decoration: none;
+  }
+  .menu__btn {
     margin-right: calc(-1 * var(--s-2));
     list-style: none;
     cursor: pointer;
-    color: var(--text);
+  }
+  /* The bar's own gap is for wide windows; these two carry their own. */
+  .hdr__call {
+    margin-right: calc(-1 * var(--s-3));
   }
   .menu__btn::-webkit-details-marker {
     display: none;
   }
-  .menu__icon {
-    display: grid;
-    gap: 6px;
-    width: 22px;
+  .menu__btn span {
+    grid-area: 1 / 1;
+    justify-self: end;
   }
-  .menu__icon span {
-    display: block;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform var(--dur-2) var(--ease-out);
+  .menu:not([open]) .menu__close,
+  .menu[open] .menu__open {
+    visibility: hidden;
   }
-  .menu[open] .menu__icon span:first-child {
-    transform: translateY(3.75px) rotate(45deg);
-  }
-  .menu[open] .menu__icon span:last-child {
-    transform: translateY(-3.75px) rotate(-45deg);
+  .menu[open] .menu__btn {
+    background: var(--ink);
   }
   .menu__panel {
     position: fixed;
     inset: 0;
     z-index: 1;
+    display: grid;
     overflow-y: auto;
     overscroll-behavior: contain;
-    display: grid;
-    grid-template-rows: var(--header-h) auto;
-    align-content: start;
-  }
-  /* The bar stays solid while a long menu scrolls under it. */
-  .menu__panel::before {
-    content: '';
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--bg);
   }
   :global(.menu-open) {
     overflow: hidden;
   }
   .menu__in {
-    display: grid;
-    gap: var(--s-7);
-    padding-block: var(--s-6) var(--s-5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding-block: calc(var(--header-h) + var(--s-4)) calc(var(--s-6) + env(safe-area-inset-bottom));
   }
-  .menu__cols {
-    display: grid;
-    gap: var(--s-6) var(--gap);
-  }
-  @media (min-width: 40em) {
-    .menu__cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .menu__h {
-    margin-bottom: var(--s-2);
-  }
-  .menu__h:not(:first-child) {
-    margin-top: var(--s-5);
-  }
-  /* Plain links only: the free-check button in the first column keeps its own fill (.btn). */
-  .menu__col a:not(.btn),
-  .menu__linkbtn {
-    display: inline-flex;
+  .menu__list a {
+    display: flex;
     align-items: center;
     min-height: var(--tap);
+    padding-block: 0.12em;
     color: var(--text);
-    font: inherit;
-    text-decoration: underline 1px transparent;
-    text-underline-offset: 0.3em;
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    transition: text-decoration-color var(--dur-1) var(--ease-out);
-  }
-  .menu__col a:not(.btn):hover,
-  .menu__col a:not(.btn):focus-visible,
-  .menu__linkbtn:hover,
-  .menu__linkbtn:focus-visible {
-    text-decoration-color: currentColor;
-  }
-  .menu__big a:not(.btn) {
-    font-size: var(--fs-row);
+    font-family: var(--font-display);
+    font-size: var(--fs-menu);
     font-weight: var(--w-head);
     letter-spacing: var(--track-display);
     line-height: 1.05;
+    text-decoration: none;
   }
-  .menu__col a[aria-current='page'] {
-    text-decoration-color: currentColor;
-    text-decoration-thickness: 2px;
-  }
-  .menu__tag {
-    margin-left: 0.5em;
-    font-size: var(--fs-label);
-    font-weight: var(--w-ui);
-    color: var(--text-3);
+  .menu__list a:hover,
+  .menu__list a:focus-visible,
+  .menu__list a[aria-current='page'] {
+    color: var(--lime);
   }
   .menu__reach {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 var(--s-5);
-    margin-top: var(--s-5);
+    gap: var(--s-2) var(--s-5);
   }
-  .menu__reach .btn {
-    flex-basis: 100%;
-    max-width: max-content;
-    margin-bottom: var(--s-2);
-  }
-  /* Short screens (320 × 568 and landscape phones): the main pages in two columns, so the free check, the email and
-     the phone number stay on the menu's first screen. */
-  @media (max-height: 40em) {
-    .menu__in {
-      padding-top: var(--s-4);
-    }
-    .menu__big {
+  @media (max-height: 30em) {
+    .menu__list {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-4);
-    }
-    .menu__reach {
-      margin-top: var(--s-4);
-    }
-  }
-  /* Landscape phones (844 × 390): the first column takes two of the three, its pages in one or two rows of four and
-     the free check beside the email, so all of them stay on the first screen. */
-  @media (min-width: 40em) and (max-height: 30em) {
-    .menu__col:first-child {
-      grid-column: span 2;
-    }
-    .menu__big {
-      grid-template-columns: repeat(4, max-content);
-      column-gap: var(--s-6);
-    }
-    .menu__reach .btn {
-      flex-basis: auto;
-      margin-bottom: 0;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: var(--s-8);
     }
   }
 </style>

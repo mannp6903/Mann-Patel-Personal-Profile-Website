@@ -1,68 +1,64 @@
-/** Draws the pieces: a small WebGL 2 renderer written for this site, no 3D library (docs/46-pieces.md). One box, drawn a
- *  few thousand times; one lamp with soft shadows; a glossy floor; light that spills from anything that glows. */
-import { Prog, clamp, drop, invert, lerp, look, mix3, mul, persp, target, type M4, type Target, type V3 } from './gl';
-import { Kit, STRIDE, type Q } from './kit';
-import { rooms, sceneBy, type Cam, type Groups, type Scene } from './scenes';
-import { backFS, brightFS, depthFS, depthVS, floorFS, floorVS, lastFS, pieceFS, pieceVS, quadVS } from './shaders';
+/** Draws the bricks: a small WebGL 2 renderer written for this site, no 3D library (docs/47-sharp.md). One box, drawn a few
+ *  thousand times, in sunlight. The canvas is clear, so the page's own colours are the floor the letters stand on. */
+import { Prog, clamp, invert, lens, look, mul, type M4, type V3 } from './gl';
+import { Kit, STRIDE } from './kit';
+import { STILL, rooms, sceneBy, type Scene, type Tone } from './scenes';
+import { GROUPS, depthFS, depthVS, floorFS, floorVS, pieceFS, pieceVS } from './shaders';
 
 export interface Pics { wide: string[]; tall: string[]; face: string }
+/** A box on the page, in the canvas's own CSS pixels. */
+export interface Box { x: number; y: number; w: number; h: number }
 /** Everything that can change from one frame to the next. */
 export interface Look {
+  /** The shape now, the next one, and how far from one to the other. */
   a: string; b: string; t: number;
-  /** How far through each of the two scenes the page is. */
-  at: [number, number];
-  tall: number;
-  /** Where the camera leans, and how far the change of room has opened. */
+  boxA: Box; boxB: Box;
+  /** Each shape's own clock, in seconds since it was built: its letters turn by it. */
+  clockA: number; clockB: number;
+  /** The rooms above and below a line across the window, and where the line is. */
+  up: Tone; down: Tone; edge: number;
   lean: [number, number];
-  head: number;
-  push: number;
-  zoom: number;
+  /** 1: a picture is finished, flat and in its own colours. */
+  flat: number;
 }
-const LAYERS = 20;
+interface Made { piv: Float32Array; uv: [number, number]; mid: V3; r: number; to: [number, number]; frame: [number, number, number, number]; scene: Scene }
+const LAYERS = 12;
+const SUN: V3 = [-0.42, -0.62, 0.66], SL = Math.hypot(...SUN), S: V3 = [SUN[0] / SL, SUN[1] / SL, SUN[2] / SL];
+const none: Box = { x: 0, y: 0, w: 1, h: 1 };
 
 export class World {
-  readonly look: Look = { a: 'logo', b: 'logo', t: 0, at: [0.5, 0.5], tall: 0, lean: [0, 0], head: 1, push: 0, zoom: 0 };
-  /** 3: everything; 2: phones; 1: no floor reflections; 0: fewer pieces of light too. */
+  readonly look: Look = { a: '', b: '', t: 0, boxA: none, boxB: none, clockA: STILL, clockB: STILL, up: 'ink', down: 'ink', edge: 0, lean: [0, 0], flat: 0 };
+  /** 3: everything; 2: phones; 1 and 0: softer edges, rougher shadows. */
   tier: number;
-  grain = 0.022;
+  lost: () => void = () => {};
   readonly slots: number;
   private gl: WebGL2RenderingContext;
-  private p: Record<'piece' | 'depth' | 'floor' | 'back' | 'bright' | 'last', Prog>;
+  private p: Record<'piece' | 'depth' | 'floor', Prog>;
   private F: WebGLTexture;
   private pic: WebGLTexture;
   private layer = new Map<string, number>();
   private used: string[] = [];
-  private made = new Map<string, { piv: Float32Array; uv: [number, number] }>();
-  private custom = new Map<string, Scene>();
+  private made = new Map<string, Made>();
   private box: { vao: WebGLVertexArrayObject; n: number };
   private none: WebGLVertexArrayObject;
   private shadow: { fb: WebGLFramebuffer; tex: WebGLTexture; size: number; cmp: WebGLSampler; raw: WebGLSampler };
-  private ms: { fb: WebGLFramebuffer; c: WebGLRenderbuffer; d: WebGLRenderbuffer } | null = null;
-  private hdr: Target | null = null;
-  private mir: Target | null = null;
-  private glow: Target | null = null;
-  private w = 0;
-  private h = 0;
-  private aspect = 1;
+  private w = 1;
+  private h = 1;
   private shocks: { p: V3; at: number }[] = [];
-  private ptr: { x: number; y: number; on: number } = { x: 0, y: 0, on: 0 };
-  private ray: { o: V3; d: V3 } = { o: [0, -10, 2], d: [0, 1, 0] };
-  private G = { q: new Float32Array(96), t: new Float32Array(96), p: new Float32Array(96) };
+  private ptr = { x: 0, y: 0, on: 0 };
+  private vp: M4 = new Float32Array(16);
   private time = 0;
-  private picsReady = false;
 
-  constructor(readonly canvas: HTMLCanvasElement, private pics: Pics, tier: number, private tallShape: boolean) {
-    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' });
-    if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) throw new Error('no half-float canvas');
+  /** `onto`: the page's own canvas, when the bricks are drawn on one that isn't on the page (see Stage.start). */
+  constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas, private pics: Pics, tier: number, private tall: boolean, private onto: ImageBitmapRenderingContext | null = null) {
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null;
+    if (!gl) throw new Error('no WebGL 2');
     this.gl = gl;
     this.tier = tier;
-    this.slots = 256 * (tallShape ? 15 : 22);
-    canvas.addEventListener('webglcontextlost', () => canvas.dispatchEvent(new Event('pieces:lost')));
-    this.p = {
-      piece: new Prog(gl, pieceVS, pieceFS), depth: new Prog(gl, depthVS, depthFS), floor: new Prog(gl, floorVS, floorFS),
-      back: new Prog(gl, quadVS, backFS), bright: new Prog(gl, quadVS, brightFS), last: new Prog(gl, quadVS, lastFS),
-    };
-    // Shapes: four rows of numbers per 256 pieces, one layer per shape
+    this.slots = 256 * (tall ? 15 : 22);
+    canvas.addEventListener('webglcontextlost', () => this.lost());
+    this.p = { piece: new Prog(gl, pieceVS, pieceFS), depth: new Prog(gl, depthVS, depthFS), floor: new Prog(gl, floorVS, floorFS) };
+    // Shapes: four rows of numbers per 256 bricks, one layer per shape
     this.F = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.F);
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA32F, 256, (this.slots / 256) * 4, LAYERS);
@@ -81,11 +77,10 @@ export class World {
       if (e) throw new Error(`${n}: ${e}`);
     }
   }
-
   /** The projects' screens and the portrait, stacked in one texture. */
   async pictures(): Promise<void> {
-    const { gl } = this, src = [...(this.tallShape ? this.pics.tall : this.pics.wide), this.pics.face];
-    const [W, H] = this.tallShape ? [768, 1024] : [1440, 1024];
+    const { gl } = this, src = [...(this.tall ? this.pics.tall : this.pics.wide), this.pics.face];
+    const [W, H] = this.tall ? [768, 1024] : [1440, 1024];
     const maps = await Promise.all(src.map(async (u) => createImageBitmap(await (await fetch(u)).blob(), { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' })));
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.pic);
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.floor(Math.log2(W)) + 1, gl.SRGB8_ALPHA8, W, H, maps.length);
@@ -95,223 +90,187 @@ export class World {
     });
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE);
     const an = gl.getExtension('EXT_texture_filter_anisotropic');
     if (an) gl.texParameterf(gl.TEXTURE_2D_ARRAY, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    this.picsReady = true;
   }
 
-  scene(n: string): Scene {
-    return this.custom.get(n) ?? sceneBy(n);
-  }
-  /** Adds a scene made on the spot (a visitor's name, a price), or replaces it. */
-  define(n: string, s: Scene): void {
-    this.custom.set(n, s);
-    this.made.delete(n);
-  }
-  has(n: string): boolean {
-    return this.made.has(n);
-  }
-  /** Builds a shape and sends it over; a few milliseconds, once. */
-  make(n: string): void {
-    if (this.made.has(n)) return;
-    const { gl } = this, k = new Kit(), s = this.scene(n);
-    s.shape(k, { tall: this.tallShape });
-    if (k.n > this.slots) console.warn('pieces:', n, k.n, 'of', this.slots);
-    let l = this.layer.get(n);
-    if (l === undefined) {
-      if (this.used.length < LAYERS) l = this.used.length;
-      else {
-        // The shape seen longest ago gives up its place
-        const old = this.used.find((u) => u !== this.look.a && u !== this.look.b)!;
-        l = this.layer.get(old)!;
-        this.layer.delete(old);
-        this.made.delete(old);
-        this.used.splice(this.used.indexOf(old), 1);
-      }
-      this.layer.set(n, l);
-      this.used.push(n);
+  /** Builds a shape ('name@lime') and sends it over; a few milliseconds, once. */
+  make(id: string): Made {
+    const had = this.made.get(id);
+    if (had) return had;
+    const { gl } = this, k = new Kit(), cut = id.lastIndexOf('@'), scene = sceneBy(id.slice(0, cut), id.slice(cut + 1) as Tone);
+    scene.shape(k, { tall: this.tall });
+    if (k.n > this.slots) console.warn('pieces:', id, k.n, 'of', this.slots);
+    let l = this.used.length;
+    if (l >= LAYERS) {
+      // The shape made longest ago gives up its place
+      const old = this.used.find((u) => u !== this.look.a && u !== this.look.b)!;
+      l = this.layer.get(old)!;
+      this.layer.delete(old);
+      this.made.delete(old);
+      this.used.splice(this.used.indexOf(old), 1);
     }
-    // Four floats at a time, piece by piece, into four rows
+    this.layer.set(id, l);
+    this.used.push(id);
+    // Four floats at a time, brick by brick, into four rows
     const d = k.pack(this.slots), rows = this.slots / 256, out = new Float32Array(d.length);
     for (let r = 0; r < rows; r++) for (let x = 0; x < 256; x++) for (let c = 0; c < 4; c++) out.set(d.subarray((r * 256 + x) * STRIDE + c * 4, (r * 256 + x) * STRIDE + c * 4 + 4), ((r * 4 + c) * 256 + x) * 4);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.F);
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, l, 256, rows * 4, 1, gl.RGBA, gl.FLOAT, out);
-    const piv = new Float32Array(48);
+    const piv = new Float32Array(GROUPS * 4);
     k.pivots.forEach((v, i) => v && piv.set(v, i * 4));
-    this.made.set(n, { piv, uv: k.uv });
+    // Its middle and its size, and the window it needs from where the camera stands
+    const lo: V3 = [1e9, 1e9, 1e9], hi: V3 = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < k.n; i++) for (let c = 0; c < 3; c++) {
+      const v = k.data[i * STRIDE + c], h = k.data[i * STRIDE + 8 + c];
+      lo[c] = Math.min(lo[c], v - h);
+      hi[c] = Math.max(hi[c], v + h);
+    }
+    const mid: V3 = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], r = Math.hypot(hi[0] - mid[0], hi[1] - mid[1], hi[2] - mid[2]) + 0.2;
+    const m: Made = { piv, uv: k.uv, mid, r, to: [Math.max(0.5, hi[0]), Math.max(0.5, hi[2])], frame: [1e9, 1e9, -1e9, -1e9], scene };
+    const V = look(this.eye(m, 0, 0), mid), f = m.frame;
+    for (let i = 0; i < k.n; i++) for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      const o = i * STRIDE, x = k.data[o] + a * k.data[o + 8], y = k.data[o + 1] - k.data[o + 9], z = k.data[o + 2] + b * k.data[o + 10];
+      const w = -(V[2] * x + V[6] * y + V[10] * z + V[14]), u = (V[0] * x + V[4] * y + V[8] * z + V[12]) / w, v = (V[1] * x + V[5] * y + V[9] * z + V[13]) / w;
+      f[0] = Math.min(f[0], u);
+      f[1] = Math.min(f[1], v);
+      f[2] = Math.max(f[2], u);
+      f[3] = Math.max(f[3], v);
+    }
+    this.made.set(id, m);
+    return m;
+  }
+  private eye(m: Made, yaw: number, pitch: number): V3 {
+    const c = (this.tall && m.scene.tallCam) || m.scene.cam, a = c.yaw + yaw, b = c.pitch + pitch;
+    return [m.mid[0] - Math.sin(a) * Math.cos(b) * c.far, m.mid[1] - Math.cos(a) * Math.cos(b) * c.far, Math.max(0.3, m.mid[2] + Math.sin(b) * c.far)];
+  }
+  /** How wide a shape stands for its height, as the camera sees it. */
+  ratio(id: string): number {
+    const f = this.make(id).frame;
+    return (f[2] - f[0]) / (f[3] - f[1]);
+  }
+  /** The view that puts a shape in a box, as large as fits. */
+  private view(m: Made, box: Box, yaw: number, pitch: number): { vp: M4; eye: V3 } {
+    const f = m.frame, k = Math.min(box.w / (f[2] - f[0]), box.h / (f[3] - f[1])), eye = this.eye(m, yaw, pitch);
+    const x = box.x + box.w / 2 - ((f[0] + f[2]) / 2) * k, y = box.y + box.h / 2 + ((f[1] + f[3]) / 2) * k;
+    return { vp: mul(lens(k, x, y, this.w, this.h, 1, 60), look(eye, m.mid)), eye };
   }
 
   /** The pointer, -1 to 1 across the canvas; `on` how strongly it pushes. */
   point(x: number, y: number, on: number): void {
     this.ptr = { x, y, on };
   }
-  /** A wave through the pieces from where the page was pressed. */
+  /** A wave through the bricks from where the page was pressed. */
   shock(x: number, y: number): void {
     const r = this.cast(x, y), s = Math.abs(r.d[1]) < 0.01 ? 10 : -r.o[1] / r.d[1], p: V3 = [r.o[0] + r.d[0] * s, 0, Math.max(0.2, r.o[2] + r.d[2] * s)];
     this.shocks = [{ p, at: this.time }, ...this.shocks].slice(0, 3);
   }
-  private vp: M4 = new Float32Array(16);
+  /** Is a wave still running? */
+  get waving(): boolean {
+    return this.shocks.some((s) => this.time - s.at < 2.2);
+  }
   private cast(x: number, y: number): { o: V3; d: V3 } {
     const m = invert(this.vp), un = (z: number): V3 => {
-      const v = [x, y, z, 1], o = [0, 1, 2, 3].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r]);
+      const o = [0, 1, 2, 3].map((r) => m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r]);
       return [o[0] / o[3], o[1] / o[3], o[2] / o[3]];
     };
     const a = un(-1), b = un(1), d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d);
     return { o: a, d: [d[0] / l, d[1] / l, d[2] / l] };
   }
 
-  resize(w: number, h: number, dpr = Math.min(devicePixelRatio || 1, [1, 1.25, 1.5, 1.75][this.tier] ?? 1.5)): void {
-    const { gl } = this, most = [0.9e6, 1.4e6, 1.7e6, 3.2e6][this.tier] ?? 2e6, k = Math.min(dpr, Math.sqrt(most / (w * h)));
-    this.w = Math.max(2, Math.round(w * k));
-    this.h = Math.max(2, Math.round(h * k));
-    this.aspect = w / h;
-    this.canvas.width = this.w;
-    this.canvas.height = this.h;
-    for (const t of [this.hdr, this.mir, this.glow]) drop(gl, t);
-    if (this.ms) {
-      gl.deleteFramebuffer(this.ms.fb);
-      gl.deleteRenderbuffer(this.ms.c);
-      gl.deleteRenderbuffer(this.ms.d);
-    }
-    this.hdr = target(gl, this.w, this.h);
-    this.mir = this.tier >= 2 ? target(gl, this.w >> 1, this.h >> 1, { mips: true, depth: true }) : null;
-    this.glow = target(gl, Math.max(8, this.w >> 2), Math.max(8, this.h >> 2), { mips: true });
-    const s = Math.min(this.tier >= 1 ? 4 : 2, (gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array)[0] ?? 0);
-    const fb = gl.createFramebuffer()!, c = gl.createRenderbuffer()!, d = gl.createRenderbuffer()!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, c);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.RGBA16F, this.w, this.h);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, d);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, s, gl.DEPTH_COMPONENT24, this.w, this.h);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
-    this.ms = { fb, c, d };
+  resize(w: number, h: number, dpr = Math.min(devicePixelRatio || 1, [1, 1.35, 2, 2][this.tier] ?? 2)): void {
+    const most = [0.9e6, 1.4e6, 2.2e6, 4.4e6][this.tier] ?? 3e6, k = Math.min(dpr, Math.sqrt(most / (w * h)));
+    this.w = w;
+    this.h = h;
+    this.canvas.width = Math.max(2, Math.round(w * k));
+    this.canvas.height = Math.max(2, Math.round(h * k));
   }
 
   render(time: number): void {
-    const { gl, look: L, p } = this;
-    if (!this.hdr || !this.ms || !this.glow) return;
+    const { gl, look: L, p } = this, W = this.canvas.width, H = this.canvas.height;
+    if (!L.a) return;
     this.time = time;
-    this.make(L.a);
-    this.make(L.b);
-    const A = this.scene(L.a), B = this.scene(L.b), k = L.a === L.b ? 0 : clamp(L.t);
-    // The camera: from one scene's place to the next, swinging a little wide in between
-    const cam = (s: Scene): Cam => blend(s.wide, s.tall, L.tall), c = blend(cam(A), cam(B), k * k * (3 - 2 * k)), mid = Math.sin(k * Math.PI);
-    const d = Math.hypot(c.eye[0] - c.aim[0], c.eye[1] - c.aim[1]);
-    const eye: V3 = [c.eye[0] + L.lean[0] * d * 0.09 + mid * d * 0.12, c.eye[1] - mid * d * 0.08 + L.zoom * d * 0.1, Math.max(0.35, c.eye[2] - L.lean[1] * d * 0.05 + mid * d * 0.05)];
-    const sh = c.sh ?? [0, 0], view = look(eye, c.aim), vp = (this.vp = mul(persp(c.fov, this.aspect, 1, 90, sh[0], sh[1]), view));
-    this.ray = this.cast(this.ptr.x, this.ptr.y);
-    // The lamp, up and to the left
-    const sun: V3 = [-0.42, -0.62, 0.66], sl = Math.hypot(...sun), S: V3 = [sun[0] / sl, sun[1] / sl, sun[2] / sl], R = 7.6;
-    const lv = look([S[0] * 20, S[1] * 20, S[2] * 20 + 1.6], [0, 0, 1.6]), lp = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / 17, 0, 0, 0, -20 / 17, 1]) as M4, lm = mul(lp, lv);
-    this.groups(0, A, L.a, time, L.at[0]);
-    this.groups(1, B, L.b, time, L.at[1]);
+    const k = L.a === L.b && L.boxA === L.boxB ? 0 : clamp(L.t), A = this.make(L.a), B = k > 0 ? this.make(L.b) : A;
+    // Each stands in its own spot. A picture comes in at an angle and ends up square to the page.
+    const lean = (m: Made, on: number): [number, number] => (m.scene.picture ? [0.5 * (1 - on) ** 2, 0.3 * (1 - on) ** 2] : [L.lean[0] * 0.13, -L.lean[1] * 0.07]);
+    const va = this.view(A, L.boxA, ...lean(A, 1)), vb = k > 0 ? this.view(B, L.boxB, ...lean(B, k)) : va;
+    this.vp = k > 0.5 ? vb.vp : va.vp;
+    const ray = this.cast(this.ptr.x, this.ptr.y);
+    const lamp = (m: Made): M4 => mul(new Float32Array([1 / m.r, 0, 0, 0, 0, 1 / m.r, 0, 0, 0, 0, -1 / 17, 0, 0, 0, -20 / 17, 1]), look([m.mid[0] + S[0] * 20, m.mid[1] + S[1] * 20, m.mid[2] + S[2] * 20], m.mid));
+    const la = lamp(A), lb = k > 0 ? lamp(B) : la;
+    const moves = (q: Prog) => {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.F);
+      q.use().i('uF', 0).i('uA', this.layer.get(L.a)!).i('uB', this.layer.get(k > 0 ? L.b : L.a)!).f('uT', k).f('uFlat', L.flat);
+      const piv = new Float32Array(GROUPS * 8), s = new Float32Array(12);
+      piv.set(A.piv);
+      piv.set(B.piv, GROUPS * 4);
+      this.shocks.forEach((x, i) => s.set([...x.p, time - x.at], i * 4));
+      const act = (m: Made, clock: number) => (m.scene.act ? [1, m.scene.act, clock] : [0, 1, 0]);
+      q.a4('uGP[0]', piv).a3('uAct[0]', new Float32Array([...act(A, L.clockA), ...act(B, k > 0 ? L.clockB : L.clockA)]));
+      q.a2('uUV[0]', new Float32Array([...A.uv, ...B.uv])).f('uTo', B.to[0], B.to[1], 1.5).m('uVA', va.vp).m('uVB', vb.vp).m('uLA', la).m('uLB', lb);
+      q.f('uRo', ...ray.o).f('uRd', ...ray.d).f('uPt', L.flat > 0 ? 0 : this.ptr.on).a4('uShock[0]', s);
+    };
+    const boxes = () => gl.drawElementsInstanced(gl.TRIANGLES, this.box.n, gl.UNSIGNED_BYTE, 0, this.slots);
 
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
+    // 1. What the sun sees
     gl.bindVertexArray(this.box.vao);
-    // 1. What the lamp sees
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadow.fb);
-    gl.viewport(0, 0, this.shadow.size, this.shadow.size);
+    gl.viewport(0, 0, this.shadow.size * 2, this.shadow.size);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.cullFace(gl.FRONT);
-    this.moves(p.depth.use().m('uVP', lm), A, B, k);
-    this.boxes();
+    moves(p.depth);
+    boxes();
     gl.cullFace(gl.BACK);
 
-    const rA = rooms[A.tone], rB = rooms[B.tone], hyp = Math.hypot(this.aspect * (1 + Math.abs(sh[0])), 1 + Math.abs(sh[1])) + 0.05, wide = clamp((k - 0.16) / 0.6), open = A.tone === B.tone || k <= 0 ? 0 : wide * wide * (3 - 2 * wide) * hyp;
-    const room = (q: Prog, w: number, h: number) => q.f('uRes', w, h).f('uBgA', ...rA.bg).f('uBgB', ...rB.bg).f('uRoomA', ...rA.look).f('uRoomB', ...rB.look).f('uWipe', sh[0] * this.aspect, sh[1], open);
-    const lamp = (q: Prog) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const sun = (q: Prog) => {
       gl.bindSampler(2, this.shadow.cmp);
       gl.bindSampler(3, this.shadow.raw);
-      q.tex('uS', 2, this.shadow.tex).tex('uSd', 3, this.shadow.tex).m('uL', lm).f('uSh', 1.5, 0.034, 0.03, [6, 8, 10, 16][this.tier] ?? 10);
+      q.tex('uS', 2, this.shadow.tex).tex('uSd', 3, this.shadow.tex).m('uLA', la).m('uLB', lb).f('uSh', 0.5, 0.011, 0.03, [6, 8, 9, 12][this.tier] ?? 9);
     };
-    const pieces = (q: Prog, m: M4, mir: number, w: number, h: number) => {
-      q.use().m('uVP', m).f('uMirror', mir).f('uSun', ...S).f('uScreen', 1.02).f('uEye', eye[0], eye[1], eye[2] * mir);
-      room(q, w, h);
-      lamp(q);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.pic);
-      q.i('uPic', 1);
-      this.moves(q, A, B, k);
-      this.boxes();
-    };
-    // 2. The floor's reflection
-    const glossy = Math.max(rA.look[1], rB.look[1]) > 0.02 && this.mir;
-    if (this.mir) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.mir.fb);
-      gl.viewport(0, 0, this.mir.w, this.mir.h);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (glossy) {
-        gl.cullFace(gl.FRONT);
-        pieces(p.piece, vp, -1, this.mir.w, this.mir.h);
-        gl.cullFace(gl.BACK);
-        gl.bindTexture(gl.TEXTURE_2D, this.mir.tex);
-        gl.generateMipmap(gl.TEXTURE_2D);
-      }
-    }
-    // 3. The picture
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms.fb);
-    gl.viewport(0, 0, this.w, this.h);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    pieces(p.piece, vp, 1, this.w, this.h);
-    gl.bindVertexArray(this.none);
+    const up = rooms[L.up], down = rooms[L.down], edge = H * (1 - L.edge / this.h);
+    // 2. Shadows on the floor, which is the page
     gl.disable(gl.CULL_FACE);
-    room(p.floor.use(), this.w, this.h).m('uVP', vp).f('uEye', ...eye).f('uRefl', glossy ? 1 : 0).tex('uM', 4, this.mir?.tex ?? null);
-    lamp(p.floor);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.depthFunc(gl.LEQUAL);
-    room(p.back.use(), this.w, this.h);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.depthFunc(gl.LESS);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.bindVertexArray(this.none);
+    sun(p.floor.use());
+    const floor = (m: Made, v: M4, zone: number, on: number) => {
+      if (!m.scene.floor || on <= 0.01) return;
+      p.floor.m('uV', v).f('uR', 13).f('uFloor', zone, on, 13).f('uEdge2', edge, up.shadow, down.shadow, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    floor(A, va.vp, 0, k > 0 ? clamp(1 - k * 2.2) : 1);
+    if (k > 0) floor(B, vb.vp, 1, clamp(k * 2.2 - 1.2));
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.CULL_FACE);
+    // 3. The bricks
+    gl.bindVertexArray(this.box.vao);
+    moves(p.piece);
+    sun(p.piece);
+    p.piece.f('uSun', ...S).f('uEA', ...va.eye).f('uEB', ...vb.eye).f('uUp', ...up.bg).f('uDown', ...down.bg).f('uEdge', edge, up.dark, down.dark).i('uPic', 1);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.pic);
+    boxes();
     gl.bindSampler(2, null);
     gl.bindSampler(3, null);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms.fb);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.hdr.fb);
-    gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
-    // 4. Light that spills, and the finish
-    gl.disable(gl.DEPTH_TEST);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.glow.fb);
-    gl.viewport(0, 0, this.glow.w, this.glow.h);
-    p.bright.use().tex('uC', 0, this.hdr.tex);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.bindTexture(gl.TEXTURE_2D, this.glow.tex);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.w, this.h);
-    room(p.last.use(), this.w, this.h).tex('uC', 0, this.hdr.tex).tex('uG', 1, this.glow.tex).f('uEnd', 1, time % 7, this.grain, 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (this.onto && !gl.isContextLost()) this.onto.transferFromImageBitmap((this.canvas as OffscreenCanvas).transferToImageBitmap());
   }
-
-  private boxes(): void {
-    this.gl.drawElementsInstanced(this.gl.TRIANGLES, this.box.n, this.gl.UNSIGNED_BYTE, 0, this.slots);
-  }
-  private groups(w: number, s: Scene, name: string, t: number, at: number): void {
-    const { q, t: T, p } = this.G, o = w * 48;
-    for (let i = 0; i < 12; i++) (q.set([0, 0, 0, 1], o + i * 4), T.set([0, 0, 0, 1], o + i * 4));
-    p.set(this.made.get(name)!.piv, o);
-    const G: Groups = { set: (g, v) => (q.set(v.q ?? ([0, 0, 0, 1] as Q), o + g * 4), T.set([v.x ?? 0, v.y ?? 0, v.z ?? 0, v.s ?? 1], o + g * 4)) };
-    s.move?.(G, t, at);
-  }
-  private moves(q: Prog, A: Scene, B: Scene, k: number): void {
-    const { gl, look: L } = this;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.F);
-    q.i('uF', 0).i('uA', this.layer.get(L.a)!).i('uB', this.layer.get(L.b)!).f('uT', k).f('uTime', this.time).f('uHead', L.head);
-    q.a4('uGQ[0]', this.G.q).a4('uGT[0]', this.G.t).a4('uGP[0]', this.G.p);
-    q.a4('uAct[0]', new Float32Array([...(A.act ?? [0, 0, 0]), 0, ...(B.act ?? [0, 0, 0]), 0]));
-    q.a2('uUV[0]', new Float32Array([...this.made.get(L.a)!.uv, ...this.made.get(L.b)!.uv]));
-    const f = B.fly ?? [0.8, 1, -1, 1];
-    q.f('uFly', ...f).f('uFlip', A.flip && B.flip ? 1 : 0);
-    q.f('uRo', ...this.ray.o).f('uRd', ...this.ray.d).f('uPt', 0.95, this.ptr.on, A.tone === 'ink' ? 0.35 : 0.05, 0);
-    const s = new Float32Array(12);
-    this.shocks.forEach((x, i) => s.set([...x.p, this.time - x.at], i * 4));
-    q.a4('uShock[0]', s);
+  /** One shape alone in a box, for its still picture (tools/pieces/stills.mjs). */
+  still(id: string, box: Box): void {
+    const L = this.look, tone = id.slice(id.lastIndexOf('@') + 1) as Tone;
+    Object.assign(L, { a: id, b: id, t: 0, boxA: box, boxB: box, clockA: STILL, up: tone, down: tone, edge: 0, flat: 0 });
+    this.render(0);
   }
 
   /** A box whose edges are cut at a fixed width whatever its size: 24 corners, 44 triangles, on 44 x 3 indices. */
@@ -347,7 +306,7 @@ export class World {
   private lamp(size: number): World['shadow'] {
     const { gl } = this, tex = gl.createTexture()!, fb = gl.createFramebuffer()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size * 2, size);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
     gl.drawBuffers([gl.NONE]);
@@ -362,11 +321,4 @@ export class World {
     };
     return { fb, tex, size, cmp: samp(true), raw: samp(false) };
   }
-  get ok(): boolean {
-    return this.picsReady;
-  }
-}
-function blend(a: Cam, b: Cam, t: number): Cam {
-  const p = a.sh ?? [0, 0], q = b.sh ?? [0, 0];
-  return { eye: mix3(a.eye, b.eye, t), aim: mix3(a.aim, b.aim, t), fov: lerp(a.fov, b.fov, t), sh: [lerp(p[0], q[0], t), lerp(p[1], q[1], t)] };
 }

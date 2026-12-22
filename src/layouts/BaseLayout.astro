@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 import { profile } from '../data/site';
 import { absoluteUrl, indexing } from '../lib/mode';
-import { barColour, placeFor, roomFor } from '../pieces/places';
+import { barColour, roomFor } from '../pieces/places';
 import { ogAlt as defaultOgAlt, ogImagePath } from '../lib/og';
 
 interface Props {
@@ -22,15 +22,11 @@ interface Props {
   /** Describes the sharing image. Default: the card's title. */
   ogAlt?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** Show the closing call to action in the footer (off on the contact page). */
+  /** Kept for the pages that still pass it: since "Sharp" the footer is one strip and asks for nothing. */
   footerCta?: boolean;
-  /**
-   * Round 15 "Day and night" (docs/35-day-and-night.md): which light the page is in. Day (cream paper, ink type) for
-   * the work: Home, projects, services, prices, contact and every other page. Night (the dark palette) for the story:
-   * About and Vision. The header's Work / Story switch moves between them.
-   */
+  /** The light between the coloured rooms: cream paper on every page, black on Home ("Sharp", docs/47-sharp.md). */
   theme?: 'day' | 'night';
-  /** Home ("Pieces", 22 Dec 2026): the header floats over the film all the way down, and the footer is minimal. */
+  /** Home: its wordmark link goes nowhere new (tests and analytics read the mark). */
   home?: boolean;
 }
 
@@ -42,8 +38,7 @@ const {
   ogImage = ogImagePath(Astro.url.pathname),
   ogAlt,
   jsonLd,
-  footerCta = true,
-  theme = 'night',
+  theme = 'day',
   home = false,
 } = Astro.props;
 const pageTitle = fullTitle ?? `${title} | ${profile.name}`;
@@ -65,13 +60,14 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="robots" content={robots} />
     {canonical && <link rel="canonical" href={canonical} />}
     {/* The browser's own bar takes the colour of the page's opening room (Home's changes as the rooms do). */}
-    <meta name="theme-color" content={barColour[roomFor(placeFor(Astro.url.pathname))]} />
+    <meta name="theme-color" content={barColour[roomFor(Astro.url.pathname)]} />
     <meta name="color-scheme" content={theme === 'day' ? 'light dark' : 'dark'} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/geist-sans-wght.sub.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/anybody-heavy.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-text.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
@@ -88,7 +84,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <script is:inline>
       (function () {
         var d = document.documentElement;
-        d.classList.add('js');
+        d.classList.add('js', 'early');
+        // Pictures further down wait for the first one: until the page has loaded, or the first scroll (Spot.astro).
+        var on = function () { d.classList.remove('early'); };
+        addEventListener('load', on, { once: true });
+        addEventListener('scroll', on, { once: true, passive: true });
         // Presenter mode (src/scripts/present.ts): ?present=1 turns it on for this tab, ?present=0 off.
         try {
           var q = new URLSearchParams(location.search).get('present');
@@ -96,13 +96,6 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           if (q === '0') sessionStorage.removeItem('present');
           if (sessionStorage.getItem('present') === '1') d.setAttribute('data-present', '');
         } catch (e) {}
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          d.classList.add('js-motion');
-          // Failsafe: if the motion script never runs, never leave content hidden.
-          setTimeout(function () {
-            if (!window.__revealReady) d.classList.remove('js-motion');
-          }, 2500);
-        }
       })();
     </script>
     {
@@ -120,7 +113,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <main id="main" tabindex="-1">
         <slot />
       </main>
-      <Footer cta={footerCta} minimal={home} />
+      <Footer />
     </div>
     <script>
       import '../scripts/motion';

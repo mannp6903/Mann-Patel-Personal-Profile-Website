@@ -1,274 +1,204 @@
-/** A page's film (docs/46-pieces.md). The page scrolls like any page; each [data-scene] section names one shape, or
- *  several, and where you are on the page is how far the pieces have flown from one to the next. */
+/** The bricks on a page (docs/47-sharp.md). Each [data-spot] is a box in the ordinary layout, with a picture of its shape in
+ *  it. Where the device can, one set of bricks takes the pictures' place and flies from spot to spot as you reach them:
+ *  always all the way, so wherever you stop there is a finished shape. */
 import { Stage, settled, wantsLive } from './stage';
-import { clamp, lerp, smooth, type V3 } from './gl';
-import { CREAM, INK, LIME } from './kit';
-import { sceneBy, scenes, stillAt, type Scene, type Tone } from './scenes';
-import { barColour, roomClass } from './places';
-import { sign } from './shapes';
+import { clamp } from './gl';
+import { STILL, isPicture, sceneBy, type Tone } from './scenes';
+import type { Box, World } from './world';
 
-const root = document.documentElement;
 const film = document.querySelector<HTMLElement>('[data-film]')!;
 const host = film.querySelector<HTMLElement>('[data-film-view]')!;
 
-interface Part { el: HTMLElement; top: number; end: number; near: number; keys: number[] }
-/** One shape on the page's timeline: it holds from `from` to `to`, then the pieces leave for the next. */
-interface Key { name: string; part: number; from: number; to: number }
-const parts: Part[] = [];
-const keys: Key[] = [];
-film.querySelectorAll<HTMLElement>('[data-scene]').forEach((el, i) => {
-  const names = el.dataset.scene!.split(' ');
-  parts.push({ el, top: 0, end: 0, near: -1, keys: names.map((_, j) => keys.length + j) });
-  names.forEach((name) => keys.push({ name, part: i, from: 0, to: 0 }));
+/* ── The page: its rooms from top to bottom, and the spots in them ── */
+interface Room { el: HTMLElement; tone: Tone; top: number; end: number }
+interface Spot { el: HTMLElement; name: string; tone: Tone; picture: boolean; box: Box; built: boolean; sticks: boolean }
+const toneOf = (el: Element | null): Tone => (el?.classList.contains('lime') ? 'lime' : el?.classList.contains('paper') ? 'cream' : 'ink');
+const rooms: Room[] = [...film.querySelectorAll<HTMLElement>('[data-room]')].map((el) => ({ el, tone: toneOf(el), top: 0, end: 0 }));
+const spots: Spot[] = [...film.querySelectorAll<HTMLElement>('[data-spot]')].map((el) => {
+  const name = el.dataset.spot!;
+  return { el, name, tone: toneOf(el.closest('[data-room]')), picture: isPicture(name), box: { x: 0, y: 0, w: 1, h: 1 }, built: false, sticks: false };
 });
-let vh = innerHeight, target = 0, pos = 0;
-
+function place(s: Spot, o: DOMRect): void {
+  const b = s.el.getBoundingClientRect();
+  s.box = { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height };
+}
+/** Places on the page, measured from the top of the film. */
 function measure(): void {
-  vh = host.clientHeight || innerHeight;
-  const base = film.getBoundingClientRect().top + scrollY;
-  for (const p of parts) {
-    p.top = base + p.el.offsetTop;
-    p.end = Math.max(p.top, p.top + p.el.offsetHeight - vh);
-    // Several shapes share the section's stretch: each holds for a while, and they change in between
-    const n = p.keys.length, step = (p.end - p.top) / Math.max(1, n + (n - 1) * 0.9);
-    p.keys.forEach((k, j) => {
-      keys[k].from = n > 1 ? p.top + j * step * 1.9 : p.top;
-      keys[k].to = n > 1 ? keys[k].from + step : p.end;
-    });
+  const o = film.getBoundingClientRect();
+  for (const r of rooms) {
+    const b = r.el.getBoundingClientRect();
+    r.top = b.top - o.top;
+    r.end = b.bottom - o.top;
   }
-  read();
-}
-/** Scroll position as a place in the film: 2.4 is four tenths of the way from shape 2 to shape 3. */
-function place(y: number): number {
-  for (let i = 0; i < keys.length - 1; i++) {
-    if (y <= keys[i].to) return i;
-    if (y < keys[i + 1].from) return i + (y - keys[i].to) / (keys[i + 1].from - keys[i].to);
+  for (const s of spots) {
+    place(s, o);
+    s.sticks = [s.el, s.el.closest('[data-sticks]')].some((el) => el && getComputedStyle(el).position === 'sticky');
   }
-  return keys.length - 1;
-}
-const toneOf = (i: number): Tone => (keys[i].name === 'yours' ? room : sceneBy(keys[i].name).tone);
-
-/* ── The words, the header's colour and the row of bricks ── */
-const bricks = [...film.querySelectorAll<HTMLAnchorElement>('[data-brick]')];
-const row = film.querySelector<HTMLElement>('[data-bricks]');
-const slider = film.querySelector<HTMLInputElement>('[data-bricks-to]');
-const hud = film.querySelector<HTMLElement>('[data-hud]');
-const header = document.querySelector<HTMLElement>('[data-header]');
-const follows = header?.classList.contains('hdr--home');
-const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-let here = -1, dressed: Tone | '' = '';
-function dress(tone: Tone): void {
-  if (tone === dressed) return;
-  dressed = tone;
-  const c = roomClass[tone];
-  for (const el of follows ? [header, hud] : [hud]) {
-    el?.classList.remove('ink', 'lime', 'paper');
-    el?.classList.add(c);
-  }
-  if (follows) bar?.setAttribute('content', barColour[c]);
-}
-function read(): void {
-  const y = scrollY, live = stage.state === 'live';
-  target = place(y);
-  let at = 0;
-  parts.forEach((p, i) => {
-    if (y >= p.top - vh / 2) at = i;
-    if (!live) return;
-    const off = y < p.top ? p.top - y : y > p.end ? y - p.end : 0;
-    // Gone before the pieces cross them, back once they have landed
-    const near = Math.round((1 - smooth(clamp((off / vh - 0.1) / 0.36))) * 50) / 50;
-    if (near !== p.near) p.el.style.setProperty('--near', String((p.near = near)));
-  });
-  if (live) dress(toneOf(Math.min(keys.length - 1, Math.round(target + 0.02))));
-  else dress(toneOf(parts[parts.reduce((n, p, i) => (y + 36 >= p.top ? i : n), 0)].keys[0]));
-  if (at !== here) {
-    here = at;
-    parts.forEach((p, i) => p.el.classList.toggle('is-here', i === here));
-    bricks.forEach((b, i) => {
-      b.parentElement!.classList.toggle('is-laid', i <= here);
-      if (i === here) b.setAttribute('aria-current', 'step');
-      else b.removeAttribute('aria-current');
-    });
-    if (slider) (slider.value = String(here)), slider.setAttribute('aria-valuetext', bricks[here].textContent!.trim());
-  }
-  if (live) stage.nudge();
+  stage.wake();
 }
 
-/* Under a thumb the bricks are one control: drag along them and the film runs; let go and you're at the nearest scene. */
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const goTo = (n: number, how: ScrollBehavior = 'instant') => {
-  const i = Math.min(Math.floor(n), parts.length - 2);
-  if (i >= 0) scrollTo({ top: lerp(parts[i].top, parts[i + 1].top, n - i), behavior: how });
-};
-let drag = -1;
-const under = (x: number) => {
-  const r = row!.getBoundingClientRect(), w = r.width / bricks.length;
-  return clamp((x - r.left - w / 2) / (r.width - w)) * (parts.length - 1);
-};
-row?.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse') return;
-  row.setPointerCapture(e.pointerId);
-  goTo((drag = under(e.clientX)));
-});
-row?.addEventListener('pointermove', (e) => {
-  if (drag >= 0) goTo((drag = under(e.clientX)));
-});
-const settle = () => {
-  if (drag >= 0) goTo(Math.round(drag), calm.matches ? 'instant' : 'smooth');
-  drag = -1;
-};
-row?.addEventListener('pointerup', settle);
-row?.addEventListener('pointercancel', settle);
-slider?.addEventListener('input', () => goTo(Number(slider.value)));
-
-/* ── Lists whose rows each have a shape: point at one and the pieces go and make it ── */
-const rows = [...film.querySelectorAll<HTMLElement>('[data-shape]')];
-let held = -1, up = -1;
-for (const r of rows) {
-  const k = keys.findIndex((x) => x.name === r.dataset.shape && parts[x.part].el.contains(r));
-  const hold = () => ((held = k), stage.nudge()), let_ = () => ((held = -1), stage.nudge());
-  r.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && hold());
-  r.addEventListener('pointerleave', let_);
-  r.addEventListener('focusin', () => r.matches(':focus-visible, :has(:focus-visible)') && hold());
-  r.addEventListener('focusout', let_);
-}
-
-/* ── The visitor's own name, in bricks as they type it ── */
-const form = film.querySelector<HTMLFormElement>('[data-yours]');
-const input = form?.querySelector<HTMLInputElement>('input[type="text"]');
-const flat = film.querySelector<HTMLElement>('[data-yours-sign]');
-const last = film.querySelector<HTMLElement>('[data-hello]');
+/* ── What the visitor makes: their own name, and the price they point at ── */
 const KEY = 'pieces:name';
-let name = '', room: Tone = 'ink', redraw = 0;
-/** The sign is rebuilt under a second name each time, so the pieces can fly from the old one to the new. */
-let sign0 = 'yours', sign1 = 'yours', swap = 1;
+const input = film.querySelector<HTMLInputElement>('[data-yours]');
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 24);
-const colours: Record<Tone, V3> = { ink: LIME, lime: INK, cream: INK };
-function rebuild(): void {
-  const w = stage.world;
-  if (!w || !form) return;
-  sign0 = sign1;
-  sign1 = sign0 === 'yours:a' ? 'yours:b' : 'yours:a';
-  const s: Scene = { ...scenes.yours, shape: sign(name || 'Your name', colours[room], { e: room === 'ink' ? 0.3 : 0 }), tone: room, fly: [0.35, 0.7, -1, 1] };
-  w.define(sign1, s);
-  swap = 0;
-  stage.nudge();
+let mine = '', hello = '', held = '', said = '';
+const rows = [...film.querySelectorAll<HTMLElement>('[data-shape]')];
+/** What a spot holds right now: the visitor's name, a hello, the price they point at, or its own shape. */
+function nameOf(s: Spot): string {
+  const asks = s.el.dataset.asks, who = (hello || mine).toUpperCase();
+  if (said && (asks === 'hello' || asks === 'sent')) return said;
+  if (asks === 'name' && mine) return mine.toUpperCase();
+  if (asks === 'hello' && who) return `HI ${who}`;
+  if (asks === 'rows' && held) return held;
+  return s.name;
+}
+const shapeOf = (s: Spot) => `${nameOf(s)}@${s.tone}`;
+/** The same in type, for where there are no live bricks. */
+function tell(): void {
+  for (const s of spots) {
+    const flat = s.el.querySelector('[data-yours-flat]'), n = nameOf(s);
+    if (!flat) continue;
+    flat.textContent = n === s.name ? '' : n;
+    s.el.classList.toggle('is-yours', n !== s.name);
+  }
+  stage.wake();
 }
 function put(next: string): void {
-  if (next === name) return;
-  name = next;
+  if (next === mine) return;
+  mine = next;
   try {
-    if (name) sessionStorage.setItem(KEY, name);
+    if (mine) sessionStorage.setItem(KEY, mine);
     else sessionStorage.removeItem(KEY);
-  } catch { /* private browsing: the sign still changes, the form just isn't filled in */ }
-  if (flat) flat.textContent = name;
-  if (last) last.textContent = name ? `One message builds ${name}.` : last.dataset.hello!;
-  clearTimeout(redraw);
-  redraw = window.setTimeout(rebuild, 70);
+  } catch { /* private browsing: the bricks still change, the contact form just isn't filled in */ }
+  tell();
 }
 input?.addEventListener('input', () => put(clean(input.value)));
-form?.addEventListener('change', (e) => {
-  const on = e.target as HTMLInputElement;
-  if (on.type !== 'radio') return;
-  room = on.value as Tone;
-  const part = form.closest('[data-scene]')!;
-  part.classList.remove('ink', 'lime', 'paper');
-  part.classList.add(roomClass[room]);
-  rebuild();
-  read();
-});
-form?.addEventListener('submit', (e) => {
+// On the contact page they greet whoever is filling in the form, and answer once it is sent
+document.querySelectorAll<HTMLInputElement>('[data-hello]').forEach((el) => el.addEventListener('input', () => ((hello = clean(el.value).split(' ')[0].slice(0, 12)), tell())));
+document.addEventListener('pieces:say', (e) => ((said = (e as CustomEvent<string>).detail), tell()));
+// Enter in the field goes where the button beside it goes
+input?.form?.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (!name) return input?.focus();
-  location.assign(form.action + (form.dataset.hash ?? ''));
+  const to = input.form!.querySelector<HTMLAnchorElement>('a[href]');
+  if (to) location.assign(to.href);
 });
+function hold(shape: string): void {
+  if (!shape || shape === held) return;
+  held = shape;
+  rows.forEach((r) => r.classList.toggle('is-up', r.dataset.shape === held));
+  tell();
+}
+for (const r of rows) {
+  r.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && hold(r.dataset.shape!));
+  r.addEventListener('focusin', () => hold(r.dataset.shape!));
+  r.addEventListener('toggle', () => (r as HTMLDetailsElement).open && hold(r.dataset.shape!));
+}
 
-/* ── Each frame ── */
+/* ── From spot to spot ── */
+interface Stop { spot: Spot; id: string }
+let now: Stop, next: Stop | null = null, t = 0, clock = STILL, shut = 0;
+/** The spot nearest the middle of the window; the one the bricks are at keeps them a little longer. */
+function wanted(y: number): Stop {
+  const mid = y + innerHeight / 2, at = (next ?? now).spot;
+  // Two pictures side by side: the second is built as soon as the first one stands, and then the bricks stay
+  const seen = (s: Spot) => clamp((Math.min(s.box.y + s.box.h, y + innerHeight) - Math.max(s.box.y, y)) / Math.min(s.box.h, innerHeight));
+  if (!next && at.picture && at.built) {
+    const other = spots.find((s) => s.picture && !s.built && seen(s) > 0.6);
+    if (other) return { spot: other, id: shapeOf(other) };
+  }
+  let best = spots[0], d = Infinity;
+  for (const s of spots) {
+    const c = s.box.y + s.box.h / 2, e = Math.abs(c - mid) - (s === at ? innerHeight * 0.06 : 0);
+    if (e < d) (d = e), (best = s);
+  }
+  if (best !== at && best.picture && best.built && at.picture && seen(at) > 0.5) best = at;
+  return { spot: best, id: shapeOf(best) };
+}
+const same = (a: Stop, b: Stop) => a.id === b.id && a.spot === b.spot;
+function built(s: Spot): void {
+  s.built = true;
+  s.el.classList.add('is-built');
+}
 const stage: Stage = new Stage(host, film, {
-  begin(w) {
-    pos = target = place(scrollY);
-    sign0 = sign1 = 'yours';
-    swap = 1;
-    if (name || room !== 'ink') rebuild();
-    // The rest of the shapes, one at a time, while the page is idle
-    const todo = keys.map((k) => k.name);
-    const next = () => {
-      const n = todo.shift();
-      if (!n || stage.world !== w) return;
-      w.make(n);
-      'requestIdleCallback' in window ? requestIdleCallback(next) : setTimeout(next, 60);
+  begin(w: World) {
+    const y = Math.max(0, -film.getBoundingClientRect().top);
+    now = { spot: spots[0], id: '' };
+    next = null;
+    now = wanted(y);
+    t = shut = 0;
+    // Pictures already passed, and the one on screen, are there; the rest wait for their bricks
+    for (const s of spots) if (s.picture && (s === now.spot || s.box.y < y)) built(s);
+    clock = STILL + 0.5;
+    // The other shapes, one at a time, while the page is idle
+    const todo = spots.map(shapeOf);
+    const make = () => {
+      const id = todo.shift();
+      if (!id || stage.world !== w) return;
+      w.make(id);
+      'requestIdleCallback' in window ? requestIdleCallback(make) : setTimeout(make, 60);
     };
-    setTimeout(next, 400);
+    setTimeout(make, 400);
   },
-  update(L, _t, dt) {
-    const goal = held >= 0 && Math.abs(target - held) < parts[keys[held].part].keys.length ? held : target, d = goal - pos;
-    pos += d * (1 - Math.exp(-dt * (Math.abs(d) > 1.5 ? 7 : 4.4)));
-    if (Math.abs(d) < 0.0006) pos = goal;
-    const i = Math.min(Math.floor(pos), keys.length - 1), j = Math.min(i + 1, keys.length - 1), f = pos - i;
-    const made = (k: number, n: string) => (keys[k].name === 'yours' ? n : keys[k].name);
-    if (swap < 1 && dt > 0) swap = Math.min(1, swap + dt * 1.5);
-    if (keys[i].name === 'yours' && swap < 1 && f < 0.02) (L.a = sign0), (L.b = sign1), (L.t = swap);
-    else (L.a = made(i, sign1)), (L.b = made(j, sign1)), (L.t = f);
-    const at = (k: number) => clamp((scrollY - keys[k].from) / Math.max(1, keys[k].to - keys[k].from));
-    L.at = keys[i].to > keys[i].from ? [at(i), at(j)] : [0.5, 0.5];
-    if (rows.length) {
-      const now = f < 0.5 ? i : j;
-      if (now !== up) (up = now), rows.forEach((r) => r.classList.toggle('is-up', keys[up].name === r.dataset.shape));
+  update(L, y, dt) {
+    const stuck = spots.filter((s) => s.sticks);
+    if (stuck.length) {
+      const o = film.getBoundingClientRect();
+      stuck.forEach((s) => place(s, o));
     }
+    const want = wanted(y);
+    if (next) {
+      // Finish the flight first, sooner if the page has already moved on
+      const typed = next.spot === now.spot;
+      t += (dt / (typed ? 0.62 : 1.3)) * (same(want, next) ? 1 : 2.2);
+      if (t >= 1) (now = next), (next = null), (t = 0), (clock = STILL), (shut = 0);
+    }
+    if (!next && !same(want, now)) (next = want), (t = 0);
+    // Passed before the bricks could get there: the picture is simply there
+    for (const s of spots) if (s.picture && !s.built && s !== now.spot && s !== next?.spot && s.box.y + s.box.h / 2 < y + innerHeight / 2) built(s);
+    const act = !stage.paused && !!sceneBy(...split(now.id)).act;
+    if (!next && act) clock += dt;
+    // A picture that has landed closes its seams, and the page's own image takes over
+    const lands = !next && now.spot.picture;
+    if (lands && shut < 1) {
+      shut = clamp(shut + dt / 0.25);
+      if (shut === 1) built(now.spot);
+    }
+    const at = (s: Spot): Box => ({ ...s.box, y: s.box.y - y });
+    const edge = rooms.find((r) => r.end > y && r.end < y + innerHeight), i = edge ? rooms.indexOf(edge) : rooms.findIndex((r) => r.end > y);
+    Object.assign(L, {
+      a: now.id, b: next?.id ?? now.id, t, boxA: at(now.spot), boxB: at((next ?? now).spot), clockA: clock, clockB: STILL, flat: next ? 0 : shut,
+      up: rooms[Math.max(0, i)].tone, down: rooms[Math.min(rooms.length - 1, Math.max(0, i) + 1)].tone, edge: edge ? edge.end - y : 1e5,
+    });
+    return !!next || act || (lands && shut < 1);
   },
 });
-stage.time = stillAt(keys[0].name);
+function split(id: string): [string, Tone] {
+  const i = id.lastIndexOf('@');
+  return [id.slice(0, i), id.slice(i + 1) as Tone];
+}
 
 /* ── Play and pause ── */
-const button = film.querySelector<HTMLButtonElement>('[data-film-button]');
+const buttons = document.querySelectorAll<HTMLButtonElement>('[data-film-button]');
 function label(): void {
-  if (!button) return;
   const live = stage.state === 'live', on = live && !stage.paused;
-  button.dataset.state = on ? 'pause' : 'play';
-  button.setAttribute('aria-label', on ? 'Pause the animation' : live ? 'Play the animation' : 'Play the 3D animation');
-  button.toggleAttribute('data-busy', stage.state === 'loading');
+  for (const b of buttons) {
+    b.dataset.state = on ? 'pause' : 'play';
+    b.setAttribute('aria-label', on ? 'Pause the animation' : live ? 'Play the animation' : 'Play the 3D animation');
+    b.toggleAttribute('data-busy', stage.state === 'loading');
+  }
 }
-button?.addEventListener('click', (e) => {
+for (const b of buttons) b.addEventListener('click', (e) => {
   e.stopPropagation();
   if (stage.state === 'live') stage.pause(!stage.paused), label();
   else void stage.start();
 });
-let greeted = false;
 stage.onState = (s) => {
   label();
-  if (s === 'live' && !greeted) {
-    greeted = true;
-    split();
-    // It was a picture until now: a wave through the pieces says it isn't
-    setTimeout(() => stage.world?.shock(0, 0.1), 250);
-  }
-  parts.forEach((p) => ((p.near = -1), s !== 'live' && p.el.style.removeProperty('--near')));
-  read();
+  // No bricks to bring them: every picture is simply there
+  if (s !== 'live') spots.forEach((p) => p.el.classList.remove('is-built'));
 };
-/** Headings arrive a word at a time, turning up like bricks being laid. The first one is already there. */
-function split(): void {
-  for (const p of parts.slice(1)) {
-    for (const h of p.el.querySelectorAll<HTMLElement>('[data-words]')) {
-      let i = 0;
-      for (const t of [...h.childNodes]) {
-        if (t.nodeType !== 3) continue;
-        const out = document.createDocumentFragment();
-        for (const word of t.textContent!.split(/(\s+)/)) {
-          if (!word.trim()) out.append(word);
-          else {
-            const s = document.createElement('span');
-            s.className = 'word';
-            s.style.setProperty('--i', String(i++));
-            s.textContent = word;
-            out.append(s);
-          }
-        }
-        t.replaceWith(out);
-      }
-    }
-  }
-}
 
+/* ── Begin ── */
 // The first measurement is the observer's own first call: it comes right after the browser's layout, before that frame is
 // painted. Measuring here instead made a slow phone lay the page out twice (gate M7, 22 Dec 2026).
 let placed = false;
@@ -276,18 +206,18 @@ new ResizeObserver(() => {
   measure();
   if (placed) return;
   placed = true;
-  addEventListener('scroll', read, { passive: true });
-}).observe(document.body);
+  addEventListener('scroll', () => stage.wake(), { passive: true });
+}).observe(film);
 // A name typed before this ran, or kept from before (the browser's Back button)
+let kept = '';
 try {
-  if (input && !input.value) input.value = sessionStorage.getItem(KEY) ?? '';
+  kept = sessionStorage.getItem(KEY) ?? '';
 } catch { /* nothing kept */ }
-if (input?.value) put(clean(input.value));
-const picked = form?.querySelector<HTMLInputElement>('input[type="radio"]:checked');
-if (picked && picked.value !== room) picked.dispatchEvent(new Event('change', { bubbles: true }));
+if (input && !input.value) input.value = kept;
+put(clean(input?.value || kept));
 
 void settled().then(async () => {
   if (wantsLive() && (await stage.start())) return;
-  if (await stage.can()) film.classList.add('can-play');
+  if (await stage.can()) document.documentElement.classList.add('can-play');
   label();
 });

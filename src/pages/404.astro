@@ -1,65 +1,27 @@
 ---
-/**
- * 404 ("Pieces", docs/46-pieces.md): the number in bricks that drift apart, a plain sentence, and the pages that do exist.
- */
+/** 404 ("Sharp", docs/47-sharp.md): the number in bricks, and the way back. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
 import Button from '../components/ui/Button.astro';
 import { businesses } from '../data/site';
-import Opening from '../components/pieces/Opening.astro';
 
 const nest = businesses[0];
-const links = [
-  { href: '/', label: 'Home', text: 'What I do, prices and work.' },
-  { href: '/services/', label: 'Services', text: 'Websites, Google listings and online booking.' },
-  { href: '/work/', label: 'Work', text: 'Client websites and my own business.' },
-  { href: '/about/', label: 'About', text: 'Who I am and how I work.' },
-  { href: '/contact/#brief', label: 'Contact', text: 'Send a short note. I reply by email.' },
-];
 ---
 
 <BaseLayout title="Page not found" description="This page doesn’t exist." noindex>
-  <Opening scene="lost">
-    <h1>This page doesn’t exist.</h1>
+  <PageHead title="This page doesn’t exist." brick="404" class="nf">
     <div class="go-row">
       <Button href="/" data-head-cta>Go to the home page</Button>
+      <a class="link link--tap" href="/work/">Work</a>
+      <a class="link link--tap" href="/pricing/">Prices</a>
+      <a class="link link--tap" href="/contact/#brief">Contact</a>
     </div>
-  </Opening>
-  <section class="nf__more" aria-label="Pages that do exist">
-    <div class="container nf__grid">
-      <ul class="rows nf__links" role="list">
-        {
-          links.map((l) => (
-            <li>
-              <a class="row" href={l.href}>
-                <span class="row__name">{l.label}</span>
-                <span class="row__text">{l.text}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      {
-        nest.siteLive && (
-          <p class="small subtle text-links">
-            Looking for home cleaning? <a href={nest.url} rel="noopener">Visit {nest.name}</a>.
-          </p>
-        )
-      }
-    </div>
-  </section>
+    {nest.siteLive && <p>Looking for home cleaning? <a class="link" href={nest.url} rel="noopener">Visit {nest.name}</a>.</p>}
+  </PageHead>
 </BaseLayout>
 
 <style>
-  .nf__more {
-    padding-block: var(--section-tight) var(--section);
-  }
-  .nf__grid {
-    display: grid;
-    gap: var(--s-7);
-    justify-items: start;
-  }
-  .nf__links {
-    width: 100%;
-    max-width: 56rem;
+  :global(.nf) {
+    min-height: calc(100svh - var(--header-h) - 8rem);
   }
 </style>

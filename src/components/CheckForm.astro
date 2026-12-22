@@ -10,7 +10,6 @@ import { LIMITS, CHECK_PACKAGE } from '../lib/enquiry/validate';
 import { HONEYPOT_FIELD } from '../lib/enquiry/spam';
 import { checkUp } from '../data/packages';
 import { profile } from '../data/site';
-import Icon from './ui/Icon.astro';
 import Turnstile from './Turnstile.astro';
 
 const email = profile.contact.email;
@@ -37,7 +36,7 @@ const email = profile.contact.email;
     <div class="chk__grid">
       <div class="field">
         <label for="c-name">Your name <span class="req" aria-hidden="true">*</span></label>
-        <input class="input" id="c-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="ce-name" />
+        <input class="input" id="c-name" name="name" data-hello type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="ce-name" />
         <p class="error-text" id="ce-name" data-error-for="name"></p>
       </div>
       <div class="field">
@@ -57,7 +56,7 @@ const email = profile.contact.email;
       </div>
       <p class="hint chk__span" id="ch-what">One of the two is enough: no website yet is fine, I’ll check your Google and Maps listing by name.</p>
       <div class="field chk__span">
-        <label for="c-message">Anything you’d like me to look at? <span class="opt">Optional</span></label>
+        <label for="c-message">Anything you’d like me to look at? <span class="opt">optional</span></label>
         <textarea class="textarea chk__note" id="c-message" name="message" rows="3" maxlength={LIMITS.message} aria-describedby="ce-message"></textarea>
         <p class="error-text" id="ce-message" data-error-for="message"></p>
       </div>
@@ -76,10 +75,7 @@ const email = profile.contact.email;
     <div class="chk__actions">
       <button class="btn" type="submit" data-submit>
         <span class="btn__label"><span data-text="Request the free check" data-submit-label>Request the free check</span></span>
-        <span class="btn__icon" aria-hidden="true">
-          <span class="spinner" data-spinner hidden></span>
-          <Icon name="arrow" />
-        </span>
+        <span class="btn__icon" aria-hidden="true"><span class="spinner" data-spinner hidden></span></span>
       </button>
       <p class="small subtle">
         You get: {checkUp.includes.length} checks and a short written list of fixes, most important first. Free, no
@@ -89,7 +85,7 @@ const email = profile.contact.email;
     <div class="notice notice--error" role="alert" tabindex="-1" data-form-error hidden></div>
     <div class="notice notice--info" role="status" tabindex="-1" data-mail-note hidden></div>
     <p class="copy-brief" data-copy-wrap hidden>
-      <button class="copy-brief__btn" type="button" data-copy-brief><Icon name="copy" /> Copy my request</button>
+      <button class="link link--tap copy-brief__btn" type="button" data-copy-brief>Copy my request</button>
       <span class="small subtle">to paste into any email or message.</span>
     </p>
   </form>
@@ -98,11 +94,9 @@ const email = profile.contact.email;
   <div class="chk__live" aria-live="polite" data-success-live></div>
   <template data-success-tpl>
     <section class="chk__done" data-success tabindex="-1" aria-labelledby="chk-done-title">
-      <p class="eyebrow">Accepted</p>
       <p id="chk-done-title" class="chk__done-title">Thanks, <span data-success-name></span>. Your check request is on its way.</p>
       <p class="muted">
-        The website accepted it and the email service took it for delivery to my inbox. I’ll reply to <span data-success-email></span>
-        with your list of fixes, usually within a few working days.
+        I’ll reply to <span data-success-email></span> with your list of fixes, usually within a few working days.
       </p>
       <p class="small subtle">Reference: <span class="num" data-success-id></span></p>
     </section>
@@ -265,6 +259,7 @@ const email = profile.contact.email;
       setSending(false);
       if (outcome.kind === 'accepted') {
         successLive.replaceChildren(successTpl.content.cloneNode(true));
+        document.dispatchEvent(new CustomEvent('pieces:say', { detail: 'SENT' }));
         const success = q('[data-success]');
         q('[data-success-name]').textContent = String(data.name).split(' ')[0];
         q('[data-success-email]').textContent = String(data.email);
@@ -342,9 +337,6 @@ const email = profile.contact.email;
     border-right-color: transparent;
     animation: spin var(--dur-5) linear infinite;
   }
-  .spinner:not([hidden]) + :global(.icon) {
-    display: none;
-  }
   @keyframes spin {
     to {
       transform: rotate(360deg);
@@ -378,15 +370,12 @@ const email = profile.contact.email;
   .chk__done {
     display: grid;
     gap: var(--s-3);
-    padding: var(--s-6);
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
   }
   .chk__done-title {
-    font-size: var(--fs-h3);
-    font-weight: var(--w-ui);
-    letter-spacing: -0.025em;
-    line-height: var(--lh-snug);
+    font-family: var(--font-display);
+    font-size: var(--fs-q);
+    font-weight: var(--w-head);
+    line-height: 1.1;
     text-wrap: balance;
   }
   .chk__done:focus {

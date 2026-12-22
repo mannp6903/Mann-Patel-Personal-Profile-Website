@@ -480,6 +480,7 @@ if (existsSync(areaFile)) {
   }
   if (!found) err('drafts', `${areaFile}: no area with a slug and neighbourhoods found, so its draft state can't be checked`);
 }
+if (!(pages.get('/')?.html ?? '').match(/<main\b[\s\S]*<\/main>/)?.[0].includes(FREE_CHECK)) err('new pages', `Home doesn't offer the free check (${FREE_CHECK})`);
 for (const path of newPages) {
   const p = pages.get(path);
   if (!p) {
@@ -487,12 +488,12 @@ for (const path of newPages) {
     continue;
   }
   if (!nodes(p.ld).some((n) => types(n).includes('BreadcrumbList'))) err('new pages', `${path} has no BreadcrumbList`);
-  // Ends with the free check: the last section in <main> is the free-check block (#check). Every page has a
-  // free-check link in the footer and the phone menu, so a link alone proves nothing.
+  // Its main button leads to an enquiry ("Sharp", 22 Dec 2026: one button per page, for the free check or a quote, in place
+  // of the same closing free-check section on every page). The header and footer links don't count, so only <main> does.
   const main = (p.html.match(/<main\b[\s\S]*<\/main>/) || [''])[0];
-  const lastSection = [...main.matchAll(/<section\b[^>]*>/g)].pop()?.[0] ?? '';
-  if (!/\bid="check"/.test(lastSection) || !main.includes(`href="${FREE_CHECK}"`))
-    err('new pages', `${path} doesn't end with the free check (the last section in <main> must be #check, linking ${FREE_CHECK})`);
+  const button = [...main.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).find((a) => /\bdata-head-cta\b/.test(a)) ?? '';
+  const list = path === '/guides/'; // a list of guides: each guide has the button
+  if (!list && !/\bhref="\/contact\/(\?|#)/.test(button)) err('new pages', `${path} has no main button to /contact/ in <main>`);
   if (!published.includes(path)) err('new pages', `${path} is not in the sitemap`);
 }
 for (const path of drafts) {

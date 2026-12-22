@@ -24,16 +24,9 @@ const homes = [
 const answers = { codes: Object.fromEntries(codes.map((c) => [c.value, c.result])), homes: Object.fromEntries(homes.map((h) => [h.value, h])) };
 ---
 
-<section class="section section--rule nd" id={id} aria-labelledby={`${id}-title`} data-nest-demo>
-  <div class="container nd__grid">
-    <div class="nd__head">
-      <p class="nd__tag"><span class="tag">Demo</span> Verified examples, nothing is sent</p>
-      <h2 id={`${id}-title`}>Try the area check and the price.</h2>
-      <p class="nd__lead">
-        The same answers the live site gave in my tests on 18 Dec 2026. The website is live; appointments aren’t. Bookings open
-        in summer 2027, and until then the real site keeps a waitlist.
-      </p>
-    </div>
+<div class="nd" id={id} role="group" aria-labelledby={`${id}-title`} data-nest-demo>
+  <div class="nd__grid">
+    <p class="nd__head" id={`${id}-title`}>The answers the live site gave in my tests on 18 Dec 2026. A demo: nothing is sent.</p>
 
     <form class="nd__form" data-nd-form hidden aria-label="Example home">
       <fieldset class="nd__set">
@@ -58,7 +51,7 @@ const answers = { codes: Object.fromEntries(codes.map((c) => [c.value, c.result]
           ))
         }
       </fieldset>
-      <button class="go nd__reset" type="reset">Reset the example</button>
+      <button class="link link--tap nd__reset" type="reset">Start again</button>
     </form>
 
     <div class="nd__out" aria-live="polite">
@@ -72,7 +65,7 @@ const answers = { codes: Object.fromEntries(codes.map((c) => [c.value, c.result]
     </div>
   </div>
   <script type="application/json" data-nd-answers set:html={JSON.stringify(answers)} />
-</section>
+</div>
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>('[data-nest-demo]')) {
@@ -107,28 +100,8 @@ const answers = { codes: Object.fromEntries(codes.map((c) => [c.value, c.result]
     gap: var(--s-6);
   }
   .nd__head {
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-  }
-  .nd__head h2 {
     margin: 0;
-    max-width: 16ch;
-  }
-  .nd__lead {
-    margin: 0;
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text-2);
-    max-width: 42ch;
-  }
-  .nd__tag {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+    max-width: 60ch;
   }
   .nd__form {
     display: grid;
@@ -214,19 +187,14 @@ const answers = { codes: Object.fromEntries(codes.map((c) => [c.value, c.result]
     font-size: var(--fs-sm);
     color: var(--text-3);
   }
-  @media (min-width: 64em) {
+  @media (min-width: 40em) {
     .nd__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gap);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-7);
+      max-width: 56rem;
     }
     .nd__head {
-      grid-column: 1 / span 4;
-    }
-    .nd__form {
-      grid-column: 5 / span 4;
-    }
-    .nd__out {
-      grid-column: 9 / -1;
+      grid-column: 1 / -1;
     }
   }
 </style>

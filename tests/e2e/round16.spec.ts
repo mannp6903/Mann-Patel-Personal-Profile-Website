@@ -104,7 +104,7 @@ test.describe('Samp booking-card demonstration', () => {
     await demo.locator('[data-sd-step="2"] [data-sd-next]').click();
     // Step 3: the summary repeats the choice.
     await expect(demo.locator('.sd__q:visible')).toHaveText('A few details');
-    await expect(demo.locator('[data-sd-sum]')).toContainText(/^Hair treatment · \w+day, \w+ \d+, 20\d\d · 11:00 AM$/);
+    await expect(demo.locator('[data-sd-sum]')).toContainText(/^Hair treatment, \w+day, \w+ \d+, 20\d\d, 11:00 AM$/);
     await demo.locator('[data-sd-step="3"] [data-sd-next]').click();
     await expect(demo.locator('.sd__q:visible')).toHaveText('That’s the request.');
     await expect(demo.locator('.sd__done')).toContainText('It is a request, not a booking');

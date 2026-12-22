@@ -9,14 +9,11 @@
  * is for traffic Mann sends here himself (tag those links with UTMs; GA4 records them). scripts/prelaunch-check.mjs
  * allows the /start/ pages as noindex.
  */
-import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Ix from '../../components/plain/Ix.astro';
+import Links from '../../components/plain/Links.astro';
+import FormRoom from '../../components/FormRoom.astro';
 import FitCheck from '../../components/FitCheck.astro';
-import Button from '../../components/ui/Button.astro';
-import { profile, businesses } from '../../data/site';
 import { packageById, priceLabel } from '../../data/packages';
-import Opening from '../../components/pieces/Opening.astro';
 
 const title = 'Is your project a fit?';
 const description =
@@ -24,118 +21,41 @@ const description =
 
 const website = packageById('website-launch')!;
 const fix = packageById('website-fix')!;
-const work = [
-  { name: 'Samp Hair & Spa', href: '/work/samp-hair-spa/', what: 'A salon website built around booking, Scarborough' },
-  { name: 'Krish Consultancy', href: '/work/krish-consultancy/', what: 'A travel and visa consultancy, live since December 2026' },
-  { name: businesses[0].name, href: businesses[0].caseStudy, what: 'My own cleaning business, Scarborough and North York' },
-];
 ---
 
 <BaseLayout title={title} description={description} noindex footerCta={false}>
-  <Opening>
-    <h1>Let’s see if we’re a fit.</h1>
-    <p>A few quick questions. About a minute.</p>
-    <div class="go-row">
-      <Button href="#questions" data-head-cta>Start the questions</Button>
+  <FormRoom title="Is your project a fit?" brick="FIT?" label="A few quick questions">
+    <div slot="say" class="st">
+      <p>A few questions, about a minute. If it’s a fit, you pick a time for a free 15-minute call. If it isn’t yet, I’ll point you to free help.</p>
+      <p>
+        Websites from {priceLabel(website).text}, fixes from {priceLabel(fix).text.split('–')[0]}.
+        <a class="link" href="/pricing/">Every price</a>
+      </p>
     </div>
-  </Opening>
+    <section id="questions" aria-label="Your answers"><FitCheck /></section>
+  </FormRoom>
 
-  <Ix q="Your answers" id="questions" class="st-form" open wide>
-    <div class="st-form__grid">
-      <FitCheck />
-      <aside class="st-me" aria-label="Who you’ll talk to">
-        {
-          profile.portrait && (
-            <Picture
-              class="st-me__photo"
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              formats={['avif']}
-              fallbackFormat="webp"
-              data-src-w={profile.portrait.src.width}
-              widths={[96, 192, 288]}
-              sizes="96px"
-              loading="lazy"
-            />
-          )
-        }
-        <p class="st-me__name">{profile.name}</p>
-        <p class="muted small">Web designer in {profile.location}. You talk to me, not a sales team.</p>
-        <ol class="st-steps" role="list">
-          <li><span class="num">1</span> Answer a few questions</li>
-          <li><span class="num">2</span> <span>If it’s a fit, you pick a time for a free 15-minute call. If it isn’t yet, I’ll point you to free help.</span></li>
-          <li><span class="num">3</span> You get a written quote, and decide in your own time</li>
-        </ol>
-        <p class="small subtle">
-          Websites from {priceLabel(website).text}, fixes from {priceLabel(fix).text.split('–')[0]}. Canadian dollars, plus tax.
-          <a class="link" href="/pricing/">Every price</a>
-        </p>
-      </aside>
-    </div>
-  </Ix>
-
-  <Ix q="Recent work" id="work">
-    <ul class="rows" role="list">
-      {
-        work.map((w) => (
-          <li>
-            <a class="row st-work" href={w.href}>
-              <span class="row__name">{w.name}</span>
-              <span class="row__text muted">{w.what}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Ix>
+  <section class="container st__out">
+    <Links
+      label="My work"
+      items={[
+        { label: 'Krish Consultancy', href: '/work/krish-consultancy/' },
+        { label: 'Nest & Rest Cleaning', href: '/work/nest-and-rest-cleaning/' },
+        { label: 'Samp Hair & Spa', href: '/work/samp-hair-spa/' },
+      ]}
+    />
+  </section>
 </BaseLayout>
 
 <style>
-  .st-form__grid {
+  .st {
     display: grid;
-    gap: var(--s-7);
-  }
-  @media (min-width: 64em) {
-    .st-form__grid {
-      grid-template-columns: minmax(0, 1fr) 16rem;
-      gap: var(--s-8);
-    }
-  }
-  .st-me {
-    display: grid;
-    align-content: start;
-    gap: var(--s-3);
-  }
-  .st-me :global(.st-me__photo) {
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .st-me__name {
+    gap: var(--s-4);
+    max-width: 40ch;
     font-size: var(--fs-lead);
-    font-weight: var(--w-ui);
+    line-height: 1.4;
   }
-  .st-steps {
-    display: grid;
-    gap: var(--s-2);
-    padding-block: var(--s-2);
-  }
-  .st-steps li {
-    display: flex;
-    gap: var(--s-3);
-    align-items: baseline;
-  }
-  .st-steps .num {
-    color: var(--text-3);
-  }
-  .st-work {
-    text-decoration: none;
-    color: inherit;
-  }
-  .st-work:hover .row__name,
-  .st-work:focus-visible .row__name {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  .st__out {
+    padding-block: var(--section-tight);
   }
 </style>

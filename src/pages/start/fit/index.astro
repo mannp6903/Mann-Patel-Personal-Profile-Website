@@ -10,56 +10,41 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Ix from '../../../components/plain/Ix.astro';
 import Button from '../../../components/ui/Button.astro';
-import ContactActions from '../../../components/ContactActions.astro';
 import { bookingUrl } from '../../../data/site';
 import { callAgenda } from '../../../data/inbound';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
-import Opening from '../../../components/pieces/Opening.astro';
+import PageHead from '../../../components/PageHead.astro';
 ---
 
 <BaseLayout title="It sounds like a fit" description="Pick a time for a free 15-minute call with Mann Patel about your website, Google listing or bookings." noindex footerCta={false}>
-  <Opening>
-    <h1>Good news: it sounds like a fit.</h1>
-    {
-      bookingUrl ? (
-        <>
-          <p>Pick a time for a free 15-minute call.</p>
-          <div class="go-row">
-            <Button href={bookingUrl} data-booking data-book-link data-head-cta>
-              Pick a time
-            </Button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p>I’ll email you a few times for a free 15-minute call.</p>
-          <ContactActions class="sf-reach" />
-          <div class="go-row">
-            <Button href="/work/" data-head-cta>
-              See my work while you wait
-            </Button>
-          </div>
-        </>
-      )
-    }
-    <NeedsRecap />
-  </Opening>
-
-  <Ix q="What we’ll cover" id="agenda">
-    <ol class="rows" role="list">
+  <PageHead title="It sounds like a fit" lead={bookingUrl ? 'Pick a time for a free 15-minute call.' : 'I’ll email you a few times for a free 15-minute call.'} brick="YES">
+    <div class="go-row">
       {
-        callAgenda.map((a, i) => (
-          <li class="row">
-            <span class="row__name">
-              <span class="num sf-n">{i + 1}</span> {a.name}
-            </span>
-            <span class="row__text">{a.text}</span>
-          </li>
-        ))
+        bookingUrl ? (
+          <Button href={bookingUrl} data-booking data-book-link data-head-cta>
+            Pick a time
+          </Button>
+        ) : (
+          <Button href="/work/" data-head-cta>
+            See my work while you wait
+          </Button>
+        )
       }
-    </ol>
-    <p class="ix__note small">Free, on a video call. Rather talk by phone? Say so in the booking notes. You talk to me, not a sales team.</p>
-  </Ix>
+    </div>
+    <NeedsRecap />
+  </PageHead>
+
+  <section class="side" id="agenda" aria-labelledby="agenda-h">
+    <div class="container">
+      <h2 id="agenda-h">What we’ll cover</h2>
+      <div class="side__a">
+        <ol class="points" role="list">
+          {callAgenda.map((a) => <li><b>{a.name}.</b> {a.text}</li>)}
+        </ol>
+        <p class="ix__note">Free, on a video call. Rather talk by phone? Say so in the booking notes. You talk to me, not a sales team.</p>
+      </div>
+    </div>
+  </section>
 
   <Ix q="Not ready to book?" id="later">
     <p>
@@ -86,10 +71,3 @@ import Opening from '../../../components/pieces/Opening.astro';
     }
   }
 </script>
-
-<style>
-  .sf-n {
-    color: var(--text-3);
-    margin-right: var(--s-2);
-  }
-</style>

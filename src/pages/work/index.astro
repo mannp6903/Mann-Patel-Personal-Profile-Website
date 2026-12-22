@@ -1,44 +1,17 @@
 ---
 /**
- * Work ("Cut", 21 Dec 2026, docs/44-cut.md): the projects as numbered, image-led rows, in the order Home shows them
- * (the case studies' `order`). Each row: the first screen of the website, the number, the name, what it is, its honest
- * status, the problem it answers, and the case study. Then small details from the real screens (#details, where Home's
- * old #details link now lands) and the pages for a trade. Everything comes from the case studies
- * (src/content/work/*.md) and src/data/captures.ts; a paused address shows its paused status (src/lib/work.ts).
+ * Work ("Sharp", 22 Dec 2026, docs/47-sharp.md): the three projects, as large as the page allows. Each says what it is
+ * (a client's site, my own business, a design preview) and links to its case study.
  */
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHead from '../../components/PageHead.astro';
-import Button from '../../components/ui/Button.astro';
-import Scene from '../../components/pieces/Scene.astro';
-import Ix from '../../components/plain/Ix.astro';
-import MediaFrame from '../../components/work/MediaFrame.astro';
+import Film from '../../components/pieces/Film.astro';
+import Jobs from '../../components/work/Jobs.astro';
 import { breadcrumbJsonLd } from '../../lib/seo';
-import { industryPages } from '../../data/industry-pages';
-import { cardShots, detailStrip } from '../../data/captures';
-import { projectSite } from '../../lib/work';
-import { cta } from '../../data/site';
 
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
   { name: 'Work', path: '/work/' },
 ]);
-const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
-const rows = work.map((w, i) => ({
-  w,
-  site: projectSite(w.data),
-  shot: cardShots[w.data.scene],
-}));
-// Never ask for a file wider than the source (as MediaFrame does).
-// A detail is drawn whole inside a 4:3 card with 1rem of padding, so its width is the card's inner width or, for a tall
-// crop, the inner height times its aspect ratio: the smaller of the two, at each card width.
-const detailSizes = (src: ImageMetadata) => {
-  const r = (src.width / src.height).toFixed(3);
-  const at = (w: string) => `min(calc(${w} - 2rem), calc((${w} * 0.75 - 2rem) * ${r}))`;
-  return `(min-width: 64em) ${at('22vw')}, (min-width: 48em) ${at('44vw')}, ${at('min((100vw - 2.5rem) * 0.86, 22rem)')}`;
-};
-/** Each project's website, on its wall of bricks. */
-const wall: Record<string, string> = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' };
 ---
 
 <BaseLayout
@@ -46,126 +19,23 @@ const wall: Record<string, string> = { krish: 'krish', 'nest-and-rest': 'nest', 
   description="See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks."
   jsonLd={crumbs ?? undefined}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Work' }]} title="Website projects for Toronto service businesses">
-    <div class="go-row"><Button href={cta.checkHref} data-head-cta>{cta.check}</Button></div>
-    <Fragment slot="scenes">
-      {
-        rows.map((r) => (
-          <Scene scene={wall[r.w.data.scene]} id={r.w.id} labelledby={`${r.w.id}-h`} hold class="wk">
-            <h2 id={`${r.w.id}-h`} data-words>{r.w.data.title}</h2>
-            <p>{r.site.websiteStatus}.{r.w.data.businessStatus && ` ${r.w.data.businessStatus}.`}</p>
-            <a class="lk" href={`/work/${r.w.id}/`}>
-              See it<span class="visually-hidden">: {r.w.data.title}</span>
-            </a>
-          </Scene>
-        ))
-      }
-    </Fragment>
-  </PageHead>
-
-  <Ix q="What did you do on each?" id="roles">
-    <dl class="rows">
-      {
-        rows.map((r) => (
-          <div class="row">
-            <dt class="row__name">{r.w.data.title}</dt>
-            <dd class="row__text">{r.w.data.kind}. {r.w.data.roleShort} {r.w.data.problem}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Ix>
-
-  <Ix q="Small details that help people book" id="details" wide>
-      {/* Phones: a swipe row with dots (the site's rail), so seven details take one card's height, not seven. */}
-      <ul class="dt__list rail" role="list" aria-label="Details from the projects" data-rail>
-        {
-          detailStrip.map((d) => (
-            <li>
-              <a class="dt__card" href={d.href}>
-                <MediaFrame kind="plain" class="dt__shot" src={d.src} alt={d.alt} widths={[320, 480, 640]} sizes={detailSizes(d.src)} quality={60} />
-                <span class="dt__cap">{d.caption}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-  </Ix>
-
-  <Ix q="By trade" id="trades">
-    <ul class="rows" role="list">
-      {
-        industryPages.map((ip) => (
-          <li>
-            <a class="row" href={`/${ip.slug}/`}>
-              <span class="row__name">{ip.linkLabel}</span>
-              <span class="row__text">The same services, shown for your trade, with a real project.</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Ix>
+  <Film>
+    <section class="room ink wk" data-room>
+      <div class="container room__in">
+        <h1>Websites I’ve built</h1>
+      </div>
+      <Jobs as="h2" first />
+    </section>
+  </Film>
 </BaseLayout>
 
 <style>
-  :global(.wk.wk) h2 {
-    max-width: 6.5em;
-    font-size: var(--fs-h1-scene);
+  .wk h1 {
+    padding-top: clamp(var(--s-5), 5svh, var(--s-8));
+    font-size: var(--fs-h1);
+    line-height: 1;
   }
-
-  .dt__list {
-    display: grid;
-    gap: var(--s-5) var(--gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 48em) {
-    .dt__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 64em) {
-    .dt__list {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .dt__card {
-    display: grid;
-    gap: var(--s-3);
-    color: var(--text);
-    text-decoration: none;
-  }
-  /* Every detail sits in the same 4:3 box, the crop whole and centred on the frame's screen colour, so the rows line up
-     however long or tall the crop is. */
-  .dt__card :global(.dt__shot) {
-    aspect-ratio: 4 / 3;
-    display: grid;
-    place-items: center;
-    padding: var(--s-4);
-    outline: 1px solid var(--line);
-  }
-  .dt__card :global(.dt__shot picture) {
-    display: contents;
-  }
-  .dt__card :global(.dt__shot img) {
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
-    min-height: 0;
-    object-fit: contain;
-    box-shadow: 0 0 0 1px var(--line);
-  }
-  .dt__cap {
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-  }
-  .dt__card:hover .dt__cap,
-  .dt__card:focus-visible .dt__cap {
-    color: var(--text);
-    text-decoration: underline 1px;
-    text-underline-offset: 0.2em;
+  .wk :global(.jobs) {
+    padding-top: clamp(var(--s-5), 5svh, var(--s-8));
   }
 </style>

@@ -1,0 +1,84 @@
+---
+/**
+ * A page whose whole job is one form ("Sharp", docs/47-sharp.md): what it is for on the left, with something the bricks
+ * build, and the form itself beside it on paper. On phones the form follows the words. Used by /contact/, /free-check/
+ * and /start/.
+ */
+import Film from './pieces/Film.astro';
+import Spot from './pieces/Spot.astro';
+
+interface Props {
+  title: string;
+  /** What the bricks build. */
+  brick: string;
+  /** What changes them: 'hello' greets the name typed in the form. Either way they say so once it is sent. */
+  asks?: 'hello' | 'sent';
+  /** Names the form's side for screen readers. */
+  label: string;
+}
+const { title, brick, asks = 'sent', label } = Astro.props;
+---
+
+<Film>
+  <section class="room lime fr" data-room>
+    <div class="container room__in fr__in">
+      <div class="fr__say" data-sticks>
+        <h1>{title}</h1>
+        <Spot scene={brick} tone="lime" asks={asks} first class="fr__spot" wide="34vw" tall="64vw" />
+        <slot name="say" />
+      </div>
+      <div class="paper fr__form" role="group" aria-label={label}>
+        <slot />
+      </div>
+    </div>
+  </section>
+</Film>
+
+<style>
+  .fr__in {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: clamp(var(--s-6), 6svh, var(--s-9)) 0;
+  }
+  .fr__say {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  .fr__say h1 {
+    max-width: 12ch;
+    font-size: var(--fs-h1);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .fr__spot {
+    width: 100%;
+    height: min(34vw, 22svh);
+  }
+  .fr__form {
+    min-width: 0;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--s-6) var(--gutter) var(--s-8);
+  }
+  @media (min-width: 60em) {
+    .fr__in {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(var(--s-7), 6vw, var(--s-10));
+      padding-block: clamp(var(--s-6), 6svh, var(--s-9)) var(--section-tight);
+    }
+    .fr__say {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-5));
+      align-self: start;
+    }
+    .fr__spot {
+      height: min(22rem, 38svh);
+    }
+    .fr__form {
+      margin-inline: 0;
+      padding: clamp(var(--s-6), 3.5vw, var(--s-8));
+    }
+  }
+</style>

@@ -26,24 +26,24 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 /** Shared data that changes what a page says in its main content (and structured data), beyond its own file. */
 const EXTRA = {
   // The home page carries the full business node, the Person, the offer catalogue and the prices.
-  '/': ['src/components/home', 'src/data/faqs.ts', 'src/lib/seo.ts', 'src/data/site.ts', 'src/data/packages.ts', 'src/data/service-pages.ts'],
+  '/': ['src/components/work/Jobs.astro', 'src/components/plain/Prices.astro', 'src/lib/seo.ts', 'src/data/site.ts', 'src/data/packages.ts', 'src/data/service-pages.ts'],
   '/about/': ['src/lib/seo.ts', 'src/data/site.ts', 'src/components/plain/Steps.astro'],
   '/vision/': ['src/lib/seo.ts', 'src/data/site.ts', 'src/data/packages.ts'],
-  '/pricing/': ['src/data/packages.ts', 'src/components/packages'],
-  '/services/': ['src/data/services.ts', 'src/data/faqs.ts', 'src/data/packages.ts', 'src/components/packages', 'src/data/service-pages.ts', 'src/data/industry-pages.ts'],
+  '/pricing/': ['src/data/packages.ts'],
+  '/services/': ['src/data/services.ts', 'src/data/faqs.ts', 'src/data/packages.ts', 'src/data/service-pages.ts', 'src/data/industry-pages.ts'],
   // The contact page carries the full business node and the phone and email.
-  '/contact/': ['src/components/ContactForm.astro', 'src/components/CheckForm.astro', 'src/components/ContactActions.astro', 'src/lib/seo.ts', 'src/data/site.ts', 'src/lib/contact.ts'],
+  '/contact/': ['src/components/ContactForm.astro', 'src/components/CheckForm.astro', 'src/lib/seo.ts', 'src/data/site.ts', 'src/lib/contact.ts'],
   '/work/': ['src/content/work', 'src/data/captures.ts'],
   // SEO audit Phase 3 (14 Nov 2026): the industry pages.
-  '/websites-for-cleaning-companies/': ['src/data/industry-pages.ts', 'src/components/IndustryPage.astro', 'src/lib/seo.ts', 'src/data/packages.ts', 'src/components/packages', 'src/data/service-pages.ts', 'src/data/captures.ts', 'src/lib/work.ts', 'src/content/work/nest-and-rest-cleaning.md'],
-  '/websites-for-salons-and-spas/': ['src/data/industry-pages.ts', 'src/components/IndustryPage.astro', 'src/lib/seo.ts', 'src/data/packages.ts', 'src/components/packages', 'src/data/service-pages.ts', 'src/data/captures.ts', 'src/lib/work.ts', 'src/content/work/samp-hair-spa.md'],
+  '/websites-for-cleaning-companies/': ['src/data/industry-pages.ts', 'src/components/IndustryPage.astro', 'src/lib/seo.ts', 'src/data/packages.ts', 'src/data/service-pages.ts', 'src/data/captures.ts', 'src/lib/work.ts', 'src/content/work/nest-and-rest-cleaning.md'],
+  '/websites-for-salons-and-spas/': ['src/data/industry-pages.ts', 'src/components/IndustryPage.astro', 'src/lib/seo.ts', 'src/data/packages.ts', 'src/data/service-pages.ts', 'src/data/captures.ts', 'src/lib/work.ts', 'src/content/work/samp-hair-spa.md'],
 };
 /** Area pages (/web-design-<slug>/): one template and one data file; each carries the full business node. */
 const AREA = ['src/pages/web-design-[area].astro', 'src/data/areas.ts', 'src/data/industry-pages.ts', 'src/data/packages.ts', 'src/data/service-pages.ts', 'src/lib/work.ts', 'src/content/work', 'src/lib/seo.ts', 'src/data/site.ts'];
 /** Data behind a dynamic route's pages (e.g. /services/web-design/ ← src/data/service-pages.ts). */
 const ROUTE_DATA = {
   // Service pages: their offers are priced through src/lib/seo.ts (offerPrice).
-  services: ['src/data/service-pages.ts', 'src/data/packages.ts', 'src/components/packages', 'src/components/home/FreeCheck.astro', 'src/components/ServiceDetails.astro', 'src/lib/seo.ts'],
+  services: ['src/data/service-pages.ts', 'src/data/packages.ts', 'src/components/ServiceDetails.astro', 'src/lib/seo.ts'],
   work: ['src/data/captures.ts'],
 };
 const GUIDES = 'src/content/guides';

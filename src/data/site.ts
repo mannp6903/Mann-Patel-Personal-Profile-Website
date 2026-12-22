@@ -83,19 +83,15 @@ export const profile = {
 };
 
 /**
- * Mann's YouTube channel (competitor gap work, 16 Nov 2026): a button in the footer and on About, in the Person and
- * business structured data (sameAs) and in About's "Find me elsewhere" list, all from this one value.
+ * Mann's YouTube channel (competitor gap work, 16 Nov 2026): in the Person and business
+ * structured data (sameAs), from this one value.
  * Set 22 Nov 2026: @mannpatel.frames (supplied by Mann, for the 25 Nov 2026 launch). null hides it everywhere.
  */
 const youtubeUrl: string | null = 'https://www.youtube.com/@mannpatel.frames';
 
 /**
- * A free 15-minute call (competitor gap work, 16 Nov 2026; upgrade report R7.1, 22 Nov 2026): a "Book a 15-minute
- * call" button (src/components/ui/BookingButton.astro) beside the main action in the hero and the footer close, in the
- * phone action bar, and on /contact/, /contact/received/, /pricing/ and the area pages, opening in a new tab. A plain
- * link: no embed, script or extra dependency.
- * TODO(Mann): your Google Calendar appointment schedule or Cal.com link ("15-minute intro call", 15 minutes, a
- * 15-minute buffer, at least 24 hours' notice). null = no booking button anywhere (the phone bar offers "Call" instead).
+ * A free 15-minute call (16 Nov 2026): a plain link on /contact/, /contact/received/, the area pages and /start/fit/. No
+ * embed, script or extra dependency. null hides it everywhere.
  */
 // Set 19 Dec 2026: Mann's Cal.com "Intro Call" (15 minutes, Cal Video), supplied by Mann. "mannpate.me" is the username
 // in Cal.com itself: on 22 Dec 2026 this address opened the Intro Call and the "mannpatel" spellings were 404s, so change
@@ -263,18 +259,8 @@ export const sideNav = [
 export const availability = { open: true, text: 'Currently taking new projects in Toronto and the GTA' } as const;
 
 /**
- * Footer-only pages. Round 12: Guides moved here from the main menu (the footer shows it only while a guide is
- * published), beside Vision.
- */
-export const footerPages = [
-  { href: '/guides/', label: 'Guides' },
-  { href: '/vision/', label: 'Vision' },
-] as const;
-
-/**
  * One set of action labels, word for word everywhere (upgrade report R7.2, 22 Nov 2026). The primary action is the free
- * check (lime); the secondary is the 15-minute call (ghost, only once bookingUrl is set); the header uses the primary's
- * short form. "Start a project", "Request the free check" and a "Contact" button are retired (Contact stays a link).
+ * check; the secondary is the 15-minute call (only once bookingUrl is set).
  */
 export const cta = {
   check: 'Get a free website check',
@@ -284,6 +270,3 @@ export const cta = {
   brief: 'Send a short brief',
   briefHref: '/contact/#brief',
 } as const;
-
-/** The header's button (short label) and the phone menu's (full label). */
-export const primaryCta = { href: cta.checkHref, label: cta.check, short: cta.checkShort } as const;
