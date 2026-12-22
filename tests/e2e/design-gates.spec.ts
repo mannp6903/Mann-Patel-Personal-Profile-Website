@@ -245,16 +245,16 @@ test.describe('design gates: hero (Phase 2)', () => {
   // Round 15 "Day and night" (docs/35-day-and-night.md): the hero is one sentence (with Mann's face in it) and the button
   // with its note. By day the button is ink, so the hero has no lime surface at all: lime is only light there (the glow
   // is a gradient, not a fill).
-  // "Cut" (21 Dec 2026, docs/44-cut.md), opening study A: the full-width name (the home link), Mann's face, one line on
-  // who he works for, the H1, the trust line, and the action with the phone number. The ink opening's one lime surface
-  // is that action (the brief's lime is the main action); nothing else in the opening is filled with lime.
-  test('H2 and H3: the opening holds the name, the face, the H1, the trust line and the action, and one lime surface', async ({ page }) => {
+  // "Cut" (21 Dec 2026, docs/44-cut.md): the opening's one lime surface is its action.
+  // "The street" (22 Dec 2026, docs/45-the-street.md): the picture, then three things to read: the H1, the line that says
+  // who, what and where, and the action with the phone number. Still one lime surface.
+  test('H2 and H3: the opening holds the H1, the line that names Mann, and the action; one lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const kids = await page.locator('#hero .hero__grid > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['hero__name', 'hero__face', 'hero__intro', 'hero__h', 'hero__own', 'hero__go']);
-      await expect(page.locator('#hero .hero__go [data-hero-cta]')).toHaveCount(1);
+      const kids = await page.locator('#hero .shop__copy > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
+      expect(kids).toEqual(['sign', 'tell', 'go-row']);
+      await expect(page.locator('#hero .go-row [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
         (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.getAttribute('data-hero-cta') !== null ? 'cta' : e.className),
         LIME,
@@ -305,7 +305,7 @@ test.describe('design gates: hero (Phase 2)', () => {
   // the stage's (.stage__img) and the proof crop is no longer in the cover. The scroll-linked parallax on the stage is
   // not part of the entrance (it only moves when the page scrolls), so only clock-driven animations count here.
   // Round 15 "Day and night": the portrait is the small face inside the H1 (.hero__face), so the H1 covers both.
-  test('H6: the H1, the hero portrait or the proof crop is the LCP element, nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
+  test('H6: the largest paint is in the opening (its picture or its H1), nothing shifts, and the hero entrance has finished by 1.7 s', async ({ browser }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       const ctx = await browser.newContext({ viewport: { width, height } });
       await ctx.addInitScript(() => {
@@ -326,9 +326,8 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        // "Cut": the portrait sits beside the H1 (not in it), and from 1440 × 900 the featured project's image starts on
-        // the first screen too (a brief requirement), so either may be the largest paint.
-        return { inH1: Boolean(m.lcp && m.lcp.closest('#hero, [data-kx-frame]')), what: m.lcp ? `${m.lcp.tagName}.${m.lcp.className}` : 'none', cls: m.cls };
+        // "The street": the opening's still picture (preloaded, high priority) is the largest paint.
+        return { inH1: Boolean(m.lcp && m.lcp.closest('#hero')), what: m.lcp ? `${m.lcp.tagName}.${m.lcp.className}` : 'none', cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element ${r.what}`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
@@ -368,10 +367,11 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  test('R3: the hero is at most 1.35 screens tall at 375×812 and 1.1 at 768×1024', async ({ page }) => {
+  // "The street": the opening stays put for a third of a screen before the walk starts, on tablets as on phones (1.1 before).
+  test('R3: the hero is at most 1.35 screens tall at 375×812 and 768×1024', async ({ page }) => {
     for (const [width, height, max] of [
       [375, 812, 1.35],
-      [768, 1024, 1.1],
+      [768, 1024, 1.35],
     ]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -431,8 +431,8 @@ test.describe('design gates: header and consent (Phase 2)', () => {
   // "Cut" (21 Dec 2026, docs/44-cut.md): the Work | Story switch went with the day and night pages; every page now has
   // an ink opening and paper below it. Same rule as round 15: the header bar has no button (the menu panel keeps its
   // own, behind the menu button), so a page's own main button is the only one on its first screen. The header marks
-  // where you are in its nav; Home has no header logo (the opening's wordmark is the home link).
-  test('U2 (Cut): the header bar has no button, its nav marks the section you are in, and Home has no header logo', async ({ page }) => {
+  // where you are in its nav. "The street" (22 Dec 2026): the header's wordmark is on every page, Home included.
+  test('U2: the header bar has no button, its nav marks the section you are in, and its wordmark is on every page', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const [path, current] of [
       ['/', null],
@@ -447,7 +447,7 @@ test.describe('design gates: header and consent (Phase 2)', () => {
       const marked = page.locator('.hdr__nav a[aria-current="page"]');
       if (current) await expect(marked, path).toHaveAttribute('href', current);
       else await expect(marked, path).toHaveCount(0);
-      await expect(page.locator('.hdr__home'), path).toHaveCount(path === '/' ? 0 : 1);
+      await expect(page.locator('.hdr__home'), path).toHaveCount(1);
     }
   });
 
@@ -522,13 +522,15 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's Home is three sections: the opening, the work (Krish first, then
   // the other two), and the five services; the close is the footer's. Where I work, the details and the questions moved
   // to /services/, /work/ and the service pages; their old anchors forward there (tests/e2e/site.spec.ts).
-  test('S1: Home runs hero, work, (reviews), what; at most three lime-tipped rules', async ({ page }) => {
+  // "The street" (22 Dec 2026): the same order, walked: the opening, the work (a stop for each shop, Krish first), the
+  // services, then Mann, the visitor's own shop and the morning. A review strip would still follow the work.
+  test('S1: Home runs hero, work, (reviews), services, Mann, the visitor’s shop, contact; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
-    const ids = await page.locator('main > section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'work', 'what'];
+    const ids = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
+    const expected = ['hero', 'work', 'shop-krish', 'shop-nest', 'shop-samp', 'what', 'me', 'yours', 'morning'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
-    if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
+    if (ids.includes('reviews')) expect(ids[ids.indexOf('shop-samp') + 1]).toBe('reviews');
     expect(await page.locator('.rule-signal').count()).toBeLessThanOrEqual(3);
   });
 
@@ -538,13 +540,15 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
     await page.goto('/');
     const bySection = await page.evaluate(() => {
       const out: Record<string, string[]> = {};
-      for (const s of document.querySelectorAll('main > section[id]')) {
+      for (const s of document.querySelectorAll('main section[id]')) {
         if (s.id === 'faq') break;
         if (s.id === 'work') continue;
         out[s.id] = [...new Set([...s.querySelectorAll('a[href^="/work/"]')].map((a) => a.getAttribute('href')!).filter((h) => h !== '/work/'))];
       }
       return out;
     });
+    // The gate must have something to look at: the three shops, one project each.
+    expect(Object.values(bySection).flat().sort()).toEqual(['/work/krish-consultancy/', '/work/nest-and-rest-cleaning/', '/work/samp-hair-spa/']);
     const seen = new Map<string, string>();
     for (const [section, hrefs] of Object.entries(bySection))
       for (const href of hrefs) {
@@ -596,10 +600,12 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
 
   // 19 Nov 2026 (answer extractability, docs/28-answer-extractability.md): 11.75, was 11 (D9). 22 Nov 2026 (upgrade
   // report R1.1): the summary is gone and Home shows three questions (10.8 measured), so D9's 11 again.
-  test('S4: Home is at most 11 screens at 390×844 (D9)', async ({ page }) => {
+  // "The street" (22 Dec 2026): 12.75. Home is nine stops of one screen each, most of them held for a third of a screen while the
+  // camera settles (12.6 measured); it has about a third of the words it had when D9 was set.
+  test('S4: Home is at most 12.75 screens at 390×844 (D9)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(11);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(12.75);
   });
 
   test('L1: from 1440 the questions’ head stays in view (sticky)', async ({ page }) => {
@@ -617,9 +623,18 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
     await page.goto('/');
     const off = await page.evaluate(() => {
       const out: string[] = [];
-      for (const s of document.querySelectorAll('main > section[id], footer .ftr__cta')) {
+      // "The street" (22 Dec 2026): on Home some stops speak from the right of the picture, so their words end on the
+      // container's right edge; the rest start on its left edge.
+      for (const s of document.querySelectorAll('main section[id], footer .ftr__cta')) {
         const c = s.querySelector('.container') ?? s;
-        const edge = c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft);
+        const cs = getComputedStyle(c), box = c.getBoundingClientRect();
+        const right = s.querySelector('.shop__copy') && s.matches('.shop--right');
+        if (right) {
+          const end = s.querySelector('.shop__copy')!.getBoundingClientRect().right, want = box.right - parseFloat(cs.paddingRight);
+          if (Math.abs(end - want) > 1) out.push(`${s.id} words end: ${Math.round(end)} vs ${Math.round(want)}`);
+          continue;
+        }
+        const edge = box.left + parseFloat(cs.paddingLeft);
         // (22 Nov 2026: plain labels inside cards, .eyebrow--plain, are not section eyebrows. A section that leads with a
         // photo, "You work with me", puts the photo on the edge and its heading beside it: the photo is checked instead.)
         // (Round 15 video pass, 11 Dec 2026: "Recent work" and "What I do" are named for screen readers only, as the
@@ -764,7 +779,7 @@ test.describe('design gates: motion (Phase 4)', () => {
     }
   });
 
-  test('M5: with reduced motion nothing animates, all content shows, and Mann’s photo in the hero shows', async ({ browser }) => {
+  test('M5: with reduced motion nothing animates, all content shows, and so does the picture with Mann in it', async ({ browser }) => {
     test.setTimeout(90_000);
     for (const [width, height] of [
       [390, 844],
@@ -788,10 +803,12 @@ test.describe('design gates: motion (Phase 4)', () => {
       }
       // Dec 2026: Mann's photo is the framed print after the opening (.meet__print), not a face in the H1. "Cut" (21 Dec
       // 2026): it is the portrait in the opening again (.hero__face), beside the headline (Study A).
+      // "The street" (22 Dec 2026): it hangs on the studio wall, in the picture at the stop about him.
       await page.goto('/');
-      await page.locator('.hero__face').scrollIntoViewIfNeeded();
-      await expect(page.locator('.hero__face img')).toBeVisible();
-      expect(await page.locator('.hero__face img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      const wall = page.locator('#me .shop__still img');
+      await wall.scrollIntoViewIfNeeded();
+      await expect(wall).toBeVisible();
+      expect(await wall.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });

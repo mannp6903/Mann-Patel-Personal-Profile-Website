@@ -25,7 +25,6 @@ const crumbs = breadcrumbJsonLd([
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const rows = work.map((w, i) => ({
   w,
-  n: String(i + 1).padStart(2, '0'),
   site: projectSite(w.data),
   shot: cardShots[w.data.scene],
 }));
@@ -56,7 +55,7 @@ const detailSizes = (src: ImageMetadata) => {
       <h2 class="visually-hidden" id="wk-h">Projects</h2>
       <ol class="wk__list" role="list">
         {
-          rows.map((r, i) => (
+          rows.map((r) => (
             <li class="wk__row" id={r.w.id}>
               <a class="wk__shot" href={`/work/${r.w.id}/`} tabindex="-1" aria-hidden="true">
                 <MediaFrame
@@ -66,14 +65,10 @@ const detailSizes = (src: ImageMetadata) => {
                   alt=""
                   widths={[480, 720, 960, 1440, 1920]}
                   sizes="(min-width: 105rem) 58rem, (min-width: 64em) 55vw, 88vw"
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={i === 0 ? 'high' : undefined}
+                  loading="lazy"
                 />
               </a>
               <div class="wk__text">
-                <span class="idx wk__n" aria-hidden="true">
-                  {r.n}
-                </span>
                 <h3 class="wk__title">
                   <a href={`/work/${r.w.id}/`}>{r.w.data.title}</a>
                 </h3>
@@ -188,19 +183,9 @@ const detailSizes = (src: ImageMetadata) => {
   }
   .wk__text {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--s-3);
     align-content: start;
   }
-  .wk__text > :not(.wk__n) {
-    grid-column: 2;
-  }
-  .wk__n {
-    grid-row: 1;
-    padding-top: 0.5em;
-  }
   .wk__title {
-    grid-row: 1;
     margin: 0;
     font-size: var(--fs-row);
     font-weight: var(--w-ui);

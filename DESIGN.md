@@ -1,4 +1,18 @@
-# DESIGN.md · "Cut" (21 Dec 2026) over "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
+# DESIGN.md · "The street" (22 Dec 2026) over "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
+
+> **"The street" (22 Dec 2026; `docs/45-the-street.md`). Overrides every round below where they differ.**
+> - **One place**: the whole site is one snowy street at night. Home walks along it; each inner page opens at its own spot on
+>   it (`src/street/places.ts`); the footer is all of it. New pages get a place, never an effect of their own.
+> - **Type**: Tilt Warp for headings (`--font-display`), Geist for everything read, Tilt Neon for the visitor's own sign only.
+>   Newsreader is gone. No capitals set as labels, no small headings above headings, no numbers unless they count something.
+> - **Surfaces**: night navy and snow, joined by a snowdrift. See Colour.
+> - **Lime**: the main action, focus, the wordmark's Λs. One lime button on a screen: a second action there is snow
+>   (`.btn--ink`) or an underlined link.
+> - **Motion**: the street moves; the page doesn't. No fade-ups, no loops, no hover tricks. Interface feedback stays
+>   120 to 200ms and moves only `transform` and `opacity`. The live street has a pause button wherever it runs.
+> - **Pictures first**: every scene is a still picture with the words over it before anything else loads, and stays one for
+>   reduced motion, no JavaScript, saved data and slower devices.
+> - **Links**: words with an underline. An arrow only where the link leaves the site (`.go--ne`).
 
 > **"Cut" (21 Dec 2026; `docs/44-cut.md`). Overrides every round below where they differ.**
 > - **One motif**: the slanted break in the right leg of each Λ in MΛNN PΛTEL, 17.354° (tan 0.3125, from the wordmark's
@@ -398,12 +412,12 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 
 ## Colour
 
-> **"Cut" (21 Dec 2026, `docs/44-cut.md`). This section replaces the round 15–19 colour tables.** Three colours:
-> ink `#0B0B0A`, cream `#F2F1EC` and lime `#D4F84A`. Two surfaces, set with `<html data-theme>` or a band class:
-> **ink** (`:root`, `.ink`: the opening, page heads, the close) and **paper** (`:root[data-theme='day']`, `.paper`:
-> the work, services, prices and forms). Every token below has the same name on both, so a component written once
-> reads right on either. Lime is a fill (the main action), the Krish wipe, the Λ-cut sliver, the wordmark and the
-> focus ring on ink; it is never text on paper (1.07:1), where the darker accent `#526505` (5.76:1) stands in.
+> **"The street" (22 Dec 2026, `docs/45-the-street.md`). This section replaces the colours of "Cut".** Two surfaces, set
+> with `<html data-theme>` or a band class: **night** (`:root`, `.ink`: `#0B1026` navy with cream type, for every opening and
+> the close) and **snow** (`:root[data-theme='day']`, `.paper`: `#EEF2F8` with navy type, for everything read and filled in).
+> Every token below has the same name on both, so a component written once reads right on either. The logo keeps its own
+> colours: cream, with lime `#D4F84A` Λs. Lime is a fill (the main action), the wordmark's Λs and the focus ring on night;
+> it is never text on snow, where the darker accent stands in. Window yellow (`--window`) means "lit": the clock's windows.
 > Gate C6 checks that every colour token is listed here with its value; gate C2 that no hex lives outside
 > `tokens.css`; gate C7 the tone pairs; gate G5 where lime may appear.
 
@@ -413,28 +427,29 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 | --- | --- | --- |
 | `--lime` | `#d4f84a` | The brand lime (#D4F84A), fixed: the filled main action, the Krish wipe, the Λ cut sliver, the wordmark |
 | `--cream` | `#f2f1ec` | The brand cream, fixed: text on ink |
-| `--ink` | `#0b0b0a` | The brand ink, fixed: text on paper and on lime |
-| `--paper` | `#f2f1ec` | Warm paper, fixed: the work, services and prices bands |
-| `--portrait-bg` | `#0e120c` | Behind Mann’s portrait while it loads (the photo’s own darkest tone) |
-| `--on-signal` | `#0b0b0a` | Text and icons on a lime fill |
+| `--ink` | `#0b1026` | The brand ink, fixed: text on paper and on lime |
+| `--paper` | `#eef2f8` | Warm paper, fixed: the work, services and prices bands |
+| `--on-signal` | `#0b1026` | Text and icons on a lime fill |
 | `--frame-screen` | `#ffffff` | Inside a capture frame and the Krish frame |
-| `--krish-page` | `#f4f6f9` | Krish Consultancy’s own page colour, in the drawn quote panel on Home |
-| `--krish-panel` | `#f0f3f7` | Krish Consultancy’s panel colour, in the same drawing |
-| `--krish-line` | `#d8dde5` | Krish Consultancy’s hairline, in the same drawing |
-| `--krish-night` | `#0a2444` | Krish Consultancy’s night blue, behind the Home capture while it loads |
-| `--tone-krish` | `#dde3ee` | Home's work band while Krish Consultancy is in view: its night blue, lightened to a paper tint |
-| `--tone-nest` | `#d6ecf5` | Home's work band while Nest & Rest is in view: its snow-day sky, lightened |
-| `--tone-samp` | `#f5e1e5` | Home's work band while Samp Hair & Spa is in view: its blush, lightened |
 | `--frame-bar` | `#e9e9ec` | Phone chrome in older frames |
 | `--frame-bezel` | `#1c1c20` | A phone capture’s bezel |
 | `--frame-phone-bezel` | `#1c1c20` | The same, for the phone frame |
-| `--focus-on-light` | `#0b0b0a` | The focus ring where lime would vanish (paper) |
+| `--focus-on-light` | `#0b1026` | The focus ring where lime would vanish (paper) |
 | `--accent-on-light` | `#526505` | The darker accent for lime-family text on paper |
-| `--paper-section` | `#f2f1ec` | The paper band (kept for components that name it) |
-| `--paper-text` | `#0b0b0a` | Text on the paper band |
-| `--paper-text-2` | `#43473b` | Secondary text on the paper band |
-| `--paper-text-3` | `#575a50` | Labels on the paper band |
-| `--paper-line` | `#c9c8bf` | Hairlines on the paper band |
+| `--paper-section` | `#eef2f8` | The paper band (kept for components that name it) |
+| `--paper-text` | `#0b1026` | Text on the paper band |
+| `--paper-text-2` | `#38435f` | Secondary text on the paper band |
+| `--paper-text-3` | `#4e5975` | Labels on the paper band |
+| `--paper-line` | `#c2cddf` | Hairlines on the paper band |
+| `--night` | `#0b1026` | The night sky’s darkest blue: the same as `--ink`, named for the street’s own drawings |
+| `--snow` | `#eef2f8` | Fresh snow: the same as `--paper` |
+| `--drift` | `#5d7bc4` | The shaded side of a snowdrift, mixed into the page’s own colour (Place.astro) |
+| `--window` | `#ffd98a` | A lit window: the underline of a link at night, the customer’s question above a title, the clock’s windows |
+| `--neon-coral` | `#ff6a4d` | Neon a visitor can pick for their own sign on Home |
+| `--neon-gold` | `#ffb52e` | The same |
+| `--neon-mint` | `#35e0a1` | The same |
+| `--neon-sky` | `#4fb4ff` | The same |
+| `--neon-pink` | `#ff62b8` | The same |
 
 ### Surfaces
 
@@ -442,54 +457,55 @@ Contrast is measured on that surface’s `--bg` (ink `#0B0B0A`, paper `#F2F1EC`)
 
 | Token | Ink | Paper | Role | Contrast (ink / paper) |
 | --- | --- | --- | --- | --- |
-| `--bg` | `#0b0b0a` | `#f2f1ec` | The surface | — |
-| `--bg-2` | `#121211` | `#e9e8e1` | Alternate rows, form fields | — |
-| `--surface` | `#161614` | `#f8f7f3` | Raised panels, menus, a chosen option | — |
-| `--surface-2` | `#1f1f1c` | `#e4e3dc` | Hover on surfaces | — |
-| `--line` | `#34342f` | `#c9c8bf` | Hairlines and dividers (decorative) | — |
-| `--line-strong` | `#5c5c55` | `#8f8e86` | Row rules in indexes (work, services, prices) | — |
-| `--control` | `#74746c` | `#7a7b70` | Borders of inputs, checkboxes, outline buttons (≥ 3:1) | 4.18:1 / 3.79:1 |
-| `--text` | `#f2f1ec` | `#0b0b0a` | Headings and body text | 17.41:1 / 17.41:1 |
-| `--text-2` | `#b3b2ab` | `#43473b` | Secondary text, the customer’s question above a title | 9.26:1 / 8.43:1 |
-| `--text-3` | `#8d8c86` | `#575a50` | Labels, captions, metadata | 5.84:1 / 6.22:1 |
+| `--page` | `#0b1026` | `#eef2f8` | The page’s own ground, for the snowdrift under a night opening: it stays the page’s colour inside an `.ink` band | — |
+| `--bg` | `#0b1026` | `#eef2f8` | The surface | — |
+| `--bg-2` | `#10173a` | `#e2e9f3` | Alternate rows, form fields | — |
+| `--surface` | `#141c3f` | `#f9fbfe` | Raised panels, menus, a chosen option | — |
+| `--surface-2` | `#1d2650` | `#dbe4f0` | Hover on surfaces | — |
+| `--line` | `#2d386a` | `#c2cddf` | Hairlines and dividers (decorative) | — |
+| `--line-strong` | `#5d6aa3` | `#8492ae` | Row rules in indexes (work, services, prices) | — |
+| `--control` | `#7884b8` | `#6b7896` | Borders of inputs, checkboxes, outline buttons (≥ 3:1) | 5.19:1 / 3.93:1 |
+| `--text` | `#f2f1ec` | `#0b1026` | Headings and body text | 16.63:1 / 16.74:1 |
+| `--text-2` | `#bcc3dc` | `#38435f` | Secondary text, the customer’s question above a title | 10.73:1 / 8.75:1 |
+| `--text-3` | `#949dc2` | `#4e5975` | Labels, captions, metadata | 7.04:1 / 6.21:1 |
 | `--signal` | `#d4f84a` | `#d4f84a` | Lime as a fill: the main action | — |
 | `--signal-strong` | `#e4ff73` | `#e4ff73` | The main action, pointed at | — |
-| `--signal-ink` | `#d4f84a` | `#526505` | Lime as a line or a word: the lime on ink, the darker accent on paper | 16.25:1 / 5.76:1 |
+| `--signal-ink` | `#d4f84a` | `#526505` | Lime as a line or a word: the lime on ink, the darker accent on paper | 15.52:1 / 5.80:1 |
 | `--signal-wash` | `rgb(212 248 74 / 0.12)` | `rgb(82 101 5 / 0.1)` | A chosen chip or a soft highlight | — |
 | `--signal-a60` | `rgb(212 248 74 / 0.6)` | `rgb(82 101 5 / 0.6)` | A lime-tipped rule | — |
-| `--accent` | `#d4f84a` | `#526505` | Accent text: lime on ink, the darker accent on paper | 16.25:1 / 5.76:1 |
-| `--focus` | `#d4f84a` | `#0b0b0a` | The focus ring | — |
-| `--scrim` | `rgb(11 11 10 / 0.8)` | `rgb(242 241 236 / 0.82)` | Behind the menu | — |
-| `--scrim-soft` | `rgb(11 11 10 / 0.6)` | `rgb(242 241 236 / 0.6)` | A lighter scrim | — |
-| `--error` | `#ff8a78` | `#b3321c` | Errors | 8.59:1 / 5.48:1 |
+| `--accent` | `#d4f84a` | `#526505` | Accent text: lime on ink, the darker accent on paper | 15.52:1 / 5.80:1 |
+| `--focus` | `#d4f84a` | `#0b1026` | The focus ring | — |
+| `--scrim` | `rgb(11 16 38 / 0.8)` | `rgb(238 242 248 / 0.82)` | Behind the menu | — |
+| `--scrim-soft` | `rgb(11 16 38 / 0.6)` | `rgb(238 242 248 / 0.6)` | A lighter scrim | — |
+| `--error` | `#ff8a78` | `#b3321c` | Errors | 8.20:1 / 5.51:1 |
 | `--error-wash` | `rgb(255 138 120 / 0.1)` | `rgb(179 50 28 / 0.08)` | Behind an error | — |
-| `--warn` | `#f2f1ec` | `#0b0b0a` | “In progress” and preview notes: the page’s own ink | 17.41:1 / 17.41:1 |
-| `--warn-wash` | `rgb(242 241 236 / 0.08)` | `rgb(11 11 10 / 0.06)` | Behind those notes | — |
-| `--card` | `#161614` | `#f8f7f3` | Card and email-box fill | — |
-| `--card-line` | `#34342f` | `#c9c8bf` | Card and email-box border | — |
-| `--frame-line` | `#34342f` | `#c9c8bf` | Frame edges and band hairlines | — |
-| `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(11 11 10 / 0.045)` | Faint graph-paper lines (where a page still draws them) | — |
-| `--dot-grid` | `rgb(242 241 236 / 0.06)` | `rgb(11 11 10 / 0.06)` | A dot grid (where a page still draws one) | — |
-| `--dot-field` | `rgb(242 241 236 / 0.12)` | `rgb(11 11 10 / 0.1)` | A denser dot field | — |
+| `--warn` | `#f2f1ec` | `#0b1026` | “In progress” and preview notes: the page’s own ink | 16.63:1 / 16.74:1 |
+| `--warn-wash` | `rgb(242 241 236 / 0.08)` | `rgb(11 16 38 / 0.06)` | Behind those notes | — |
+| `--card` | `#141c3f` | `#f9fbfe` | Card and email-box fill | — |
+| `--card-line` | `#2d386a` | `#c2cddf` | Card and email-box border | — |
+| `--frame-line` | `#2d386a` | `#c2cddf` | Frame edges and band hairlines | — |
+| `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(11 16 38 / 0.045)` | Faint graph-paper lines (where a page still draws them) | — |
+| `--dot-grid` | `rgb(242 241 236 / 0.06)` | `rgb(11 16 38 / 0.06)` | A dot grid (where a page still draws one) | — |
+| `--dot-field` | `rgb(242 241 236 / 0.12)` | `rgb(11 16 38 / 0.1)` | A denser dot field | — |
 | `--glow` | `rgb(212 248 74 / 0.12)` | `rgb(212 248 74 / 0.5)` | A soft lime light (unused on the Cut pages) | — |
 | `--glow-core` | `rgb(212 248 74 / 0.24)` | `rgb(212 248 74 / 0.9)` | Its core | — |
-| `--pill-bg` | `#f2f1ec` | `#0b0b0a` | The secondary filled button: cream on ink, ink on paper | — |
+| `--pill-bg` | `#f2f1ec` | `#0b1026` | The secondary filled button: cream on ink, ink on paper | — |
 | `--pill-fg` | `#0b0b0a` | `#f2f1ec` | Its label | — |
-| `--pill-hover` | `#ffffff` | `#2a2a26` | Its hover and focus | — |
-| `--chip-bg` | `rgb(11 11 10 / 0.82)` | `rgb(11 11 10 / 0.84)` | The dark tag | — |
+| `--pill-hover` | `#ffffff` | `#1d2650` | Its hover and focus | — |
+| `--chip-bg` | `rgb(11 16 38 / 0.82)` | `rgb(11 16 38 / 0.84)` | The dark tag | — |
 | `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tag | — |
 | `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag | — |
 | `--chip-lead-fg` | `#0b0b0a` | `#0b0b0a` | Text on the light tag | — |
-| `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon in the calculator and tones | 16.25:1 / 5.76:1 |
+| `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon in the calculator and tones | 15.52:1 / 5.80:1 |
 | `--lime-wash` | `rgb(212 248 74 / 0.14)` | `#e6efc0` | A soft lime face for a cell | — |
-| `--mono-wash` | `rgb(242 241 236 / 0.08)` | `#e4e3dc` | A soft grey face | — |
-| `--mono-mark` | `rgb(242 241 236 / 0.18)` | `rgb(11 11 10 / 0.16)` | A grey highlighter | — |
+| `--mono-wash` | `rgb(242 241 236 / 0.08)` | `#dbe4f0` | A soft grey face | — |
+| `--mono-mark` | `rgb(242 241 236 / 0.18)` | `rgb(11 16 38 / 0.16)` | A grey highlighter | — |
 | `--graph-mesh` | `#3a3e2c` | `#c9cbbb` | Line art: mesh | — |
 | `--graph-spoke` | `#5b6236` | `#9aa07a` | Line art: spokes | — |
 | `--graph-node` | `#8d9a4a` | `#526505` | Line art: nodes | — |
-| `--media-bg-1` | `#1a1a17` | `#e4e3dc` | Backdrop behind a capture | — |
-| `--media-bg-2` | `#222220` | `#d9d8d0` | A second backdrop | — |
-| `--action-line` | `#d4f84a` | `#0b0b0a` | The main action’s 1px edge: lime on ink, an ink hairline on paper (lime on paper is 1.07:1) | — |
+| `--media-bg-1` | `#161f45` | `#dbe4f0` | Backdrop behind a capture | — |
+| `--media-bg-2` | `#1d2650` | `#cdd8e8` | A second backdrop | — |
+| `--action-line` | `#d4f84a` | `#0b1026` | The main action’s 1px edge: lime on ink, an ink hairline on paper (lime on paper is 1.07:1) | — |
 
 ### Tones (gate C7)
 

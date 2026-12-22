@@ -211,7 +211,7 @@ const windows = [
                   ))
                 }
               </fieldset>
-              <button class="btn yours__go" type="submit">Open it for real</button>
+              <button class="btn btn--ink yours__go" type="submit">Open it for real</button>
             </form>
           </div>
         </div>
@@ -309,7 +309,7 @@ const windows = [
     overflow: clip;
   }
   :global(.js-motion) .shop {
-    min-height: 145svh;
+    min-height: 134svh;
   }
   :global(.js-motion) .shop--long {
     min-height: 210svh;
@@ -397,13 +397,13 @@ const windows = [
   .sign {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: var(--fs-h1);
+    font-size: var(--fs-stop);
     line-height: 1.02;
     letter-spacing: -0.012em;
     text-wrap: balance;
   }
   .sign--xl {
-    font-size: var(--fs-display);
+    font-size: var(--fs-sign);
   }
   .line {
     display: block;
@@ -552,20 +552,25 @@ const windows = [
     justify-self: start;
     margin-top: var(--s-2);
   }
-  /* The sign beside the form, where the live one over the shop door isn't running. */
+  /* The sign beside the form, where the live one over the shop door isn't running: a board with a row of bulbs. */
   .flat {
     display: grid;
     align-items: center;
     width: min(100%, 26rem);
-    min-height: 4.5rem;
-    padding: var(--s-3) var(--s-4);
-    border: 2px solid var(--line);
-    background: var(--night);
+    min-height: 6rem;
+    padding: var(--s-5) var(--s-4) var(--s-3);
+    border-radius: 0.25rem 0.25rem 0 0;
+    background: radial-gradient(circle at 50% 0.75rem, var(--window) 0 0.1875rem, transparent 0.25rem) 0 0 / 1.5rem 1.5rem repeat-x,
+      linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)), var(--night);
+    border-bottom: 0.375rem solid var(--line-strong);
     color: var(--text-3);
     font-family: var(--font-neon);
     font-size: var(--fs-h2);
     line-height: 1.1;
+    text-align: center;
     overflow-wrap: anywhere;
+    cursor: default;
+    user-select: none;
   }
   .shop__copy:has([value='coral']:checked) {
     --neon: var(--neon-coral);
@@ -644,19 +649,27 @@ const windows = [
     width: clamp(1.5rem, 2.4vw, 1.75rem);
     height: var(--tap);
   }
-  .hud__w::before {
+  /* An unlit frame, the light in it (which fades up; only opacity moves), and a ring round the window you're at. */
+  .hud__w::before,
+  .hud__w::after {
     content: '';
+    grid-area: 1 / 1;
     width: 0.625rem;
     height: 0.875rem;
     border: 1.5px solid var(--line-strong);
-    transition: background-color var(--dur-4) var(--ease-out), box-shadow var(--dur-4) var(--ease-out), border-color var(--dur-4) var(--ease-out);
   }
-  .hud__w.is-lit::before {
+  .hud__w::after {
     border-color: var(--window);
     background: var(--window);
+    opacity: 0;
+    transition: opacity var(--dur-4) var(--ease-out);
   }
-  .hud__w[aria-current]::before {
-    box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--window);
+  .hud__w.is-lit::after {
+    opacity: 1;
+  }
+  .hud__w[aria-current]::after {
+    outline: 1.5px solid var(--window);
+    outline-offset: 3px;
   }
   .hud__pause {
     place-items: center;
@@ -686,6 +699,40 @@ const windows = [
   :global(html:not(.js)) .hud {
     display: none;
   }
+  /* Small windows keep the pause button only, in the corner: the words need the room. */
+  @media (max-height: 40em) and (max-width: 60em) {
+    .hud {
+      display: none;
+      margin-right: var(--margin);
+      padding-inline: 0;
+    }
+    :global(.street-live) .hud {
+      display: flex;
+    }
+    .hud__clock,
+    .hud__windows {
+      display: none;
+    }
+  }
+
+  /* A phone held sideways: smaller lettering, set high, so the button stays clear of the bottom of the screen. */
+  @media (max-height: 30em) and (orientation: landscape) {
+    .sign {
+      font-size: var(--fs-stop-land);
+    }
+    .sign--xl {
+      font-size: var(--fs-display-land);
+    }
+    .shop__in {
+      padding-top: calc(var(--header-h) + var(--s-3));
+    }
+    #hero .shop__in {
+      align-items: start;
+    }
+    .shop__copy {
+      gap: var(--s-3);
+    }
+  }
 
   /* ── Portrait windows: the shop above, the words below it ── */
   @media (max-aspect-ratio: 1/1) {
@@ -711,6 +758,27 @@ const windows = [
     .things__a {
       min-height: var(--tap);
       font-size: var(--fs-lead);
+    }
+    /* A short phone has no room to put the words under the shop: they go over it, on a deeper shade. */
+    @media (max-height: 40em) {
+      .sign {
+        font-size: var(--fs-h3);
+      }
+      .sign--xl {
+        font-size: var(--fs-h2);
+      }
+      .shop--dawn .shop__in,
+      .shop__in,
+      .shop--sky .shop__in {
+        padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom));
+      }
+      .shade--left,
+      .shop--left .shop__pin::before,
+      .shade--right,
+      .shop--right .shop__pin::before,
+      .shop--sky .shop__pin::before {
+        background: linear-gradient(0deg, rgb(8 12 32 / 0.95) 0%, rgb(8 12 32 / 0.86) 52%, rgb(8 12 32 / 0) 86%);
+      }
     }
     .shop--dawn .shop__pin::before {
       background: linear-gradient(0deg, var(--snow) 0%, rgb(238 242 248 / 0.88) 30%, rgb(238 242 248 / 0) 52%);

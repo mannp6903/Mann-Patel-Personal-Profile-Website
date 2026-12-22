@@ -20,16 +20,18 @@ interface Props {
   question?: string;
   /** The page's place on the street, where the address alone doesn't say (src/street/places.ts). */
   shot?: ShotName;
+  /** A shorter opening, where the page itself is what people came for (Contact's forms). */
+  brief?: boolean;
   /** The breadcrumb trail, above the title. */
   crumbs?: { label: string; href?: string }[];
   /** Describes the picture, only where it says something the words don't (About: Mann's portrait). */
   alt?: string;
 }
-const { lines, lead, class: cls, compact = false, question, shot, alt, crumbs } = Astro.props;
+const { lines, lead, class: cls, compact = false, question, shot, alt, crumbs, brief = false } = Astro.props;
 const title = lines.join(' ');
 ---
 
-<header class:list={['ph', 'ink', compact && 'ph--compact', cls]}>
+<header class:list={['ph', 'ink', compact && 'ph--compact', brief && 'ph--brief', cls]}>
   <Place shot={shot} alt={alt} />
   <div class="container ph__inner">
     <div class="ph__text">
@@ -50,6 +52,9 @@ const title = lines.join(' ');
     align-items: center;
     min-height: min(92svh, 54rem);
     padding-block: calc(var(--header-h) + var(--s-6)) clamp(6rem, 11vw, 10rem);
+  }
+  .ph--brief {
+    min-height: min(66svh, 40rem);
   }
   .ph__inner {
     position: relative;
@@ -104,8 +109,13 @@ const title = lines.join(' ');
     .ph {
       align-items: start;
       min-height: 0;
-      padding-top: 50svh;
+      padding-top: 45svh;
       padding-bottom: clamp(5rem, 14vw, 8rem);
+    }
+    .ph--brief {
+      min-height: 0;
+      padding-top: 30svh;
+      padding-bottom: clamp(4rem, 12vw, 8rem);
     }
     .ph .ph__text,
     .ph:has(:global(.place--right)) .ph__text {

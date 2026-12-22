@@ -14,7 +14,7 @@
   display: none !important;
 }
 html {
-  /* The display serif (Newsreader) has one weight here: never fake a bolder one where a component still asks for 500 or 600. */
+  /* The sign lettering (Tilt Warp) has one weight: never fake a bolder one where a component still asks for 500 or 600. */
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -134,20 +134,10 @@ h2 {
   font-size: var(--fs-h2);
   line-height: 1.02;
 }
-/* The one expressive phrase on the site (Home: "booking easy."): Newsreader italic, a touch larger to match Geist's
-   x-height, with room kept under it so its descenders are never clipped. "Cut" (21 Dec 2026): nothing else is set in
-   the serif; the old `.serif` notes are Geist (below). */
+/* The old serif notes, in the body face since "Cut". */
 .serif {
   font-family: var(--font-sans);
   font-style: normal;
-}
-.em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--fs-em);
-  letter-spacing: -0.01em;
-  padding-inline-end: 0.04em;
 }
 h3 {
   font-size: var(--fs-h3);
@@ -241,10 +231,9 @@ p {
   grid-column: 1 / -1;
   min-width: 0;
 }
-/* Indices and figures that must line up: Geist Mono, tabular, small. */
+/* A list's small label, and figures that must line up: the body face, tabular. */
 .idx {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-sm);
   font-weight: var(--w-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -739,39 +728,29 @@ a.row:focus-visible {
 .go {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.4em;
   min-height: var(--tap);
   color: var(--text);
   font-weight: var(--w-ui);
-  text-decoration: underline 1px;
-  text-decoration-color: transparent;
+  text-decoration: underline 1.5px;
+  text-decoration-color: var(--line-strong);
   text-underline-offset: 0.3em;
   transition: text-decoration-color var(--dur-1) var(--ease-out);
-}
-.go::after {
-  content: '';
-  flex: none;
-  width: 0.9em;
-  height: 0.9em;
-  background: currentColor;
-  -webkit-mask: var(--arrow-mask) center / contain no-repeat;
-  mask: var(--arrow-mask) center / contain no-repeat;
-  transition: transform var(--dur-1) var(--ease-out);
 }
 .go:hover,
 .go:focus-visible {
   text-decoration-color: currentColor;
 }
-.go:hover::after,
-.go:focus-visible::after {
-  transform: translateX(0.2em);
-}
+/* Only a link that leaves this site carries an arrow. */
 .go--ne::after {
+  content: '';
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  background: currentColor;
+  -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+  mask: var(--arrow-mask) center / contain no-repeat;
   transform: rotate(-45deg);
-}
-.go--ne:hover::after,
-.go--ne:focus-visible::after {
-  transform: rotate(-45deg) translateX(0.2em);
 }
 /* The cut ("Cut", 21 Dec 2026): one edge at the angle of the wordmark's Λ gap (17.354°: it drops 25 units across 80).
    The portrait wears it on its bottom-right corner, with a lime hairline along the cut, like the Λ's lime stroke.
@@ -1693,7 +1672,7 @@ html[data-present] .hdr__clock {
   .scenehead {
     align-items: start;
     min-height: 0;
-    padding-top: 50svh;
+    padding-top: 45svh;
     padding-bottom: clamp(5rem, 14vw, 8rem);
   }
   .scenehead .scenehead__in,

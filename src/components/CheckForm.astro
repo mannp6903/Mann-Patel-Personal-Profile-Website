@@ -135,6 +135,14 @@ const email = profile.contact.email;
     const withEmail = (t: string) => (altEmail ? `${t} You can also email me at ${altEmail}.` : t);
     const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
     idInput.value = newId();
+    // "The street": the name a visitor put up in neon on Home comes along (this tab only, never in the address).
+    try {
+      const sign = sessionStorage.getItem('street:name');
+      const business = form.elements.namedItem('business') as HTMLInputElement;
+      if (sign && !business.value) business.value = sign;
+    } catch {
+      /* storage is off: the field is simply empty */
+    }
 
     let mailMode = false;
     const setLabel = (t: string) => {

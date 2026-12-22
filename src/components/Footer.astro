@@ -1,9 +1,11 @@
 ---
 /**
- * Footer ("Cut", 21 Dec 2026, docs/44-cut.md): a quiet ink close on every page.
- * - "Let’s talk." with the email and the phone, large enough to tap without hunting.
+ * Footer ("The street", 22 Dec 2026, docs/45-the-street.md): the whole street at night, at the foot of every page.
+ * - "Let’s talk." with the email and the phone, large enough to tap without hunting, in the sky over the shops.
  * - Inner pages add a compact index (services, work, areas and trades, more), so every public page is one ordinary
- *   link away. Home leaves it out (its word budget, and the menu already holds it).
+ *   link away.
+ * - Home (`minimal`) has just walked the street and ends on the same words in the morning snow, so its footer is only
+ *   the small print, in the same snow.
  * - The small print: where I am, Privacy and Terms.
  * `cta={false}` (the contact page, which is that answer in full) drops the "Let’s talk." heading but keeps the ways to
  * reach me.
@@ -19,9 +21,13 @@ import { getCollection } from 'astro:content';
 import { businessHref } from '../lib/work';
 import SocialLinks from './SocialLinks.astro';
 
+/** The street from across the road, rendered by tools/street/stills.mjs. */
+const pics = import.meta.glob<string>('../assets/street/stills/whole-*.avif', { eager: true, query: '?url', import: 'default' });
+const pic = (n: string) => pics[`../assets/street/stills/whole-${n}.avif`];
+
 interface Props {
   cta?: boolean;
-  /** Home: the close and the small print only. */
+  /** Home: the small print only. */
   minimal?: boolean;
 }
 const { cta = true, minimal = false } = Astro.props;
@@ -40,15 +46,31 @@ const more = [
 const nest = businesses[0];
 ---
 
-<footer class="ftr ink">
+<footer class:list={['ftr', minimal ? 'paper ftr--small' : 'ink']}>
   <div class="container ftr__in">
-    <div class="ftr__close">
-      {cta && <h2 class="ftr__q">Let’s talk.</h2>}
-      <ul class="ftr__reach" role="list">
-        {mail && <li><a class="ftr__big" href={mail} data-contact="email">{contact.email}</a></li>}
-        {contact.phone && <li><a class="ftr__big num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a></li>}
-      </ul>
-    </div>
+    {
+      !minimal && (
+        <div class="ftr__close">
+          {cta && <h2 class="ftr__q">Let’s talk.</h2>}
+          <ul class="ftr__reach" role="list">
+            {mail && (
+              <li>
+                <a class="ftr__big" href={mail} data-contact="email">
+                  {contact.email}
+                </a>
+              </li>
+            )}
+            {contact.phone && (
+              <li>
+                <a class="ftr__big num" href={contact.phone.tel} data-contact="phone">
+                  {contact.phone.display}
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      )
+    }
 
     {
       !minimal && (
@@ -98,13 +120,58 @@ const nest = businesses[0];
       <a href="/terms/">Terms</a>
     </div>
   </div>
+  {
+    !minimal && (
+      <picture class="ftr__street">
+        <source media="(max-width: 47.99em)" type="image/avif" srcset={`${pic('crop-560')} 560w, ${pic('crop-840')} 840w`} sizes="100vw" />
+        <img
+          src={pic('strip-1920')}
+          srcset={`${pic('strip-1280')} 1280w, ${pic('strip-1920')} 1920w, ${pic('strip-2560')} 2560w`}
+          sizes="100vw"
+          width="2560"
+          height="1000"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    )
+  }
 </footer>
 
 <style>
   .ftr {
+    position: relative;
     margin-top: auto;
   }
+  .ftr--small .ftr__in {
+    padding-block: 0 var(--s-4);
+  }
+  /* The street rises out of the page's own night: its sky fades into the ground colour above it. */
+  .ftr__street {
+    display: block;
+    margin-top: calc(-1 * var(--s-5));
+    aspect-ratio: 2560 / 1000;
+    overflow: hidden;
+  }
+  .ftr__street img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, black 16%);
+    mask-image: linear-gradient(180deg, transparent 0, black 16%);
+  }
+  @media (max-width: 47.99em) {
+    .ftr__street {
+      margin-top: 0;
+      aspect-ratio: 420 / 460;
+    }
+  }
   .ftr__in {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: var(--s-7);
     padding-block: var(--section-tight) var(--s-5);
@@ -174,7 +241,7 @@ const nest = businesses[0];
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 var(--s-6);
+    gap: 0 var(--s-5);
     padding-top: var(--s-4);
     border-top: 1px solid var(--line);
     color: var(--text-3);

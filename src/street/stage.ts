@@ -1,6 +1,7 @@
 /** Puts the street on a page: decides between live 3D and the still pictures, loads after the page has painted, keeps the
  *  frame rate up, and stops drawing whenever nobody is looking (docs/45-the-street.md). */
-import { World, TIERS, type Assets, type Look } from './world';
+import type { Assets, World } from './world';
+import type { Look } from './look';
 import { clamp } from './gl';
 import bin from '../assets/street/street.bin?url';
 import json from '../assets/street/street.json?url';
@@ -14,22 +15,30 @@ const assets: Assets = { bin, json, ground, krish, nest, samp, portrait, neonFon
 
 type Conn = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
 
-/** Live 3D, or the still pictures? `?street=live` and `?street=still` choose by hand. */
+const asked = () => new URLSearchParams(location.search).get('street');
+/** Live 3D, or the still pictures? These answers cost nothing; `?street=live` and `?street=still` choose by hand. */
 export function wantsLive(): boolean {
-  const q = new URLSearchParams(location.search).get('street');
-  if (q === 'still' || !World.supported()) return false;
+  const q = asked();
+  if (q === 'still' || !('DecompressionStream' in window && 'WebGL2RenderingContext' in window)) return false;
   if (q === 'live') return true;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   const n = navigator as Conn;
   if (n.connection?.saveData || /(^|-)2g|3g/.test(n.connection?.effectiveType ?? '')) return false;
-  if ((n.deviceMemory ?? 8) < 3 || (n.hardwareConcurrency || 4) < 4) return false;
-  const r = World.renderer();
-  return !!r && !/swiftshader|llvmpipe|software|basic render|paravirtual/i.test(r);
+  return (n.deviceMemory ?? 8) >= 3 && (n.hardwareConcurrency || 4) >= 4;
 }
-function startTier(): number {
-  const small = Math.min(screen.width, screen.height) < 700;
-  if (small) return 2;
-  return /intel.*(hd|uhd)/i.test(World.renderer()) ? 1 : 3;
+/** What draws this machine's 3D ('' for nothing). Asked once the page has settled: it takes a moment on a slow phone. */
+function renderer(): string {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return '';
+  const x = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'unknown');
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return name;
+}
+const SOFTWARE = /swiftshader|llvmpipe|software|basic render|paravirtual/i;
+function startTier(gpu: string): number {
+  if (Math.min(screen.width, screen.height) < 700) return 2;
+  return /intel.*(hd|uhd)/i.test(gpu) ? 1 : 3;
 }
 
 export interface Actor {
@@ -58,15 +67,18 @@ export class Stage {
     if (!wantsLive()) return false;
     await new Promise<void>((r) => (document.readyState === 'complete' ? r() : addEventListener('load', () => r(), { once: true })));
     await new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 900 }) : setTimeout(r, 250)));
+    const gpu = renderer();
+    if (!gpu || (SOFTWARE.test(gpu) && asked() !== 'live')) return false;
     const canvas = document.createElement('canvas');
     canvas.className = 'street__canvas';
     canvas.setAttribute('aria-hidden', 'true');
     try {
-      const w = new World(canvas, assets, startTier());
+      const { World } = await import('./world');
+      const w = new World(canvas, assets, startTier(gpu));
       await w.load();
       this.world = w;
     } catch (e) {
-      if (new URLSearchParams(location.search).get('street') === 'live') console.warn('street:', e);
+      if (asked() === 'live') console.warn('street:', e);
       return false;
     }
     canvas.addEventListener('street:lost', () => this.end());
@@ -162,9 +174,5 @@ export class Stage {
     L.eye = [L.eye[0] + this.at[0] * a + Math.sin(this.time * 0.31) * a * 0.12, L.eye[1], L.eye[2] - this.at[1] * a * 0.55 + Math.sin(this.time * 0.23) * a * 0.08];
     L.gaze = this.at[0] * 0.7;
     w.render(this.time, dt);
-  }
-
-  get tiers(): number {
-    return TIERS.length;
   }
 }

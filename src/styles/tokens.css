@@ -23,39 +23,6 @@
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
 }
-/* Display serif, round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): Newsreader, fixed at its 16pt
-   optical size (wide, quiet contrast, a large x-height) for page titles, section titles, the Home headline and the
-   footer close. It replaced Instrument Serif (round 13 "Proof"), which was condensed and sharper than the reference's
-   headline type. One weight; the same character subset as Geist (13 KB). Price columns stay in Geist. */
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/newsreader-400.sub.woff2') format('woff2');
-  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
-    U+2026, U+2191-2193;
-}
-/* The italic, for section labels ("How I got here") and the photo captions on the Story page (15 KB). */
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/newsreader-400-italic.sub.woff2') format('woff2');
-  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
-    U+2026, U+2191-2193;
-}
-/* Times scaled to Newsreader's widths (104.7%, measured over the site's headlines with fontTools), so a headline keeps
-   its line breaks while the serif loads. Ascent and descent are Newsreader's (0.735 and 0.265 em) over that scale. */
-@font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Times New Roman'), local('Times'), local('Liberation Serif');
-  size-adjust: 104.7%;
-  ascent-override: 70.2%;
-  descent-override: 25.3%;
-  line-gap-override: 0%;
-}
 /* Shop-sign lettering, "The street" (22 Dec 2026, docs/45-the-street.md): Tilt Warp for headings (7 KB) and Tilt Neon for
    the visitor's own sign on Home (12 KB, fetched only there). Both by Andy Clymer, OFL (THIRD-PARTY-NOTICES.md). */
 @font-face {
@@ -92,12 +59,12 @@
 }
 
 /* ═══════════════ "Cut" (21 Dec 2026, docs/44-cut.md) ═══════════════
-   One grid, two surfaces and one motif.
-   - Surfaces: ink (#0b0b0a, cream type) and warm paper (#f2f1ec, ink type). A page sets its light with
+   One street, two surfaces and one motif ("The street", docs/45-the-street.md).
+   - Surfaces: night (#0b1026, cream type) and snow (#eef2f8, navy type). A page sets its light with
      <html data-theme>, and any band can switch with .ink or .paper: every colour below is a custom property, so a
      component written once reads right on both.
-   - Type: Geist is the voice (headings included). Newsreader italic is kept for one expressive phrase a page at most
-     (.em); Geist Mono only for indices and figures that must align.
+   - Type: Tilt Warp paints the headings, like the signs over the shops; Geist says everything else; Geist Mono only for
+     the few figures that must align.
    - The motif: the slanted break in the right leg of each Λ in the MΛNN PΛTEL wordmark. Its edges run from
      (1582, 299) to (1502, 324) in the wordmark's own units: 25 down for 80 across, 17.354° (tan 0.3125). --cut-tan and
      --cut-angle carry it to the portrait's edge and the Krish wipe; nothing else on the site is slanted. */
@@ -108,8 +75,6 @@
   --cream: #f2f1ec;
   --ink: #0b1026;
   --paper: #eef2f8;
-  /* Behind Mann's portrait while it loads: the photo's own darkest green-black, so the box never flashes. */
-  --portrait-bg: #0e120c;
   --cut-tan: 0.3125;
   --cut-angle: 17.354deg;
   /* The site's one link sign: an arrow, drawn as a mask so it takes the text colour and is never read out. */
@@ -118,7 +83,6 @@
   /* ── Type ── */
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --font-serif: 'Newsreader', 'Newsreader Fallback', ui-serif, Georgia, serif;
   /* "The street": headings are painted like the signs over the shops. */
   --font-display: 'Tilt Warp', 'Tilt Fallback', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-neon: 'Tilt Neon', 'Tilt Warp', ui-sans-serif, system-ui, sans-serif;
@@ -139,6 +103,11 @@
   --fs-h1-compact: clamp(2.25rem, 1.5rem + 3vw, 4.75rem);
   /* "The street": a page title beside its place on the street. */
   --fs-h1-scene: clamp(2.25rem, 1.55rem + 2.1vw, 4.25rem);
+  /* "The street", Home: the headline, small enough on a phone that "Your website doesn’t." stays on one line (it is 9.72 em
+     wide), and a stop's heading: the headline over 1.42 (1.27 on a phone), so the headline is always the largest thing. */
+  --fs-sign: min(var(--fs-display), 8.9vw);
+  --fs-stop: min(clamp(2.05rem, 0.985rem + 2.67vw, 4.9rem), 7vw);
+  --fs-stop-land: min(var(--fs-stop), 8svh);
   --fs-h1-short: min(var(--fs-h1), 7svh);
   --fs-h2: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
   --fs-q: clamp(1.375rem, 1.15rem + 0.95vw, 2.25rem);
@@ -150,8 +119,6 @@
   --fs-ui: 1rem;
   --fs-sm: 0.9375rem;
   --fs-label: 0.8125rem;
-  /* The one serif phrase ("booking easy."), a touch larger to match Geist's x-height. */
-  --fs-em: 1.08em;
 
   --lh-display: 0.94;
   --lh-serif: 1;
@@ -224,22 +191,13 @@
   --neon-sky: #4fb4ff;
   --neon-pink: #ff62b8;
   --window: #ffd98a;
+  --drift: #5d7bc4; /* the shaded side of a snowdrift */
   --night: #0b1026;
   --snow: #eef2f8;
 
   /* ── Fixed colours shared by both surfaces ── */
   --on-signal: #0b1026;
   --frame-screen: #ffffff;
-  /* Krish Consultancy's own page colours, for the drawn quote panel in Home's Krish switch (KrishSwitch.astro). */
-  --krish-page: #f4f6f9;
-  --krish-panel: #f0f3f7;
-  --krish-line: #d8dde5;
-  --krish-night: #0a2444;
-  /* The work tints the page (Home's Selected work): each project's colour, taken from its own screenshot and lightened
-     so every text colour on paper still reads (ink 15:1, the quietest text 5.4:1 or more). */
-  --tone-krish: #dde3ee;
-  --tone-nest: #d6ecf5;
-  --tone-samp: #f5e1e5;
   --frame-bar: #e9e9ec;
   --frame-bezel: #1c1c20;
   --frame-phone-bezel: #1c1c20;

@@ -45,9 +45,11 @@ const say: Record<string, string> = {
 };
 /** The round 12 anchors, kept on the rows that answer the same question. */
 const anchor: Record<string, string> = { 'web-design': 'web', booking: 'replies', profiles: 'google', search: 'search', 'ai-receptionist': 'ai-receptionist' };
+/** Each service is the thing on its plinth in the studio window (tools/street/things.py). */
+const things = import.meta.glob<string>('../assets/street/things/*.webp', { eager: true, query: '?url', import: 'default' });
 const rows = offers.map((o, i) => ({
   o,
-  n: String(i + 1).padStart(2, '0'),
+  thing: [320, 560].map((w) => things[`../assets/street/things/thing${i}-${w}.webp`]),
   id: anchor[o.id],
   href: offerHref(o, showDrafts),
   page: !o.pilot || showDrafts,
@@ -102,7 +104,7 @@ void servicePageBySlug;
         {
           rows.map((r) => (
             <li class="svcs__row" id={r.id}>
-              <span class="idx svcs__n" aria-hidden="true">{r.n}</span>
+              <img class="svcs__pic" src={r.thing[0]} srcset={`${r.thing[0]} 320w, ${r.thing[1]} 560w`} sizes="(min-width: 64em) 15vw, 8rem" width="320" height="320" alt="" loading="lazy" decoding="async" />
               <div class="svcs__main">
                 <p class="svcs__q">{r.o.question}</p>
                 <h3 class="svcs__name">
@@ -219,19 +221,26 @@ void servicePageBySlug;
   }
   .svcs__row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--s-3);
-    row-gap: var(--s-4);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-4) var(--s-3);
     padding-block: var(--s-6);
     border-bottom: 1px solid var(--line);
     scroll-margin-top: var(--s-4);
   }
-  .svcs__n {
-    padding-top: 0.35em;
-  }
-  .svcs__main,
-  .svcs__side {
+  /* Phones: the thing stands at the end of its own words. */
+  .svcs__pic {
     grid-column: 2;
+    grid-row: 1;
+    width: 5.5rem;
+    height: auto;
+    margin-right: calc(-1 * var(--s-2));
+  }
+  .svcs__main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .svcs__side {
+    grid-column: 1 / -1;
   }
   .svcs__q {
     margin: 0 0 var(--s-2);
@@ -281,20 +290,21 @@ void servicePageBySlug;
   @media (min-width: 64em) {
     .svcs__row {
       grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: center;
       column-gap: var(--gap);
     }
-    .svcs__n {
-      grid-column: 1;
+    .svcs__pic {
+      grid-column: 1 / span 2;
+      width: 100%;
+      margin: calc(-1 * var(--s-3)) 0;
     }
     .svcs__main {
-      grid-column: 2 / span 7;
+      grid-column: 3 / span 6;
     }
     .svcs__side {
       grid-column: 10 / -1;
       display: grid;
       justify-items: start;
-      align-content: start;
-      padding-top: 1.6em;
     }
     .svcs__price {
       margin-bottom: var(--s-2);

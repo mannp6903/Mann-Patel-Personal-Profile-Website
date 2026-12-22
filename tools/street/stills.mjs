@@ -20,7 +20,7 @@ fs.writeFileSync(
   `import { World } from '${root}src/street/world'; import { shots, between } from '${root}src/street/shots';
    const a = '/assets/';
    Object.assign(window, { shots, open: async (w, h, dpr) => { const c = document.querySelector('canvas'); const W = new World(c, { bin: a + 'street.bin', json: a + 'street.json', ground: a + 'ground.webp', krish: a + 'krish.webp', nest: a + 'nest.webp', samp: a + 'samp.webp', portrait: a + 'portrait.webp', neonFont: '/fonts/tilt-neon.sub.woff2' }, 3); await W.load(); W.grain = 0; W.resize(w, h, dpr); window.W = W; },
-     shoot: (n, tall) => { const s = shots[n]; between(W.look, s, s, 0, tall); W.look.lease = n === 'morning' ? 0 : 1; W.look.neonOn = n === 'morning' ? 1 : 0; W.look.flip = n === 'morning' ? 1 : 0; W.look.thing = s.thing ?? -1; for (let i = 0; i < 6; i++) W.render(12 + i / 20, 0.5); } });`,
+     shoot: (n, tall) => { const s = shots[n]; between(W.look, s, s, 0, tall); W.look.lease = n === 'morning' ? 0 : 1; W.look.neonOn = n === 'morning' ? 1 : 0; W.look.flip = n === 'morning' ? 1 : 0; W.look.thing = s.thing ?? -1; if (n === 'whole') W.look.mood = { ...W.look.mood, fogD: 0.0022 }; for (let i = 0; i < 6; i++) W.render(12 + i / 20, 0.5); } });`,
 );
 await esbuild.build({ entryPoints: [path.join(tmp, 'b.ts')], bundle: true, outfile: path.join(tmp, 'b.js'), format: 'iife', target: 'es2022' });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
@@ -35,20 +35,24 @@ const only = process.argv[2]?.split(',');
 const out = `${root}src/assets/street/stills`;
 fs.mkdirSync(out, { recursive: true });
 /** Final sizes, encoded here once and committed, so a site build has nothing to encode (Still.astro picks one). */
-const sizes = { wide: [960, 1440, 1920], tall: [480, 640, 840] };
+const sizes = { wide: [960, 1440, 1920], tall: [480, 640, 840], strip: [1280, 1920, 2560], crop: [560, 840] };
 const encode = async (png, n, kind) => {
   for (const w of sizes[kind]) await sharp(png).resize({ width: w }).avif({ quality: 56, effort: 3 }).toFile(`${out}/${n}-${kind}-${w}.avif`);
   if (kind === 'wide') await sharp(png).resize({ width: 1280 }).webp({ quality: 74 }).toFile(`${out}/${n}.webp`);
 };
 const jobs = [];
+const all = only ?? [...fs.readFileSync(`${root}src/street/shots.ts`, 'utf8').matchAll(/^  (\w+): \{$|(thing\d): thing\(/gm)].map((m) => m[1] ?? m[2]).filter((n) => !['wide', 'tall'].includes(n));
 const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
-  for (const [kind, w, h, dpr, tall] of [['wide', 1200, 750, 1.6, 0], ['tall', 420, 840, 2, 1]]) {
+  for (const [kind, w, h, dpr, tall] of [['wide', 1200, 750, 1.6, 0], ['tall', 420, 840, 2, 1], ['strip', 1280, 500, 2, 0], ['crop', 420, 460, 2, 1]]) {
+    // "whole" is the footer's panorama and has its own shapes; every other shot has the two of a window
+    const names = all.filter((n) => (n === 'whole') === (kind === 'strip' || kind === 'crop'));
+    if (!names.length) continue;
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
     page.on('pageerror', (e) => console.error(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.evaluate(async ([w, h, d]) => { await window.open(w, h, d); const c = document.querySelector('canvas'); c.style.width = `${w}px`; c.style.height = `${h}px`; }, [w, h, dpr]);
-    for (const n of only ?? (await page.evaluate(() => Object.keys(window.shots)))) {
+    for (const n of names) {
       await page.evaluate(([n, t]) => window.shoot(n, t), [n, tall]);
       jobs.push(encode(await page.locator('canvas').screenshot(), n, kind));
     }

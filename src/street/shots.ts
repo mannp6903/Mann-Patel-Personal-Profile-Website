@@ -1,7 +1,7 @@
 /** Where the camera stands. One list, used by Home's walk, the inner pages' openings and the still pictures
  *  (tools/street/stills.mjs), so a still is always the frame the live street would show. */
 import { clamp, lerp, mix3, smooth, type V3 } from './gl';
-import { MOODS, mixMood, restLook, type Look, type Mood, type MoodName } from './world';
+import { MOODS, mixMood, restLook, type Look, type Mood, type MoodName } from './look';
 
 export interface Frame {
   eye: V3;
@@ -106,6 +106,12 @@ export const shots = {
     wide: { eye: [-24.5, -8.8, 1.9], aim: [-7, -1.4, 4.2], fov: 44, shift: [0.34, -0.04] },
     tall: { eye: [-25, -9.6, 1.9], aim: [-10, -1, 4.8], fov: 50, shift: [0, 0.3] },
     mood: 'late', walk: -19.5, yaw: RIGHT,
+  },
+  // The whole street from across the road, for the foot of every page (Footer.astro): a picture only, never live
+  whole: {
+    wide: { eye: [-0.6, -72, 5.4], aim: [-0.6, 0, 9.2], fov: 16.4 },
+    tall: { eye: [6.4, -72, 5.4], aim: [6.4, 0, 9.2], fov: 16.4 },
+    mood: 'late', walk: -13.4, yaw: RIGHT, tram: -50, tilt: 0,
   },
 } satisfies Record<string, Shot>;
 export type ShotName = keyof typeof shots;

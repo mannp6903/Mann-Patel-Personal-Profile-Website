@@ -167,7 +167,7 @@ const workLd = {
           }
         </div>
         <div class:list={['cs-head__fig', d.scene === 'samp' && 'cs-head__fig--pull']}>
-          {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} /> : <DetailFigure proof={proof} meta={proofMeta} />}
+          {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} priority={false} /> : <DetailFigure proof={proof} meta={proofMeta} />}
         </div>
       </div>
     </div>
