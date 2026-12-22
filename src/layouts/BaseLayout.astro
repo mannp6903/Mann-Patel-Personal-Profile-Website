@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { PUBLIC_GA4_ID } from 'astro:env/client';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
@@ -98,6 +99,19 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         } catch (e) {}
       })();
     </script>
+    {
+      // Until the visit-counting question has an answer, the page keeps room for its bar from the first paint, so the bar
+      // covers no button and moves nothing when it appears (Analytics.astro).
+      PUBLIC_GA4_ID && (
+        <script is:inline>
+          try {
+            if (!/^(granted|denied)$/.test(localStorage.getItem('mp-analytics'))) document.documentElement.classList.add('asking');
+          } catch (e) {
+            document.documentElement.classList.add('asking');
+          }
+        </script>
+      )
+    }
     {
       // "<" written as \u003c (same JSON value), so no text in the data can close the <script> element early.
       ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '\\u003c')} />)

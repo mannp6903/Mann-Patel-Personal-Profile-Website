@@ -43,6 +43,8 @@ prices, search titles and legal text.
   play button.
 - The canvas begins under the header, so a letter that turns near the top isn't cut off along its edge. At the very top of a page
   the header lets go of its own colour while the bricks are live; as soon as you scroll it has it back.
+- **The visit-counting bar** never covers the Home button: until the question has an answer, `html.asking` (set before the first
+  paint, BaseLayout) keeps room for the bar under the first screen, so nothing moves when it appears.
 - **Chrome fault worked around:** a see-through WebGL canvas under solid sections was cut in the wrong places, upside down.
   In Chromium browsers the bricks are drawn off screen and handed over as a bitmap (`gl.ts`). `pieces.spec.ts` checks for the
   holes.

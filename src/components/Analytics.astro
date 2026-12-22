@@ -52,11 +52,13 @@ import { PUBLIC_GA4_ID } from 'astro:env/client';
       const open = () => {
         if (!box.hidden) return;
         box.hidden = false;
+        root.classList.add('asking');
         reserve();
       };
       const close = (value: 'granted' | 'denied') => {
         setConsent(value);
         box.hidden = true;
+        root.classList.remove('asking');
         reserve();
         // Opened from the menu's "Privacy choices": focus goes back where it came from.
         opener?.focus();

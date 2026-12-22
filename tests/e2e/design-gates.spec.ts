@@ -349,6 +349,17 @@ test.describe('design gates: hero (Phase 2)', () => {
         // The steady state: after the hero's entrance (finished by 1.7 s, gate H6).
         await page.waitForFunction(() => performance.now() >= 1800);
         if (open) await openConsent(page);
+        // The whole of each, not only its middle: on 22 Dec 2026 the bar covered the lower half of the live site's button.
+        if (open) {
+          const under = await page.evaluate(() => {
+            const bar = document.querySelector('[data-consent]')!.getBoundingClientRect().top;
+            return ['[data-hero-cta]', '[data-yours]'].filter((s) => {
+              const r = document.querySelector(s)!.getBoundingClientRect();
+              return r.top < innerHeight && r.bottom > bar;
+            });
+          });
+          expect(under, `partly under the prompt at ${width}x${height}`).toEqual([]);
+        }
         // Round 13 "Proof": the second action is "View the project" (Samp Hair & Spa), whatever bookingUrl says. Round 14
         // "Live": "See the work" (/work/), with the stage showing three projects. Round 15 "Day and night": the hero has
         // one button; the work follows straight after it.

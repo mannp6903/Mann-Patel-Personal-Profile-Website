@@ -172,12 +172,19 @@ const mail = emailHref();
   :global(html:not(.js)) :is(.ask__l, .ask__i) {
     display: none;
   }
+  /* Until the visit-counting question has an answer, the button ends above its bar (at most 4.5rem high). */
+  :global(.asking) .hero__in {
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
   @media (max-width: 55.99em) {
     .hero__in {
       grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
     }
     .hero__spot {
       max-height: none;
+    }
+    :global(.asking) .hero__spot {
+      min-height: 11.5rem;
     }
   }
   /* The smallest phones: the button is on the first screen too. */
@@ -186,7 +193,7 @@ const mail = emailHref();
       gap: var(--s-4);
       padding-block: var(--s-2) var(--s-4);
     }
-    .hero__spot {
+    .hero .hero__spot {
       min-height: 7rem;
     }
     .hero__say p {
@@ -199,24 +206,27 @@ const mail = emailHref();
     .ask :is(.ask__i, .btn) {
       min-height: 3rem;
     }
-    /* While the visit-counting question stands along the bottom edge, the button ends above it. */
-    :global(body:has([data-consent]:not([hidden]))) .hero__in {
-      padding-bottom: 5.25rem;
-    }
   }
   /* A phone on its side: the name on the left, the words beside it. */
   @media (max-height: 30em) and (min-width: 36em) {
     .hero__in {
       grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
       align-items: start;
-      gap: var(--s-3) var(--s-6);
-      padding-block: var(--s-2) var(--s-4);
+      gap: var(--s-2) var(--s-6);
+      padding-block: 0 var(--s-4);
     }
     .hero__spot {
       grid-area: 1 / 1 / 3 / 2;
     }
     .hero__say p {
       margin-top: var(--s-1);
+      font-size: var(--fs-ui);
+    }
+    .ask {
+      gap: var(--s-2);
+    }
+    .ask :is(.ask__i, .btn) {
+      min-height: var(--tap);
     }
   }
 
