@@ -512,7 +512,8 @@ test.describe('Pieces: the folded answers', () => {
     for (const text of ['Two payments of $975', 'Website care', 'in your name', 'Paid to other companies']) expect(html.toLowerCase(), text).toContain(text.toLowerCase());
     await openFolds(page);
     await page.locator('#list details').evaluateAll((els) => els.forEach((d) => ((d as HTMLDetailsElement).removeAttribute('name'), ((d as HTMLDetailsElement).open = true))));
-    expect(await page.locator('main').innerText().then((t) => t.split(/\s+/).length)).toBeGreaterThan(600);
+    // The rows slide open, so ask until they are
+    await expect.poll(() => page.locator('main').innerText().then((t) => t.split(/\s+/).length)).toBeGreaterThan(600);
   });
 });
 
