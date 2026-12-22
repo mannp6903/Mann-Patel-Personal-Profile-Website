@@ -46,7 +46,7 @@ let shown = '', at = -1;
 function read(): void {
   target = place(scrollY);
   const y = scrollY;
-  const weight: Record<string, number> = { left: 0, right: 0, none: 0 };
+  const weight: Record<string, number> = { left: 0, right: 0, sky: 0, none: 0 };
   let here = 0;
   stops.forEach((s, i) => {
     const off = y < s.top ? s.top - y : y > s.end ? y - s.end : 0;

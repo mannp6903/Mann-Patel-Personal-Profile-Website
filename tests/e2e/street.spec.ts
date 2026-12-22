@@ -258,6 +258,23 @@ test.describe('The street: live', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the shade behind the words fades where it stands; none scrolls with them and drags a hard edge over the street', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await live(page, '/');
+    // Morning is the last stop, and its snow rises from the foot of the screen, so it has no edge to show.
+    const own = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-stop]:not(#morning) .shop__pin')].map((e) => getComputedStyle(e, '::before').content).filter((c) => c !== 'none'),
+    );
+    expect(own).toEqual([]);
+    for (const id of STOPS.filter((s) => s !== 'morning')) {
+      await goTo(page, id);
+      const shade = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-shade]')].map((e) => getComputedStyle(e)).filter((c) => Number(c.opacity) > 0.95 && c.position === 'fixed' && c.backgroundImage !== 'none').length,
+      );
+      expect(shade, id).toBe(1);
+    }
+  });
+
   test('the pause button stops the drawing and starts it again (WCAG 2.2.2)', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 700 });
     await live(page);

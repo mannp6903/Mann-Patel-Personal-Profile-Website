@@ -76,6 +76,7 @@ const windows = [
     <div class="street" data-street aria-hidden="true"></div>
     <div class="shade shade--left" data-shade="left" aria-hidden="true"></div>
     <div class="shade shade--right" data-shade="right" aria-hidden="true"></div>
+    <div class="shade shade--sky" data-shade="sky" aria-hidden="true"></div>
 
     <section class="shop shop--left" id="hero" data-stop="hero" data-side="left" data-time="1438" aria-labelledby="hero-title">
       <div class="shop__pin">
@@ -101,7 +102,7 @@ const windows = [
       </div>
     </section>
 
-    <section class="shop shop--sky" id="work" data-stop="down" data-side="none" data-time="1451" aria-labelledby="work-h">
+    <section class="shop shop--sky" id="work" data-stop="down" data-side="sky" data-time="1451" aria-labelledby="work-h">
       <div class="shop__pin">
         <Still shot="down" class="shop__still" />
         <div class="container shop__in">
@@ -358,11 +359,14 @@ const windows = [
   .shop--right .shop__pin::before {
     background: linear-gradient(270deg, rgb(8 12 32 / 0.9) 0%, rgb(8 12 32 / 0.74) 28%, rgb(8 12 32 / 0) 62%);
   }
+  .shade--sky,
   .shop--sky .shop__pin::before {
     background: linear-gradient(180deg, rgb(8 12 32 / 0.55) 0%, rgb(8 12 32 / 0) 46%);
   }
+  /* Fixed, so they fade where they stand; one that scrolled with the words would drag a hard edge across the street. */
   :global(.street-live) .shop--left .shop__pin::before,
-  :global(.street-live) .shop--right .shop__pin::before {
+  :global(.street-live) .shop--right .shop__pin::before,
+  :global(.street-live) .shop--sky .shop__pin::before {
     content: none;
   }
 
@@ -792,6 +796,7 @@ const windows = [
     .shop--left .shop__pin::before,
     .shade--right,
     .shop--right .shop__pin::before,
+    .shade--sky,
     .shop--sky .shop__pin::before {
       background: linear-gradient(0deg, rgb(8 12 32 / 0.95) 0%, rgb(8 12 32 / 0.86) 34%, rgb(8 12 32 / 0) 62%);
     }
@@ -816,6 +821,7 @@ const windows = [
       .shop--left .shop__pin::before,
       .shade--right,
       .shop--right .shop__pin::before,
+      .shade--sky,
       .shop--sky .shop__pin::before {
         background: linear-gradient(0deg, rgb(8 12 32 / 0.95) 0%, rgb(8 12 32 / 0.86) 52%, rgb(8 12 32 / 0) 86%);
       }
