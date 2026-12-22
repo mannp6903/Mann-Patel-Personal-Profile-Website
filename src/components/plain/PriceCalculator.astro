@@ -13,6 +13,7 @@
  */
 import { estimate, NEED_NAMES, type NeedId } from '../../lib/estimate';
 import { packageById } from '../../data/packages';
+import Ix from './Ix.astro';
 
 const CHOICES: NeedId[] = ['web-design', 'booking', 'search', 'profiles', 'ai-receptionist', 'fix', 'care'];
 /** The contact form's preselection for each need (src/data/offer.ts → enquiry; packages.ts ids). */
@@ -31,10 +32,8 @@ const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD',
 const half = (id: 'website-launch' | 'website-enquiry') => cad.format((packageById(id)?.price.amount ?? 0) / 2);
 ---
 
-<section class="ix calc" id="calculator" aria-labelledby="calculator-q" data-calc>
-  <div class="container ix__grid">
-    <h2 class="ix__q" id="calculator-q">Work out your cost</h2>
-    <div class="ix__a">
+<Ix q="Work out your cost" id="calculator" class="calc-ix">
+  <div class="calc" data-calc>
       <p class="ix__say">Tick what you need, as many as apply. It’s an estimate: the written scope is the price.</p>
 
       <form class="calc__form" aria-label="Cost estimate">
@@ -82,9 +81,8 @@ const half = (id: 'website-launch' | 'website-enquiry') => cad.format((packageBy
           <a class="btn" href="/contact/?package=website-launch#brief" data-calc-cta>Send me a plan for this</a>
         </div>
       </div>
-    </div>
   </div>
-</section>
+</Ix>
 
 <script>
   import { estimate } from '../../lib/estimate';
@@ -153,11 +151,8 @@ const half = (id: 'website-launch' | 'website-enquiry') => cad.format((packageBy
 
 <style>
   /* Without a script the calculator has nothing to do, and the price list above already says the numbers. */
-  .calc {
+  :global(html:not(.js) .calc-ix) {
     display: none;
-  }
-  :global(.js) .calc {
-    display: block;
   }
   .calc__form {
     margin-top: var(--s-5);

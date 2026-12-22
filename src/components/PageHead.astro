@@ -1,127 +1,29 @@
 ---
 /**
- * The opening of an inner page ("The street", 22 Dec 2026, docs/45-the-street.md): the page's own place on the street,
- * with its H1, one or two plain sentences and any extras (an action, a status) beside it, or under it on a phone. The
- * night ends in a snowdrift, and the page goes on in the snow.
- * `eyebrow` is kept for callers but not shown; `lines` are joined into one heading.
+ * The opening of an inner page ("Pieces", 22 Dec 2026, docs/46-pieces.md): the page's own 3D scene, with its H1, at most
+ * one short sentence and any extras (an action, a price) beside it, or under it on a phone.
  */
 import Crumbs from './Crumbs.astro';
-import Place from './street/Place.astro';
-import type { ShotName } from '../street/shots';
+import Opening from './pieces/Opening.astro';
 
 interface Props {
-  eyebrow?: string;
-  lines: string[];
+  title: string;
   lead?: string;
   class?: string;
-  /** Longer, descriptive titles (a service and a place): a smaller size and a wider measure. */
-  compact?: boolean;
-  /** The customer's question this page answers (the five services), set above the title. */
-  question?: string;
-  /** The page's place on the street, where the address alone doesn't say (src/street/places.ts). */
-  shot?: ShotName;
-  /** A shorter opening, where the page itself is what people came for (Contact's forms). */
-  brief?: boolean;
+  /** The page's scene, where the address alone doesn't say (src/pieces/places.ts). */
+  scene?: string;
   /** The breadcrumb trail, above the title. */
   crumbs?: { label: string; href?: string }[];
   /** Describes the picture, only where it says something the words don't (About: Mann's portrait). */
   alt?: string;
 }
-const { lines, lead, class: cls, compact = false, question, shot, alt, crumbs, brief = false } = Astro.props;
-const title = lines.join(' ');
+const { title, lead, class: cls, scene, alt, crumbs } = Astro.props;
 ---
 
-<header class:list={['ph', 'ink', compact && 'ph--compact', brief && 'ph--brief', cls]}>
-  <Place shot={shot} alt={alt} />
-  <div class="container ph__inner">
-    <div class="ph__text">
-      {crumbs && <Crumbs items={crumbs} />}
-      {question && <p class="ph__q">{question}</p>}
-      <h1 class="ph__title" set:html={title} />
-      {lead && <p class="ph__lead">{lead}</p>}
-      <div class="ph__more"><slot /></div>
-    </div>
-  </div>
-</header>
-
-<style>
-  .ph {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    align-items: center;
-    min-height: min(92svh, 54rem);
-    padding-block: calc(var(--header-h) + var(--s-6)) clamp(6rem, 11vw, 10rem);
-  }
-  .ph--brief {
-    min-height: min(66svh, 40rem);
-  }
-  .ph__inner {
-    position: relative;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .ph__text {
-    display: grid;
-    justify-items: start;
-    gap: var(--s-5);
-    max-width: 38rem;
-    pointer-events: auto;
-  }
-  .ph:has(:global(.place--right)) .ph__text {
-    margin-left: auto;
-    max-width: 34rem;
-  }
-  .ph__title {
-    font-size: var(--fs-h1-scene);
-    line-height: 1.03;
-    text-wrap: balance;
-  }
-  /* Words a title keeps together, so its last line is never one short word (gate R6). */
-  .ph__title :global(.ph__keep) {
-    white-space: nowrap;
-  }
-  /* The customer's question, as they'd ask it: quiet, above the title. */
-  .ph__q {
-    margin-bottom: calc(var(--s-3) - var(--s-5));
-    color: var(--window);
-    font-size: var(--fs-lead);
-    line-height: 1.35;
-    max-width: 40ch;
-  }
-  .ph__lead {
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text);
-    max-width: 42ch;
-    text-wrap: pretty;
-  }
-  .ph__more {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-6);
-  }
-  .ph__more:empty {
-    display: none;
-  }
-  @media (max-aspect-ratio: 1/1) {
-    .ph {
-      align-items: start;
-      min-height: 0;
-      padding-top: 45svh;
-      padding-bottom: clamp(5rem, 14vw, 8rem);
-    }
-    .ph--brief {
-      min-height: 0;
-      padding-top: 28svh;
-      padding-bottom: clamp(4rem, 12vw, 8rem);
-    }
-    .ph .ph__text,
-    .ph:has(:global(.place--right)) .ph__text {
-      max-width: 38rem;
-      margin-left: 0;
-      gap: var(--s-4);
-    }
-  }
-</style>
+<Opening scene={scene} alt={alt} class={cls}>
+  {crumbs && <Crumbs items={crumbs} />}
+  <h1 set:html={title} />
+  {lead && <p>{lead}</p>}
+  <slot />
+  <slot name="scenes" slot="scenes" />
+</Opening>

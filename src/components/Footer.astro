@@ -1,14 +1,11 @@
 ---
 /**
- * Footer ("The street", 22 Dec 2026, docs/45-the-street.md): the whole street at night, at the foot of every page.
- * - "Let’s talk." with the email and the phone, large enough to tap without hunting, in the sky over the shops.
- * - Inner pages add a compact index (services, work, areas and trades, more), so every public page is one ordinary
- *   link away.
- * - Home (`minimal`) has just walked the street and ends on the same words in the morning snow, so its footer is only
- *   the small print, in the same snow.
- * - The small print: where I am, Privacy and Terms.
- * `cta={false}` (the contact page, which is that answer in full) drops the "Let’s talk." heading but keeps the ways to
- * reach me.
+ * Footer ("Pieces", 22 Dec 2026, docs/46-pieces.md): an ink room at the foot of every page.
+ * - The email and the phone, large enough to tap without hunting. `cta` puts "Let's talk." over them (the contact page
+ *   is that answer in full, so it has none).
+ * - A compact index (services, work, areas and trades, more), so every public page is one ordinary link away.
+ * - The name in 3D bricks, and the small print.
+ * - Home (`minimal`) ends on the same words, so there the footer is the small print only.
  */
 import { businesses, footerPages, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
@@ -20,7 +17,7 @@ import { pricesPublished } from '../data/packages';
 import { getCollection } from 'astro:content';
 import { businessHref } from '../lib/work';
 import SocialLinks from './SocialLinks.astro';
-import Whole from './street/Whole.astro';
+import Foot from './pieces/Foot.astro';
 
 interface Props {
   cta?: boolean;
@@ -43,7 +40,7 @@ const more = [
 const nest = businesses[0];
 ---
 
-<footer class:list={['ftr', minimal ? 'paper ftr--small' : 'ink']}>
+<footer class:list={['ftr', 'ink', minimal && 'ftr--small']}>
   <div class="container ftr__in">
     {
       !minimal && (
@@ -111,17 +108,14 @@ const nest = businesses[0];
     }
     {!minimal && <SocialLinks class="ftr__social" compact maps label="Find me elsewhere" />}
 
+    {!minimal && <Foot class="ftr__name" />}
+
     <div class="ftr__base">
       <p>{profile.location}, Toronto</p>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
     </div>
   </div>
-  {
-    !minimal && (
-      <Whole class="ftr__street" />
-    )
-  }
 </footer>
 
 <style>
@@ -132,26 +126,18 @@ const nest = businesses[0];
   .ftr--small .ftr__in {
     padding-block: 0 var(--s-4);
   }
-  /* The street rises out of the page's own night: its sky fades into the ground colour above it. */
-  .ftr :global(.ftr__street) {
+  /* Edge to edge, and black like the ground it stands on. */
+  .ftr :global(.ftr__name) {
     display: block;
-    margin-top: calc(-1 * var(--s-5));
-    aspect-ratio: 2560 / 1000;
-    overflow: hidden;
-  }
-  .ftr :global(.ftr__street img) {
-    display: block;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    max-width: none;
+    margin-inline: calc(50% - 50vw);
+    aspect-ratio: 1280 / 400;
     object-fit: cover;
-    object-position: 50% 100%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, black 16%);
-    mask-image: linear-gradient(180deg, transparent 0, black 16%);
   }
   @media (max-width: 47.99em) {
-    .ftr :global(.ftr__street) {
-      margin-top: 0;
-      aspect-ratio: 420 / 460;
+    .ftr :global(.ftr__name) {
+      aspect-ratio: 420 / 400;
     }
   }
   .ftr__in {

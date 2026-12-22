@@ -2,11 +2,13 @@
 /**
  * Focused service pages (round 10): /services/web-design/, /services/local-visibility/,
  * /services/enquiry-follow-up/. Content: src/data/service-pages.ts. Packages and prices:
- * src/data/packages.ts. The overview at /services/ (and its #anchors) is unchanged.
+ * src/data/packages.ts. "Pieces" (22 Dec 2026, docs/46-pieces.md): the service as a scene, its price in bricks, then
+ * the rest as questions that open.
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import Scene from '../../components/pieces/Scene.astro';
 import Ix from '../../components/plain/Ix.astro';
 import PriceRows from '../../components/plain/PriceRows.astro';
 import Button from '../../components/ui/Button.astro';
@@ -17,9 +19,10 @@ import ServiceDetails from '../../components/ServiceDetails.astro';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
 import { profile } from '../../data/site';
 import { servicePages, moreServicePages, pilotServicePages, type ServicePage } from '../../data/service-pages';
+import { says } from '../../data/says';
 import { offerBySlug, enquiryHref, offerPrice } from '../../data/offer';
 import FreeCheck from '../../components/home/FreeCheck.astro';
-import { packageById, priceLabel, type Package } from '../../data/packages';
+import { packageById, priceBricks, priceLabel, type Package } from '../../data/packages';
 import { absoluteUrl } from '../../lib/mode';
 import { breadcrumbJsonLd, businessRef, packageOffer, videoJsonLd } from '../../lib/seo';
 import { videos, videoLength } from '../../data/videos';
@@ -51,7 +54,9 @@ const action = offer
     ? { label: 'Ask for a quote', href: `/contact/?package=${main.id}#brief` }
     : { label: 'Ask for a quote', href: '/contact/#brief' };
 const priceLine = offer ? offerPrice(offer).text : main ? priceLabel(main).text : 'Quoted by scope';
-const priceName = offer && offerPrice(offer).quoted ? null : (main?.name ?? null);
+// The price in bricks, as the page's second scene, where the page has one fixed price.
+const brick = main && !(offer && offerPrice(offer).quoted) ? priceBricks(main) : null;
+const brickSays = main?.price.unit === 'month' ? 'Each month.' : 'One price.';
 // Phase 4 pages carry no "Service by service" details (those live on the main page for their area, so they are
 // never repeated) and, as new pages, end with the free check.
 const isMain = servicePages.some((p) => p.slug === page.slug);
@@ -64,9 +69,6 @@ const guides = (await visibleGuides()).filter((g) => g.data.service === `/servic
 const scarborough = areaHref('scarborough');
 const path = `/services/${page.slug}/`;
 const url = absoluteUrl(path);
-
-// Round 12 "Plain": the heading is one plain line (no two-tone last line).
-const lines = [page.lines.join(' ')];
 
 // Structured data matches what the page shows: no price unless one is approved and shown.
 const serviceLd = {
@@ -117,28 +119,32 @@ const fmtDate = (iso: string) =>
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[...(page.pilot ? [] : [serviceLd]), faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
 
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} lines={lines} lead={page.lead} question={offer?.question} compact>
-    <div class="sp__actions">
-      <div class="btn-row">
-        <Button href={action.href} data-head-cta data-offer={offer?.id}>{action.label}</Button>
-        <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
-      </div>
-      <p class="sp__price">
-        {priceName && <>{priceName}: </>}<span data-price>{priceLine}</span>
-        {page.pilot && <span class="tag sp__pilot">Pilot</span>}
-      </p>
-      {/* SEO audit Phase 2 (14 Nov 2026): where I'm based. */}
-      <p class="sp__local small" data-local>
-        Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. You work directly with me, and you own the site and every account.
-      </p>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[path]}>
+    <div class="go-row">
+      <Button href={action.href} data-head-cta data-offer={offer?.id}>{action.label}</Button>
+      {!brick && <span data-price>{priceLine}</span>}
     </div>
+    {
+      brick && (
+        <Scene slot="scenes" scene={brick} id="price" labelledby="price-h" hold>
+          <h2 id="price-h" data-words>{brickSays}</h2>
+          <p><span data-price>{priceLine}</span>, in writing before I start.</p>
+          <a class="lk" href="#offer">What’s included</a>
+        </Scene>
+      )
+    }
   </PageHead>
 
   <Ix q="Is this for me?" id="fit">
+    <p class="ix__say">{page.lead}</p>
     <ul class="points" role="list">
       {page.forWho.map((f) => <li>{f}</li>)}
     </ul>
     <p class="ix__note"><b>Not a fit:</b> {page.notFor}</p>
+    {/* SEO audit Phase 2 (14 Nov 2026): where I'm based. */}
+    <p class="ix__note" data-local>
+      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. You work directly with me, and you own the site and every account.
+    </p>
   </Ix>
 
   <Ix q="What happens?" id="work-steps">
@@ -409,23 +415,6 @@ const fmtDate = (iso: string) =>
 </BaseLayout>
 
 <style>
-  .sp__actions {
-    display: grid;
-    gap: var(--s-4);
-    margin-top: var(--s-2);
-  }
-  .sp__price {
-    font-size: var(--fs-lead);
-    font-variant-numeric: tabular-nums;
-  }
-  .sp__local {
-    max-width: 60ch;
-    color: var(--text-2);
-  }
-  .sp__pilot {
-    margin-left: var(--s-2);
-    vertical-align: 0.15em;
-  }
   .sp__scope {
     max-width: 60ch;
     font-size: var(--fs-lead);

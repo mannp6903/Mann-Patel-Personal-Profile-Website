@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './open';
 
 // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): the cost calculator on /pricing/ and the booking-card
 // demonstration on Samp's case study. Both are extras on top of pages that already say the same thing without a script.

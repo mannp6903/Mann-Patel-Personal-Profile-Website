@@ -3,8 +3,6 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Button from '../../components/ui/Button.astro';
 import Icon from '../../components/ui/Icon.astro';
-import Status from '../../components/work/Status.astro';
-import ProjectMedia from '../../components/work/ProjectMedia.astro';
 import MediaFrame from '../../components/work/MediaFrame.astro';
 import Confirm from '../../components/Confirm.astro';
 import { serviceById } from '../../data/services';
@@ -23,7 +21,10 @@ import { absoluteUrl } from '../../lib/mode';
 import { projectSite } from '../../lib/work';
 import { industryPageForWork } from '../../data/industry-pages';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
-import Place from '../../components/street/Place.astro';
+import Opening from '../../components/pieces/Opening.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Ix from '../../components/plain/Ix.astro';
+import { cta } from '../../data/site';
 
 export async function getStaticPaths() {
   const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -40,6 +41,8 @@ const d = entry.data;
 const c = captures[d.scene];
 // Round 13 "Proof": the opener's customer question, magnified detail and design-choice sentence (src/data/captures.ts).
 const proof = proofs[d.scene];
+/** Its website, on a wall of bricks. */
+const wall = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' }[d.scene];
 const services = d.serviceIds.map((id) => serviceById(id)).filter((s) => s !== undefined);
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
@@ -94,130 +97,77 @@ const workLd = {
   ogAlt={`Case study: ${d.title}. ${[d.relationship, site.websiteStatus, d.businessStatus].filter(Boolean).join(', ')}.`}
 >
   <article>
-    <header class="scenehead ink cs-head">
-      <Place />
-      <div class="container scenehead__in">
-        <div class="cs-head__text">
-          {
-            /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself.
-               Only when `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
-            d.clientListingUrl && (
-              <p class="notice cs-visitor">
-                <strong>Looking for {d.title}?</strong> This page is about the website I’m building for the salon. To book or
-                call, find the salon on <a href={d.clientListingUrl} rel="noopener">Google Maps</a>.
-              </p>
-            )
-          }
-          <nav class="crumbs" aria-label="Breadcrumb">
-            <ol role="list">
-              <li><a href="/">Home</a></li>
-              <li><a href="/work/">Work</a></li>
-              <li aria-current="page">{d.title}</li>
-            </ol>
-          </nav>
-          <div class="cs-meta">
-            <Status status={d.status} paused={site.paused} />
-            <span class="subtle small">{d.kind} · {d.year}</span>
-          </div>
-          {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-          <h1 class="cs-title">{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
-          <p class="lead">{d.summary}</p>
-          {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
-          <div class="btn-row">
-            <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
-            {site.links.map((l) => (
-              <Button href={l.url} variant="ghost" icon="arrow-ne" rel="noopener">
-                {l.label}
-              </Button>
-            ))}
-          </div>
-        </div>
+    <Opening scene={wall} class="cs-head">
+      <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Work', href: '/work/' }, { label: d.title }]} />
+      <h1>{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
+      <p>
+        {site.websiteStatus}.{d.businessStatus && ` ${d.businessStatus}.`}
+      </p>
+      {d.statusConfirm && <Confirm note={d.statusConfirm} />}
+      <div class="go-row">
+        {site.links.map((l) => (
+          <Button href={l.url} icon="arrow-ne" rel="noopener" data-head-cta>
+            {l.label}
+          </Button>
+        ))}
+        <a class="lk" href={cta.checkHref}>{cta.check}</a>
       </div>
-    </header>
-    <div class="paper cs-open">
-      <div class="container cs-open__in">
-        <div class="cs-open__text">
-          {
-            /* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */
-            d.scopeNote && (
-              <p class="cs-scope small">
-                {d.scopeNote}
-              </p>
-            )
-          }
-          {site.note && <p class="cs-paused small">{site.note}</p>}
-          <p class="cs-choice">
-            <span class="cs-choice__k">The design choice</span>
-            {proof.sentence}
+      {
+        /* SEO audit, 1 Dec 2026: people searching the client's name land here; send them to the business itself. Only when
+           `clientListingUrl` is set. The wording is the salon's (Samp Hair & Spa, the only client page). */
+        d.clientListingUrl && (
+          <p class="cs-visitor">
+            Looking for the salon? <a class="lk" href={d.clientListingUrl} rel="noopener">Find it on Google Maps</a>
           </p>
-          {
-            offered.length > 0 && (
-              <p class="cs-offers small" data-offers>
-                <span class="subtle">Services like this:</span>{' '}
-                {offered.map((o, i) => (
-                  <>
-                    {i > 0 && ' · '}
-                    <a class="link" href={`/services/${o.slug}/`}>
-                      {o.name}
-                    </a>
-                  </>
-                ))}
-              </p>
-            )
-          }
-        </div>
-        <div class:list={['cs-head__fig', d.scene === 'samp' && 'cs-head__fig--pull']}>
-          {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} priority={false} /> : <DetailFigure proof={proof} meta={proofMeta} />}
-        </div>
-      </div>
-    </div>
+        )
+      }
+    </Opening>
 
-    <div class="container cs-hero">
-      <ProjectMedia scene={d.scene} sizes="(min-width: 80em) 1130px, 86vw" phoneSizes="(min-width: 64em) 168px, 22vw" />
-    </div>
-
-    <!-- The short version first (round 7): relationship, status, role and the problem. -->
-    <section class="container glance" aria-labelledby="glance-title">
-      <h2 id="glance-title" class="visually-hidden">At a glance</h2>
-      <dl class="glance__grid">
-        <div>
-          <dt>Relationship</dt>
-          <dd>{d.relationship}</dd>
-        </div>
-        <div>
-          <dt>Website</dt>
-          <dd>{site.websiteStatus}</dd>
-        </div>
-        {
-          d.businessStatus && (
-            <div>
-              <dt>Business</dt>
-              <dd>{d.businessStatus}</dd>
-            </div>
-          )
-        }
-        <div>
-          <dt>Checked</dt>
-          <dd><time datetime={d.checked}>{checked}</time></dd>
-        </div>
-        <div class="glance__wide">
-          <dt>My role</dt>
-          <dd>{d.roleShort}</dd>
-        </div>
-        <div class="glance__wide">
-          <dt>The problem</dt>
-          <dd>{d.problem}</dd>
-        </div>
+    <Ix q="What is it?" id="glance">
+      <p class="ix__say">{d.summary}</p>
+      <dl class="rows cs-facts">
+        <div class="row"><dt class="row__name">Relationship</dt><dd class="row__text">{d.relationship}</dd></div>
+        <div class="row"><dt class="row__name">Website</dt><dd class="row__text">{site.websiteStatus}. Checked <time datetime={d.checked}>{checked}</time>.</dd></div>
+        {d.businessStatus && <div class="row"><dt class="row__name">Business</dt><dd class="row__text">{d.businessStatus}</dd></div>}
+        <div class="row"><dt class="row__name">My role</dt><dd class="row__text">{d.roleShort}</dd></div>
+        <div class="row"><dt class="row__name">The problem</dt><dd class="row__text">{d.problem}</dd></div>
       </dl>
-    </section>
+      {/* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */}
+      {d.scopeNote && <p class="cs-scope ix__note">{d.scopeNote}</p>}
+      {site.note && <p class="cs-paused ix__note">{site.note}</p>}
+      {
+        offered.length > 0 && (
+          <p class="cs-offers ix__note" data-offers>
+            Services like this:{' '}
+            {offered.map((o, i) => (
+              <>
+                {i > 0 && ', '}
+                <a class="link" href={`/services/${o.slug}/`}>
+                  {o.name}
+                </a>
+              </>
+            ))}
+          </p>
+        )
+      }
+    </Ix>
 
+    <Ix q="What was the big decision?" id="choice" wide>
+      <p class="ix__say cs-choice">{proof.sentence}</p>
+      <div class:list={['cs-head__fig', d.scene === 'samp' && 'cs-head__fig--pull']}>
+        {d.scene === 'samp' ? <ProofFigure proof={proof} meta={proofMeta} priority={false} /> : <DetailFigure proof={proof} meta={proofMeta} />}
+      </div>
+    </Ix>
+
+    <Ix q="Can I try it?" id="try" wide>
     {d.scene === 'samp' && <BookingPath />}
     {d.scene === 'samp' && <SampDemo />}
     {d.scene === 'krish' && <QuoteDemo />}
-    {d.scene === 'nest-and-rest' && <NestDemo />}
+    {d.scene === 'nest-and-rest' && <NestDemo id="area" />}
+    </Ix>
 
-    <section class="section cs-body-wrap" aria-label="Case study">
-      <div class="container cs-body">
+    <Ix q="How did it go?" id="story" wide>
+      <div class="cs-body">
         <aside class="facts" aria-label="Project facts">
           <dl>
             <div>
@@ -278,25 +228,17 @@ const workLd = {
           </dl>
         </aside>
         <div class="cs-story">
-          <div class="prose" id="cs-story" data-fold>
+          <div class="prose" id="cs-story">
             <Content />
           </div>
-          <button class="fold-btn" type="button" aria-controls="cs-story" aria-expanded="false" data-fold-btn hidden>
-            Read the full case study
-            <Icon name="arrow" class="fold-btn__icon" />
-          </button>
         </div>
       </div>
-    </section>
+    </Ix>
 
     {/* What this client said about this project, once they have said it and agreed (SEO audit, 20 Dec 2026). */}
     <ReviewsStrip project={entry.id} />
 
-    <section class="section section--rule" aria-labelledby="closer-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="closer-title" class="cap-title">What I decided, and why.</h2>
-        </div>
+    <Ix q="What else did you decide, and why?" id="closer" wide>
         <ol class="closer rail rail--wide" role="list" aria-label="Design decisions" data-rail>
           {
             c.details.map((x, i) => (
@@ -321,24 +263,19 @@ const workLd = {
             ))
           }
         </ol>
-      </div>
-    </section>
+    </Ix>
 
-    <section class="section section--rule tested" aria-labelledby="tested-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="tested-title" class="cap-title">Tested on {where}.</h2>
+    <Ix q={`What was tested on ${where}?`} id="tested" wide>
           <p class="muted tested__note">
             Checked on <time datetime={d.checked}>{checked}</time> with automated browser tests (Playwright) and an automated
             accessibility scan (axe-core). Only what was actually run is listed.
           </p>
-        </div>
-        <div class="tested__body" id="cs-tests" data-fold="tight">
+        <div class="tested__body" id="cs-tests">
         {
           d.verification.length > 0 && (
             <div class="table-wrap">
               {/* Explicit roles keep it a table for screen readers when phones stack the rows. */}
-              <table class="tests" role="table" aria-labelledby="tested-title">
+              <table class="tests" role="table" aria-label="What was tested">
                 <thead role="rowgroup">
                   <tr role="row">
                     <th scope="col" role="columnheader">Behaviour</th>
@@ -374,18 +311,9 @@ const workLd = {
           </div>
         </div>
         </div>
-        <button class="fold-btn" type="button" aria-controls="cs-tests" aria-expanded="false" data-fold-btn hidden>
-          Show all checks and limitations
-          <Icon name="arrow" class="fold-btn__icon" />
-        </button>
-      </div>
-    </section>
+    </Ix>
 
-    <section class="section section--rule" aria-labelledby="captures-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="captures-title" class="cap-title">Screens, with dates.</h2>
-        </div>
+    <Ix q="Can I see the screens?" id="screens" wide>
         <div class="gallery rail" role="group" aria-label="Screen captures" data-rail>
           {
             gallery.map((g, i) => (
@@ -403,10 +331,9 @@ const workLd = {
             ))
           }
         </div>
-      </div>
-    </section>
+    </Ix>
 
-    <nav class="next section--rule" aria-label="Next project">
+    <nav class="next lime" aria-label="Next project">
       <a class="next__link container" href={`/work/${next.id}/`}>
         <span class="next__label">Next project</span>
         <span class="next__title">{next.data.title}</span>
@@ -415,46 +342,12 @@ const workLd = {
   </article>
 </BaseLayout>
 
-<script>
-  // Phones: show the opening of the write-up with a button for the rest. Without JavaScript, or
-  // when keyboard focus moves into it, the whole text is shown.
-  const mq = window.matchMedia('(max-width: 47.99em)');
-  document.querySelectorAll<HTMLElement>('[data-fold]').forEach((prose) => {
-    const btn = prose.parentElement?.querySelector<HTMLButtonElement>('[data-fold-btn]');
-    if (!btn) return;
-    let opened = false;
-    const apply = () => {
-      prose.classList.remove('is-folded');
-      // The evidence ("tight") folds sooner than the story: its first check is enough as a preview.
-      const limit = prose.dataset.fold === 'tight' ? 0.6 : 1.4;
-      const fold = mq.matches && !opened && prose.scrollHeight > window.innerHeight * limit;
-      prose.classList.toggle('is-folded', fold);
-      btn.hidden = !fold;
-    };
-    const open = () => {
-      if (opened) return;
-      opened = true;
-      btn.setAttribute('aria-expanded', 'true');
-      apply();
-    };
-    btn.addEventListener('click', () => {
-      const cut = prose.clientHeight * 0.6;
-      open();
-      const top = prose.getBoundingClientRect().top;
-      // Keep keyboard and screen-reader users in place: focus the first heading that was hidden.
-      const next = [...prose.querySelectorAll<HTMLElement>('h2, h3, tbody th')].find((h) => h.getBoundingClientRect().top - top > cut);
-      if (next) {
-        next.tabIndex = -1;
-        next.focus({ preventScroll: true });
-      }
-    });
-    prose.addEventListener('focusin', open);
-    mq.addEventListener('change', apply);
-    apply();
-  });
-</script>
-
 <style>
+  /* One under another: the screen begins where the words end. */
+  :global(.cs-head) .go-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   /* "The street": the opening is at the project's own shop; the capture and the rest are in the snow. */
   .cs-open {
     padding-block: var(--section-tight);

@@ -1,7 +1,7 @@
 ---
 /**
  * Visible breadcrumb trail (the structured-data BreadcrumbList is passed to BaseLayout separately). The last item is
- * the current page. "The street": it sits above the title, inside the page's opening (PageHead.astro), as small text.
+ * the current page. It sits above the title, inside the page's opening (PageHead.astro), as small text.
  */
 interface Props {
   items: { label: string; href?: string }[];
@@ -26,11 +26,19 @@ const { items } = Astro.props;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0 var(--s-2);
   }
   .crumbs li {
     display: inline-flex;
     align-items: center;
+  }
+  .crumbs li:last-child {
+    display: block;
+    max-width: 16em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .crumbs li + li::before {
     content: '/';

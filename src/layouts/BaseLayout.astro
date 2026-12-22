@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 import { profile } from '../data/site';
 import { absoluteUrl, indexing } from '../lib/mode';
+import { barColour, placeFor, roomFor } from '../pieces/places';
 import { ogAlt as defaultOgAlt, ogImagePath } from '../lib/og';
 
 interface Props {
@@ -42,7 +43,7 @@ const {
   ogAlt,
   jsonLd,
   footerCta = true,
-  theme = 'day',
+  theme = 'night',
   home = false,
 } = Astro.props;
 const pageTitle = fullTitle ?? `${title} | ${profile.name}`;
@@ -63,16 +64,14 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     {canonical && <link rel="canonical" href={canonical} />}
-    {/* Every page opens on the night header, so the browser's own chrome matches it. */}
-    <meta name="theme-color" content="#0b1026" />
+    {/* The browser's own bar takes the colour of the page's opening room (Home's changes as the rooms do). */}
+    <meta name="theme-color" content={barColour[roomFor(placeFor(Astro.url.pathname))]} />
     <meta name="color-scheme" content={theme === 'day' ? 'light dark' : 'dark'} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/geist-sans-wght.sub.woff2" as="font" type="font/woff2" crossorigin />
-    {/* "The street": the shop-sign lettering every heading is set in (7 KB). */}
-    <link rel="preload" href="/fonts/tilt-warp.sub.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
@@ -125,6 +124,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </div>
     <script>
       import '../scripts/motion';
+      import '../scripts/folds';
       import '../scripts/reach';
       import '../scripts/present';
     </script>

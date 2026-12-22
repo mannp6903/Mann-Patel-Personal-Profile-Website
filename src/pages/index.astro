@@ -1,14 +1,15 @@
 ---
 /**
- * Home ("The street", 22 Dec 2026, docs/45-the-street.md). One night on Main Street, from two minutes to midnight to
- * nine in the morning. Every shop is a real project, the lit studio is Mann's, and the empty shop next door is the
- * visitor's: they type their business name and it goes up in neon.
+ * Home ("Pieces", 22 Dec 2026, docs/46-pieces.md). One film of a few thousand small bricks in the logo's black, cream and
+ * lime: they spell Mann's name, fly apart, and come back as a website, a phone, a full diary, the three projects, the five
+ * services, Mann's own face, whatever name the visitor types, and a row of dominoes. A few words stand beside each.
  *
- * The page is ordinary: headings, words and links in order, native scrolling, a picture behind each stop. Where the
- * device can, src/street draws the same street live in 3D behind those same words (src/street/home.ts).
+ * The page is ordinary: headings, words and links in order, native scrolling, a picture behind each scene. Where the
+ * device can, src/pieces draws the same scenes live behind those same words (src/pieces/film.ts).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Still from '../components/street/Still.astro';
+import Film from '../components/pieces/Film.astro';
+import Scene from '../components/pieces/Scene.astro';
 import { cta } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
@@ -17,6 +18,7 @@ import { publicServices } from '../data/offer';
 import { showDrafts } from '../lib/published';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import { contact, emailHref } from '../lib/contact';
+import { placeFor } from '../pieces/places';
 
 const launch = packageById('website-launch')!;
 const description = `Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from ${priceLabel(launch).text} CAD. You own the site. Free website check.`;
@@ -25,6 +27,10 @@ const description = `Web designer in Scarborough, Toronto. Websites that make bo
 // place that answers the same question now. #hero, #work and #what are still here.
 const forward: Record<string, string> = {
   'what-i-do': '#what',
+  'shop-krish': '#work',
+  'shop-nest': '#nest',
+  'shop-samp': '#samp',
+  morning: '#talk',
   'with-me': '/about/',
   who: '/about/',
   'how-i-work': '/about/#process',
@@ -42,237 +48,139 @@ for (const g of groups) {
   if (page) forward[g.id] = `/services/${page.slug}/`;
 }
 
-const services = publicServices(showDrafts);
+/** Each service has a shape of its own; the pieces make it as you reach or point at its name. */
+const shapeOf: Record<string, string> = { 'web-design': 'page', booking: 'diary', search: 'search', profiles: 'pin', 'ai-receptionist': 'call' };
+const services = publicServices(showDrafts).map((s) => ({ ...s, shape: shapeOf[s.id] ?? placeFor(s.href) }));
 const mail = emailHref();
-const neons = [
-  { id: 'coral', label: 'Coral' },
-  { id: 'gold', label: 'Gold' },
-  { id: 'mint', label: 'Mint' },
-  { id: 'sky', label: 'Sky blue' },
-  { id: 'pink', label: 'Pink' },
+const projects = [
+  { id: 'work', scene: 'krish', name: 'Krish Consultancy', status: 'My client. Live now.', href: '/work/krish-consultancy/' },
+  { id: 'nest', scene: 'nest', name: 'Nest & Rest Cleaning', status: 'My own business. Opens summer 2027.', href: '/work/nest-and-rest-cleaning/' },
+  { id: 'samp', scene: 'samp', name: 'Samp Hair & Spa', status: 'A design preview.', href: '/work/samp-hair-spa/' },
 ];
-/** The lit windows along the bottom: one per stop. */
-const windows = [
+/** The visitor's sign: the room it stands in. */
+const roomsToPick = [
+  { id: 'ink', label: 'Black' },
+  { id: 'lime', label: 'Lime' },
+  { id: 'cream', label: 'Cream' },
+];
+/** The bricks along the bottom: one per scene. */
+const bricks = [
   { id: 'hero', label: 'Mann Patel' },
-  { id: 'work', label: 'The street' },
-  { id: 'shop-krish', label: 'Krish Consultancy' },
-  { id: 'shop-nest', label: 'Nest & Rest Cleaning' },
-  { id: 'shop-samp', label: 'Samp Hair & Spa' },
-  { id: 'what', label: 'The studio: services' },
+  { id: 'designed', label: 'Designed for you' },
+  { id: 'phones', label: 'Made for phones' },
+  { id: 'booked', label: 'Easy to book' },
+  ...projects.map((p) => ({ id: p.id, label: p.name })),
+  { id: 'what', label: 'Services' },
   { id: 'me', label: 'About Mann' },
-  { id: 'yours', label: 'The empty shop' },
-  { id: 'morning', label: 'Morning: get in touch' },
+  { id: 'yours', label: 'Your name' },
+  { id: 'talk', label: 'Get in touch' },
 ];
 ---
 
 <BaseLayout
   home
   title="Home"
+  theme="night"
   fullTitle="Web Design & Local SEO in Scarborough, Toronto | Mann Patel"
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: false }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
-  <div class="night ink">
-    <div class="street" data-street aria-hidden="true"></div>
-    <div class="shade shade--left" data-shade="left" aria-hidden="true"></div>
-    <div class="shade shade--right" data-shade="right" aria-hidden="true"></div>
-    <div class="shade shade--sky" data-shade="sky" aria-hidden="true"></div>
-
-    <section class="shop shop--left" id="hero" data-stop="hero" data-side="left" data-time="1438" aria-labelledby="hero-title">
-      <div class="shop__pin">
-        <Still shot="hero" first class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h1 class="sign sign--xl" id="hero-title">Your shop closes. <span class="line">Your website doesn’t.</span></h1>
-            <p class="tell">
-              I’m Mann Patel, a web designer in Scarborough, Toronto. I build websites that make booking easy, day or night.
-            </p>
-            <div class="go-row">
-              <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
-              {
-                contact.phone && (
-                  <a class="call num" href={contact.phone.tel} data-contact="phone" data-hero-call>
-                    {contact.phone.display}
-                  </a>
-                )
-              }
-            </div>
-          </div>
+  <Film bricks={bricks}>
+    <Scene scene="logo" id="hero" side="foot" labelledby="hero-title" first hold>
+      <div class="hero">
+        <div class="hero__say">
+          <h1 id="hero-title">I build websites.</h1>
+          <p>Web designer in Scarborough, Toronto.</p>
         </div>
-      </div>
-    </section>
-
-    <section class="shop shop--sky" id="work" data-stop="down" data-side="sky" data-time="1451" aria-labelledby="work-h">
-      <div class="shop__pin">
-        <Still shot="down" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="work-h">This street is my work. Walk it.</h2>
-            <p class="tell"><a class="lk" href="/work/">See all the work</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--left" id="shop-krish" data-stop="krish" data-side="left" data-time="1489" aria-labelledby="krish-h">
-      <div class="shop__pin">
-        <Still shot="krish" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="krish-h">Krish Consultancy</h2>
-            <p class="tell">
-              My client, a travel and visa consultancy in Nairobi. Trip details arrive as a ready-to-send WhatsApp quote request.
-            </p>
-            <p class="tell"><a class="lk" href="/work/krish-consultancy/">See the Krish project</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--right" id="shop-nest" data-stop="nest" data-side="right" data-time="1538" aria-labelledby="nest-h">
-      <div class="shop__pin">
-        <Still shot="nest" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="nest-h">Nest & Rest Cleaning</h2>
-            <p class="tell">My own cleaning business, opening summer 2027. You see your price before you give a name or a number.</p>
-            <p class="tell"><a class="lk" href="/work/nest-and-rest-cleaning/">See the Nest & Rest project</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--left" id="shop-samp" data-stop="samp" data-side="left" data-time="1595" aria-labelledby="samp-h">
-      <div class="shop__pin">
-        <Still shot="samp" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="samp-h">Samp Hair & Spa</h2>
-            <p class="tell">A design preview for a Scarborough salon: pick a service, a day and a time, then send the request.</p>
-            <p class="tell"><a class="lk" href="/work/samp-hair-spa/">See the Samp preview</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--left shop--long" id="what" data-stop="studio" data-side="left" data-time="1668" aria-labelledby="what-h">
-      <div class="shop__pin">
-        <Still shot="studio" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="what-h">What I make in here</h2>
-            <ul class="things" role="list">
-              {
-                services.map((s) => (
-                  <li class="things__row" data-thing={s.id}>
-                    <a class="things__a" href={s.href} data-service={s.id}>
-                      <span class="things__name">{s.name}</span>
-                      {s.pilot && <span class="things__tag">Pilot</span>}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-            {pricesPublished && <p class="tell"><a class="lk" href="/pricing/">See prices</a></p>}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--right" id="me" data-stop="who" data-side="right" data-time="1702" aria-labelledby="me-h">
-      <div class="shop__pin">
-        <Still shot="who" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="me-h">You work directly with me. You own the site.</h2>
-            <p class="tell"><a class="lk" href="/about/">More about Mann</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--right" id="yours" data-stop="yours" data-side="right" data-time="1825" aria-labelledby="yours-h">
-      <div class="shop__pin">
-        <Still shot="yours" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="yours-h">This one’s empty. Put your name on it.</h2>
-            <p class="flat" data-yours-sign="Your name here" aria-hidden="true">Your name here</p>
-            <form class="yours" action="/contact/" data-yours data-hash="?package=check-up#check">
-              <label class="yours__l" for="y-name">Your business name</label>
-              <input class="input yours__i" id="y-name" type="text" maxlength="24" autocomplete="organization" spellcheck="false" enterkeyhint="done" />
-              <fieldset class="neons">
-                <legend class="visually-hidden">Sign colour</legend>
-                {
-                  neons.map((n, i) => (
-                    <label class={`neon neon--${n.id}`}>
-                      <input type="radio" name="neon" value={n.id} checked={i === 0} />
-                      <span class="visually-hidden">{n.label}</span>
-                    </label>
-                  ))
-                }
-              </fieldset>
-              <button class="btn btn--ink yours__go" type="submit">Open it for real</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="shop shop--dawn paper" id="morning" data-stop="morning" data-side="none" data-time="1979" aria-labelledby="morning-h">
-      <div class="shop__pin">
-        <Still shot="morning" class="shop__still" />
-        <div class="container shop__in">
-          <div class="shop__copy">
-            <h2 class="sign" id="morning-h"><span data-hello>Good morning.</span> <span class="line">Let’s open yours.</span></h2>
-            <div class="go-row">
-              <a class="btn" href={cta.checkHref}>{cta.check}</a>
-              {contact.phone && <a class="call num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
-              {mail && <a class="call" href={mail} data-contact="email">{contact.email}</a>}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="hud" data-hud>
-      <p class="hud__clock num" aria-hidden="true" data-night-clock>11:58 PM</p>
-      {/* A lit window for each stop: nine links under a mouse; one control to tap or drag under a thumb. */}
-      <nav class="hud__windows" aria-label="Along the street" data-walk>
-        {
-          windows.map((w) => (
-            <span class="hud__w">
-              <a class="hud__a" href={`#${w.id}`} data-window>
-                <span class="visually-hidden">{w.label}</span>
+        <div class="go-row">
+          <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
+          {
+            contact.phone && (
+              <a class="lk num" href={contact.phone.tel} data-contact="phone" data-hero-call>
+                {contact.phone.display}
               </a>
-            </span>
+            )
+          }
+        </div>
+      </div>
+    </Scene>
+
+    <Scene scene="site" id="designed" labelledby="designed-h" hold>
+      <h2 id="designed-h" data-words>Designed for you.</h2>
+    </Scene>
+    <Scene scene="phone" id="phones" side="right" labelledby="phones-h" hold>
+      <h2 id="phones-h" data-words>Made for phones.</h2>
+    </Scene>
+    <Scene scene="booked" id="booked" labelledby="booked-h" hold>
+      <h2 id="booked-h" data-words>Easy to book.</h2>
+    </Scene>
+
+    {
+      projects.map((p) => (
+        <Scene scene={p.scene} id={p.id} labelledby={`${p.id}-h`} hold class="project">
+          <h2 id={`${p.id}-h`} data-words>{p.name}</h2>
+          <p>{p.status}</p>
+          <a class="lk" href={p.href}>
+            See it<span class="visually-hidden">: {p.name}</span>
+          </a>
+        </Scene>
+      ))
+    }
+
+    <Scene scene={services.map((s) => s.shape).join(' ')} id="what" labelledby="what-h">
+      <h2 class="visually-hidden" id="what-h">Services</h2>
+      <ul class="things" role="list">
+        {
+          services.map((s) => (
+            <li data-shape={s.shape}>
+              <a class="things__a" href={s.href} data-service={s.id}>
+                {s.name}
+                {s.pilot && <span class="things__tag">Pilot</span>}
+              </a>
+            </li>
           ))
         }
-        <input class="hud__drag" type="range" min="0" max={windows.length - 1} step="1" value="0" aria-label="Walk along the street" data-walk-to />
-      </nav>
-      <button class="hud__pause" type="button" data-street-pause aria-pressed="false" aria-label="Pause the animation">
-        <span aria-hidden="true"></span>
-      </button>
-    </div>
-  </div>
+      </ul>
+      {pricesPublished && <a class="lk" href="/pricing/">Prices</a>}
+    </Scene>
 
-  <script>
-    // As on the inner pages (Place.astro): the picture and words first, then what moves them, once the page has loaded or at
-    // the first scroll or tap. Run at once, it shared a slow phone's first big frame (gate M7).
-    let gone = false;
-    const go = () => {
-      if (gone) return;
-      gone = true;
-      void import('../street/home');
-    };
-    // Idle, so it doesn't land in the frame that puts the later stops' pictures in (.walk-on, below).
-    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 800 }) : setTimeout(go, 200));
-    const rested = () => requestAnimationFrame(() => setTimeout(idle, 0));
-    if (document.readyState === 'complete') rested();
-    else addEventListener('load', rested, { once: true });
-    addEventListener('scroll', go, { once: true, passive: true });
-    addEventListener('pointerdown', go, { once: true, passive: true });
-  </script>
+    <Scene scene="face" id="me" labelledby="me-h" hold>
+      <h2 id="me-h" data-words>Hi, I’m Mann.</h2>
+      <p>You work with me. You own the site.</p>
+      <a class="lk" href="/about/">About me</a>
+    </Scene>
+
+    <Scene scene="yours" id="yours" side="foot" labelledby="yours-h" hold>
+      <h2 id="yours-h" data-words>Now your name.</h2>
+      {/* Where the live bricks aren't running, the name typed below shows here. */}
+      <p class="flat" data-yours-sign aria-hidden="true"></p>
+      <form class="yours" action="/contact/" data-yours data-hash="?package=check-up#check">
+        <label class="visually-hidden" for="y-name">Your business name</label>
+        <input class="input yours__i" id="y-name" type="text" maxlength="24" placeholder="Your business name" autocomplete="organization" spellcheck="false" enterkeyhint="done" />
+        <fieldset class="picks">
+          <legend class="visually-hidden">Colour</legend>
+          {
+            roomsToPick.map((r, i) => (
+              <label class={`pick pick--${r.id}`}>
+                <input type="radio" name="room" value={r.id} checked={i === 0} />
+                <span class="visually-hidden">{r.label}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <button class="btn" type="submit">Build it</button>
+      </form>
+    </Scene>
+
+    <Scene scene="dominoes" id="talk" labelledby="talk-h">
+      <h2 id="talk-h" data-words data-hello="One message starts it.">One message starts it.</h2>
+      <div class="go-row">
+        <a class="btn" href={cta.checkHref}>{cta.check}</a>
+        {contact.phone && <a class="lk num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
+        {mail && <a class="lk" href={mail} data-contact="email">{contact.email}</a>}
+      </div>
+    </Scene>
+  </Film>
 
   <script is:inline define:vars={{ forward }}>
     (function () {
@@ -287,255 +195,97 @@ const windows = [
       };
       go();
       addEventListener('hashchange', go);
-      // The stops below wait for the opening: their pictures, and the neon lettering, load once it has, or at the first
-      // scroll (.walk-on, in the styles below). Without this a phone fetched three of them alongside the first picture.
-      var on = function () {
-        document.documentElement.classList.add('walk-on');
-      };
-      addEventListener('scroll', on, { once: true, passive: true });
-      addEventListener('load', function () {
-        requestAnimationFrame(function () {
-          setTimeout(on, 0);
-        });
-      });
     })();
   </script>
 </BaseLayout>
 
 <style>
-  .night {
-    position: relative;
-    isolation: isolate;
-  }
-  /* The live street sits still behind the page; the words scroll over it. It is as tall as the largest the window gets,
-     so a phone's address bar coming and going never resizes it. */
-  .street {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 100lvh;
-    z-index: 0;
-  }
-  .street :global(.street__canvas) {
-    display: block;
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-7);
     width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity var(--dur-5) linear;
   }
-  :global(.street-live) .street :global(.street__canvas) {
-    opacity: 1;
-  }
-
-  /* ── A stop: pinned for a while, then on to the next ── */
-  .shop {
-    position: relative;
-    z-index: 2;
-    scroll-margin-top: 0;
-  }
-  .shop__pin {
-    position: relative;
+  .hero__say {
     display: grid;
-    min-height: 100svh;
-    overflow: clip;
+    gap: var(--s-3);
   }
-  :global(.js-motion) .shop {
-    min-height: 134svh;
-  }
-  :global(.js-motion) .shop--long {
-    min-height: 210svh;
-  }
-  :global(.js-motion) .shop--dawn {
-    min-height: 100svh;
-  }
-  @media (min-height: 30em) {
-    :global(.js-motion) .shop__pin {
-      position: sticky;
-      top: 0;
-    }
-  }
-  :global(.street-live) .shop :global(.shop__still),
-  :global(.js:not(.walk-on)) .shop ~ .shop :global(.shop__still) {
-    display: none;
-  }
-  .shop--dawn {
-    background: none;
+  /* The projects' names are long: a step down, so they stay beside their screens. */
+  :global(.project.project) h2 {
+    max-width: 6.5em;
+    font-size: var(--fs-h1-scene);
   }
 
-  /* ── Shade behind the words: under each picture, or fixed over the live street ── */
-  .shade {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 100lvh;
-    z-index: 1;
-    opacity: 0;
-    pointer-events: none;
+  /* ── The five services, each with a shape of its own ── */
+  .things {
+    display: grid;
+    gap: var(--s-2);
+    width: 100%;
   }
-  .shop__pin::before {
+  .things__a {
+    display: inline-block;
+    padding-block: var(--s-2);
+    color: var(--text);
+    font-size: var(--fs-row);
+    font-weight: var(--w-head);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-decoration: none;
+    transition: transform var(--dur-4) var(--ease-out);
+  }
+  .is-up .things__a,
+  .things__a:hover,
+  .things__a:focus-visible {
+    transform: translateX(0.4em);
+  }
+  .things li::before {
     content: '';
     position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
+    width: 0.5rem;
+    height: 1.25rem;
+    margin: 0.85rem 0 0 -0.25rem;
+    border-radius: 2px;
+    background: var(--text);
+    opacity: 0;
+    transform: scaleY(0);
+    transition: transform var(--dur-4) var(--ease-spring), opacity var(--dur-1) linear;
   }
-  .shade--left,
-  .shop--left .shop__pin::before {
-    background: linear-gradient(90deg, rgb(8 12 32 / 0.9) 0%, rgb(8 12 32 / 0.74) 28%, rgb(8 12 32 / 0) 62%);
+  .things li.is-up::before {
+    opacity: 1;
+    transform: none;
   }
-  .shade--right,
-  .shop--right .shop__pin::before {
-    background: linear-gradient(270deg, rgb(8 12 32 / 0.9) 0%, rgb(8 12 32 / 0.74) 28%, rgb(8 12 32 / 0) 62%);
-  }
-  .shade--sky,
-  .shop--sky .shop__pin::before {
-    background: linear-gradient(180deg, rgb(8 12 32 / 0.55) 0%, rgb(8 12 32 / 0) 46%);
-  }
-  /* Fixed, so they fade where they stand; one that scrolled with the words would drag a hard edge across the street. */
-  :global(.street-live) .shop--left .shop__pin::before,
-  :global(.street-live) .shop--right .shop__pin::before,
-  :global(.street-live) .shop--sky .shop__pin::before {
-    content: none;
-  }
-
-  .shop__in {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    align-items: center;
-    padding-block: calc(var(--header-h) + var(--s-5)) calc(var(--s-9) + env(safe-area-inset-bottom));
-  }
-  .shop__copy {
-    display: grid;
-    justify-items: start;
-    gap: var(--s-5);
-    max-width: 33rem;
-  }
-  :global(.street-live) .shop__copy {
-    opacity: var(--near, 1);
-  }
-  /* The headline takes the width its two lines need; the picture leaves it room at every size. */
-  #hero .shop__copy {
-    max-width: none;
-  }
-  .shop--right .shop__copy {
-    justify-self: end;
-    width: min(100%, 31rem);
-  }
-  .shop--sky .shop__in {
-    align-items: start;
-    padding-top: calc(var(--header-h) + var(--s-7));
-  }
-  .shop--sky .shop__copy {
-    max-width: 46rem;
-  }
-
-  /* ── The words ── */
-  .sign {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--fs-stop);
-    line-height: 1.02;
-    letter-spacing: -0.012em;
-    text-wrap: balance;
-  }
-  .sign--xl {
-    font-size: var(--fs-sign);
-  }
-  .line {
-    display: block;
-  }
-  .tell {
-    max-width: 34ch;
-    font-size: var(--fs-lead);
-    line-height: 1.45;
-    color: var(--text);
-    text-wrap: pretty;
-  }
-  .lk,
-  .call {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--text);
+  .things__tag {
+    display: inline-block;
+    padding: 0.25em 0.6em;
+    border-radius: 2px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: var(--fs-label);
     font-weight: var(--w-ui);
-    text-decoration: underline 2px;
-    text-decoration-color: var(--window);
-    text-underline-offset: 0.35em;
-    transition: text-decoration-color var(--dur-1) var(--ease-out);
+    letter-spacing: 0;
+    vertical-align: middle;
   }
-  .lk:hover,
-  .lk:focus-visible,
-  .call:hover,
-  .call:focus-visible {
-    text-decoration-color: currentColor;
-  }
-  .call {
-    font-size: var(--fs-lead);
-  }
-  .go-row {
+
+  /* ── The visitor's own sign ── */
+  .yours {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-2) var(--s-6);
-  }
-
-  /* ── The five things on the plinths ── */
-  .things {
-    width: 100%;
-    margin-block: calc(-1 * var(--s-2));
-  }
-  .things__a {
-    display: flex;
-    align-items: center;
     gap: var(--s-3);
-    min-height: 3.25rem;
-    color: var(--text);
-    font-size: var(--fs-h3);
-    font-weight: var(--w-ui);
-    line-height: 1.2;
-    text-decoration: none;
-  }
-  .things__name {
-    padding-block: 0.15em;
-    background: linear-gradient(var(--window), var(--window)) 0 100% / 0 2px no-repeat;
-    transition: background-size var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out);
-  }
-  .is-up .things__name,
-  .things__a:hover .things__name,
-  .things__a:focus-visible .things__name {
-    background-size: 100% 2px;
-    transform: translateX(0.35em);
-  }
-  .things__tag {
-    padding: 0.2em 0.6em;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-sm);
-    color: var(--text);
-    font-size: var(--fs-label);
-    font-weight: var(--w-ui);
-  }
-
-  /* ── The empty shop ── */
-  .yours {
-    --neon: var(--neon-coral);
-    display: grid;
-    gap: var(--s-3);
-    width: min(100%, 26rem);
-  }
-  .yours__l {
-    font-size: var(--fs-ui);
-    font-weight: var(--w-ui);
   }
   .yours__i {
-    font-size: var(--fs-h3);
+    width: min(100%, 20rem);
+    min-height: 3rem;
+    font-size: var(--fs-lead);
   }
-  .neons {
+  .picks {
     display: flex;
-    gap: var(--s-2);
-    margin-left: calc(-1 * var(--s-2));
     padding: 0;
     border: 0;
   }
-  .neon {
+  .pick {
     position: relative;
     display: grid;
     place-items: center;
@@ -543,7 +293,7 @@ const windows = [
     height: var(--tap);
     cursor: pointer;
   }
-  .neon input {
+  .pick input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -552,311 +302,64 @@ const windows = [
     opacity: 0;
     cursor: pointer;
   }
-  .neon::before {
+  .pick::before {
     content: '';
-    width: 1.375rem;
-    height: 1.375rem;
-    border: 3px solid var(--c);
-    border-radius: var(--r-pill);
-    transition: background-color var(--dur-2) var(--ease-out);
-  }
-  .neon:has(:checked)::before {
+    width: 1.625rem;
+    height: 1.625rem;
+    border: 2px solid var(--control);
+    border-radius: 4px;
     background: var(--c);
+    transition: transform var(--dur-3) var(--ease-spring);
   }
-  .neon:has(:focus-visible) {
+  .pick:has(:checked)::before {
+    border-color: var(--text);
+    transform: rotate(-10deg) scale(1.18);
+  }
+  .pick:has(:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: -2px;
     border-radius: var(--r-sm);
   }
-  .neon--coral {
-    --c: var(--neon-coral);
+  .pick--ink {
+    --c: var(--ink);
   }
-  .neon--gold {
-    --c: var(--neon-gold);
+  .pick--lime {
+    --c: var(--lime);
   }
-  .neon--mint {
-    --c: var(--neon-mint);
+  .pick--cream {
+    --c: var(--cream);
   }
-  .neon--sky {
-    --c: var(--neon-sky);
-  }
-  .neon--pink {
-    --c: var(--neon-pink);
-  }
-  .yours__go {
-    justify-self: start;
-    margin-top: var(--s-2);
-  }
-  /* The sign beside the form, where the live one over the shop door isn't running: a board with a row of bulbs. */
   .flat {
-    display: grid;
-    align-items: center;
-    width: min(100%, 26rem);
-    min-height: 6rem;
-    padding: var(--s-5) var(--s-4) var(--s-3);
-    border-radius: 0.25rem 0.25rem 0 0;
-    background: radial-gradient(circle at 50% 0.75rem, var(--window) 0 0.1875rem, transparent 0.25rem) 0 0 / 1.5rem 1.5rem repeat-x,
-      linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)), var(--night);
-    border-bottom: 0.375rem solid var(--line-strong);
-    color: var(--text-3);
-    font-family: var(--font-neon);
-    font-size: var(--fs-h2);
-    line-height: 1.1;
-    text-align: center;
+    max-width: none;
+    color: var(--lime);
+    font-size: var(--fs-h1);
+    font-weight: var(--w-head);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-transform: uppercase;
     overflow-wrap: anywhere;
-    cursor: default;
-    user-select: none;
   }
-  .shop__copy:has([value='coral']:checked) {
-    --neon: var(--neon-coral);
+  .paper .flat {
+    color: var(--text);
   }
-  .shop__copy:has([value='gold']:checked) {
-    --neon: var(--neon-gold);
-  }
-  .shop__copy:has([value='mint']:checked) {
-    --neon: var(--neon-mint);
-  }
-  .shop__copy:has([value='sky']:checked) {
-    --neon: var(--neon-sky);
-  }
-  .shop__copy:has([value='pink']:checked) {
-    --neon: var(--neon-pink);
-  }
-  :global(.js:not(.walk-on)) .flat {
-    font-family: var(--font-display);
-  }
-  :global(.has-name) .flat {
-    color: color-mix(in srgb, var(--neon) 45%, white);
-    text-shadow: 0 0 0.12em var(--neon), 0 0 0.5em var(--neon), 0 0 1.1em var(--neon);
-  }
-  :global(.street-live) .flat,
-  :global(html:not(.js)) .flat,
+  .flat:empty,
+  :global(.pieces-live) .flat,
   :global(html:not(.js)) .yours {
     display: none;
   }
-
-  /* ── Morning: the words stand in the fresh snow, and the snow runs on into the footer ── */
-  .shop--dawn .shop__in {
-    align-items: end;
-    padding-bottom: calc(var(--s-9) + var(--s-3));
-  }
-  .shop--dawn .shop__copy {
-    max-width: none;
-    width: 100%;
-  }
-  .shop--dawn .shop__pin::before {
-    background: linear-gradient(0deg, var(--snow) 0%, rgb(238 242 248 / 0.82) 24%, rgb(238 242 248 / 0) 46%);
-  }
-  .shop--dawn .lk,
-  .shop--dawn .call {
-    text-decoration-color: var(--line-strong);
-  }
-
-  /* ── The clock, the windows (one lights at each stop) and the pause button ── */
-  /* One small sign, floating over the bottom of the street. */
-  .hud {
-    position: sticky;
-    bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-    width: max-content;
-    max-width: calc(100% - 2 * var(--margin));
-    height: 3rem;
-    margin: calc(-3rem - var(--s-4)) auto var(--s-4);
-    padding-inline: var(--s-4) var(--s-1);
-    border-radius: var(--r-md);
-    background: var(--bg);
-    color: var(--text);
-    box-shadow: 0 0 0 1px var(--line);
-  }
-  .hud__clock {
-    min-width: 5.25rem;
-    font-family: var(--font-display);
-    font-size: var(--fs-ui);
-  }
-  .hud__windows {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    min-width: 0;
-    touch-action: pan-y;
-  }
-  .hud__a,
-  .hud__drag {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--r-sm);
-  }
-  /* The slider speaks for the row to a keyboard or a screen reader; the thumb itself is read off the row (home.ts). */
-  .hud__drag {
-    display: none;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    appearance: none;
-    background: none;
-    pointer-events: none;
-  }
-  .hud__drag::-webkit-slider-thumb {
-    appearance: none;
-    width: 0;
-  }
-  .hud__drag::-moz-range-thumb {
-    width: 0;
-    border: 0;
-  }
-  @media (pointer: coarse) {
-    .hud__a {
-      display: none;
-    }
-    .hud__drag {
-      display: block;
-    }
-  }
-  .hud__w {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: clamp(1.5rem, 2.4vw, 1.75rem);
-    height: var(--tap);
-  }
-  /* An unlit frame, the light in it (which fades up; only opacity moves), and a ring round the window you're at. */
-  .hud__w::before,
-  .hud__w::after {
-    content: '';
-    grid-area: 1 / 1;
-    width: 0.625rem;
-    height: 0.875rem;
-    border: 1.5px solid var(--line-strong);
-  }
-  .hud__w::after {
-    border-color: var(--window);
-    background: var(--window);
-    opacity: 0;
-    transition: opacity var(--dur-4) var(--ease-out);
-  }
-  .hud__w.is-lit::after {
-    opacity: 1;
-  }
-  .hud__w.is-here::after {
-    outline: 1.5px solid var(--window);
-    outline-offset: 3px;
-  }
-  .hud__pause {
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    cursor: pointer;
-    display: none;
-  }
-  :global(.street-live) .hud__pause {
-    display: grid;
-  }
-  .hud__pause span {
-    width: 0.75rem;
-    height: 0.875rem;
-    border: solid currentColor;
-    border-width: 0 0.25rem;
-  }
-  .hud__pause[aria-pressed='true'] span {
-    width: 0;
-    border-color: transparent transparent transparent currentColor;
-    border-width: 0.4375rem 0 0.4375rem 0.75rem;
-  }
-  :global(html:not(.js)) .hud {
-    display: none;
-  }
-  /* Small windows keep the pause button only, in the corner: the words need the room. */
-  @media (max-height: 40em) and (max-width: 60em) {
-    .hud {
-      display: none;
-      margin-right: var(--margin);
-      padding-inline: 0;
-    }
-    :global(.street-live) .hud {
-      display: flex;
-    }
-    .hud__clock,
-    .hud__windows {
-      display: none;
-    }
-  }
-
-  /* A phone held sideways: smaller lettering, set high, so the button stays clear of the bottom of the screen. */
-  @media (max-height: 30em) and (orientation: landscape) {
-    .sign {
-      font-size: var(--fs-stop-land);
-    }
-    .sign--xl {
-      font-size: var(--fs-display-land);
-    }
-    .shop__in {
-      padding-top: calc(var(--header-h) + var(--s-3));
-    }
-    #hero .shop__in {
-      align-items: start;
-    }
-    .shop__copy {
-      gap: var(--s-3);
-    }
-  }
-
-  /* ── Portrait windows: the shop above, the words below it ── */
   @media (max-aspect-ratio: 1/1) {
-    .shop__in,
-    .shop--sky .shop__in {
-      align-items: end;
-      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-    }
-    .shop--right .shop__copy,
-    .shop__copy {
-      justify-self: start;
-      width: 100%;
-      max-width: 36rem;
+    .hero {
       gap: var(--s-4);
     }
-    .shade--left,
-    .shop--left .shop__pin::before,
-    .shade--right,
-    .shop--right .shop__pin::before,
-    .shade--sky,
-    .shop--sky .shop__pin::before {
-      background: linear-gradient(0deg, rgb(8 12 32 / 0.95) 0%, rgb(8 12 32 / 0.86) 34%, rgb(8 12 32 / 0) 62%);
+    .things {
+      gap: 0;
     }
     .things__a {
-      min-height: var(--tap);
-      font-size: var(--fs-lead);
+      padding-block: var(--s-3);
+      font-size: var(--fs-h3);
     }
-    /* A short phone has no room to put the words under the shop: they go over it, on a deeper shade. */
-    @media (max-height: 40em) {
-      .sign {
-        font-size: var(--fs-h3);
-      }
-      .sign--xl {
-        font-size: var(--fs-h2);
-      }
-      .shop--dawn .shop__in,
-      .shop__in,
-      .shop--sky .shop__in {
-        padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom));
-      }
-      .shade--left,
-      .shop--left .shop__pin::before,
-      .shade--right,
-      .shop--right .shop__pin::before,
-      .shade--sky,
-      .shop--sky .shop__pin::before {
-        background: linear-gradient(0deg, rgb(8 12 32 / 0.95) 0%, rgb(8 12 32 / 0.86) 52%, rgb(8 12 32 / 0) 86%);
-      }
-    }
-    .shop--dawn .shop__pin::before {
-      background: linear-gradient(0deg, var(--snow) 0%, rgb(238 242 248 / 0.88) 30%, rgb(238 242 248 / 0) 52%);
+    .things li::before {
+      height: 1.125rem;
     }
   }
 </style>

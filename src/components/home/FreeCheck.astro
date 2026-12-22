@@ -1,12 +1,7 @@
 ---
-/**
- * The free website and Google check, as one section of the index (round 12 "Plain", 10 Dec 2026). It was a full-bleed
- * lime band; now it is a plain section with the one lime button.
- */
-import { checkUp } from '../../data/packages';
+/** The free website and Google check, at the end of a page: a lime band with one line and one button. */
 import { cta } from '../../data/site';
 import Button from '../ui/Button.astro';
-import Ix from '../plain/Ix.astro';
 
 interface Props {
   id?: string;
@@ -14,13 +9,27 @@ interface Props {
 const { id = 'check' } = Astro.props;
 ---
 
-<Ix q="Not sure where to start?" id={id} class="fc">
-  <p class="ix__say">Get a free website check. I’ll tell you what to fix first.</p>
-  <ul class="points" role="list">
-    {checkUp.points.map((p) => <li>{p}</li>)}
-  </ul>
-  <p class="ix__note">Free, with no obligation. For businesses in Toronto and the GTA.</p>
-  <div class="btn-row">
+<section class="lime fc" id={id} aria-labelledby={`${id}-h`}>
+  <div class="container fc__in">
+    <h2 id={`${id}-h`}>Not sure where to start?</h2>
     <Button href={cta.checkHref}>{cta.check}</Button>
   </div>
-</Ix>
+</section>
+
+<style>
+  .fc {
+    padding-block: var(--section-tight);
+  }
+  .fc__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-7);
+  }
+  .fc h2 {
+    font-size: var(--fs-row);
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+</style>

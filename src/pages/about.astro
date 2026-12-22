@@ -12,6 +12,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
+import Scene from '../components/pieces/Scene.astro';
 import Ix from '../components/plain/Ix.astro';
 import Steps from '../components/plain/Steps.astro';
 import PageHead from '../components/PageHead.astro';
@@ -86,17 +87,20 @@ const crumbs = breadcrumbJsonLd([
   description="Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
-    compact
-    alt={profile.portrait?.alt}
-    lines={['I’m Mann. I build websites in Scarborough, and I’m building a service business <span class="ph__keep">of my own.</span>']}
-    lead="I studied computer programming at Seneca College. Today I design and build websites for Toronto service businesses, and I’m opening Nest & Rest, a home-cleaning business, in summer 2027."
-  >
-    <div class="btn-row">
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]} alt={profile.portrait?.alt} title="I’m Mann. I build websites in Scarborough." lead="And I’m opening a business of my own.">
+    <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <Button href="/work/" variant="ghost">See my work</Button>
+      <a class="lk" href="/work/">My work</a>
     </div>
+    <Scene slot="scenes" scene="lock" id="yours" labelledby="yours-h" hold>
+      <h2 id="yours-h" data-words>You own everything.</h2>
+      <a class="lk" href="#handover">How that works</a>
+    </Scene>
   </PageHead>
+
+  <Ix q="Who are you?" id="who">
+    <p class="ix__say">I studied computer programming at Seneca College. Today I design and build websites for Toronto service businesses, and I’m opening Nest & Rest, a home-cleaning business, in summer 2027.</p>
+  </Ix>
 
   <Ix q="What my own business taught me" id="story">
     <p class="ix__say">

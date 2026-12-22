@@ -14,7 +14,7 @@
 // size and clear space), L1's manual part as a check (no empty column beside long content), L4 (head spacing). M8 and
 // C6 are unit tests.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './open';
 import { readdirSync } from 'node:fs';
 
 /** The pages the design upgrade is judged on (scripts/design-shots.mjs captures the same five). */

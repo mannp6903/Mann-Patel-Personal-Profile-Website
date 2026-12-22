@@ -265,6 +265,9 @@ export function priceLabel(p: Package): { text: string; approved: boolean } {
   return { text: p.price.unit === 'month' ? `${amount} a month` : amount, approved: true };
 }
 
+/** The price as the bricks spell it ("$1,950"): a scene of its own (src/pieces/scenes.ts, sceneBy). */
+export const priceBricks = (p: Package): string | null => (p.price.amount === null ? null : `$${p.price.amount.toLocaleString('en-CA')}`);
+
 /**
  * "The extra $1,400 over the Website package buys one booking integration plus one workflow." (SEO report follow-up,
  * 19 Nov 2026). Worked out from the two prices; null unless both are single, approved prices.

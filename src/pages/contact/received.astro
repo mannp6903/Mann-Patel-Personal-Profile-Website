@@ -1,88 +1,25 @@
 ---
 // Confirmation page for the no-JavaScript form path (the API redirects here after acceptance).
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Opening from '../../components/pieces/Opening.astro';
 import Button from '../../components/ui/Button.astro';
 import { bookingUrl, cta } from '../../data/site';
 ---
 
 <BaseLayout title="Brief accepted" description="Your brief was accepted by the website." noindex footerCta={false}>
-  <section class="rc">
-    <div class="container rc__inner">
-      <svg class="rc__mark" viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="36"></circle>
-        <path d="m25 41 10 10 21-23"></path>
-      </svg>
-      <h1 class="rc__title">Thanks. Your brief is on its way.</h1>
-      <p class="lead">It has been sent to my inbox. I read every one myself and will reply by email.</p>
+  <Opening>
+    <h1>Thanks. Your brief is on its way.</h1>
+    <p>I read every one myself and reply by email.</p>
+    <div class="go-row">
+      <Button href="/work/" data-head-cta>See my work</Button>
       {
         // Upgrade report §7 (22 Nov 2026): the 15-minute call, once Mann adds his booking link (src/data/site.ts).
         bookingUrl && (
-          <p>
-            Want to talk sooner?{' '}
-            <a class="link" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>
-              {cta.booking}
-            </a>
-          </p>
+          <a class="lk" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>
+            {cta.booking}
+          </a>
         )
       }
-      <div class="btn-row">
-        <Button href="/work/" data-head-cta>See my work</Button>
-        <Button href="/" variant="ghost">Back to the home page</Button>
-      </div>
     </div>
-  </section>
+  </Opening>
 </BaseLayout>
-
-<style>
-  .rc {
-    padding-block: var(--section-tight) var(--section);
-  }
-  .rc__inner {
-    display: grid;
-    /* Eyebrow → title → intro on the head-gap tokens, as PageHead (gate L4, re-audit 18 Nov 2026; was 24px). */
-    gap: var(--head-gap-2);
-    justify-items: start;
-  }
-  .rc__title {
-    font-size: var(--fs-h1);
-    font-weight: var(--w-ui);
-    line-height: var(--lh-tight);
-    max-width: 16ch;
-  }
-  .rc__mark {
-    width: 5rem;
-    height: 5rem;
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  /* The ring settles in, then the tick pops in: transform and opacity only (SEO audit Phase 4). */
-  .rc__mark circle,
-  .rc__mark path {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  /* Only with JavaScript (html.js), like every entrance: without it the tick is simply there (gate M6). */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .rc__mark circle {
-      animation: ring-in var(--dur-5) var(--ease-out) both;
-    }
-    :global(.js) .rc__mark path {
-      animation: tick-in var(--dur-4) var(--ease-spring) var(--dur-4) both;
-    }
-  }
-  @keyframes ring-in {
-    from {
-      opacity: 0;
-      transform: scale(0.82) rotate(-40deg);
-    }
-  }
-  @keyframes tick-in {
-    from {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-  }
-</style>

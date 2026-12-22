@@ -1,4 +1,4 @@
-/* Design tokens. "Cut" (21 Dec 2026) over the "Signal" font set. Documented in /DESIGN.md and docs/44-cut.md. */
+/* Design tokens. "Pieces" (22 Dec 2026) over the "Signal" font set. Documented in /DESIGN.md and docs/46-pieces.md. */
 
 /* Tech type system (Nov 2026): Geist for everything, Geist Mono for labels and numbers. The same
    family as the MΛNN PΛTEL wordmark. Both are subsets cut to the characters the site uses
@@ -23,31 +23,6 @@
   unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022,
     U+2026, U+2191-2193;
 }
-/* Shop-sign lettering, "The street" (22 Dec 2026, docs/45-the-street.md): Tilt Warp for headings (7 KB) and Tilt Neon for
-   the visitor’s own sign on Home (15 KB with accents, fetched only there). Both by Andy Clymer, OFL (THIRD-PARTY-NOTICES.md). */
-@font-face {
-  font-family: 'Tilt Warp';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/tilt-warp.sub.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Tilt Neon';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/tilt-neon.sub.woff2') format('woff2');
-}
-/* Arial Bold scaled to Tilt Warp's widths, so headlines keep their line breaks while it loads. */
-@font-face {
-  font-family: 'Tilt Fallback';
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
-  size-adjust: 95.7%;
-  ascent-override: 103.4%;
-  descent-override: 28.4%;
-  line-gap-override: 0%;
-}
 /* Metric-adjusted fallback keeps layout steady while Geist loads (Arial scaled to Geist's widths). */
 @font-face {
   font-family: 'Geist Fallback';
@@ -58,29 +33,27 @@
   line-gap-override: 0%;
 }
 
-/* ═══════════════ "Cut" (21 Dec 2026, docs/44-cut.md) ═══════════════
-   One street, two surfaces and one motif ("The street", docs/45-the-street.md).
-   - Surfaces: night (#0b1026, cream type) and snow (#eef2f8, navy type). A page sets its light with
-     <html data-theme>, and any band can switch with .ink or .paper: every colour below is a custom property, so a
-     component written once reads right on both.
-   - Type: Tilt Warp paints the headings, like the signs over the shops; Geist says everything else; Geist Mono only for
-     the few figures that must align. */
+/* ═══════════════ "Pieces" (22 Dec 2026, docs/46-pieces.md) ═══════════════
+   Three rooms, all from the logo: ink (#0b0b0a), cream (#f2f1ec) and lime (#d4f84a). A page sets its light with
+   <html data-theme>, and any band can switch with .ink, .paper or .lime: every colour below is a custom property, so a
+   component written once reads right in all three. The 3D scenes (src/pieces) use the same three colours, so a picture's
+   edge never shows against the page.
+   Type: Geist says everything; Geist Mono only for the few figures that must align. */
 
 :root {
   /* ── Brand constants ── */
   --lime: #d4f84a;
   --cream: #f2f1ec;
-  --ink: #0b1026;
-  --paper: #eef2f8;
+  --ink: #0b0b0a;
+  --paper: #f2f1ec;
   /* The site's one link sign: an arrow, drawn as a mask so it takes the text colour and is never read out. */
   --arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 7.25h11.2L7.6 2.65 8.66 1.6 15.06 8l-6.4 6.4-1.06-1.05 4.6-4.6H1z'/%3E%3C/svg%3E");
 
   /* ── Type ── */
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  /* "The street": headings are painted like the signs over the shops. */
-  --font-display: 'Tilt Warp', 'Tilt Fallback', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-neon: 'Tilt Neon', 'Tilt Warp', ui-sans-serif, system-ui, sans-serif;
+  /* Headings are Geist too, at one heavier weight; the name stays for the components that ask for the display face. */
+  --font-display: var(--font-sans);
 
   /* Fluid sizes, 375 → 1440px. The Home H1: 42px on a 390 phone, 77px at 1440, 95px at 1920 (the brief: 42–54 on a
      phone, 76–112 on a wide screen). */
@@ -96,13 +69,11 @@
   --fs-h1: clamp(2.5rem, 1.6rem + 3.9vw, 6rem);
   /* Internal pages with a compact head (PageHead compact). */
   --fs-h1-compact: clamp(2.25rem, 1.5rem + 3vw, 4.75rem);
-  /* "The street": a page title beside its place on the street. */
-  --fs-h1-scene: clamp(2.25rem, 1.55rem + 2.1vw, 4.25rem);
-  /* "The street", Home: the headline, small enough on a phone that "Your website doesn’t." stays on one line (it is 9.72 em
-     wide), and a stop's heading: the headline over 1.42 (1.27 on a phone), so the headline is always the largest thing. */
-  --fs-sign: min(var(--fs-display), 8.9vw);
-  --fs-stop: min(clamp(2.05rem, 0.985rem + 2.67vw, 4.9rem), 7vw);
-  --fs-stop-land: min(var(--fs-stop), 8svh);
+  /* "Pieces": the few words over a 3D scene, on Home and at the top of every page. On a phone the longest line
+     ("Websites that Book") still fits; a phone on its side goes by its height. */
+  --fs-scene: clamp(2.5rem, 1.55rem + 4.1vw, 7rem);
+  --fs-scene-land: min(var(--fs-scene), 12svh);
+  --fs-h1-scene: clamp(2.25rem, 1.45rem + 3.2vw, 5.25rem);
   --fs-h1-short: min(var(--fs-h1), 7svh);
   --fs-h2: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
   --fs-q: clamp(1.375rem, 1.15rem + 0.95vw, 2.25rem);
@@ -177,33 +148,22 @@
   --stagger: 40ms;
   --dur-loop: 4200ms;
   --dur-page-out: 160ms;
-  --dur-page-in: 240ms;
-
-  /* ── "The street": the neon a visitor can choose for their own sign (Home), and the glow of a lit window ── */
-  --neon-coral: #ff6a4d;
-  --neon-gold: #ffb52e;
-  --neon-mint: #35e0a1;
-  --neon-sky: #4fb4ff;
-  --neon-pink: #ff62b8;
-  --window: #ffd98a;
-  --drift: #5d7bc4; /* the shaded side of a snowdrift */
-  --night: #0b1026;
-  --snow: #eef2f8;
+  --dur-page-in: 420ms;
 
   /* ── Fixed colours shared by both surfaces ── */
-  --on-signal: #0b1026;
+  --on-signal: #0b0b0a;
   --frame-screen: #ffffff;
   --frame-bar: #e9e9ec;
   --frame-bezel: #1c1c20;
   --frame-phone-bezel: #1c1c20;
-  --focus-on-light: #0b1026;
+  --focus-on-light: #0b0b0a;
   --accent-on-light: #526505;
   --signal-glow: 0 0 0 1px rgb(212 248 74 / 0.45);
-  --paper-section: #eef2f8;
-  --paper-text: #0b1026;
-  --paper-text-2: #38435f;
-  --paper-text-3: #4e5975;
-  --paper-line: #c2cddf;
+  --paper-section: #f2f1ec;
+  --paper-text: #0b0b0a;
+  --paper-text-2: #43473b;
+  --paper-text-3: #575a50;
+  --paper-line: #c9c8bf;
   --lambda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1102 0 628 710'%3E%3Cpath d='M1102 710 1358 0 1474 0 1582 299 1502 324 1416 75 1196 710ZM1603 359 1730 710 1636 710 1523 384Z'/%3E%3C/svg%3E");
   --graph-stroke-fine: 1;
   --graph-stroke: 1.5;
@@ -227,28 +187,20 @@
   }
 }
 
-/* The page's own ground, for the snowdrift that ends a night opening (Place.astro): snow by day, night on Story pages. */
-:root {
-  --page: #0b1026;
-}
-:root[data-theme='day'] {
-  --page: #eef2f8;
-}
-
-/* ── Ink: the night. Openings, the close, and the Story pages ── */
+/* ── Ink: the room most scenes stand in ── */
 :root,
 .ink {
   color-scheme: dark;
-  --bg: #0b1026;
-  --bg-2: #10173a;
-  --surface: #141c3f;
-  --surface-2: #1d2650;
-  --line: #2d386a;
-  --line-strong: #5d6aa3;
-  --control: #7884b8;
+  --bg: #0b0b0a;
+  --bg-2: #121211;
+  --surface: #161614;
+  --surface-2: #1f1f1c;
+  --line: #34342f;
+  --line-strong: #5c5c55;
+  --control: #74746c;
   --text: #f2f1ec;
-  --text-2: #bcc3dc;
-  --text-3: #949dc2;
+  --text-2: #b3b2ab;
+  --text-3: #8d8c86;
   --signal: #d4f84a;
   --signal-strong: #e4ff73;
   --signal-ink: #d4f84a;
@@ -256,15 +208,15 @@
   --signal-a60: rgb(212 248 74 / 0.6);
   --accent: #d4f84a;
   --focus: #d4f84a;
-  --scrim: rgb(11 16 38 / 0.8);
-  --scrim-soft: rgb(11 16 38 / 0.6);
+  --scrim: rgb(11 11 10 / 0.8);
+  --scrim-soft: rgb(11 11 10 / 0.6);
   --error: #ff8a78;
   --error-wash: rgb(255 138 120 / 0.1);
   --warn: #f2f1ec;
   --warn-wash: rgb(242 241 236 / 0.08);
-  --card: #141c3f;
-  --card-line: #2d386a;
-  --frame-line: #2d386a;
+  --card: #161614;
+  --card-line: #34342f;
+  --frame-line: #34342f;
   --grid-paper: rgb(242 241 236 / 0.045);
   --dot-grid: rgb(242 241 236 / 0.06);
   --dot-field: rgb(242 241 236 / 0.12);
@@ -276,7 +228,7 @@
   --pill-fg: #0b0b0a;
   --pill-hover: #ffffff;
   --pill-shadow: none;
-  --chip-bg: rgb(11 16 38 / 0.82);
+  --chip-bg: rgb(11 11 10 / 0.82);
   --chip-fg: #f2f1ec;
   --chip-lead-bg: #f2f1ec;
   --chip-lead-fg: #0b0b0a;
@@ -287,26 +239,26 @@
   --graph-mesh: #3a3e2c;
   --graph-spoke: #5b6236;
   --graph-node: #8d9a4a;
-  --media-bg-1: #161f45;
-  --media-bg-2: #1d2650;
+  --media-bg-1: #1a1a17;
+  --media-bg-2: #222220;
   /* The filled action: lime on ink. */
   --action-line: #d4f84a;
 }
 
-/* ── Paper: the snow. The work, services, prices and every page about them ── */
+/* ── Paper (cream): reading, forms, and the scenes set in daylight ── */
 :root[data-theme='day'],
 .paper {
   color-scheme: light;
-  --bg: #eef2f8;
-  --bg-2: #e2e9f3;
-  --surface: #f9fbfe;
-  --surface-2: #dbe4f0;
-  --line: #c2cddf;
-  --line-strong: #8492ae;
-  --control: #6b7896;
-  --text: #0b1026;
-  --text-2: #38435f;
-  --text-3: #4e5975;
+  --bg: #f2f1ec;
+  --bg-2: #e9e8e1;
+  --surface: #f8f7f3;
+  --surface-2: #e4e3dc;
+  --line: #c9c8bf;
+  --line-strong: #8f8e86;
+  --control: #7a7b70;
+  --text: #0b0b0a;
+  --text-2: #43473b;
+  --text-3: #575a50;
   --signal: #d4f84a;
   --signal-strong: #e4ff73;
   /* Lime can't be read on paper (1.07:1): where it would be a line, a dot or a word, it is this darker accent (5.8:1). */
@@ -314,46 +266,76 @@
   --signal-wash: rgb(82 101 5 / 0.1);
   --signal-a60: rgb(82 101 5 / 0.6);
   --accent: #526505;
-  --focus: #0b1026;
-  --scrim: rgb(238 242 248 / 0.82);
-  --scrim-soft: rgb(238 242 248 / 0.6);
+  --focus: #0b0b0a;
+  --scrim: rgb(242 241 236 / 0.82);
+  --scrim-soft: rgb(242 241 236 / 0.6);
   --error: #b3321c;
   --error-wash: rgb(179 50 28 / 0.08);
-  --warn: #0b1026;
-  --warn-wash: rgb(11 16 38 / 0.06);
-  --card: #f9fbfe;
-  --card-line: #c2cddf;
-  --frame-line: #c2cddf;
-  --grid-paper: rgb(11 16 38 / 0.045);
-  --dot-grid: rgb(11 16 38 / 0.06);
-  --dot-field: rgb(11 16 38 / 0.1);
+  --warn: #0b0b0a;
+  --warn-wash: rgb(11 11 10 / 0.06);
+  --card: #f8f7f3;
+  --card-line: #c9c8bf;
+  --frame-line: #c9c8bf;
+  --grid-paper: rgb(11 11 10 / 0.045);
+  --dot-grid: rgb(11 11 10 / 0.06);
+  --dot-field: rgb(11 11 10 / 0.1);
   --glow: rgb(212 248 74 / 0.5);
   --glow-core: rgb(212 248 74 / 0.9);
-  --shadow-media: 0 16px 28px rgb(11 16 38 / 0.14);
-  --shadow-pop: 0 0 0 1px rgb(11 16 38 / 0.1), 0 24px 48px -20px rgb(11 16 38 / 0.3);
-  --pill-bg: #0b1026;
+  --shadow-media: 0 16px 28px rgb(11 11 10 / 0.14);
+  --shadow-pop: 0 0 0 1px rgb(11 11 10 / 0.1), 0 24px 48px -20px rgb(11 11 10 / 0.3);
+  --pill-bg: #0b0b0a;
   --pill-fg: #f2f1ec;
-  --pill-hover: #1d2650;
+  --pill-hover: #2a2a26;
   --pill-shadow: none;
-  --chip-bg: rgb(11 16 38 / 0.84);
+  --chip-bg: rgb(11 11 10 / 0.84);
   --chip-fg: #f2f1ec;
   --chip-lead-bg: #ffffff;
   --chip-lead-fg: #0b0b0a;
   --lime-ink: #526505;
   --lime-wash: #e6efc0;
-  --mono-wash: #dbe4f0;
-  --mono-mark: rgb(11 16 38 / 0.16);
+  --mono-wash: #e4e3dc;
+  --mono-mark: rgb(11 11 10 / 0.16);
   --graph-mesh: #c9cbbb;
   --graph-spoke: #9aa07a;
   --graph-node: #526505;
-  --media-bg-1: #dbe4f0;
-  --media-bg-2: #cdd8e8;
+  --media-bg-1: #e4e3dc;
+  --media-bg-2: #d9d8d0;
   /* The filled action on paper: still lime, held by an ink hairline so its edge reads (lime on paper is 1.07:1). */
-  --action-line: #0b1026;
+  --action-line: #0b0b0a;
+}
+
+/* ── Lime: the loud room. Ink type; the filled action turns ink ── */
+.lime {
+  color-scheme: light;
+  --bg: #d4f84a;
+  --bg-2: #c9ee3c;
+  --surface: #e4ff73;
+  --surface-2: #c0e433;
+  --line: #a4c42b;
+  --line-strong: #6d8415;
+  --control: #596c12;
+  --text: #0b0b0a;
+  --text-2: #23280d;
+  --text-3: #343c10;
+  --signal: #0b0b0a;
+  --signal-strong: #2a2a26;
+  --signal-ink: #0b0b0a;
+  --on-signal: #f2f1ec;
+  --accent: #0b0b0a;
+  --focus: #0b0b0a;
+  --error: #8a1f0c;
+  --warn: #0b0b0a;
+  --lime-ink: #0b0b0a;
+  --pill-bg: #0b0b0a;
+  --pill-fg: #f2f1ec;
+  --pill-hover: #2a2a26;
+  --scrim: rgb(212 248 74 / 0.86);
+  --action-line: #0b0b0a;
 }
 
 .ink,
-.paper {
+.paper,
+.lime {
   background-color: var(--bg);
   color: var(--text);
 }

@@ -56,9 +56,9 @@ const care = pkg('care');
 rows.push({ n: '', name: care.name, text: 'A monthly test of your enquiry form and booking link, and up to 30 minutes of small edits.', price: priceLabel(care).text, quoted: false, p: care, action: 'Add Website Care', href: `/contact/?package=${care.id}#brief`, more: '/services/website-care/' });
 ---
 
-<section class="paper pl" id="prices" aria-labelledby="list-q">
-  <div class="container" id="list">
-    <h2 class="pl__h" id="list-q">Prices</h2>
+<section class="pl" id="prices" aria-labelledby="list-q">
+  <div id="list">
+    <h2 class="visually-hidden" id="list-q">Prices</h2>
 
     <div class="pl__pair">
       {

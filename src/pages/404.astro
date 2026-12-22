@@ -1,11 +1,11 @@
 ---
 /**
- * 404 ("The street", docs/45-the-street.md): the empty shop, a plain sentence, and the pages that do exist.
+ * 404 ("Pieces", docs/46-pieces.md): the number in bricks that drift apart, a plain sentence, and the pages that do exist.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
 import { businesses } from '../data/site';
-import Place from '../components/street/Place.astro';
+import Opening from '../components/pieces/Opening.astro';
 
 const nest = businesses[0];
 const links = [
@@ -18,17 +18,13 @@ const links = [
 ---
 
 <BaseLayout title="Page not found" description="This page doesn’t exist." noindex>
-  <section class="scenehead ink nf">
-    <Place shot="yours" />
-    <div class="container scenehead__in">
-      <h1>There’s no shop at this address.</h1>
-      <p class="scenehead__lead">The link may be old, or the address mistyped. This page doesn’t exist, but these do.</p>
-      <div class="btn-row">
-        <Button href="/" data-head-cta>Go to the home page</Button>
-      </div>
+  <Opening scene="lost">
+    <h1>This page doesn’t exist.</h1>
+    <div class="go-row">
+      <Button href="/" data-head-cta>Go to the home page</Button>
     </div>
-  </section>
-  <section class="paper nf__more" aria-label="Pages that do exist">
+  </Opening>
+  <section class="nf__more" aria-label="Pages that do exist">
     <div class="container nf__grid">
       <ul class="rows nf__links" role="list">
         {

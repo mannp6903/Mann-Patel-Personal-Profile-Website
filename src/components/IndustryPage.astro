@@ -10,12 +10,13 @@ import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from './PageHead.astro';
 import Button from './ui/Button.astro';
+import { says } from '../data/says';
 import Ix from './plain/Ix.astro';
 import PriceRows from './plain/PriceRows.astro';
 import ProjectMedia from './work/ProjectMedia.astro';
 import FreeCheck from './home/FreeCheck.astro';
 import ReviewsStrip from './ReviewsStrip.astro';
-import { profile } from '../data/site';
+import { cta, profile } from '../data/site';
 import { industryPages, type IndustryPage } from '../data/industry-pages';
 import { servicePageBySlug, type ServicePage } from '../data/service-pages';
 import { packageById, priceLabel, type Package } from '../data/packages';
@@ -46,7 +47,6 @@ const guides = (page.guides ?? []).flatMap((g) => {
 });
 const scarborough = areaHref('scarborough');
 // Round 12 "Plain": one plain heading line.
-const lines = [page.lines.join(' ')];
 
 // Structured data matches the page: the service, sold by the business, at the prices shown.
 const serviceLd = {
@@ -78,17 +78,19 @@ const crumbs = breadcrumbJsonLd([
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...(crumbs ? [crumbs] : [])]}>
 
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} lines={lines} lead={page.lead} compact>
-    <div class="ip__actions">
-      <div class="btn-row">
-        <Button href={`/contact/?package=${main.id}#brief`} data-head-cta>Ask for a quote</Button>
-        <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
-      </div>
-      <p class="ip__local small">
-        Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
-      </p>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[`/${page.slug}/`]}>
+    <div class="go-row">
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+      <a class="lk" href={`/contact/?package=${main.id}#brief`}>Ask for a quote</a>
     </div>
   </PageHead>
+
+  <Ix q="Is this for me?" id="fit">
+    <p class="ix__say">{page.lead}</p>
+    <p class="ix__note">
+      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
+    </p>
+  </Ix>
 
   <Ix q="Have you done this before?" id="case" class="ip__case-wrap">
     <div class="ip__case" data-case-study>
@@ -212,15 +214,6 @@ const crumbs = breadcrumbJsonLd([
 </BaseLayout>
 
 <style>
-  .ip__actions {
-    display: grid;
-    gap: var(--s-4);
-    margin-top: var(--s-2);
-  }
-  .ip__local {
-    max-width: 60ch;
-    color: var(--text-2);
-  }
   .ip__case {
     display: grid;
     gap: var(--s-6);

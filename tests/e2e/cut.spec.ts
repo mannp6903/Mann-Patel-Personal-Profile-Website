@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './open';
 
 // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's own checks that outlive its look: the five services carry one order
 // and one set of names; more than one need travels from /start/ to the recap; nothing here is ever really sent (every

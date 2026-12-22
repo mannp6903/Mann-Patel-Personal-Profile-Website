@@ -18,7 +18,7 @@ import { packageById, priceLabel, checkUp } from '../../../data/packages';
 import { resourceGuides } from '../../../data/inbound';
 import { cta, profile, social } from '../../../data/site';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
-import Place from '../../../components/street/Place.astro';
+import Opening from '../../../components/pieces/Opening.astro';
 
 const guides = await visibleGuides();
 const pick = (slugs: readonly string[]) => slugs.flatMap((s) => guides.filter((g) => g.id === s && !g.data.draft));
@@ -30,34 +30,31 @@ const instagram = social.find((s) => s.id === 'instagram')?.url;
 const intros = {
   budget: {
     head: 'Thanks. Here’s what fits your budget today.',
-    lead: 'A new website starts higher than the budget you chose, but you can still get found and fix what costs you customers now. Start with one of these, and the website can come later.',
+    lead: 'Start smaller. The website can come later.',
   },
   'not-open': {
     head: 'Thanks. You’re a little early, and that’s good.',
-    lead: 'Before you open, the best thing you can do is get ready to be found. These free guides walk you through it. When opening day is close, come back and we’ll talk.',
+    lead: 'Get ready to be found first. These guides show you how.',
   },
   later: {
     head: 'Thanks. Here’s some free help until you’re ready.',
-    lead: 'Your project is a few months away, so there’s no rush to talk. These guides are the same advice I give clients. Come back whenever the timing is right.',
+    lead: 'No rush. Come back whenever the timing is right.',
   },
 } as const;
 ---
 
 <BaseLayout title="Free help for where you are" description="Free guides, a free website and Google check, and smaller starting points for Toronto small businesses." noindex footerCta={false}>
-  <header class="scenehead ink sr-hero">
-    <Place />
-    <div class="container scenehead__in sr-intro">
-      <h1 class="sr-hero__title">
-        {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].head}</span>)}
-      </h1>
-      <p class="sr-hero__lead">
-        {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].lead}</span>)}
-      </p>
-      <NeedsRecap />
-    </div>
-  </header>
+  <Opening>
+    <h1>
+      {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].head}</span>)}
+    </h1>
+    <p>
+      {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].lead}</span>)}
+    </p>
+    <NeedsRecap />
+  </Opening>
 
-  <Ix q="A smaller start" id="smaller" class="sr-smaller">
+  <Ix q="A smaller start" id="smaller" class="sr-smaller" open>
     <ul class="rows" role="list">
       {
         [...smaller, checkUp].map((p) => (
@@ -77,7 +74,7 @@ const intros = {
 
   {
     groups.some((g) => g.list.length) && (
-      <Ix q="Free guides" id="guides">
+      <Ix q="Free guides" id="guides" open>
         {groups.map((g) => (
           <ul class="rows" role="list" data-why={g.why} hidden={g.why !== 'budget'}>
             {g.list.map((guide) => (

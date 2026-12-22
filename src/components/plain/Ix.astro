@@ -1,31 +1,41 @@
 ---
 /**
- * One section of the index (round 12 "Plain", docs/32-plain-redesign.md): the question on the left, the answer on the
- * right. The question is the section's heading (an H2 by default); `id` makes it a link target.
+ * One section of a page: a question, and its answer when you open it ("Pieces", 22 Dec 2026, docs/46-pieces.md). The
+ * page shows only the questions; the answers stay in the page for search, find-in-page and links (src/scripts/folds.ts
+ * opens the one a link points at). `open` keeps a section open for good: forms, and answers the visitor came for.
+ * The question is the section's heading (an H2 by default); `id` makes it a link target.
  */
-import { toneClass, type Tone } from '../../data/tones';
-
 interface Props {
   /** The client's question, or the section's plain name. */
   q: string;
   id?: string;
   as?: 'h2' | 'h3';
   class?: string;
-  /** Round 17 "Colour": the section's tone (src/data/tones.ts), shown as a bar over the question, the points' dashes
-   *  and the price in the opening sentence. */
-  tone?: Tone;
+  open?: boolean;
+  /** The answer takes the whole width: tables, demos and pictures. */
+  wide?: boolean;
 }
-const { q, id, as: Tag = 'h2', class: cls, tone } = Astro.props;
+const { q, id, as: Tag = 'h2', class: cls, open = false, wide = false } = Astro.props;
 // Every section is named by its question, so it shows in a screen reader's list of regions.
 const slug = q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const headId = `${id ?? slug}-q`;
 ---
 
-<section class:list={['ix', cls, tone && ['ix--tone', toneClass(tone)]]} id={id} aria-labelledby={headId}>
-  <div class="container ix__grid">
-    <Tag class="ix__q" id={headId}>{q}</Tag>
-    <div class="ix__a">
-      <slot />
-    </div>
-  </div>
+<section class:list={['ix', open ? 'ix--open' : 'ix--fold', wide && 'ix--wide', cls]} id={id} aria-labelledby={headId}>
+  {
+    open ? (
+      <div class="container">
+        <Tag class="ix__q" id={headId}>{q}</Tag>
+        <div class="ix__a"><slot /></div>
+      </div>
+    ) : (
+      <details class="container ix__d" data-fold>
+        <summary class="ix__s">
+          <Tag class="ix__q" id={headId}>{q}</Tag>
+          <span class="ix__brick" aria-hidden="true" />
+        </summary>
+        <div class="ix__a"><slot /></div>
+      </details>
+    )
+  }
 </section>

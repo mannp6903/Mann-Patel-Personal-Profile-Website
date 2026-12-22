@@ -14,7 +14,6 @@
   display: none !important;
 }
 html {
-  /* The sign lettering (Tilt Warp) has one weight: never fake a bolder one where a component still asks for 500 or 600. */
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -117,14 +116,6 @@ h4 {
   letter-spacing: var(--track-head);
   line-height: var(--lh-snug);
   text-wrap: balance;
-}
-/* "The street" (22 Dec 2026): page and section titles are lettered like shop signs (Tilt Warp, one weight). H3 and below
-   stay Geist, so item names, prices and labels keep the face of the wordmark. */
-h1,
-h2 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.012em;
 }
 h1 {
   font-size: var(--fs-h1);
@@ -291,40 +282,110 @@ p {
   align-items: center;
   gap: var(--cluster, var(--s-3));
 }
-/* ═══════════════ The index (round 12 "Plain", docs/32-plain-redesign.md) ═══════════════ */
-/* One section = a question on the left and its answer on the right (stacked on phones). The question is the section's
-   H2, set small and grey; the answer is what the client came for, so it is the larger, cream text. A hairline opens
-   each section; rows inside a section are split by the same hairline. Sections are separated by space only. */
-.ix {
-  border-top: 1px solid var(--line);
-  padding-block: var(--section-tight) var(--section);
+/* ═══════════════ Questions ("Pieces", 22 Dec 2026, docs/46-pieces.md) ═══════════════ */
+/* A page's sections are its questions, one under another in large type; each opens in place. The brick beside a question
+   tips over as it opens. */
+.ix__s {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  padding-block: var(--s-4);
+  cursor: pointer;
+  list-style: none;
 }
-.ix__grid {
-  display: grid;
-  gap: var(--s-5) var(--s-6);
+.ix__s::-webkit-details-marker {
+  display: none;
+}
+.ix__q {
+  color: var(--text);
+  font-size: var(--fs-row);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+.ix__s:hover .ix__q,
+.ix__s:focus-visible .ix__q {
+  transform: translateX(0.35em);
+}
+/* One of the bricks: a front, a top and a side. It turns to look at you, and stands up as its question opens. */
+.ix__brick {
+  --b: var(--text-3);
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.125rem;
+  margin-inline: 0.75rem;
+  border-radius: 2px;
+  background: var(--b);
+  transform-style: preserve-3d;
+  transform: perspective(12rem) rotateX(-24deg) rotateY(32deg);
+  transition: transform var(--dur-5) var(--ease-spring);
+}
+.ix__brick::before,
+.ix__brick::after {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: var(--b);
+}
+.ix__brick::before {
+  inset: 0 0 auto;
+  height: 1.125rem;
+  filter: brightness(1.35);
+  transform: rotateX(-90deg);
+  transform-origin: 50% 0;
+}
+.ix__brick::after {
+  inset: 0 auto 0 0;
+  width: 1.125rem;
+  filter: brightness(0.6);
+  transform: rotateY(90deg);
+  transform-origin: 0 50%;
+}
+.ix__s:hover .ix__brick,
+.ix__s:focus-visible .ix__brick {
+  --b: var(--text);
+  transform: perspective(12rem) rotateX(-24deg) rotateY(212deg);
+}
+.ix__d[open] .ix__brick {
+  --b: var(--signal);
+  transform: perspective(12rem) rotateX(-20deg) rotateY(28deg) rotateZ(90deg);
+}
+.ix__d::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size var(--dur-4) var(--ease-out), content-visibility var(--dur-4) allow-discrete;
+}
+.ix__d[open]::details-content {
+  block-size: auto;
+}
+.ix__d > .ix__a {
+  padding-block: var(--s-4) var(--s-8);
+}
+.ix--open {
+  padding-block: var(--section-tight);
+}
+.ix--open .ix__a {
+  margin-top: var(--s-6);
+}
+/* The first question clears what is above it, and the last what is below (a component's script may stand between). */
+.ix--fold {
+  padding-block: var(--section-tight);
+}
+.ix--fold + .ix--fold,
+.ix--fold + script + .ix--fold,
+.ix--fold + script + script + .ix--fold {
+  padding-top: 0;
+}
+.ix--fold:has(+ .ix--fold, + script + .ix--fold, + script + script + .ix--fold) {
+  padding-bottom: 0;
 }
 @media (min-width: 64em) {
-  .ix__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+  .ix:not(.ix--wide) .ix__a {
+    margin-left: calc(100% / 3);
   }
-  .ix__q {
-    grid-column: 1 / span 4;
-    position: sticky;
-    top: calc(var(--header-h) + var(--s-5));
-    align-self: start;
-  }
-  .ix__a {
-    grid-column: 5 / -1;
-  }
-}
-/* Round 13: the question is the customer's, in their words, so it is set as a title (serif, cream) and the answer
-   follows in Geist. */
-.ix__q {
-  font-size: var(--fs-q);
-  line-height: 1.05;
-  color: var(--text);
-  text-wrap: balance;
-  max-width: 13ch;
 }
 .ix__a {
   min-width: 0;
@@ -384,9 +445,8 @@ p {
 }
 /* Names in an index are titles: serif, like a contents page. Figures at the end stay Geist (tabular). */
 .row__name {
-  font-family: var(--font-display);
   font-size: var(--fs-h3);
-  font-weight: var(--w-body);
+  font-weight: var(--w-ui);
   letter-spacing: var(--track-display);
   line-height: 1.15;
   color: var(--text);
@@ -599,6 +659,10 @@ a.row:focus-visible {
     color var(--dur-2) var(--ease-out),
     border-color var(--dur-2) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+}
+.lime .btn {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--cream);
 }
 .btn:focus-visible {
   --btn-bg: var(--signal-strong);
@@ -1220,23 +1284,18 @@ fieldset > legend + * {
 /* Round 12 "Plain": no scroll-driven reveals; headings and media are simply there. Only the first screen moves, once,
    on load (below). */
 
-/* "Cut" (21 Dec 2026): no page transitions, no load-in rises, no pulses. The site's one motion is the Krish switch on
-   Home; everything else is 120–200ms feedback on links and buttons. The view-transition rules below stay inert (no
-   @view-transition opt-in), and [data-reveal] marks are kept in the markup but no longer animate. */
+/* "Pieces" (22 Dec 2026, docs/46-pieces.md): the motion is the 3D film, and the next page opening in a circle. Everything
+   else is 120–200ms feedback on links and buttons; [data-reveal] marks are kept in the markup but don't animate. */
 ::view-transition-group(root) {
   animation-duration: var(--dur-page-in);
 }
 ::view-transition-old(root) {
-  animation-name: vt-out;
-  animation-duration: var(--dur-page-out);
-  animation-timing-function: var(--ease-in);
-  animation-fill-mode: both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  animation-name: vt-in;
-  animation-duration: var(--dur-page-in);
-  animation-timing-function: var(--ease-out);
-  animation-fill-mode: both;
+  animation: vt-open var(--dur-page-in) var(--ease-in-out) both;
+  mix-blend-mode: normal;
 }
 ::view-transition-group(site-header) {
   animation-duration: 0s;
@@ -1252,16 +1311,12 @@ fieldset > legend + * {
 ::view-transition-new(site-header) {
   animation: none;
 }
-@keyframes vt-out {
-  to {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-}
-@keyframes vt-in {
+@keyframes vt-open {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    clip-path: circle(0 at 50% 45%);
+  }
+  to {
+    clip-path: circle(142% at 50% 45%);
   }
 }
 
@@ -1348,8 +1403,7 @@ html[data-present] .hdr__clock {
 }
 /* "Cut" (21 Dec 2026): no blueprint frame. Bands are separated by space and, where two of the same surface meet, one
    hairline inside the grid's margins. */
-.band,
-.ix {
+.band {
   position: relative;
 }
 .band + .band:not(.ink):not(.paper)::before {
@@ -1483,9 +1537,7 @@ html[data-present] .hdr__clock {
 }
 @media (forced-colors: active) {
   .band::before,
-  .band::after,
-  .ix::before,
-  .ix::after {
+  .band::after {
     forced-color-adjust: none;
     background:
       linear-gradient(CanvasText, CanvasText) center / 1px 100% no-repeat,
@@ -1496,10 +1548,6 @@ html[data-present] .hdr__clock {
   }
 }
 
-/* An index section named, not asked ("How I got here", "Where I stand"): the name set quieter than a question. */
-.ix--lbl .ix__q {
-  color: var(--text-2);
-}
 /* The Story page's heading fades up into place as it loads, with JavaScript only (gate M6), never with reduced motion.
    Opacity and movement only: the reference's blur repaints every frame (the motion test allows transform and opacity). */
 @keyframes soft-in {
@@ -1567,119 +1615,37 @@ html[data-present] .hdr__clock {
   color: var(--tone-ink);
 }
 
-/* An index section with a tone: a short bar in the tone over its question, the points' dashes in the tone's ink, and
-   the price in the opening sentence marked with the tone's highlighter, as Home's headline is. */
-.ix--tone .ix__q::before {
-  content: '';
-  display: block;
-  width: 2.75rem;
-  height: 0.4rem;
-  margin-bottom: var(--s-4);
-  border-radius: var(--r-sm);
-  background: var(--tone);
-}
-.ix--tone .points > li::before {
-  height: 2px;
-  background: var(--tone-ink);
-}
-.ix--tone .ix__say > .num:first-child {
-  background: linear-gradient(var(--tone-mark), var(--tone-mark)) 0 90% / 100% 0.42em no-repeat;
-  font-weight: var(--w-ui);
-}
-
 /* Forced colours keep the marks as outlines, so the code survives without the fills. */
 @media (forced-colors: active) {
   .hl::before {
     content: none;
   }
-  .hl,
-  .ix--tone .ix__say > .num:first-child {
+  .hl {
     background: none;
     text-decoration: underline 0.12em;
   }
   .row--tone .row__name::before,
-  .ix--tone .ix__q::before {
+  .ix__brick {
     forced-color-adjust: none;
     background: CanvasText;
   }
 }
 
-/* ═══════════════ "The street" (22 Dec 2026, docs/45-the-street.md) ═══════════════ */
-/* A page opening on its own place on the street, for pages whose words don't fit PageHead.astro. Same shape as .ph. */
-.scenehead {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: center;
-  min-height: min(92svh, 54rem);
-  padding-block: calc(var(--header-h) + var(--s-6)) clamp(6rem, 11vw, 10rem);
-}
-.scenehead__in {
+/* ═══════════════ "Pieces" (22 Dec 2026, docs/46-pieces.md) ═══════════════ */
+/* The page's own sections slide up over its film, which stays where it is behind them. */
+.film ~ *,
+main > article > .film ~ *,
+main ~ .ftr {
   position: relative;
   z-index: 1;
-  display: grid;
-  justify-items: start;
-  gap: var(--s-5);
-  pointer-events: none;
 }
-.scenehead__in > * {
-  max-width: 38rem;
-  pointer-events: auto;
-}
-.scenehead:has(.place--right) .scenehead__in {
-  justify-items: end;
-}
-.scenehead:has(.place--right) .scenehead__in > * {
-  width: min(100%, 34rem);
-}
-.scenehead h1 {
-  font-size: var(--fs-h1-scene);
-  line-height: 1.03;
-  text-wrap: balance;
-}
-.scenehead__lead,
-.scenehead [class*='hero__lead'],
-.scenehead .lead {
-  font-size: var(--fs-lead);
-  line-height: 1.45;
-  color: var(--text);
-  max-width: 42ch;
-}
-@media (max-aspect-ratio: 1/1) {
-  .scenehead {
-    align-items: start;
-    min-height: 0;
-    padding-top: 45svh;
-    padding-bottom: clamp(5rem, 14vw, 8rem);
-  }
-  .scenehead .scenehead__in,
-  .scenehead:has(.place--right) .scenehead__in {
-    justify-items: start;
-    gap: var(--s-4);
-  }
+.film ~ :not(.ink, .lime, .paper, script, style) {
+  background-color: var(--bg);
 }
 
-/* Walking on to the next page: this page's place falls back into the dark as the next one comes up. */
+/* On to the next page: its room opens in a circle, as one scene does to the next (src/pieces/shaders.ts, ROOM). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
-  }
-  ::view-transition-old(place) {
-    animation: place-out var(--dur-4) var(--ease-in) both;
-  }
-  ::view-transition-new(place) {
-    animation: place-in var(--dur-5) var(--ease-out) both;
-  }
-  @keyframes place-out {
-    to {
-      opacity: 0;
-      transform: scale(1.12);
-    }
-  }
-  @keyframes place-in {
-    from {
-      opacity: 0;
-      transform: scale(1.06);
-    }
   }
 }

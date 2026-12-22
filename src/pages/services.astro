@@ -1,14 +1,14 @@
 ---
 /**
- * Services ("Cut", 21 Dec 2026, docs/44-cut.md): the five services as numbered rows, in the order the brief sets and Home
- * lists them, each with the question a customer asks, what it is, its price line and one action that opens the brief
- * with it chosen. Then the smaller services, the add-ons (closed until opened), where I work and the free check. Old
- * #anchors from the long page still forward to where that content lives (the script at the end); the rows keep the
- * round 12 anchors (#google, #web, #replies).
+ * Services ("Pieces", 22 Dec 2026, docs/46-pieces.md): each of the five services is a scene of its own, with its name, its
+ * price and two links. Everything else on the page is a question that opens (Ix.astro). Old #anchors from the long page
+ * still forward to where that content lives (the script at the end); the scenes keep the round 12 anchors (#google, #web,
+ * #replies).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Button from '../components/ui/Button.astro';
+import Scene from '../components/pieces/Scene.astro';
 import Ix from '../components/plain/Ix.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import ServiceDetails from '../components/ServiceDetails.astro';
@@ -45,12 +45,10 @@ const say: Record<string, string> = {
 };
 /** The round 12 anchors, kept on the rows that answer the same question. */
 const anchor: Record<string, string> = { 'web-design': 'web', booking: 'replies', profiles: 'google', search: 'search', 'ai-receptionist': 'ai-receptionist' };
-/** Each service is the thing on its plinth in the studio window (tools/street/things.py). */
-const things = import.meta.glob<string>('../assets/street/things/*.{avif,webp}', { eager: true, query: '?url', import: 'default' });
-const rows = offers.map((o, i) => ({
+/** Each service's own scene. */
+const scene: Record<string, string> = { 'web-design': 'phone', booking: 'booked', search: 'search', profiles: 'pin', 'ai-receptionist': 'call' };
+const rows = offers.map((o) => ({
   o,
-  thing: things[`../assets/street/things/thing${i}.webp`],
-  thingSet: [320, 560].map((w) => `${things[`../assets/street/things/thing${i}-${w}.avif`]} ${w}w`).join(', '),
   id: anchor[o.id],
   href: offerHref(o, showDrafts),
   page: !o.pilot || showDrafts,
@@ -90,53 +88,49 @@ void servicePageBySlug;
   description="Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses."
   jsonLd={[faqLd, servicesJsonLd(), ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
-    lines={['Website, booking and search services']}
-    lead="Five services for owner-run businesses in Toronto. You work directly with me, and you own the site and every account."
-  >
-    <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-    <a class="go" href="/pricing/">Pricing</a>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]} title="Website, booking and search services">
+    <div class="go-row">
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+      <a class="lk" href="/pricing/">Prices</a>
+    </div>
+    <Fragment slot="scenes">
+      {
+        rows.map((r) => (
+          <Scene scene={scene[r.o.id]} id={r.id} labelledby={`${r.id}-h`} hold class="svc">
+            <h2 id={`${r.id}-h`} data-words>{r.o.name}</h2>
+            {r.o.pilot && <p><span class="svc__tag">Pilot</span></p>}
+            <p class="num" data-price>{r.price.text}</p>
+            <div class="go-row">
+              {r.page && (
+                <a class="lk" href={r.href} aria-label={`Details: ${r.o.name}`}>
+                  Details
+                </a>
+              )}
+              <a class="lk" href={r.brief} data-offer={r.o.id}>
+                {r.o.action}
+              </a>
+            </div>
+          </Scene>
+        ))
+      }
+    </Fragment>
   </PageHead>
 
-  <section class="paper svcs" aria-labelledby="svcs-h">
-    <div class="container">
-      <h2 class="visually-hidden" id="svcs-h">The five services</h2>
-      <ol class="svcs__list" role="list">
-        {
-          rows.map((r) => (
-            <li class="svcs__row" id={r.id}>
-              <picture class="svcs__pic" aria-hidden="true">
-                <source type="image/avif" srcset={r.thingSet} sizes="(min-width: 64em) 15vw, 8rem" data-src-w="560" />
-                <img src={r.thing} width="560" height="560" alt="" loading="lazy" decoding="async" />
-              </picture>
-              <div class="svcs__main">
-                <p class="svcs__q">{r.o.question}</p>
-                <h3 class="svcs__name">
-                  {r.page ? <a href={r.href}>{r.o.name}</a> : r.o.name}
-                  {r.o.pilot && <span class="tag svcs__tag">Pilot</span>}
-                </h3>
-                <p class="svcs__say">{say[r.o.id]}</p>
-              </div>
-              <div class="svcs__side">
-                <p class="svcs__price num" data-price>{r.price.text}</p>
-                <a class="go" href={r.brief} data-offer={r.o.id}>
-                  {r.o.action}
-                </a>
-                {r.page && (
-                  <a class="go svcs__more" href={r.href} aria-label={`Details: ${r.o.name}`}>
-                    Details
-                  </a>
-                )}
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-      <p class="svcs__fine">Canadian dollars, plus tax.</p>
-    </div>
-  </section>
+  <Ix q="What is each one?" id="five">
+    <dl class="rows">
+      {
+        rows.map((r) => (
+          <div class="row">
+            <dt class="row__name">{r.o.name}</dt>
+            <dd class="row__text">{r.o.question} {say[r.o.id]}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="ix__note">You work directly with me, and you own the site and every account. Prices are in Canadian dollars, plus tax.</p>
+  </Ix>
 
-  <Ix q="Also" id="more">
+  <Ix q="Something smaller?" id="more">
     <ul class="rows" role="list">
       {
         smaller.map((x) => (
@@ -209,114 +203,15 @@ void servicePageBySlug;
 </BaseLayout>
 
 <style>
-  .svcs {
-    padding-block: var(--section-tight);
+  :global(.svc.svc) h2 {
+    font-size: var(--fs-h1-scene);
   }
-  .svcs__fine {
-    margin: var(--s-4) 0 0;
+  .svc__tag {
+    display: inline-block;
+    padding: 0.2em 0.6em;
+    border-radius: 2px;
+    background: var(--text);
+    color: var(--bg);
     font-size: var(--fs-sm);
-    color: var(--text-3);
-  }
-  .svcs__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--line-strong);
-  }
-  .svcs__row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--s-4) var(--s-3);
-    padding-block: var(--s-6);
-    border-bottom: 1px solid var(--line);
-    scroll-margin-top: var(--s-4);
-  }
-  /* Phones: the thing stands at the end of its own words. */
-  .svcs__pic {
-    grid-column: 2;
-    grid-row: 1;
-    width: 5.5rem;
-    height: auto;
-    margin-right: calc(-1 * var(--s-2));
-  }
-  .svcs__pic img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .svcs__main {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .svcs__side {
-    grid-column: 1 / -1;
-  }
-  .svcs__q {
-    margin: 0 0 var(--s-2);
-    color: var(--text-2);
-    font-size: var(--fs-base);
-  }
-  .svcs__name {
-    margin: 0;
-    font-size: var(--fs-row);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-display);
-    line-height: 1.05;
-  }
-  .svcs__name a {
-    color: inherit;
-    text-decoration: underline 1px;
-    text-decoration-color: transparent;
-    text-underline-offset: 0.12em;
-    transition: text-decoration-color var(--dur-2) var(--ease-out);
-  }
-  .svcs__name a:hover,
-  .svcs__name a:focus-visible {
-    text-decoration-color: currentColor;
-  }
-  .svcs__tag {
-    margin-left: var(--s-2);
-    vertical-align: 0.3em;
-    letter-spacing: 0;
-  }
-  .svcs__say {
-    margin: var(--s-3) 0 0;
-    max-width: 58ch;
-    color: var(--text-2);
-  }
-  .svcs__side {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--s-5);
-  }
-  .svcs__price {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: var(--fs-lead);
-    font-weight: var(--w-ui);
-  }
-  @media (min-width: 64em) {
-    .svcs__row {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: center;
-      column-gap: var(--gap);
-    }
-    .svcs__pic {
-      grid-column: 1 / span 2;
-      width: 100%;
-      margin: calc(-1 * var(--s-3)) 0;
-    }
-    .svcs__main {
-      grid-column: 3 / span 6;
-    }
-    .svcs__side {
-      grid-column: 10 / -1;
-      display: grid;
-      justify-items: start;
-    }
-    .svcs__price {
-      margin-bottom: var(--s-2);
-    }
   }
 </style>

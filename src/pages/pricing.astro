@@ -1,20 +1,21 @@
 ---
 /**
- * Prices ("Cut", 21 Dec 2026, docs/44-cut.md; before it rounds 12 and 18). The two websites side by side, then every
- * other service as a row, quoted work marked as quoted (PriceList); then the calculator, which adds several services up
- * with the same rules as the fit check and the owner email (src/lib/estimate.ts); then which one you need, an example,
- * what changes the price, what you pay others, and the questions. Every number and boundary comes from
- * src/data/packages.ts.
+ * Prices ("Pieces", 22 Dec 2026, docs/46-pieces.md): every fixed price is a scene, the number itself built of bricks.
+ * Under them, as questions that open: the full list with each package's boundary (PriceList), the calculator, which one
+ * you need, an example, what changes the price, what you pay others, and the questions. Every number and boundary comes
+ * from src/data/packages.ts.
  * If every price is set back to null (`pricesPublished` false), this page leaves search and the menus.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Button from '../components/ui/Button.astro';
+import Scene from '../components/pieces/Scene.astro';
+import FreeCheck from '../components/home/FreeCheck.astro';
 import Ix from '../components/plain/Ix.astro';
 import PriceList from '../components/plain/PriceList.astro';
 import PriceCalculator from '../components/plain/PriceCalculator.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
-import { packages, pricesPublished, packageById, priceLabel } from '../data/packages';
+import { packages, pricesPublished, packageById, priceBricks, priceLabel } from '../data/packages';
 import { cta } from '../data/site';
 import { breadcrumbJsonLd } from '../lib/seo';
 import { visibleGuides, showDrafts } from '../lib/published';
@@ -24,6 +25,20 @@ const care = packageById('care')!;
 const description = `Published prices in CAD: 5-page website ${price('website-launch')}, website + booking ${price('website-enquiry')}, fixes ${price('website-fix')}, local SEO setup ${price('local-visibility')}, care $${care.price.amount}/month. Toronto and GTA.`;
 
 const costGuide = (await visibleGuides()).find((g) => g.id === 'how-much-does-a-website-cost-in-toronto');
+
+/** The fixed prices as scenes: what each number buys, in a few words. */
+const shown = (
+  [
+    ['website-launch', 'A website.', 'Up to five pages, once.', '/services/web-design/'],
+    ['website-enquiry', 'A website that books.', 'Once, website included.', '/services/enquiry-follow-up/'],
+    ['local-visibility', 'Your Google profile.', 'Set up right, once.', '/services/local-visibility/'],
+    ['website-fix', 'One fix.', `${price('website-fix')}, paid once it works.`, '#pkg-website-fix'],
+    ['care', 'Care, each month.', 'Stop any month.', '/services/website-care/'],
+  ] as const
+).flatMap(([id, name, say, href]) => {
+  const bricks = priceBricks(packageById(id)!);
+  return bricks ? [{ id, name, say, href, bricks, text: price(id) }] : [];
+});
 
 const fits = [
   {
@@ -117,17 +132,29 @@ const faqLd = {
   noindex={!pricesPublished}
   jsonLd={[faqLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Prices' }]}
-    lines={['Toronto website prices, and what they cover.']}
-    lead="Fixed prices where the work is fixed, quotes where it isn’t, and a free check if you’re not sure where to start. Canadian dollars, plus tax."
-  >
-    <div class="btn-row">
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Prices' }]} title="Toronto website prices" lead="Canadian dollars, plus tax.">
+    <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <Button href={cta.briefHref} variant="ghost">{cta.brief}</Button>
+      <a class="lk" href={cta.briefHref}>{cta.brief}</a>
     </div>
+    <Fragment slot="scenes">
+      {
+        shown.map((x) => (
+          <Scene scene={x.bricks} id={`p-${x.id}`} labelledby={`p-${x.id}-h`} hold class="cost">
+            <h2 id={`p-${x.id}-h`} data-words>{x.name}</h2>
+            <p><span class="visually-hidden">{x.text}. </span>{x.say}</p>
+            <a class="lk" href={x.href}>
+              What’s included<span class="visually-hidden">: {x.name.replace('.', '')}</span>
+            </a>
+          </Scene>
+        ))
+      }
+    </Fragment>
   </PageHead>
 
-  <PriceList pilotPage={showDrafts} />
+  <Ix q="What does each price cover?" id="all" wide>
+    <PriceList pilotPage={showDrafts} />
+  </Ix>
 
   <PriceCalculator />
 
@@ -198,9 +225,15 @@ const faqLd = {
     </div>
     {costGuide && <p><a class="link link--tap" href={`/guides/${costGuide.id}/`}>Guide: {costGuide.data.title}</a></p>}
   </Ix>
+
+  <FreeCheck id="check" />
 </BaseLayout>
 
 <style>
+  :global(.cost.cost) h2 {
+    max-width: 6.5em;
+    font-size: var(--fs-h1-scene);
+  }
   .pr__dl > div + div {
     border-top: 1px solid var(--line);
   }

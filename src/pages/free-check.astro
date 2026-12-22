@@ -18,7 +18,7 @@ import Button from '../components/ui/Button.astro';
 import CheckForm from '../components/CheckForm.astro';
 import { checkUp, packageById, priceLabel } from '../data/packages';
 import { profile } from '../data/site';
-import Place from '../components/street/Place.astro';
+import Opening from '../components/pieces/Opening.astro';
 
 const title = 'Free Website & Google Check';
 const description =
@@ -45,21 +45,53 @@ const faq = [
 
 <BaseLayout title={title} fullTitle={`${title} | ${profile.name}`} description={description} noindex footerCta={false}>
   <!-- The reel's closing line. -->
-  <header class="scenehead ink lp-hero">
-    <Place />
-    <div class="container scenehead__in lp-hero__inner">
-      <h1 class="lp-hero__title">Don’t miss the next call.</h1>
-      <p class="lp-hero__lead">
-        Get a free website check. I look your business up the way a customer would, test what happens when someone calls
-        or writes, and send you a short list of what to fix first.
-      </p>
-      <div class="btn-row">
-        <Button href="#check" data-head-cta>Get my free check</Button>
-        <Button href="#what" variant="ghost">What I check</Button>
-      </div>
-      <p class="lp-hero__meta">Free, no obligation, about a minute. For Toronto and the GTA.</p>
+  <Opening>
+    <h1>Don’t miss the next call.</h1>
+    <p>Get a free website check.</p>
+    <div class="go-row">
+      <Button href="#check" data-head-cta>Get my free check</Button>
+      <a class="lk" href="#what">What I check</a>
     </div>
-  </header>
+  </Opening>
+
+  <Ix q="Request your free check" id="check" class="lp-form" open wide>
+    <p class="ix__note">Your website, or your business name if you don’t have one yet. That’s all I need to start.</p>
+    <div class="lp-form__grid">
+      <CheckForm />
+      <aside class="lp-me" aria-label="Who does the check">
+        {
+          profile.portrait && (
+            <Picture
+              class="lp-me__photo"
+              src={profile.portrait.src}
+              alt={profile.portrait.alt}
+              formats={['avif']}
+              fallbackFormat="webp"
+              data-src-w={profile.portrait.src.width}
+              widths={[96, 192, 288]}
+              sizes="96px"
+              loading="lazy"
+            />
+          )
+        }
+        <p class="lp-me__name">{profile.name}</p>
+        <p class="muted small">Web designer in {profile.location}, working across {profile.serviceArea}.</p>
+        <p>I read every request myself and reply by email.</p>
+        <ul class="points" role="list">
+          <li>Published prices</li>
+          <li>A written quote first</li>
+          <li>Every login in your name</li>
+        </ul>
+        {
+          email && (
+            <p class="small">
+              Rather email? <a class="link" href={`mailto:${email}`} data-contact="email">{email}</a>
+            </p>
+          )
+        }
+      </aside>
+    </div>
+  </Ix>
 
   <Ix q="What do you check?" id="what">
     <ol class="lp-checks" role="list">
@@ -102,45 +134,6 @@ const faq = [
     </p>
   </Ix>
 
-  <Ix q="Request your free check" id="check" class="lp-form">
-    <p class="ix__note">Your website, or your business name if you don’t have one yet. That’s all I need to start.</p>
-    <div class="lp-form__grid">
-      <CheckForm />
-      <aside class="lp-me" aria-label="Who does the check">
-        {
-          profile.portrait && (
-            <Picture
-              class="lp-me__photo"
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              formats={['avif']}
-              fallbackFormat="webp"
-              data-src-w={profile.portrait.src.width}
-              widths={[96, 192, 288]}
-              sizes="96px"
-              loading="lazy"
-            />
-          )
-        }
-        <p class="lp-me__name">{profile.name}</p>
-        <p class="muted small">Web designer in {profile.location}, working across {profile.serviceArea}.</p>
-        <p>I read every request myself and reply by email.</p>
-        <ul class="points" role="list">
-          <li>Published prices</li>
-          <li>A written quote first</li>
-          <li>Every login in your name</li>
-        </ul>
-        {
-          email && (
-            <p class="small">
-              Rather email? <a class="link" href={`mailto:${email}`} data-contact="email">{email}</a>
-            </p>
-          )
-        }
-      </aside>
-    </div>
-  </Ix>
-
   <Ix q="What if I want the fixes done?" id="prices">
     <p class="ix__say">The check is free either way. These are my prices for the work.</p>
     <PriceRows anchorBase="/pricing/#pkg-" />
@@ -165,20 +158,9 @@ const faq = [
       }
     </div>
   </Ix>
-
-  <Ix q="Ready?" id="close">
-    <p class="ix__say">Your free check takes about a minute.</p>
-    <div class="btn-row">
-      <Button href="#check">Get my free check</Button>
-    </div>
-  </Ix>
 </BaseLayout>
 
 <style>
-  .lp-hero__meta {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-  }
   .lp-checks {
     display: grid;
   }

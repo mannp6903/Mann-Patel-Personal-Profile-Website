@@ -1,0 +1,16 @@
+---
+/** The name in 3D bricks along the foot of every page. A picture of what the header already says, so it is hidden from
+ *  screen readers. Rendered by tools/pieces/stills.mjs. */
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+const pics = import.meta.glob<string>('../../assets/pieces/stills/foot*.{avif,webp}', { eager: true, query: '?url', import: 'default' });
+const set = (kind: string, widths: number[]) => widths.map((w) => `${pics[`../../assets/pieces/stills/foot-${kind}-${w}.avif`]} ${w}w`).join(', ');
+---
+
+<picture aria-hidden="true">
+  <source media="(max-width: 47.99em)" type="image/avif" srcset={set('crop', [560, 840])} sizes="100vw" data-src-w="840" />
+  <source type="image/avif" srcset={set('strip', [1280, 1920, 2560])} sizes="100vw" data-src-w="2560" />
+  <img class={cls} src={pics['../../assets/pieces/stills/foot.webp']} width="1280" height="400" alt="" loading="lazy" decoding="async" />
+</picture>

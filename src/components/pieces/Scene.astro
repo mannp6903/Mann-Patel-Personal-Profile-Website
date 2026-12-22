@@ -1,0 +1,194 @@
+---
+/**
+ * One scene of a page's film (Film.astro): a full window with a few words, and the shape the pieces make behind them.
+ * `scene` is one name from src/pieces/scenes.ts or a price ('$1,950'); several names, separated by spaces, share a longer
+ * section and change as it scrolls. The section takes the room's own colours, so its words always read.
+ */
+import Still from './Still.astro';
+import { sceneBy } from '../../pieces/scenes';
+import { roomClass } from '../../pieces/places';
+
+interface Props {
+  scene: string;
+  id?: string;
+  /** Where the words stand on a wide window: opposite the shape, unless said. On a tall one they are always at the foot. */
+  side?: 'left' | 'right' | 'foot';
+  labelledby?: string;
+  /** The page's first scene: its picture loads at once. */
+  first?: boolean;
+  /** Describes the picture, only where it says something the words don't. */
+  alt?: string;
+  /** Stays on screen for a while as the page scrolls (Home). */
+  hold?: boolean;
+  /** For a scene that is a page's opening. */
+  as?: 'section' | 'header';
+  class?: string;
+}
+const { scene, id, side: asked, labelledby, first = false, alt = '', hold = false, as: Tag = 'section', class: cls } = Astro.props;
+const names = scene.split(' ');
+const shown = sceneBy(names[0]), x = shown.wide.sh?.[0] ?? 0;
+const side = asked ?? (x > 0.05 ? 'left' : x < -0.05 ? 'right' : 'foot');
+const room = roomClass[shown.tone];
+---
+
+<Tag
+  class:list={['scene', `scene--${side}`, room, hold && 'scene--hold', names.length > 1 && 'scene--many', cls]}
+  id={id}
+  data-scene={scene}
+  aria-labelledby={labelledby}
+  style={names.length > 1 ? `--n: ${names.length}` : undefined}
+>
+  <div class="scene__pin">
+    <Still scene={names[0]} first={first} alt={alt} class="scene__still" />
+    <div class="container scene__in">
+      <div class="scene__copy"><slot /></div>
+    </div>
+  </div>
+</Tag>
+
+<style>
+  .scene {
+    position: relative;
+    z-index: 2;
+    scroll-margin-top: 0;
+  }
+  :global(.pieces-live) .scene {
+    background: none;
+  }
+  .scene__pin {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  :global(.js-motion) .scene--hold {
+    min-height: 128svh;
+  }
+  :global(.js-motion) .scene--many {
+    min-height: calc(100svh + var(--n) * 38svh);
+  }
+  @media (min-height: 30em) {
+    :global(.js-motion) .scene--hold .scene__pin,
+    :global(.js-motion) .scene--many .scene__pin {
+      position: sticky;
+      top: 0;
+    }
+  }
+  :global(.pieces-live) .scene :global(.scene__still),
+  :global(.js:not(.film-on)) .scene ~ .scene :global(.scene__still) {
+    display: none;
+  }
+  .scene__in {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-items: center;
+    padding-block: calc(var(--header-h) + var(--s-5)) calc(var(--s-8) + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .scene__copy {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+    width: min(100%, 44vw);
+  }
+  .scene__copy > :global(*) {
+    pointer-events: auto;
+  }
+  /* The room's own colour behind the words: invisible against it, but a piece flying past never crosses a letter. */
+  .scene__copy::before {
+    content: '';
+    position: absolute;
+    inset: -5rem -4rem;
+    z-index: -1;
+    background: radial-gradient(farthest-side, var(--bg) 52%, transparent);
+    opacity: 0.88;
+    pointer-events: none;
+  }
+  :global(.pieces-live) .scene__copy {
+    opacity: var(--near, 1);
+  }
+  .scene--right .scene__copy {
+    justify-self: end;
+    width: min(100%, 40vw);
+  }
+  .scene--foot .scene__in {
+    align-items: end;
+    padding-bottom: calc(var(--s-9) + env(safe-area-inset-bottom));
+  }
+  .scene--foot .scene__copy {
+    width: 100%;
+  }
+
+  /* ── Portrait windows: the shape above, the words below it ── */
+  @media (max-aspect-ratio: 1/1) {
+    .scene__in {
+      align-items: end;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    .scene .scene__copy {
+      justify-self: start;
+      width: 100%;
+      max-width: 40rem;
+      gap: var(--s-4);
+    }
+  }
+</style>
+
+<style is:global>
+  /* ── The words ── */
+  .scene__copy :is(h1, h2) {
+    font-size: var(--fs-scene);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .scene__copy p {
+    max-width: 30ch;
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+    color: var(--text);
+    text-wrap: pretty;
+  }
+  .scene .lk {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--text);
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+    text-decoration: underline 2px;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .scene .lk:hover,
+  .scene .lk:focus-visible {
+    text-decoration-color: currentColor;
+  }
+  .scene .go-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-6);
+  }
+  /* A heading's words turn up one after another, like bricks being laid (src/pieces/film.ts, split). */
+  .pieces-live .scene .word {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    transition: transform var(--dur-5) var(--ease-spring) calc(var(--i) * var(--stagger)), opacity var(--dur-2) linear calc(var(--i) * var(--stagger));
+  }
+  .pieces-live .scene:not(.is-here) .word {
+    opacity: 0;
+    transform: perspective(40rem) rotateX(-96deg) translateY(0.3em);
+  }
+  @media (max-height: 30em) and (orientation: landscape) {
+    .scene__copy :is(h1, h2) {
+      font-size: var(--fs-scene-land);
+    }
+    .scene__copy {
+      gap: var(--s-3);
+    }
+  }
+</style>

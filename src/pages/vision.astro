@@ -68,17 +68,15 @@ const crumbs = breadcrumbJsonLd([
   description="What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Vision' }]}
-    lines={['Local businesses do the work. Software should run the rest.']}
-    lead="Many small businesses lose customers between the search and the booking: old details on Google, missed calls, slow replies. I build the tools that fix that, and I test them on my own business first."
-  >
-    <div class="btn-row">
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Vision' }]} title="Local businesses do the work. Software should run the rest.">
+    <div class="go-row">
       <Button href="#ventures" data-head-cta>What I’m building</Button>
-      <Button href="/about/#story" variant="ghost">My story</Button>
+      <a class="lk" href="/about/#story">My story</a>
     </div>
   </PageHead>
 
   <Ix q="What are you building?" id="ventures">
+    <p class="ix__note">Many small businesses lose customers between the search and the booking: old details on Google, missed calls, slow replies. I build the tools that fix that, and I test them on my own business first.</p>
     <ul class="rows" role="list">
       {
         ventures.map((v) => (

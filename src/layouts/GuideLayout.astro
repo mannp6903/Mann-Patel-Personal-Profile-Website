@@ -11,12 +11,12 @@ import Crumbs from '../components/Crumbs.astro';
 import DraftNote from '../components/DraftNote.astro';
 import Ix from '../components/plain/Ix.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
-import { profile } from '../data/site';
+import { cta, profile } from '../data/site';
 import { servicePages, moreServicePages } from '../data/service-pages';
 import { absoluteUrl } from '../lib/mode';
 import { breadcrumbJsonLd, personRef } from '../lib/seo';
 import { ogImagePath } from '../lib/og';
-import Place from '../components/street/Place.astro';
+import Opening from '../components/pieces/Opening.astro';
 
 interface Props {
   guide: CollectionEntry<'guides'>;
@@ -55,31 +55,17 @@ const crumbs = breadcrumbJsonLd([
 
 <BaseLayout title={g.seoTitle} description={g.description} jsonLd={[articleLd, ...(crumbs ? [crumbs] : [])]}>
   <article>
-    <header class="scenehead ink gd-head">
-      <Place shot="far" />
-      <div class="container scenehead__in">
+    <Opening class="gd-head">
       <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }, { label: g.title }]} />
       <h1>{g.title}</h1>
-      <p class="lead">{g.description}</p>
-      {/* U4 (design upgrade Phase 3): a main button within the first two phone screens. */}
-      <div class="btn-row gd-cta">
-        <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
-      </div>
-      <p class="gd-meta small subtle">
-        By <a class="link" href="/about/">{profile.name}</a>, web designer in {profile.location}, Toronto.
-        {g.published && (
-          <>
-            {' '}Published <time datetime={g.published}>{fmt(g.published)}</time>
-          </>
-        )}
-        {g.updated && g.updated !== g.published && (
-          <>
-            {' · '}Updated <time datetime={g.updated}>{fmt(g.updated)}</time>
-          </>
-        )}
+      <p class="gd-meta">
+        By <a href="/about/">{profile.name}</a>{g.published && <Fragment>, <time datetime={g.updated ?? g.published}>{fmt(g.updated ?? g.published)}</time></Fragment>}
       </p>
+      {/* U4 (design upgrade Phase 3): a main button within the first two phone screens. */}
+      <div class="go-row">
+        <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       </div>
-    </header>
+    </Opening>
     {
       g.draft && (
         <DraftNote
@@ -93,13 +79,14 @@ const crumbs = breadcrumbJsonLd([
       )
     }
 
-    <div class="container gd-body">
-      <div class="prose">
+    <div class="paper gd-body">
+      <div class="container prose">
+        <p class="lead">{g.description}</p>
         <slot />
       </div>
     </div>
 
-    <Ix q="Read next" id="gd-next" as="h2">
+    <Ix q="Read next" id="gd-next" open>
       <ul class="rows" role="list">
         {
           service && (

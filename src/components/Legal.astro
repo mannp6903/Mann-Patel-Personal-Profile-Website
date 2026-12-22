@@ -3,6 +3,7 @@
  * Layout for legal pages: a large title, then the text with an "On this page" list built from
  * its h2 headings (desktop: sticky beside the text).
  */
+import Opening from './pieces/Opening.astro';
 
 interface Props {
   title: string;
@@ -13,21 +14,19 @@ interface Props {
 const { title, lead, updated, see } = Astro.props;
 ---
 
-<header class="lg-head">
-  <div class="container lg-head__inner">
-    <h1 class="lg-title">{title}</h1>
-    <p class="lead">{lead}</p>
-    <p class="small subtle text-links">Last updated {updated}. See also the <a href={see.href}>{see.label}</a>.</p>
-  </div>
-</header>
+<Opening class="lg-head">
+  <h1>{title}</h1>
+  <p>Last updated {updated}. See also the <a href={see.href}>{see.label}</a>.</p>
+</Opening>
 
-<section class="section section--rule lg">
+<section class="section paper lg">
   <div class="container lg__grid">
     <nav class="toc" aria-label="On this page" data-toc hidden>
       <p class="toc__title">On this page</p>
       <ol role="list" data-toc-list></ol>
     </nav>
     <div class="prose lg__text" data-legal>
+      <p class="lead">{lead}</p>
       <slot />
     </div>
   </div>
@@ -70,20 +69,6 @@ const { title, lead, updated, see } = Astro.props;
 </script>
 
 <style>
-  .lg-head {
-    padding-block: clamp(var(--s-6), 6vw, var(--s-9)) var(--s-7);
-  }
-  .lg-head__inner {
-    display: grid;
-    /* Eyebrow → title → intro on the head-gap tokens, as PageHead (gate L4, re-audit 18 Nov 2026; was 16px). */
-    gap: var(--head-gap-2);
-    justify-items: start;
-  }
-  .lg-title {
-    font-size: var(--fs-h1);
-    font-weight: var(--w-ui);
-    line-height: var(--lh-tight);
-  }
   .toc__title {
     color: var(--text-3);
   }

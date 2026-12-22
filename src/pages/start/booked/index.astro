@@ -14,7 +14,7 @@ import Button from '../../../components/ui/Button.astro';
 import { welcomeVideo, callAgenda, callPrep } from '../../../data/inbound';
 import { businesses, profile } from '../../../data/site';
 import NeedsRecap from '../../../components/NeedsRecap.astro';
-import Place from '../../../components/street/Place.astro';
+import Opening from '../../../components/pieces/Opening.astro';
 
 const work = [
   { name: 'Samp Hair & Spa', href: '/work/samp-hair-spa/', what: 'A salon website built around booking' },
@@ -30,31 +30,24 @@ const faq = [
 ---
 
 <BaseLayout title="You’re booked" description="Your call with Mann Patel is booked. What we’ll cover, and three things to have ready." noindex footerCta={false}>
-  <section class="scenehead ink sb">
-    <Place />
-    <div class="container scenehead__in sb__inner">
-      <svg class="sb__mark" viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="36"></circle>
-        <path d="m25 41 10 10 21-23"></path>
-      </svg>
-      <h1 class="sb__title">You’re booked<span data-first-name></span>. Talk soon.</h1>
-      <p class="lead" data-when-line>A calendar invite is on its way to your email. Here’s how to get the most from our 15 minutes.</p>
-      <div class="btn-row">
-        {
-          welcomeVideo ? (
-            <Button href={welcomeVideo.url} target="_blank" rel="noopener" data-head-cta>
-              {welcomeVideo.label}
-            </Button>
-          ) : (
-            <Button href="#prep" data-head-cta>
-              Get ready in five minutes
-            </Button>
-          )
-        }
-      </div>
-      <NeedsRecap />
+  <Opening>
+    <h1>You’re booked<span data-first-name></span>. Talk soon.</h1>
+    <p data-when-line>A calendar invite is on its way to your email.</p>
+    <div class="go-row">
+      {
+        welcomeVideo ? (
+          <Button href={welcomeVideo.url} target="_blank" rel="noopener" data-head-cta>
+            {welcomeVideo.label}
+          </Button>
+        ) : (
+          <Button href="#prep" data-head-cta>
+            Get ready in five minutes
+          </Button>
+        )
+      }
     </div>
-  </section>
+    <NeedsRecap />
+  </Opening>
 
   <Ix q="What we’ll cover" id="agenda">
     <ol class="rows" role="list">
@@ -139,20 +132,6 @@ const faq = [
 </script>
 
 <style>
-  .sb__mark {
-    width: 5rem;
-    height: 5rem;
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .sb__mark circle,
-  .sb__mark path {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .sb__mark circle {
       animation: sb-ring var(--dur-5) var(--ease-out) both;

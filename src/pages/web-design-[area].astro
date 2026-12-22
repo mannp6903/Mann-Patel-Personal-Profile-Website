@@ -14,11 +14,12 @@ import DraftNote from '../components/DraftNote.astro';
 import Confirm from '../components/Confirm.astro';
 import Button from '../components/ui/Button.astro';
 import BookingButton from '../components/ui/BookingButton.astro';
+import { areaSay, says } from '../data/says';
 import Ix from '../components/plain/Ix.astro';
 import PriceRows from '../components/plain/PriceRows.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
-import { gbp, profile } from '../data/site';
+import { cta, gbp, profile } from '../data/site';
 import { areaIsDraft, areaPath, type Area } from '../data/areas';
 import { servicePages } from '../data/service-pages';
 import { industryPages } from '../data/industry-pages';
@@ -40,7 +41,6 @@ const path = areaPath(area);
 // Local proof: the projects in this area, with their honest labels.
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).filter((w) => w.data.location?.includes(area.name));
 // Round 12 "Plain": one plain heading line.
-const lines = [area.lines.join(' ')];
 // "What I found in <area>" (SEO report follow-up, 19 Nov 2026): shown only once Mann fills it in.
 const findings = area.localFindings?.points.length ? area.localFindings : null;
 // Guides listed with the services (SEO audit, 1 Dec 2026), only while published.
@@ -70,17 +70,10 @@ const crumbs = breadcrumbJsonLd([
 ]);
 ---
 <BaseLayout title={area.title} description={area.description} jsonLd={[businessJsonLd(), faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} lines={lines} lead={area.lead} compact>
-    <div class="ar__actions">
-      <div class="btn-row">
-        <Button href="/contact/#brief" data-head-cta>Ask for a quote</Button>
-        <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
-        {/* 16 Nov 2026: Mann's booking page, once he adds it (src/data/site.ts → bookingUrl). */}
-        <BookingButton />
-      </div>
-      <a class="link link--tap small" href={gbp.url} rel="noopener">
-        {profile.name} on Google Maps
-      </a>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} title={area.h1} lead={says[path] ?? areaSay}>
+    <div class="go-row">
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+      <a class="lk" href="/contact/#brief">Ask for a quote</a>
     </div>
   </PageHead>
   {
@@ -265,12 +258,6 @@ const crumbs = breadcrumbJsonLd([
 </BaseLayout>
 
 <style>
-  .ar__actions {
-    display: grid;
-    gap: var(--s-3);
-    margin-top: var(--s-2);
-    justify-items: start;
-  }
   .ar__status {
     font-size: var(--fs-base);
   }

@@ -7,7 +7,7 @@ import ContactActions from '../../components/ContactActions.astro';
 import Icon from '../../components/ui/Icon.astro';
 import BookingButton from '../../components/ui/BookingButton.astro';
 import { contact, emailHref } from '../../lib/contact';
-import { availability, bookingUrl, profile } from '../../data/site';
+import { bookingUrl, profile } from '../../data/site';
 import { breadcrumbJsonLd, businessJsonLd } from '../../lib/seo';
 
 const mail = emailHref();
@@ -29,18 +29,7 @@ const description = contact.phone
   jsonLd={[businessJsonLd(), ...(crumbs ? [crumbs] : [])]}
   footerCta={false}
 >
-  <PageHead brief crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
-    lines={['Tell me about your business.']}
-    lead="Send a short brief or ask for the free check. I read every message myself and reply by email."
-  >
-    {
-      availability.open && (
-        <p class="status status--live">
-          <span class="status__dot" aria-hidden="true" />
-          {availability.text}
-        </p>
-      )
-    }
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} title="Tell me about your business." lead="I read every message myself.">
   </PageHead>
 
   <section class="section band contact" aria-label="Project brief, free check and direct contact">
@@ -100,23 +89,23 @@ const description = contact.phone
           </p>
         </div>
 
-        <div class="aside__card">
-          <h2 class="aside__title">What happens next</h2>
+        <details class="aside__card">
+          <summary><h2 class="aside__title">What happens next?</h2></summary>
           <ol class="aside__steps" role="list">
             <li><span class="num">1</span><span>I read your message and reply by email, often with a few questions.</span></li>
             <li><span class="num">2</span><span>If I can help, you get a fixed price in writing. If not, I’ll tell you.</span></li>
             <li><span class="num">3</span><span>Nothing starts, and you pay nothing, until you say yes.</span></li>
           </ol>
-        </div>
+        </details>
 
-        <div class="aside__card">
-          <h2 class="aside__title">How I take payment</h2>
+        <details class="aside__card">
+          <summary><h2 class="aside__title">How do you take payment?</h2></summary>
           <p class="muted">
             Invoices only come from <a href={mail} data-contact="email">{profile.contact.email}</a>. I never ask for gift
             cards, crypto or payment to another name, and you never pay through this website. If something looks wrong,
             message me before you pay.
           </p>
-        </div>
+        </details>
       </aside>
     </div>
   </section>

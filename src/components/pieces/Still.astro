@@ -1,0 +1,49 @@
+---
+/** One scene as a picture (rendered by tools/pieces/stills.mjs from the same engine): landscape or portrait by the
+ *  window's shape. It is the first paint, and the whole picture where live 3D doesn't run. */
+import { fileName } from '../../pieces/scenes';
+
+interface Props {
+  scene: string;
+  /** The page's first picture: fetched at once. */
+  first?: boolean;
+  alt?: string;
+  class?: string;
+}
+const { scene, first = false, alt = '', class: cls } = Astro.props;
+const n = fileName(scene);
+// `sizes` is in vh, not svh: Chromium's look-ahead, which asks for pictures before layout, gets svh wrong, so a phone
+// fetched the 840px picture and then the 736px one it wanted (22 Dec 2026).
+// Encoded once by the stills script and committed, so a build has nothing to encode.
+const all = import.meta.glob<string>('../../assets/pieces/stills/*.{avif,webp}', { eager: true, query: '?url', import: 'default' });
+const url = (f: string) => all[`../../assets/pieces/stills/${f}`];
+const set = (kind: 'wide' | 'tall', widths: number[]) => widths.map((w) => `${url(`${n}-${kind}-${w}.avif`)} ${w}w`).join(', ');
+---
+
+<picture class:list={['still', cls]} aria-hidden={alt ? undefined : 'true'}>
+  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall', [480, 736, 840])} sizes="max(100vw, 50vh)" data-src-w="840" />
+  <source type="image/avif" srcset={set('wide', [960, 1440, 1920])} sizes="max(100vw, 160vh)" data-src-w="1920" />
+  <img
+    src={url(`${n}.webp`)}
+    width="1280"
+    height="800"
+    alt={alt}
+    decoding="async"
+    loading={first ? 'eager' : 'lazy'}
+    fetchpriority={first ? 'high' : 'auto'}
+  />
+</picture>
+
+<style>
+  .still,
+  .still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .still img {
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+</style>

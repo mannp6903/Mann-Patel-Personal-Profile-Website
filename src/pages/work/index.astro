@@ -10,6 +10,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import Button from '../../components/ui/Button.astro';
+import Scene from '../../components/pieces/Scene.astro';
 import Ix from '../../components/plain/Ix.astro';
 import MediaFrame from '../../components/work/MediaFrame.astro';
 import { breadcrumbJsonLd } from '../../lib/seo';
@@ -36,6 +37,8 @@ const detailSizes = (src: ImageMetadata) => {
   const at = (w: string) => `min(calc(${w} - 2rem), calc((${w} * 0.75 - 2rem) * ${r}))`;
   return `(min-width: 64em) ${at('22vw')}, (min-width: 48em) ${at('44vw')}, ${at('min((100vw - 2.5rem) * 0.86, 22rem)')}`;
 };
+/** Each project's website, on its wall of bricks. */
+const wall: Record<string, string> = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' };
 ---
 
 <BaseLayout
@@ -43,67 +46,37 @@ const detailSizes = (src: ImageMetadata) => {
   description="See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks."
   jsonLd={crumbs ?? undefined}
 >
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Work' }]}
-    lines={['Website projects for Toronto service businesses']}
-    lead="Each project says whether it’s live or still a preview, and what I did. No made-up results."
-  >
-    <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Work' }]} title="Website projects for Toronto service businesses">
+    <div class="go-row"><Button href={cta.checkHref} data-head-cta>{cta.check}</Button></div>
+    <Fragment slot="scenes">
+      {
+        rows.map((r) => (
+          <Scene scene={wall[r.w.data.scene]} id={r.w.id} labelledby={`${r.w.id}-h`} hold class="wk">
+            <h2 id={`${r.w.id}-h`} data-words>{r.w.data.title}</h2>
+            <p>{r.site.websiteStatus}.{r.w.data.businessStatus && ` ${r.w.data.businessStatus}.`}</p>
+            <a class="lk" href={`/work/${r.w.id}/`}>
+              See it<span class="visually-hidden">: {r.w.data.title}</span>
+            </a>
+          </Scene>
+        ))
+      }
+    </Fragment>
   </PageHead>
 
-  <section class="paper wk" aria-labelledby="wk-h">
-    <div class="container">
-      <h2 class="visually-hidden" id="wk-h">Projects</h2>
-      <ol class="wk__list" role="list">
-        {
-          rows.map((r) => (
-            <li class="wk__row" id={r.w.id}>
-              <a class="wk__shot" href={`/work/${r.w.id}/`} tabindex="-1" aria-hidden="true">
-                <MediaFrame
-                  kind="plain"
-                  class="wk__frame"
-                  src={r.shot}
-                  alt=""
-                  widths={[480, 720, 960, 1440, 1920]}
-                  sizes="(min-width: 105rem) 58rem, (min-width: 64em) 55vw, 88vw"
-                  loading="lazy"
-                />
-              </a>
-              <div class="wk__text">
-                <h3 class="wk__title">
-                  <a href={`/work/${r.w.id}/`}>{r.w.data.title}</a>
-                </h3>
-                <p class="wk__kind">{r.w.data.kind}</p>
-                <dl class="wk__facts">
-                  <div>
-                    <dt>Website</dt>
-                    <dd>{r.site.websiteStatus}</dd>
-                  </div>
-                  {r.w.data.businessStatus && (
-                    <div>
-                      <dt>Business</dt>
-                      <dd>{r.w.data.businessStatus}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>My role</dt>
-                    <dd>{r.w.data.roleShort}</dd>
-                  </div>
-                </dl>
-                <p class="wk__problem">{r.w.data.problem}</p>
-                <a class="go" href={`/work/${r.w.id}/`}>
-                  Read the case study<span class="visually-hidden">: {r.w.data.title}</span>
-                </a>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <Ix q="What did you do on each?" id="roles">
+    <dl class="rows">
+      {
+        rows.map((r) => (
+          <div class="row">
+            <dt class="row__name">{r.w.data.title}</dt>
+            <dd class="row__text">{r.w.data.kind}. {r.w.data.roleShort} {r.w.data.problem}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Ix>
 
-  <section class="paper dt" id="details" aria-labelledby="dt-h">
-    <div class="container">
-      <h2 class="dt__h" id="dt-h">Small details that help people book</h2>
+  <Ix q="Small details that help people book" id="details" wide>
       {/* Phones: a swipe row with dots (the site's rail), so seven details take one card's height, not seven. */}
       <ul class="dt__list rail" role="list" aria-label="Details from the projects" data-rail>
         {
@@ -117,8 +90,7 @@ const detailSizes = (src: ImageMetadata) => {
           ))
         }
       </ul>
-    </div>
-  </section>
+  </Ix>
 
   <Ix q="By trade" id="trades">
     <ul class="rows" role="list">
@@ -137,126 +109,11 @@ const detailSizes = (src: ImageMetadata) => {
 </BaseLayout>
 
 <style>
-  .wk {
-    padding-block: var(--section-tight) 0;
-  }
-  .wk__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .wk__row {
-    display: grid;
-    gap: var(--s-5);
-    padding-block: var(--s-6);
-    border-top: 1px solid var(--line-strong);
-    scroll-margin-top: var(--s-4);
-  }
-  .wk__row:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .wk__shot {
-    display: block;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    outline: 1px solid var(--line);
-    background: var(--frame-screen);
-  }
-  /* The capture goes through the one frame (MediaFrame, gate G3); the row's own outline is its edge. */
-  .wk__shot :global(.frame) {
-    height: 100%;
-    border: 0;
-    border-radius: 0;
-  }
-  .wk__row .wk__shot :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 0;
-    transition: transform var(--dur-2) var(--ease-out);
-  }
-  .wk__row:hover .wk__shot :global(img),
-  .wk__row:focus-within .wk__shot :global(img) {
-    transform: scale(1.015);
-  }
-  .wk__text {
-    display: grid;
-    align-content: start;
-  }
-  .wk__title {
-    margin: 0;
-    font-size: var(--fs-row);
-    font-weight: var(--w-ui);
-    letter-spacing: var(--track-display);
-    line-height: 1.05;
-  }
-  .wk__title a {
-    color: inherit;
-    text-decoration: underline 1px;
-    text-decoration-color: transparent;
-    text-underline-offset: 0.12em;
-    transition: text-decoration-color var(--dur-2) var(--ease-out);
-  }
-  .wk__title a:hover,
-  .wk__title a:focus-visible {
-    text-decoration-color: currentColor;
-  }
-  .wk__kind {
-    margin: var(--s-2) 0 0;
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-  }
-  .wk__facts {
-    display: grid;
-    gap: var(--s-2);
-    margin: var(--s-5) 0 0;
-  }
-  .wk__facts div {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: var(--s-3);
-  }
-  .wk__facts dt {
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-  }
-  .wk__facts dd {
-    margin: 0;
-    font-size: var(--fs-sm);
-  }
-  .wk__problem {
-    margin: var(--s-4) 0 var(--s-2);
-    color: var(--text-2);
-    max-width: 44ch;
-  }
-  @media (min-width: 64em) {
-    .wk__row {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gap);
-      align-items: start;
-    }
-    .wk__shot {
-      grid-column: 1 / span 7;
-      grid-row: 1;
-    }
-    .wk__text {
-      grid-column: 9 / -1;
-      grid-row: 1;
-    }
+  :global(.wk.wk) h2 {
+    max-width: 6.5em;
+    font-size: var(--fs-h1-scene);
   }
 
-  .dt {
-    padding-block: var(--section-tight);
-  }
-  .dt__h {
-    margin: 0 0 var(--s-5);
-    padding-bottom: var(--s-3);
-    border-bottom: 1px solid var(--line-strong);
-    font-size: var(--fs-h3);
-    letter-spacing: -0.01em;
-  }
   .dt__list {
     display: grid;
     gap: var(--s-5) var(--gap);

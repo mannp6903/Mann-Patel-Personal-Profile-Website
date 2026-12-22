@@ -1,12 +1,12 @@
 ---
 /**
- * Header ("The street", 22 Dec 2026, docs/45-the-street.md). The compact MΛNN PΛTEL wordmark, Work, Services, About and
+ * Header ("Pieces", 22 Dec 2026, docs/46-pieces.md). The compact MΛNN PΛTEL wordmark, Work, Services, About and
  * Contact, and a menu with the whole site index.
  * - Phones keep Contact in the bar; Work, Services and About move into the menu.
  * - The menu is a <details> disclosure, so it opens without JavaScript. With JavaScript it closes on Escape (focus
  *   returns to its button), on a link, or on the space around it, and the page behind it is inert while it is open.
- * - The open menu keeps the wordmark, sets the pages in the street's own lettering and has the street along its foot.
- * - Home: the bar stays with you along the street. Every other page: it scrolls away with the page's opening.
+ * - The bar has no ground of its own: it takes the colours of the room it stands in (src/pieces/places.ts). On Home it
+ *   stays with you and changes as the rooms do (src/pieces/film.ts); on every other page it scrolls away with the opening.
  */
 import { cta, footerPages, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
@@ -18,7 +18,7 @@ import { pricesPublished } from '../data/packages';
 import { getCollection } from 'astro:content';
 import { PUBLIC_GA4_ID } from 'astro:env/client';
 import Wordmark from './ui/Wordmark.astro';
-import Whole from './street/Whole.astro';
+import { placeFor, roomFor } from '../pieces/places';
 
 interface Props {
   home?: boolean;
@@ -46,12 +46,13 @@ const pages = [
   { href: '/contact/', label: 'Contact' },
 ];
 const mail = emailHref();
+const room = roomFor(placeFor(path));
 ---
 
-<header class:list={['hdr', 'ink', home && 'hdr--home']} data-header>
+<header class:list={['hdr', room, home && 'hdr--home']} data-header>
   <div class="container hdr__bar">
     <a class="hdr__home" href="/" aria-label={`${profile.name}, home`} data-home-name={home ? '' : undefined}>
-      <Wordmark class="hdr__wm" cut="small" height={15} />
+      <Wordmark class="hdr__wm" cut="small" height={15} ink />
     </a>
 
     <nav class="hdr__nav" aria-label="Main">
@@ -115,7 +116,6 @@ const mail = emailHref();
             </div>
           </nav>
         </div>
-        <Whole class="menu__street" strip sizes="(max-width: 48em) 200vw, 100vw" />
       </div>
     </details>
   </div>
@@ -152,28 +152,22 @@ const mail = emailHref();
 </script>
 
 <style>
+  /* Over the page's opening, in that room's colours and with no ground of its own. */
   .hdr {
-    position: relative;
+    position: absolute;
+    inset: 0 0 auto;
     z-index: 30;
+    background: none;
+    transition: color var(--dur-2) linear;
   }
-  /* Home: the bar floats over the street, on a shade of its own so it reads over a lit sign or the morning sky. */
   .hdr--home {
     position: fixed;
-    inset: 0 0 auto;
-    background: none;
   }
-  .hdr--home::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 -1.5rem;
-    background: linear-gradient(180deg, rgb(8 12 32 / 0.92) 0%, rgb(8 12 32 / 0.7) 55%, rgb(8 12 32 / 0) 100%);
-    pointer-events: none;
-  }
-  /* A page that opens on its place on the street: the bar lies over the picture. */
-  :global(body:has([data-place])) .hdr:not(.hdr--home) {
-    position: absolute;
-    inset: 0 0 auto;
-    background: none;
+  /* The open menu is an ink room, whatever the page behind it. */
+  .hdr:has(.menu[open]) {
+    --text: var(--cream);
+    --signal-ink: var(--lime);
+    --focus: var(--lime);
   }
   .hdr__bar {
     position: relative;
@@ -285,7 +279,8 @@ const mail = emailHref();
     overflow-y: auto;
     overscroll-behavior: contain;
     display: grid;
-    grid-template-rows: var(--header-h) auto 1fr;
+    grid-template-rows: var(--header-h) auto;
+    align-content: start;
   }
   /* The bar stays solid while a long menu scrolls under it. */
   .menu__panel::before {
@@ -294,20 +289,6 @@ const mail = emailHref();
     top: 0;
     z-index: 1;
     background: var(--bg);
-  }
-  .menu__panel :global(.menu__street) {
-    align-self: end;
-    display: block;
-    height: clamp(9rem, 24svh, 19rem);
-  }
-  .menu__panel :global(.menu__street img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 92%;
-    -webkit-mask-image: linear-gradient(transparent, black 45%);
-    mask-image: linear-gradient(transparent, black 45%);
   }
   :global(.menu-open) {
     overflow: hidden;
@@ -355,10 +336,10 @@ const mail = emailHref();
     text-decoration-color: currentColor;
   }
   .menu__big a:not(.btn) {
-    font-family: var(--font-display);
-    font-size: var(--fs-h3);
-    font-weight: 400;
-    line-height: 1.1;
+    font-size: var(--fs-row);
+    font-weight: var(--w-head);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
   }
   .menu__col a[aria-current='page'] {
     text-decoration-color: currentColor;

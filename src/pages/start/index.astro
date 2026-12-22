@@ -16,7 +16,7 @@ import FitCheck from '../../components/FitCheck.astro';
 import Button from '../../components/ui/Button.astro';
 import { profile, businesses } from '../../data/site';
 import { packageById, priceLabel } from '../../data/packages';
-import Place from '../../components/street/Place.astro';
+import Opening from '../../components/pieces/Opening.astro';
 
 const title = 'Is your project a fit?';
 const description =
@@ -32,22 +32,15 @@ const work = [
 ---
 
 <BaseLayout title={title} description={description} noindex footerCta={false}>
-  <header class="scenehead ink st-hero">
-    <Place />
-    <div class="container scenehead__in st-hero__inner">
-      <h1 class="st-hero__title">Let’s see if we’re a fit.</h1>
-      <p class="st-hero__lead">
-        A few quick questions about your business. If it’s a fit, you pick a time for a free 15-minute call. If it isn’t yet,
-        I’ll point you to free help that suits where you are.
-      </p>
-      <div class="btn-row">
-        <Button href="#questions" data-head-cta>Start the questions</Button>
-      </div>
-      <p class="st-hero__meta">About a minute. For small businesses in {profile.serviceArea}.</p>
+  <Opening>
+    <h1>Let’s see if we’re a fit.</h1>
+    <p>A few quick questions. About a minute.</p>
+    <div class="go-row">
+      <Button href="#questions" data-head-cta>Start the questions</Button>
     </div>
-  </header>
+  </Opening>
 
-  <Ix q="Your answers" id="questions" class="st-form">
+  <Ix q="Your answers" id="questions" class="st-form" open wide>
     <div class="st-form__grid">
       <FitCheck />
       <aside class="st-me" aria-label="Who you’ll talk to">
@@ -98,10 +91,6 @@ const work = [
 </BaseLayout>
 
 <style>
-  .st-hero__meta {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-  }
   .st-form__grid {
     display: grid;
     gap: var(--s-7);
