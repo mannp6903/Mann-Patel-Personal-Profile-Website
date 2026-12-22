@@ -17,6 +17,7 @@ import { visibleGuides } from '../../../lib/published';
 import { packageById, priceLabel, checkUp } from '../../../data/packages';
 import { resourceGuides } from '../../../data/inbound';
 import { cta, profile, social } from '../../../data/site';
+import NeedsRecap from '../../../components/NeedsRecap.astro';
 
 const guides = await visibleGuides();
 const pick = (slugs: readonly string[]) => slugs.flatMap((s) => guides.filter((g) => g.id === s && !g.data.draft));
@@ -50,6 +51,7 @@ const intros = {
       <p class="sr-hero__lead">
         {(Object.keys(intros) as (keyof typeof intros)[]).map((why) => <span data-why={why} hidden={why !== 'budget'}>{intros[why].lead}</span>)}
       </p>
+      <NeedsRecap />
     </div>
   </header>
 
@@ -129,8 +131,7 @@ const intros = {
   }
   .sr-hero__title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-body);
-    line-height: var(--lh-serif);
+    line-height: var(--lh-display);
     letter-spacing: var(--track-display);
     max-width: 16ch;
     text-wrap: balance;

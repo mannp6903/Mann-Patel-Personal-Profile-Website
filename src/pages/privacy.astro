@@ -12,7 +12,7 @@ import { profile, bookingUrl } from '../data/site';
 import { followUpEmails } from '../data/inbound';
 import { PUBLIC_GA4_ID, PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 
-const updated = '19 December 2026';
+const updated = '21 December 2026';
 const contactEmail = profile.contact.email;
 // The inbound system (docs/42-inbound-system.md): the booking page is Cal.com's when bookingUrl points there.
 const calBooking = Boolean(bookingUrl && /(^|\.)cal\.com$/.test(new URL(bookingUrl).hostname));
@@ -51,10 +51,16 @@ const calBooking = Boolean(bookingUrl && /(^|\.)cal\.com$/.test(new URL(bookingU
         <strong>Project brief:</strong> your name and email (required); optionally your business name, website, phone
         number, budget range and timeframe; the services you tick; and your message. <strong>Free check:</strong> your
         name and email (required), your website or business name (one of the two), and an optional note. <strong>Fit check:</strong>
-        your answers to its questions (the kind of business, what you need, your budget range, when you’d like to start and who
+        your answers to its questions (the kind of business, what you need, one or more, your budget range, when you’d like to start and who
         decides), your name and email (required), and optionally your business name, website, phone number and a note. The server also uses your IP address briefly, in memory, to
         limit repeated submissions, and keeps only a one-way hash of it, in memory, for that purpose. Like most websites, the hosting provider’s standard logs may also record IP addresses for security and troubleshooting. Hidden fields record a time
         check and a random submission number, used to block spam and prevent duplicate messages.
+      </p>
+      <p>
+        <strong>Kept in your browser, not sent:</strong> after the fit check, your name, email, business name and the needs
+        you chose are kept in this browser tab’s session storage, so the next pages can show what you asked about and fill
+        in the booking page for you. Closing the tab clears them. The price calculator on the pricing page and the demos on
+        the project pages work out their answers in your browser and send nothing.
       </p>
 
       <h2>Where it goes</h2>

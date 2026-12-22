@@ -67,6 +67,12 @@ export interface Area {
    * Left out = no block on the page. Never filled with guesses or other people's statistics.
    */
   localFindings?: { points: string[]; how: string };
+  /**
+   * "Cut" (21 Dec 2026, docs/44-cut.md): one worked example from a real project in this area, step by step, every step
+   * already shown in that project's case study (its demo and captures). Not a client result and not a promise: the
+   * page labels it as an example. Left out = no example block.
+   */
+  example?: { q: string; lead: string; steps: { k: string; v: string }[]; note: string; href: string; link: string };
   faqs: Faq[];
 }
 
@@ -94,6 +100,21 @@ export const areas: Area[] = [
       'My own cleaning business, Nest & Rest, will serve homes in Scarborough when it opens in summer 2027.',
     ],
     lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published. I work in English, Gujarati and Hindi.',
+    // "Cut" (21 Dec 2026): the salon request, as the Samp Hair & Spa design preview's booking card works (its case study:
+    // BookingPath and the demo). The service names are the salon's own; the times are the demo's sample list.
+    example: {
+      q: 'Example: a salon appointment request',
+      lead: 'How a customer asks a Scarborough salon for a time from their phone, on the design preview I’m building for Samp Hair & Spa.',
+      steps: [
+        { k: 'Choose', v: 'A service, in the salon’s own words: Haircut & styling.' },
+        { k: 'Pick', v: 'A day and a time. Days the salon is closed are shown as closed.' },
+        { k: 'Leave', v: 'A name and a phone number or email, so the salon can reply.' },
+        { k: 'Then', v: 'The salon confirms by phone or email. A request isn’t an appointment until it does, and calling is one tap away.' },
+      ],
+      note: 'A design preview, not launched and not a paid engagement. The salon takes bookings its own way.',
+      href: '/work/samp-hair-spa/#samp-demo',
+      link: 'Try the booking card',
+    },
     // Mann serves every neighbourhood in Scarborough (15 Nov 2026). Names as Toronto uses them, checked against
     // Wikipedia's neighbourhood articles; Centennial (= Port Union) and Scarborough Junction (= Kennedy Park) are
     // left out as second names for the same places. 16 Nov 2026: Cedarbrae, Glen Andrew and Golfdale added from the
@@ -168,6 +189,21 @@ export const areas: Area[] = [
     lines: ['A web designer for', 'North York small businesses'],
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
     lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in North York and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    // "Cut" (21 Dec 2026): a North York condo, priced the way my own business's website does it (the Nest & Rest case
+    // study: the area check and the price builder, verified on the live site on 18 Dec 2026).
+    example: {
+      q: 'Example: a North York condo cleaning price',
+      lead: 'How a condo owner in North York checks the area and gets a price before any form, on the website of my own cleaning business, Nest & Rest.',
+      steps: [
+        { k: 'Area', v: 'Postal code M2N 5W9: accepted, North York is in the area.' },
+        { k: 'Home', v: 'A condo with 1 bedroom and 1 bathroom, regular clean.' },
+        { k: 'Price', v: '$116 for the first visit, then $145.' },
+        { k: 'Booking', v: 'The website is live; appointments open in summer 2027. Until then the same page offers a waitlist.' },
+      ],
+      note: 'My own business, not a client. The price is the website’s estimate before any contact details.',
+      href: '/work/nest-and-rest-cleaning/#try',
+      link: 'Try the area check and the price',
+    },
     // From About (#story) and the Nest & Rest case study. To be confirmed by Mann.
     local: [
       'I know North York from living and working here: while I studied, my first job was at a Subway in North York, and I moved back here later.',

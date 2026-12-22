@@ -25,7 +25,8 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
 const questions = [
   { name: 'businessType', q: 'What kind of business is it?', options: FIT_TYPE_OPTIONS },
   { name: 'opening', q: 'When do you plan to open?', options: FIT_OPENING_OPTIONS, when: 'not-started', hint: 'Only if you haven’t opened yet.' },
-  { name: 'need', q: 'What do you need most right now?', options: FIT_NEED_OPTIONS },
+  // "Cut" (21 Dec 2026): the five services and "Help me decide"; tick as many as apply, then Continue.
+  { name: 'need', q: 'What do you need help with?', options: FIT_NEED_OPTIONS, multi: true, hint: 'Choose as many as apply.' },
   { name: 'budget', q: 'What budget have you set aside for it?', options: BUDGET_OPTIONS, hint: 'Canadian dollars. My prices are published, so there are no surprises.' },
   { name: 'timeframe', q: 'When would you like to start?', options: TIMEFRAME_OPTIONS },
   { name: 'decision', q: 'Who makes the final call?', options: FIT_DECISION_OPTIONS },
@@ -56,16 +57,29 @@ const questions = [
           </legend>
           {'hint' in item && <p class="hint">{item.hint}</p>}
           <div class="chips fit__chips">
-            {item.options.map((o) => (
-              <label class="chip chip--radio">
-                <input type="radio" name={item.name} value={o.id} required={!('when' in item)} />
-                <span class="chip__box" aria-hidden="true" set:html={tick} />
-                {o.label}
-              </label>
-            ))}
+            {item.options.map((o) =>
+              'multi' in item ? (
+                <label class="chip">
+                  <input type="checkbox" name={item.name} value={o.id} data-only={o.id === 'not-sure' ? '' : undefined} />
+                  <span class="chip__box" aria-hidden="true" set:html={tick} />
+                  {o.label}
+                </label>
+              ) : (
+                <label class="chip chip--radio">
+                  <input type="radio" name={item.name} value={o.id} required={!('when' in item)} />
+                  <span class="chip__box" aria-hidden="true" set:html={tick} />
+                  {o.label}
+                </label>
+              ),
+            )}
           </div>
           <p class="error-text" id={`fe-${item.name}`} data-error-for={item.name} />
           <div class="fit__nav" data-step-nav hidden>
+            {'multi' in item && (
+              <button class="btn btn--sm" type="button" data-next>
+                Continue
+              </button>
+            )}
             {i > 0 && (
               <button class="fit__back" type="button" data-back>
                 Back
@@ -170,7 +184,11 @@ const questions = [
 
     const read = () => {
       const data: Record<string, unknown> = {};
-      for (const [k, v] of new FormData(form).entries()) data[k] = String(v);
+      for (const [k, v] of new FormData(form).entries()) {
+        // The needs are a list ("Cut"): every ticked box.
+        if (k === 'need') data.need = [...((data.need as string[]) ?? []), String(v)];
+        else data[k] = String(v);
+      }
       return data;
     };
 
@@ -197,6 +215,12 @@ const questions = [
     let started = false;
     form.addEventListener('change', (e) => {
       const t = e.target as HTMLInputElement;
+      // "Help me decide" stands alone: ticking it clears the services, and ticking a service clears it.
+      if (t.type === 'checkbox' && t.name === 'need' && t.checked) {
+        const boxes = form.querySelectorAll<HTMLInputElement>('input[name="need"]');
+        for (const b of boxes) if (b !== t && (t.dataset.only !== undefined || b.dataset.only !== undefined)) b.checked = false;
+        t.closest('fieldset')?.querySelector<HTMLElement>('[data-error-for]')?.replaceChildren();
+      }
       if (t.type !== 'radio') return;
       if (!started) {
         started = true;
@@ -210,7 +234,22 @@ const questions = [
       if (at >= 0 && at === current) window.setTimeout(() => show(at + 1), 220);
     });
     root.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('[data-back]')) show(current - 1);
+      const el = e.target as HTMLElement;
+      if (el.closest('[data-back]')) show(current - 1);
+      if (el.closest('[data-next]')) {
+        const step = el.closest('fieldset')!;
+        if (!step.querySelector('input:checked')) {
+          step.querySelector<HTMLElement>('[data-error-for]')!.textContent = 'Please choose what you need, or “Help me decide”.';
+          step.querySelector<HTMLInputElement>('input')?.focus();
+          return;
+        }
+        if (!started) {
+          started = true;
+          track('fit_check_start', { form_id: 'fit_check' });
+          refreshToken();
+        }
+        show(current + 1);
+      }
     });
 
     // ── Sending (as the free check: src/components/CheckForm.astro) ──
@@ -250,7 +289,7 @@ const questions = [
         const out = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
         if (out) out.textContent = msg ?? '';
         const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
-        if (input && input.getAttribute('type') !== 'radio') input.setAttribute('aria-invalid', 'true');
+        if (input && !/^(radio|checkbox)$/.test(input.getAttribute('type') ?? '')) input.setAttribute('aria-invalid', 'true');
         const step = list.indexOf(input?.closest('fieldset') as HTMLFieldSetElement);
         if (step >= 0 && (firstStep < 0 || step < firstStep)) {
           firstStep = step;
@@ -285,10 +324,11 @@ const questions = [
       formError.focus();
     };
 
-    /** Saved for the next page in this tab only: the name and email to fill in the booking page, nothing else. */
+    /** Saved for the next page in this tab only: the name and email to fill in the booking page, and the needs chosen. */
     const remember = (data: Record<string, unknown>) => {
       try {
-        sessionStorage.setItem('mp-fit', JSON.stringify({ name: data.name, email: data.email, business: data.business ?? '' }));
+        // "Cut": the needs too (ids only), so the next page can say what was asked for and what it adds up to.
+        sessionStorage.setItem('mp-fit', JSON.stringify({ name: data.name, email: data.email, business: data.business ?? '', needs: data.need ?? [] }));
       } catch {
         /* storage blocked: the booking page simply asks again */
       }

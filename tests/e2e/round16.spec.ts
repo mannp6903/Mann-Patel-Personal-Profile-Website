@@ -3,52 +3,55 @@ import { test, expect } from '@playwright/test';
 // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): the cost calculator on /pricing/ and the booking-card
 // demonstration on Samp's case study. Both are extras on top of pages that already say the same thing without a script.
 
+// "Cut" (21 Dec 2026, docs/44-cut.md): the calculator takes several services at once and adds them up with the shared
+// rules in src/lib/estimate.ts (website + booking = the booking website, once; care monthly and separate; quoted work
+// never free). Same intent as round 16: every number from the package data, keyboard and no-JS safe, nothing sent.
+// "Cut" (21 Dec 2026): the price list above the calculator names the same services, so the options are found inside
+// the calculator.
 test.describe('cost calculator on /pricing/', () => {
-  test('shows the Website package first, with the half-and-half payment the site promises', async ({ page }) => {
+  test('starts with the website, with the half-and-half payment the site promises', async ({ page }) => {
     await page.goto('/pricing/');
     const out = page.locator('[data-calc-out]');
-    await expect(out.locator('[data-calc-total]')).toHaveText('$1,950');
+    await expect(out.locator('[data-calc-total]')).toHaveText('$1,950 once');
     await expect(out.locator('.calc__row')).toHaveText([/To start\s*\$975/, /When the agreed checks pass\s*\$975/]);
     await expect(out).toContainText('Canadian dollars, plus tax.');
-    await expect(page.locator('[data-calc-care]')).toBeVisible();
   });
 
-  test('every price and split comes from the package data, and Website Care is monthly', async ({ page }) => {
+  test('website + booking is $3,350 once; booking + care lists $149 a month separately', async ({ page }) => {
     await page.goto('/pricing/');
     const out = page.locator('[data-calc-out]');
-    await page.locator('.calc__opt', { hasText: 'Website + Booking' }).click();
-    await expect(out.locator('[data-calc-total]')).toHaveText('$3,350');
+    await page.locator('#calculator').getByLabel('Websites That Book Appointments').check();
+    await expect(out.locator('[data-calc-total]')).toHaveText('$3,350 once');
+    await expect(out.locator('.calc__line', { hasText: 'Website Design & Redesign' })).toContainText('Included in Websites That Book Appointments');
     await expect(out.locator('.calc__row dd').first()).toHaveText('$1,675');
-    await expect(page.locator('[data-calc-care-line]')).toBeHidden();
-    await page.getByLabel(/Add Website Care/).check();
-    await expect(page.locator('[data-calc-care-line]')).toContainText('$149 a month');
-    await expect(page.locator('[data-calc-care-line]')).toContainText('stop any month');
-    // The headline total does not change: Care is billed monthly, not added to the project.
-    await expect(out.locator('[data-calc-total]')).toHaveText('$3,350');
-    await expect(page.locator('[data-calc-cta]')).toHaveAttribute('href', '/contact/?package=website-enquiry#brief');
+    await page.locator('#calculator').getByLabel('Website Design & Redesign').uncheck();
+    await page.locator('#calculator').getByLabel('Website Care').check();
+    // The one-time figure does not change: Care is billed monthly, on its own line.
+    await expect(out.locator('[data-calc-total]')).toHaveText('$3,350 once, and $149 a month for Website Care');
+    await expect(out.locator('.calc__row', { hasText: 'Every month' })).toContainText('$149 a month');
+    await expect(page.locator('[data-calc-cta]')).toHaveAttribute('href', '/contact/?package=website-enquiry&services=booking#brief');
   });
 
-  test('a Website Fix is paid once it works, and a Google listing has no invented split', async ({ page }) => {
+  test('quoted work is never free or $0, and qualifies the total; a fix is paid once it works', async ({ page }) => {
     await page.goto('/pricing/');
     const out = page.locator('[data-calc-out]');
-    await page.getByLabel(/Add Website Care/).check();
-    await page.locator('.calc__opt', { hasText: 'Website Fix' }).click();
-    await expect(out.locator('[data-calc-total]')).toHaveText('$450–$850');
-    await expect(out.locator('.calc__row')).toHaveText([/To start\s*Nothing/, /Once the fix works\s*\$450–\$850/]);
-    // Care belongs to a website, so it is not offered here and is cleared.
-    await expect(page.locator('[data-calc-care]')).toBeHidden();
-    await expect(page.getByLabel(/Add Website Care/)).not.toBeChecked();
-    await page.locator('.calc__opt', { hasText: 'Google Listing Setup' }).click();
-    await expect(out.locator('[data-calc-total]')).toHaveText('$650');
-    await expect(out.locator('.calc__row')).toHaveText([/Set in your written scope/]);
-    await expect(page.locator('[data-calc-cta]')).toHaveAttribute('href', '/contact/?package=local-visibility#brief');
+    await page.locator('#calculator').getByLabel('Website Design & Redesign').uncheck();
+    await page.locator('#calculator').getByLabel('AEO, GEO & SEO').check();
+    await expect(out.locator('[data-calc-total]')).toHaveText('AEO, GEO & SEO: quoted by scope');
+    await page.locator('#calculator').getByLabel('ChatGPT & Google Business Profiles').check();
+    await expect(out.locator('[data-calc-total]')).toHaveText('$650 once, plus AEO, GEO & SEO, quoted by scope');
+    expect(await out.innerText()).not.toMatch(/\$0\b|\bfree\b/i);
+    await page.locator('#calculator').getByLabel('Website Fix').check();
+    await expect(out.locator('[data-calc-total]')).toHaveText('$1,100–$1,500 once, plus AEO, GEO & SEO, quoted by scope');
+    await expect(out.locator('.calc__row', { hasText: 'Once the fix works' })).toContainText('$450–$850');
+    await expect(out.locator('.calc__row', { hasText: 'payment dates' })).toContainText('Set in your written scope');
   });
 
   test('works from the keyboard, and each choice is at least 44px tall', async ({ page }) => {
     await page.goto('/pricing/');
-    await page.locator('.calc__opt input[value="website-launch"]').focus();
-    await page.keyboard.press('ArrowDown');
-    await expect(page.locator('[data-calc-total]')).toHaveText('$3,350');
+    await page.locator('.calc__opt input[value="booking"]').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('[data-calc-total]')).toHaveText('$3,350 once');
     for (const h of await page.locator('.calc__opt').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
       expect(h).toBeGreaterThanOrEqual(44);
   });
@@ -66,8 +69,8 @@ test.describe('cost calculator on /pricing/', () => {
     await page.goto('/pricing/');
     const posts: string[] = [];
     page.on('request', (r) => r.method() !== 'GET' && posts.push(r.url()));
-    await page.locator('.calc__opt', { hasText: 'Website + Booking' }).click();
-    await page.getByLabel(/Add Website Care/).check();
+    await page.locator('#calculator').getByLabel('Websites That Book Appointments').check();
+    await page.locator('#calculator').getByLabel('Website Care').check();
     expect(posts).toEqual([]);
   });
 });

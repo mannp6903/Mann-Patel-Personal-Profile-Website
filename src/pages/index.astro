@@ -1,42 +1,34 @@
 ---
 /**
- * Home (round 15 "Day and night", 11 Dec 2026, docs/35-day-and-night.md). A portfolio page in the blueprint frame, by
- * day: who I am and who I help, in one sentence; the work as cards; where I work; what I do, with prices; small parts of
- * the real screens; three common questions. The close ("Currently taking new projects", the email and socials) is the
- * footer's, so every page ends the same way.
+ * Home ("Cut", 21 Dec 2026, docs/44-cut.md). Five answers, fast: who (the name, the face), what (the headline), why trust
+ * (you work with me, you own the site; the real work right under it), what I build (the work and the five services),
+ * how to reach me (the free check and the phone number in the opening, the email and phone in the close).
+ *
+ * Opening study A: the full-width name above an asymmetric face and headline (study B, a compact name beside a
+ * full-height portrait, was tried at 390 × 844 and 1440 × 900 and set aside; it isn't built). Ink opening, warm paper
+ * for the work, a quiet ink close (the footer). The page's words are the brief's, exactly: 95 visible words at most,
+ * checked by tests/e2e/cut.spec.ts.
  */
-import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from '../components/ui/Button.astro';
-import Icon from '../components/ui/Icon.astro';
-import WorkCards from '../components/work/WorkCards.astro';
-import DetailStrip from '../components/home/DetailStrip.astro';
-import Faq from '../components/Faq.astro';
-import ReviewsStrip from '../components/ReviewsStrip.astro';
-import { packageById, priceLabel } from '../data/packages';
-import { faqs } from '../data/faqs';
-import { businesses, cta, profile } from '../data/site';
+import Wordmark from '../components/ui/Wordmark.astro';
+import KrishSwitch from '../components/home/KrishSwitch.astro';
+import Portrait from '../components/home/Portrait.astro';
+import MediaFrame from '../components/work/MediaFrame.astro';
+import { cardShots } from '../data/captures';
+import { cta, profile } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
-import { visibleAreas } from '../lib/published';
-import { areaIsDraft, areaPath } from '../data/areas';
-import { packageTone, toneAt, toneClass } from '../data/tones';
+import { packageById, priceLabel } from '../data/packages';
+import { publicServices } from '../data/offer';
+import { showDrafts } from '../lib/published';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
-import { industryPages } from '../data/industry-pages';
 import { contact } from '../lib/contact';
 
 const launch = packageById('website-launch')!;
-const launchPrice = priceLabel(launch);
-// FAQPage for the questions this page shows.
-const HOME_FAQS = 3;
-const homeFaqs = faqs.slice(0, HOME_FAQS).filter((f) => !f.confirm);
-const faqLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-};
-// Links shared before round 12 point at Home's old sections, and round 12–14 sections that moved off Home; each goes to
-// the place that answers the same question now.
+const description = `Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from ${priceLabel(launch).text} CAD. You own the site. Free website check.`;
+
+// Links shared before this round point at Home's old sections and at sections that moved off Home; each goes to the
+// place that answers the same question now. #hero, #work and #what are still here.
 const forward: Record<string, string> = {
   'what-i-do': '#what',
   'with-me': '/about/',
@@ -44,6 +36,8 @@ const forward: Record<string, string> = {
   'how-i-work': '/about/#process',
   how: '/about/#process',
   prices: '/pricing/',
+  where: '/services/#faq',
+  details: '/work/#details',
   samp: '/work/samp-hair-spa/',
   'nest-and-rest': '/work/nest-and-rest-cleaning/',
   krish: '/work/krish-consultancy/',
@@ -53,88 +47,44 @@ for (const g of groups) {
   const page = servicePageForGroup(g.id);
   if (page) forward[g.id] = `/services/${page.slug}/`;
 }
-const description = `Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from ${priceLabel(launch).text} CAD. Free website check.`;
 
-// In the order a customer meets them: found (Google), chosen (the website), booked.
-// Every price reads the same way: the amount first, then what it covers.
-const price = (id: string, after: string) => {
-  const p = packageById(id);
-  const l = p && priceLabel(p);
-  return l && l.approved ? `${l.text} ${after}` : null;
-};
-const doing = [
-  {
-    icon: 'pin',
-    name: 'Google listings',
-    text: 'Your business on Google and Maps, with the right hours, photos and services, and a simple way to ask for reviews.',
-    price: price('local-visibility', 'one-time setup'),
-    note: null,
-    href: '/services/local-visibility/',
-    tone: packageTone['local-visibility'],
-  },
-  {
-    icon: 'layers',
-    name: 'Websites',
-    text: 'A clear, fast website that says what you do, where, and what it costs, with your phone number one tap away.',
-    price: price('website-launch', 'for up to five pages'),
-    note: null,
-    href: '/services/web-design/',
-    tone: packageTone['website-launch'],
-  },
-  {
-    icon: 'calendar',
-    name: 'Booking and replies',
-    text: 'Online booking requests, and a quick reply to every message or call you miss, so a busy day doesn’t lose a customer.',
-    price: price('website-enquiry', 'with a new website'),
-    note: 'Already have a website? Booking and replies can be added to it on their own, quoted after the free check.',
-    href: '/services/enquiry-follow-up/',
-    tone: packageTone['website-enquiry'],
-  },
-] as const;
-// The rest of what I sell (the footer's Services column lists them too), each with its published price.
+const services = publicServices(showDrafts);
 const more = [
-  { name: 'Website care', href: '/services/website-care/', price: price('care', '') },
-  { name: 'Fix one problem on your website', href: '/pricing/', price: price('website-fix', '') },
-  { name: 'Website redesign', href: '/services/website-redesign/', price: price('website-launch', 'for up to five pages') },
-  { name: 'AI search (ChatGPT, Gemini)', href: '/services/ai-search-optimization/', price: 'Part of Google listings' },
-].map((m) => ({ ...m, price: m.price?.trim() ?? null }));
-const areas = visibleAreas();
-// "Scarborough and North York": the published area pages only (previews also list the drafts), so the heading never
-// names a place without its page.
-const areaNames = areas.filter((a) => !areaIsDraft(a)).map((a) => a.name);
-const areaList = areaNames.length > 1 ? `${areaNames.slice(0, -1).join(', ')} and ${areaNames.at(-1)}` : (areaNames[0] ?? '');
-// "the live website" only while the Nest & Rest address loads (src/data/site.ts, siteLive).
-const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cleaning/')?.siteLive ?? false;
+  { n: '02', tone: 'nest', title: 'Nest & Rest Cleaning', meta: 'My business', href: '/work/nest-and-rest-cleaning/', shot: cardShots['nest-and-rest'] },
+  { n: '03', tone: 'samp', title: 'Samp Hair & Spa', meta: 'Design preview', href: '/work/samp-hair-spa/', shot: cardShots.samp },
+];
+/** The colours the work gives the page, one per project (tokens.css --tone-*). */
+const tones = ['krish', ...more.map((m) => m.tone)];
 ---
 
 <BaseLayout
+  home
   title="Home"
   fullTitle="Web Design & Local SEO in Scarborough, Toronto | Mann Patel"
   description={description}
-  jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true }), { '@context': 'https://schema.org', ...personJsonLd() }, faqLd]}
+  jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: false }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
-  <section class="band band--open hero" id="hero" aria-labelledby="hero-title">
-    <div class="hero__glow" aria-hidden="true"></div>
-    <div class="container hero__in">
-      <h1 class="hero__h" id="hero-title">
-        Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get
-        {/* Round 17 "Colour": the three words in the tones of the services that do them (src/data/tones.ts). */}
-        <span class:list={['hl', toneClass(packageTone['local-visibility'])]}>found</span>,
-        <span class:list={['hl', toneClass(packageTone['website-launch'])]} style="--d:1">chosen</span> and&nbsp;<span
-          class:list={['hl', toneClass(packageTone['website-enquiry'])]}
-          style="--d:2">booked</span
-        >.
-      </h1>
-      {/* SEO audit, 20 Dec 2026: the greeting stays the H1; the service and the place, in plain words, right under it. */}
-      <p class="hero__sub">Web design and local SEO for Toronto small businesses</p>
+  <section class="hero ink" id="hero" aria-labelledby="hero-title">
+    <div class="container grid hero__grid">
+      <a class="hero__name" href="/" aria-label="Mann Patel, home" data-home-name>
+        <Wordmark height={113} class="hero__wm" />
+      </a>
+      {
+        profile.portrait && (
+          <div class="hero__face cut-edge">
+            <Portrait sizes="(min-width: 64em) 36vw, (min-width: 40em) 34vw, 42vw" />
+          </div>
+        )
+      }
+      <p class="hero__intro">I’m a web designer for Toronto service businesses.</p>
+      <h1 class="hero__h" id="hero-title">I build websites <span class="hero__keep">that make</span> <span class="em">booking easy.</span></h1>
+      <p class="hero__own">You work directly with me. You own the site.</p>
       <div class="hero__go">
-        <Button href={cta.checkHref} class="btn--go" data-hero-cta>{cta.check}</Button>
-        {/* SEO audit, 20 Dec 2026: a quieter way in for people who'd rather call, beside the free check. */}
+        <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
         {
           contact.phone && (
-            <a class="link link--tap hero__call" href={contact.phone.tel} data-contact="phone" data-hero-call>
-              <Icon name="phone" />
-              <span>Call <span class="num">{contact.phone.display}</span></span>
+            <a class="hero__call num" href={contact.phone.tel} data-contact="phone" data-hero-call>
+              {contact.phone.display}
             </a>
           )
         }
@@ -142,140 +92,116 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
     </div>
   </section>
 
-  {/* The grey sentence under the opening, as in the reference: its first line (the price) peeks above the fold. */}
-  <div class="band intro">
-    <div class="container intro__in">
-      {/* Trust: a real photo of the person clients deal with, as a small print like the ones on About (#story). */}
-      <figure class="meet__print">
-        <div class="meet__img">
-          <Picture
-            src={profile.portrait!.src}
-            alt={profile.portrait!.alt}
-            formats={['avif']}
-            fallbackFormat="webp"
-            widths={[104, 156, 208, 312, 432]}
-            sizes="(min-width: 48em) 9rem, 6.5rem"
-            quality={70}
-            loading="lazy"
-            decoding="async"
-            data-src-w={profile.portrait!.src.width}
-          />
-        </div>
-        <figcaption class="meet__cap">Me, Mann Patel</figcaption>
-      </figure>
-      <p class="say intro__say">
-        {launchPrice.approved && <>Websites start at <span class="intro__price num" data-price>{launchPrice.text}</span>. </>}
-        The website check is free: I look at your website and Google listing, then reply myself.
-      </p>
-      {/* SEO audit, 20 Dec 2026: who you'd work with, in About's words (#story) and the Nest & Rest case study's. */}
-      <p class="intro__me">
-        I studied computer programming at Seneca College. I’m opening my own cleaning business, Nest &amp; Rest, and I built
-        its website from scratch.
-      </p>
+  <section class="paper home-work" id="work" aria-labelledby="work-h" data-tones>
+    {/* The work tints the page: as a project reaches the middle of the screen (or the pointer or focus is on it), the
+        paper fades to that project's own colour. Without JavaScript the paper stays as it is. */}
+    <div class="tones" aria-hidden="true">
+      {tones.map((t) => <span class={`tone tone--${t}`} data-tone={t} />)}
     </div>
-  </div>
-
-  <section class="band" id="work" aria-labelledby="work-h">
-    <div class="container band__in">
-      {/* The cards name themselves (their tags), so the section's name is for screen readers and the outline. */}
-      <h2 class="visually-hidden" id="work-h">Recent websites</h2>
-      <WorkCards />
-      <p class="work__all"><a class="link link--tap" href="/work/">All projects, and how I built each one</a></p>
-      {/* SEO audit, 20 Dec 2026: the pages for a trade, beside the two projects they're built on. */}
-      <p class="work__trade small">
-        <span class="subtle">For your trade:</span>{' '}
+    <div class="container">
+      <div class="sh">
+        <h2 class="sh__h" id="work-h">Selected work</h2>
+        <a class="go sh__all" href="/work/">All work</a>
+      </div>
+      <ol class="wl" role="list">
+        <li class="wl__feat" data-tone-for="krish">
+          <KrishSwitch
+            index="01"
+            title="Krish Consultancy"
+            href="/work/krish-consultancy/"
+            meta="Client · Nairobi"
+            caption="Trip details become a WhatsApp quote request."
+            quoteHref="/work/krish-consultancy/#quote"
+          />
+        </li>
         {
-          industryPages.map((ip, i) => (
-            <>
-              <a class="link" href={`/${ip.slug}/`}>
-                {ip.linkLabel}
-              </a>
-              {/* The dot stays at the end of a line, never at the start of the next. */}
-              {i < industryPages.length - 1 && <>&nbsp;·{' '}</>}
-            </>
+          more.map((m) => (
+            <li class="wp" data-tone-for={m.tone}>
+              <div class="wp__shot" aria-hidden="true">
+                <MediaFrame
+                  kind="plain"
+                  src={m.shot}
+                  alt=""
+                  widths={[480, 720, 960, 1280]}
+                  sizes="(min-width: 105rem) 45rem, (min-width: 40em) 44vw, calc(100vw - 2.5rem)"
+                />
+              </div>
+              <div class="wp__txt">
+                <span class="idx wp__n" aria-hidden="true">
+                  {m.n}
+                </span>
+                <h3 class="wp__t">
+                  <a class="wp__a" href={m.href}>
+                    {m.title}
+                  </a>
+                </h3>
+                <p class="wp__m">{m.meta}</p>
+              </div>
+            </li>
           ))
         }
-      </p>
+      </ol>
     </div>
   </section>
 
-  <!-- Real client reviews only (src/data/reviews.ts); renders nothing until there are some. -->
-  <ReviewsStrip />
-
-  {
-    areas.length > 0 && (
-      <section class="band where" id="where" aria-labelledby="where-h">
-        <div class="container where__head">
-          <h2 class="where__h" id="where-h">Web design in {areaList}</h2>
-        </div>
-        {/* A sheet of names, the way the reference lists the companies it helped: hairline cells across the frame. */}
-        <ul class="areas" role="list">
-          {areas.map((a, i) => (
-            <li class={toneClass(toneAt(i))}>
-              <a class="areas__cell" href={areaPath(a)}>
-                <span class="areas__name">
-                  <Icon name="pin" class="areas__pin" />
-                  <span class="visually-hidden">Web design in </span>
-                  {a.name}
-                </span>
-                {a.slug === 'scarborough' && <span class="areas__home">Based here</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  <section class="band what" id="what" aria-labelledby="what-h">
-    <h2 class="visually-hidden" id="what-h">Websites, Google listings and booking</h2>
-    <ul class="svc" role="list">
-      {
-        doing.map((d) => (
-          <li class:list={['svc__item', toneClass(d.tone)]}>
-            <span class="svc__icon" aria-hidden="true">
-              <Icon name={d.icon} />
-            </span>
-            <h3 class="svc__name">
-              <a href={d.href}>{d.name}</a>
-            </h3>
-            <p class="svc__text">{d.text}</p>
-            {d.price && <p class="svc__price num" data-price>{d.price}</p>}
-            {d.note && <p class="svc__note">{d.note}</p>}
-          </li>
-        ))
-      }
-    </ul>
-    <div class="container svc__also">
-      <h3 class="svc__also-h">Also</h3>
-      <ul class="svc__also-list" role="list">
+  <section class="paper home-svc" id="what" aria-labelledby="what-h">
+    <div class="container">
+      <div class="sh">
+        <h2 class="sh__h" id="what-h">Services</h2>
+        <a class="go sh__all" href="/pricing/">Pricing</a>
+      </div>
+      <ul class="sv" role="list">
         {
-          more.map((m) => (
-            <li>
-              <a href={m.href}>{m.name}</a>
-              {m.price && <span class="num" data-price>{m.price}</span>}
+          services.map((s) => (
+            <li class="sv__row">
+              <a class="sv__a" href={s.href} data-service={s.id}>
+                <span class="sv__name">{s.name}</span>
+                {s.pilot && <span class="tag sv__tag">Pilot</span>}
+              </a>
             </li>
           ))
         }
       </ul>
     </div>
-    <div class="container svc__more">
-      <p class="svc__tax">Canadian dollars, plus tax.</p>
-      <p class="svc__links">
-        <a class="link link--tap" href="/services/">All services</a>
-        <a class="link link--tap" href="/pricing/">What each price includes</a>
-      </p>
-    </div>
   </section>
 
-  <section class="band details" id="details" aria-labelledby="details-h">
-    <div class="container band__in">
-      <h2 class="details__h" id="details-h">Small details that help people book</h2>
-    </div>
-    <DetailStrip />
-  </section>
-
-  <Faq limit={HOME_FAQS} more title="Questions about cost and ownership" />
+  <script>
+    // The work tints the page (see the section above). One project's colour at a time: the one under the pointer or
+    // focus, else the first one crossing the middle of the screen. Opacity only, so it costs no layout or paint work.
+    const section = document.querySelector<HTMLElement>('[data-tones]');
+    if (section && 'IntersectionObserver' in window) {
+      const items = [...section.querySelectorAll<HTMLElement>('[data-tone-for]')];
+      const layers = [...section.querySelectorAll<HTMLElement>('[data-tone]')];
+      const middle = new Set<HTMLElement>();
+      let held: HTMLElement | null = null;
+      const paint = () => {
+        const on = held ?? items.find((i) => middle.has(i)) ?? null;
+        const tone = on?.dataset.toneFor;
+        for (const l of layers) l.classList.toggle('is-on', l.dataset.tone === tone);
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) middle.add(e.target as HTMLElement);
+            else middle.delete(e.target as HTMLElement);
+          }
+          paint();
+        },
+        { rootMargin: '-45% 0px -45% 0px' },
+      );
+      for (const item of items) {
+        io.observe(item);
+        const hold = () => ((held = item), paint());
+        const free = () => {
+          if (held === item && !item.matches(':hover, :focus-within')) (held = null), paint();
+        };
+        item.addEventListener('pointerenter', hold);
+        item.addEventListener('pointerleave', free);
+        item.addEventListener('focusin', hold);
+        item.addEventListener('focusout', () => requestAnimationFrame(free));
+      }
+    }
+  </script>
 
   <script is:inline define:vars={{ forward }}>
     (function () {
@@ -295,415 +221,434 @@ const nestLive = businesses.find((b) => b.caseStudy === '/work/nest-and-rest-cle
 </BaseLayout>
 
 <style>
-  /* ── The opening (round 15, after the reference): the sentence and the button at the foot of the first screen, a
-     lime light pouring in from the top, and the next band's first line peeking below. ── */
+  /* ── Opening ─────────────────────────────────────────── */
+  /* Section padding comes from the two section tokens (gate L2). The opening has none on top: the space above the
+     wordmark is the wordmark's own clear space (.hero__name). */
   .hero {
-    overflow: clip;
-    display: grid;
-    /* The first screen, less the header and about three lines of the sentence below (the price, gate H4), so the first
-       work card starts within a screen and a tenth on a laptop (y ≤ 1000 at 1440 × 900). Story uses the same 8rem. */
-    min-height: min(calc(100svh - var(--header-h) - 8rem), 60rem);
-    padding-block: var(--section-tight);
+    padding-block: 0 var(--section-tight);
   }
-  .hero__glow {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 70%;
-    background: radial-gradient(85% 90% at 50% 0%, var(--glow-core), var(--glow) 45%, transparent 88%);
-    pointer-events: none;
+  .hero__grid {
+    row-gap: 0;
+    align-items: start;
   }
-  .hero__in {
-    position: relative;
-    display: grid;
-    align-content: end;
-    gap: var(--s-6);
+  /* The name is the home link: padded to a 44px target (gate R4), the padding taken back out of its margins so the
+     opening doesn't move. Breakpoints set --name-mt and --name-mb. */
+  .hero__name {
+    --name-mt: var(--s-4);
+    --name-mb: var(--s-5);
+    --name-pad: 0.625rem;
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    padding-block: var(--name-pad);
+    margin-top: calc(var(--name-mt) - var(--name-pad));
+    margin-bottom: calc(var(--name-mb) - var(--name-pad));
+    color: var(--text);
+    line-height: 0;
   }
-  .hero__h {
-    max-width: 23ch;
-    font-size: var(--fs-h1);
-    line-height: 1.04;
-    text-wrap: balance;
+  .hero__name :global(.hero__wm) {
+    width: 100%;
+    height: auto;
   }
-  /* The service and the place under the greeting: quieter than the H1, louder than body text. */
-  .hero__sub {
-    max-width: 40ch;
-    margin-top: calc(var(--s-6) * -0.5);
-    font-size: var(--fs-lead);
-    color: var(--text-2);
+  .hero__name:focus-visible {
+    outline-offset: 6px;
   }
-  /* Trust: a small cream print of Mann beside the opening sentence, tipped a little, like the prints on About. */
-  .meet__print {
-    width: 6.5rem;
-    margin: 0;
-    padding: 5px 5px 0;
-    border-radius: 4px;
-    background: var(--cream);
-    color: var(--chip-lead-fg);
-    box-shadow: var(--shadow-pop);
-    rotate: -3deg;
-  }
-  .meet__img {
+  .hero__face {
+    grid-column: 1 / span 2;
+    grid-row: 2 / span 1;
     aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 2px;
-    background: var(--frame-screen);
+    background: var(--portrait-bg);
   }
-  .meet__img :global(img) {
+  .hero__face :global(img) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 30%;
   }
-  .meet__cap {
-    padding-block: 0.3rem 0.4rem;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: var(--fs-sm);
-    line-height: 1.1;
-    text-align: center;
+  .hero__intro {
+    grid-column: 3 / -1;
+    grid-row: 2;
+    align-self: end;
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    line-height: 1.3;
   }
-  @media (min-width: 48em) {
-    .meet__print {
-      width: 7.5rem;
-      padding: 6px 6px 0;
-    }
-    .meet__cap {
-      font-size: var(--fs-base);
-    }
+  .hero__h {
+    grid-column: 1 / -1;
+    margin: var(--s-6) 0 0;
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
+    max-width: 14ch;
+    text-wrap: balance;
   }
-  /* Wide screens: the right of the opening is empty, so the print rests there, just above the intro, and adds no height. */
-  @media (min-width: 80em) {
-    .intro__in {
-      position: relative;
-    }
-    .meet__print {
-      position: absolute;
-      right: var(--gutter, 2rem);
-      bottom: calc(100% + 1.5rem);
-      width: 11rem;
-      padding: 8px 8px 0;
-    }
+  /* The H1 breaks only between its phrases: "I build websites / that make / booking easy." (gate H8). */
+  .hero__keep,
+  .hero__h :global(.em) {
+    white-space: nowrap;
+  }
+  .hero__own {
+    grid-column: 1 / -1;
+    margin: var(--s-4) 0 0;
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+    max-width: 26ch;
   }
   .hero__go {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-2) var(--s-5);
+    gap: var(--s-3) var(--s-3);
+    margin-top: var(--s-5);
   }
-  /* Short phones (320×568, 360×640): the wider text serif runs the sentence to nine lines there, so it follows the
-     screen's height, and the button stays on the first screen clear of the consent prompt (gates H4, H7). Taller
-     phones keep --fs-h1. */
-  @media (max-width: 47.99em) {
-    .hero__h {
-      font-size: var(--fs-h1-short);
-    }
-  }
-  /* A phone held sideways: the sentence follows the screen's height (--fs-display-land, still 1.25× the section titles,
-     gate H1) and takes the width, so it and the button fit the first screen (gate H4). */
-  @media (max-height: 31.25em) and (orientation: landscape) {
-    .hero {
-      min-height: 0;
-      /* SEO audit, 20 Dec 2026: the line under the H1 takes a row, so the hero starts higher and its rows sit closer,
-         keeping the buttons clear of the consent prompt (gate H7). */
-      padding-block-start: var(--s-4);
-    }
-    .hero__in {
-      gap: var(--s-4);
-    }
-    .hero__h {
-      max-width: none;
-      font-size: var(--fs-display-land);
-    }
-    .hero__sub {
-      margin-top: calc(var(--s-4) * -0.5);
-      font-size: var(--fs-base);
-    }
-  }
-
-  /* ── The grey sentence: the published price and the free check. ── */
-  .intro__in {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--s-5);
-    padding-block: var(--s-5) var(--section-tight);
-  }
-  .intro__say {
-    max-width: 46ch;
-  }
-  /* A quieter line under the photo and the sentence, across the band. */
-  .intro__me {
-    grid-column: 1 / -1;
-    max-width: 60ch;
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-  }
-  /* Wide screens: the print rests above the band, so the line takes the free room beside the sentence, under the
-     photo, and adds no row: the first project still starts by y=1000 at 1440×900. */
-  @media (min-width: 80em) {
-    .intro__me {
-      grid-column: auto;
-    }
-  }
-  .intro__price {
-    color: var(--text);
-    font-weight: var(--w-ui);
-  }
-
-  /* ── The work: the cards, then the way to every project. ── */
-  .band__in {
-    display: grid;
-    gap: var(--s-6);
-    padding-block: var(--section-tight) calc(var(--section-tight) * 1.25);
-  }
-  .details .band__in {
-    padding-bottom: 0;
-  }
-
-  /* ── Where I work: a small grey label, then the names in hairline cells across the frame, centred like logos. ── */
-  .where__head {
-    padding-block: var(--section-tight) var(--s-5);
-  }
-  .where__h {
-    font-family: var(--font-sans);
-    font-size: var(--fs-base);
-    font-weight: var(--w-body);
-    letter-spacing: 0;
-    line-height: 1.4;
-    color: var(--text-2);
-  }
-  .areas {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .areas li {
-    border-top: 1px solid var(--frame-line);
-  }
-  .areas li:nth-child(2n + 1) {
-    border-right: 1px solid var(--frame-line);
-  }
-  @media (min-width: 48em) {
-    .areas {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .areas li:nth-child(n) {
-      border-right: 1px solid var(--frame-line);
-    }
-    .areas li:nth-child(3n) {
-      border-right: 0;
-    }
-  }
-  .areas__cell {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--s-1);
-    min-height: clamp(6.25rem, 4.75rem + 4.5vw, 9.5rem);
-    padding: var(--s-4) var(--s-3);
-    color: var(--text);
-    text-align: center;
-    text-decoration: none;
-    transition: background-color var(--dur-2) var(--ease-out);
-  }
-  .areas__name {
+  .hero__call {
     display: inline-flex;
     align-items: center;
-    gap: 0.3em;
-    font-size: var(--fs-lead);
-    font-weight: var(--w-head);
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    min-height: var(--tap);
+    color: var(--text);
+    font-size: var(--fs-ui);
+    font-weight: var(--w-ui);
+    text-decoration: underline 1px;
+    text-underline-offset: 0.3em;
+    text-decoration-color: var(--line-strong);
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
   }
-  .areas__cell :global(.areas__pin) {
-    flex: none;
-    width: 1em;
-    height: 1em;
-    /* Round 17 "Colour": each place's pin in its tone (lime once in every four, black otherwise, since round 19). */
-    color: var(--tone-ink);
-  }
-  .areas__home {
-    font-size: var(--fs-label);
-    color: var(--text-3);
-  }
-  .areas__cell:focus-visible {
-    outline-offset: -4px;
-    background: var(--tone-wash);
-  }
-  @media (hover: hover) {
-    .areas__cell:hover {
-      background: var(--tone-wash);
-    }
-  }
-
-  /* ── What I do: each service in its own hairline band (three columns on wide screens), a large icon tile, the
-     serif name, a grey sentence and its price. ── */
-  .svc {
-    display: grid;
-  }
-  /* Round 17 "Colour": each service on a soft face of its tone, its icon on the tone itself, and its price in a white tag
-     in the tone's ink. Round 19: Websites lime, Google listings and Booking and replies black and white. */
-  .svc__item {
-    display: grid;
-    align-content: start;
-    gap: var(--s-3);
-    padding: var(--section-tight) var(--gutter);
-    background: var(--tone-wash);
-  }
-  .svc__item + .svc__item {
-    border-top: 1px solid var(--frame-line);
-  }
-  @media (min-width: 52em) {
-    .svc {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-rows: auto auto 1fr auto auto;
-    }
-    /* One row per part across the three, so the names, sentences and prices line up. */
-    .svc__item {
-      grid-row: span 5;
-      grid-template-rows: subgrid;
-    }
-    .svc__item + .svc__item {
-      border-top: 0;
-      border-left: 1px solid var(--frame-line);
-    }
-  }
-  .svc__icon {
-    display: inline-grid;
-    place-items: center;
-    justify-self: start;
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-bottom: var(--s-4);
-    border: 1px solid color-mix(in oklab, var(--tone-ink) 35%, transparent);
-    border-radius: 20px;
-    background: var(--tone);
-    color: var(--tone-on);
-  }
-  .svc__icon :global(.icon) {
-    width: 2rem;
-    height: 2rem;
-    stroke-width: 1.5;
-  }
-  .svc__name {
-    font-family: var(--font-display);
-    font-weight: var(--w-body);
-    font-size: var(--fs-q);
-    letter-spacing: var(--track-display);
-    line-height: var(--lh-serif);
-  }
-  @media (min-width: 52em) {
-    .svc__name {
-      font-size: var(--fs-h3);
-    }
-  }
-  .svc__name a {
-    color: inherit;
-    text-decoration: underline 1px transparent;
-    text-underline-offset: 0.18em;
-    transition: text-decoration-color var(--dur-2) var(--ease-out);
-  }
-  .svc__name a:focus-visible,
-  .svc__name a:hover {
+  .hero__call:hover,
+  .hero__call:focus-visible {
     text-decoration-color: currentColor;
   }
-  .svc__text {
-    color: var(--text-2);
-    max-width: 38ch;
-  }
-  .svc__price {
-    justify-self: start;
-    padding: 0.3em 0.75em;
-    border: 1px solid color-mix(in oklab, var(--tone-ink) 30%, transparent);
-    border-radius: var(--r-pill);
-    background: var(--card);
-    font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
-    color: var(--tone-ink);
-  }
-  .svc__note {
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-    max-width: 38ch;
-  }
-  /* The other services, one row each: the name links to its page, the price sits at the end. */
-  .svc__also {
-    display: grid;
-    gap: var(--s-3);
-    padding-block: var(--s-6) var(--s-5);
-    border-top: 1px solid var(--frame-line);
-  }
-  .svc__also-h {
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
-    letter-spacing: 0;
-    color: var(--text-3);
-  }
-  .svc__also-list {
-    display: grid;
-    gap: 0 var(--s-6);
-  }
-  @media (min-width: 52em) {
-    .svc__also-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 24em) {
+    .hero__go :global(.btn) {
+      padding-inline: 0.875rem;
     }
   }
-  .svc__also-list li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0 var(--s-3);
-    min-height: var(--tap);
-    border-bottom: 1px solid var(--line);
-  }
-  .svc__also-list a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--text);
-    font-weight: var(--w-ui);
-    text-underline-offset: 0.2em;
-  }
-  .svc__also-list span {
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-  }
-  .svc__more {
-    display: grid;
-    gap: var(--s-2);
-    padding-block: var(--s-2) var(--section-tight);
-  }
-  .svc__tax {
-    font-size: var(--fs-sm);
-    color: var(--text-2);
-  }
-  .svc__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-6);
-  }
-  /* The services come into view as they scroll in, driven by the scroll itself (so it never runs on its own clock, gate
-     M2), with JavaScript (gate M6) and only where motion is welcome. Opacity and movement only (the reference's blur
-     would repaint every frame). */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      :global(.js) .svc__item {
-        animation: svc-in linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 90%;
-      }
+  /* 320px phones: a closer set, so the button and the phone number both clear the consent prompt on a 568px-tall
+     screen (gate H7). */
+  @media (max-width: 22.5em) {
+    .hero__name {
+      --name-mb: var(--s-3);
+    }
+    .hero__face {
+      aspect-ratio: 3 / 2;
+    }
+    .hero__h {
+      margin-top: var(--s-4);
+    }
+    .hero__own {
+      margin-top: var(--s-3);
+    }
+    .hero__go {
+      margin-top: var(--s-3);
+      row-gap: var(--s-2);
     }
   }
-  @keyframes svc-in {
-    from {
-      opacity: 0;
-      translate: 0 1.25rem;
+  /* From 40em the portrait stands on the edge of the ink: the opening has no bottom padding, the portrait runs to its
+     foot (its cut corner meets the paper), and the actions keep their own room above that edge. */
+  @media (min-width: 40em) {
+    .hero {
+      padding-bottom: 0;
+    }
+    .hero__face {
+      position: relative;
+      grid-column: 6 / -1;
+      grid-row: 2 / span 4;
+      align-self: stretch;
+      aspect-ratio: auto;
+      min-height: 18rem;
+    }
+    /* The text sets the opening's height; the portrait fills whatever that leaves. */
+    .hero__face :global(picture),
+    .hero__face :global(img) {
+      position: absolute;
+      inset: 0;
+    }
+    .hero__go {
+      margin-bottom: var(--s-6);
+    }
+    .hero__intro {
+      grid-column: 1 / span 5;
+      grid-row: 2;
+      align-self: start;
+    }
+    .hero__h,
+    .hero__own,
+    .hero__go {
+      grid-column: 1 / span 5;
+    }
+    .hero__h {
+      margin-top: var(--s-4);
+    }
+  }
+  /* A phone held sideways (a short, wide screen): the name a little smaller, the headline set to the height of the
+     screen and the text given six of the eight columns, so the H1 and both actions fit above the fold (gate H4). */
+  /* Landscape phones: the portrait beside the words, and the free check above the consent bar (gate H7, 844 × 390).
+     The portrait runs on into a last flexible row, so its height never spreads the words apart. */
+  @media (min-width: 40em) and (max-height: 30em) {
+    .hero__grid {
+      grid-template-rows: repeat(5, auto) 1fr;
+    }
+    .hero__name {
+      --name-mt: var(--s-2);
+      --name-mb: var(--s-2);
+    }
+    .hero__name :global(.hero__wm) {
+      width: auto;
+      max-width: 100%;
+      height: 11svh;
+    }
+    .hero__face {
+      grid-column: 7 / -1;
+      grid-row: 2 / 7;
+      align-self: start;
+    }
+    .hero__intro,
+    .hero__h,
+    .hero__own,
+    .hero__go {
+      grid-column: 1 / span 6;
+    }
+    .hero__h {
+      margin-top: var(--s-3);
+      font-size: var(--fs-display-land);
+      max-width: none;
+    }
+    .hero__own {
+      margin-top: var(--s-2);
+      max-width: none;
+    }
+    .hero__go {
+      margin-top: var(--s-4);
+      margin-bottom: var(--s-4);
+    }
+  }
+  @media (min-width: 64em) {
+    .hero__face {
+      grid-column: 8 / -1;
+    }
+    .hero__intro,
+    .hero__h,
+    .hero__own,
+    .hero__go {
+      grid-column: 1 / span 7;
+    }
+    .hero__h {
+      max-width: 13ch;
+    }
+    .hero__own {
+      max-width: none;
     }
   }
 
-  /* ── Small details: a statement in the serif, then the strip of real screens. ── */
-  .details__h {
-    max-width: 18ch;
-    text-wrap: balance;
+  /* ── Section heads ───────────────────────────────────── */
+  .home-work {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--section-tight);
+  }
+  .home-svc {
+    padding-block: 0 var(--section);
+  }
+  .sh {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-3);
+    margin-bottom: var(--s-5);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .sh__h {
+    margin: 0;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .sh__all {
+    min-height: var(--tap);
+  }
+  @media (min-width: 64em) {
+    .sh {
+      margin-bottom: var(--s-4);
+    }
+  }
+
+  /* ── The work's colours ──────────────────────────────── */
+  .tones {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .tone {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--dur-5) var(--ease-out);
+  }
+  .tone.is-on {
+    opacity: 1;
+  }
+  .tone--krish {
+    background: var(--tone-krish);
+  }
+  .tone--nest {
+    background: var(--tone-nest);
+  }
+  .tone--samp {
+    background: var(--tone-samp);
+  }
+
+  /* ── Work ────────────────────────────────────────────── */
+  /* A numbered index of large images: Krish first and widest (with its two views), then the other two side by side
+     from 40em, each image with its number, name and status under it. */
+  .wl {
+    display: grid;
+    gap: var(--s-7) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40em) {
+    .wl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--s-8);
+    }
+    .wl__feat {
+      grid-column: 1 / -1;
+    }
+  }
+  .wp {
+    position: relative;
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .wp__shot {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    outline: 1px solid var(--line);
+    background: var(--frame-screen);
+  }
+  /* The capture goes through the one frame (MediaFrame, gate G3); the cell's own outline is its edge. */
+  .wp__shot :global(.frame) {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  .wp .wp__shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .wp:hover .wp__shot :global(img),
+  .wp:focus-within .wp__shot :global(img) {
+    transform: scale(1.02);
+  }
+  .wp__txt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-3);
+    align-items: baseline;
+  }
+  .wp__n {
+    grid-row: 1;
+  }
+  .wp__t,
+  .wp__m {
+    grid-column: 2;
+  }
+  .wp__t {
+    margin: 0;
+    font-size: var(--fs-row);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-display);
+    line-height: 1.05;
+  }
+  .wp__a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The whole project (image and name) is the link's target; the name stays the link's text. */
+  .wp__a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .wp__a:focus-visible {
+    outline: none;
+  }
+  .wp:has(.wp__a:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .wp:hover .wp__t,
+  .wp:focus-within .wp__t {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
+  .wp__m {
+    margin: var(--s-1) 0 0;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+  }
+
+  /* ── Services ────────────────────────────────────────── */
+  .sv {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sv__row + .sv__row {
+    border-top: 1px solid var(--line);
+  }
+  .sv__a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: var(--s-4) 2.25rem var(--s-4) 0;
+    color: var(--text);
+    font-size: var(--fs-row);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-display);
+    line-height: 1.05;
+    text-decoration: none;
+  }
+  /* The arrow: the site's one link sign, moving a little on hover and focus. */
+  .sv__a::after {
+    content: '';
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: -0.5625rem;
+    background: currentColor;
+    -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+    mask: var(--arrow-mask) center / contain no-repeat;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .sv__a:hover::after,
+  .sv__a:focus-visible::after {
+    transform: translateX(0.25rem);
+  }
+  .sv__a:hover .sv__name,
+  .sv__a:focus-visible .sv__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
+  .sv__tag {
+    flex: none;
+    letter-spacing: 0;
   }
 </style>

@@ -7,7 +7,7 @@ import type { Enquiry } from './validate';
 import { labelFor, SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from './options';
 import { signHex } from './spam';
 import { ownerEmailHtml } from './email-html';
-import { FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, fitSummary, type FitResult } from '../fit';
+import { FIT_TYPE_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, fitSummary, needsLine, type FitResult } from '../fit';
 
 export type DeliveryMode = 'file' | 'resend' | 'cloudflare' | 'webhook' | 'none';
 
@@ -110,10 +110,20 @@ export function fitLines(lead: Lead): string[] {
   return [
     `Business type: ${labelFor(FIT_TYPE_OPTIONS, lead.businessType) || '—'}`,
     ...(lead.opening ? [`Opening: ${labelFor(FIT_OPENING_OPTIONS, lead.opening)}`] : []),
-    `Needs most: ${labelFor(FIT_NEED_OPTIONS, lead.need) || '—'}`,
+    `Needs: ${needsLine(lead) || '—'}`,
     `Decides: ${labelFor(FIT_DECISION_OPTIONS, lead.decision) || '—'}`,
     `Fit check: ${fitSummary(lead.fit)}`,
   ];
+}
+
+/** What the visitor chose: the fit check's needs and estimate, or the brief's services and starting point. */
+function asked(lead: Lead): string {
+  if (lead.form) return needsLine(lead);
+  const parts = [
+    ...lead.services.map((s) => labelFor(SERVICE_OPTIONS, s)),
+    ...(lead.packageId ? [labelFor(PACKAGE_OPTIONS, lead.packageId)] : []),
+  ];
+  return [...new Set(parts)].join('; ');
 }
 
 export function acknowledgementText(lead: Lead): string {
@@ -122,6 +132,8 @@ export function acknowledgementText(lead: Lead): string {
     '',
     `Thanks for your message${lead.business ? ` about ${lead.business}` : ''}. This is an automatic note to confirm it arrived.`,
     '',
+    // "Cut" (21 Dec 2026): what they chose, so the receipt matches the page they saw.
+    ...(asked(lead) ? [`You asked about: ${asked(lead)}`, ''] : []),
     'I read every enquiry myself and will reply by email, usually with a few questions or a suggested next step.',
     'This is a request for a conversation, not a booked appointment.',
     '',

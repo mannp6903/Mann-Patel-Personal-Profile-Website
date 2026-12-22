@@ -39,7 +39,7 @@ import { PUBLIC_GA4_ID } from 'astro:env/client';
     const box = document.querySelector<HTMLElement>('[data-consent]');
     const choice = getConsent();
     if (choice === 'granted') loadGa();
-    if (box && choice === null) {
+    if (box) {
       const root = document.documentElement;
       // While the prompt is open: focus and in-page jumps stop above it (scroll padding), and the page gets the same
       // room at the bottom, so the last footer links can still scroll clear of it.
@@ -47,24 +47,44 @@ import { PUBLIC_GA4_ID } from 'astro:env/client';
         root.style.scrollPaddingBottom = box.hidden ? '' : `${box.offsetHeight + 16}px`;
         document.body.style.paddingBottom = box.hidden ? '' : `${box.offsetHeight}px`;
       };
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const show = () => {
-        clearTimeout(timer);
-        removeEventListener('scroll', show);
-        if (!box.hidden || getConsent() !== null) return;
+      addEventListener('resize', reserve, { passive: true });
+      let opener: HTMLElement | null = null;
+      const open = () => {
+        if (!box.hidden) return;
         box.hidden = false;
         reserve();
       };
-      addEventListener('scroll', show, { passive: true, once: true });
-      timer = setTimeout(show, 4000);
-      addEventListener('resize', reserve, { passive: true });
       const close = (value: 'granted' | 'denied') => {
         setConsent(value);
         box.hidden = true;
         reserve();
+        // Opened from the menu's "Privacy choices": focus goes back where it came from.
+        opener?.focus();
+        opener = null;
       };
       box.querySelector('[data-consent-allow]')?.addEventListener('click', () => close('granted'));
       box.querySelector('[data-consent-deny]')?.addEventListener('click', () => close('denied'));
+      // "Privacy choices" (the menu's small print): the same prompt, any time, to change the answer.
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as Element | null)?.closest<HTMLElement>('[data-consent-open]');
+        if (!btn) return;
+        const menu = btn.closest('details');
+        if (menu) menu.open = false;
+        opener = document.querySelector<HTMLElement>('[data-menu] > summary') ?? btn;
+        open();
+        box.querySelector<HTMLElement>('[data-consent-allow]')?.focus();
+      });
+      if (choice === null) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const show = () => {
+          clearTimeout(timer);
+          removeEventListener('scroll', show);
+          if (getConsent() !== null) return;
+          open();
+        };
+        addEventListener('scroll', show, { passive: true, once: true });
+        timer = setTimeout(show, 4000);
+      }
     }
   }
 </script>

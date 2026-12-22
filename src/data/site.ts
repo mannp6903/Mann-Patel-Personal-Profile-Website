@@ -46,7 +46,7 @@ export const profile = {
    * (src/lib/seo.ts): change them together.
    */
   definition:
-    'Mann Patel is an independent web designer in Scarborough, Toronto, who builds websites, sets up local SEO and Google Business Profiles, and connects enquiry follow-up and online booking for small businesses in Toronto and the GTA.',
+    'Mann Patel is an independent web designer in Scarborough, Toronto, who builds websites that make booking easy for small service businesses in Toronto and the GTA: website design and redesign, websites that book appointments, AEO, GEO and SEO, and ChatGPT and Google Business Profiles.',
   /**
    * Public location. 14 Nov 2026 (SEO audit): "Based in Scarborough, working across Toronto and the GTA".
    * A district only: never a street address (service-area business).

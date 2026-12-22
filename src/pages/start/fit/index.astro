@@ -13,31 +13,32 @@ import Button from '../../../components/ui/Button.astro';
 import ContactActions from '../../../components/ContactActions.astro';
 import { bookingUrl } from '../../../data/site';
 import { callAgenda } from '../../../data/inbound';
+import NeedsRecap from '../../../components/NeedsRecap.astro';
 ---
 
 <BaseLayout title="It sounds like a fit" description="Pick a time for a free 15-minute call with Mann Patel about your website, Google listing or bookings." noindex footerCta={false}>
   <header class="sf-hero">
     <div class="container sf-hero__inner">
-      <h1 class="sf-hero__title" data-reveal="load">Good news: it sounds like a fit.</h1>
+      <h1 class="sf-hero__title">Good news: it sounds like a fit.</h1>
       {
         bookingUrl ? (
           <>
-            <p class="sf-hero__lead" data-reveal="load" style="--d:1">
+            <p class="sf-hero__lead">
               Pick a time for a free 15-minute call. I’ll come ready with a plan for your business and what it costs, so you can
               decide on the call or after it.
             </p>
-            <div class="btn-row" data-reveal="load" style="--d:2">
+            <div class="btn-row">
               <Button href={bookingUrl} data-booking data-book-link data-head-cta>
                 Pick a time
               </Button>
             </div>
-            <p class="sf-hero__meta" data-reveal="load" style="--d:3">
+            <p class="sf-hero__meta">
               Opens my booking page. Choose any time that suits you and a calendar invite arrives by email.
             </p>
           </>
         ) : (
           <>
-            <p class="sf-hero__lead" data-reveal="load" style="--d:1">
+            <p class="sf-hero__lead">
               I’ll email you a few times for a free 15-minute call. Can’t wait? Call, text or WhatsApp me now.
             </p>
             <ContactActions class="sf-reach" />
@@ -49,6 +50,7 @@ import { callAgenda } from '../../../data/inbound';
           </>
         )
       }
+      <NeedsRecap />
     </div>
   </header>
 
@@ -105,8 +107,7 @@ import { callAgenda } from '../../../data/inbound';
   }
   .sf-hero__title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-body);
-    line-height: var(--lh-serif);
+    line-height: var(--lh-display);
     letter-spacing: var(--track-display);
     max-width: 14ch;
     text-wrap: balance;

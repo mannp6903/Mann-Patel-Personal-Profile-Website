@@ -1,142 +1,189 @@
 ---
 /**
- * Krish Consultancy: the quote pass, as an inert demonstration (round 13 "Proof"). The fields hold a sample trip and
- * "Write the message" shows, here, the WhatsApp message the real form writes (the same wording and order as the
- * preview's flight tab, checked on 10 Dec 2026). Nothing is sent and nothing opens WhatsApp. No real person or phone
- * number appears; the name is left out, as the real form leaves it out when the field is empty.
- * Without JavaScript the sample's message shows as written.
+ * Krish Consultancy: the quote form, as a local demonstration ("Cut", 21 Dec 2026; first built in round 13 "Proof").
+ * Choose one of two example trips and one of two example dates; the draft below changes at once to the message the
+ * real form writes (the same lines and order as the launched site's flight tab). Labelled as a demo, with example data
+ * only. Nothing is sent, nothing is stored, WhatsApp never opens and there is no link out. Reset puts the first example
+ * back. Without JavaScript the choices stay hidden (they'd do nothing) and the first example's draft shows as written.
+ *
+ * The Home page's no-JS "Quote form" link lands here (#quote).
  */
 interface Props {
   id?: string;
 }
-const { id = 'quote-demo' } = Astro.props;
-const sample = { trip: 'Return', from: 'Nairobi (NBO)', to: 'London (LHR)', depart: '2027-02-12', travellers: '1', cabin: 'Economy' };
-const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const message = (s: typeof sample) =>
+const { id = 'quote' } = Astro.props;
+
+/** Example trips (made up, no real traveller). The first of each is the default. */
+const trips = [
+  { value: 'lhr', label: 'Nairobi to London, return', trip: 'Return', from: 'Nairobi (NBO)', to: 'London (LHR)' },
+  { value: 'yyz', label: 'Nairobi to Toronto, one way', trip: 'One way', from: 'Nairobi (NBO)', to: 'Toronto (YYZ)' },
+];
+const dates = [
+  { value: '2027-02-12', label: '12 Feb 2027' },
+  { value: '2027-04-09', label: '9 Apr 2027' },
+];
+const draft = (t: (typeof trips)[number], date: string) =>
   [
     'Hi Krish Consultancy, please quote this flight:',
-    `Trip: ${s.trip}`,
-    `From: ${s.from.toUpperCase()}`,
-    `To: ${s.to.toUpperCase()}`,
-    `Depart: ${fmt(s.depart)}`,
-    `Travellers: ${s.travellers}`,
-    `Cabin: ${s.cabin}`,
+    `Trip: ${t.trip}`,
+    `From: ${t.from.toUpperCase()}`,
+    `To: ${t.to.toUpperCase()}`,
+    `Depart: ${date}`,
+    'Travellers: 1',
+    'Cabin: Economy',
   ].join('\n');
+const all = Object.fromEntries(trips.flatMap((t) => dates.map((d) => [`${t.value}|${d.value}`, draft(t, d.label)])));
 ---
 
-<section class="section section--rule qd" id={id} aria-labelledby={`${id}-title`}>
+<section class="section section--rule qd" id={id} aria-labelledby={`${id}-title`} data-quote-demo>
   <div class="container qd__grid">
     <div class="qd__head">
-      <h2 id={`${id}-title`}>Try the quote pass.</h2>
+      <p class="qd__tag"><span class="tag">Demo</span> Example trips, nothing is sent</p>
+      <h2 id={`${id}-title`}>Try the quote form.</h2>
       <p class="qd__lead">
-        A sample trip, already filled in. Change it and write the message: you’ll see the text the owner receives. Here
-        nothing is sent and WhatsApp doesn’t open.
+        Pick a trip and a date. The draft changes to the message the real form writes for the owner. Here it stays on
+        this page: nothing is sent and WhatsApp doesn’t open.
       </p>
-      <p class="qd__tag">Demonstration with sample data</p>
     </div>
 
-    <form class="qd__form" data-quote-demo aria-describedby={`${id}-note`}>
-      <div class="qd__row">
-        <div class="field">
-          <label class="label" for={`${id}-from`}>From</label>
-          <input class="input" id={`${id}-from`} name="from" value={sample.from} autocomplete="off" />
-        </div>
-        <div class="field">
-          <label class="label" for={`${id}-to`}>To</label>
-          <input class="input" id={`${id}-to`} name="to" value={sample.to} autocomplete="off" />
-        </div>
-      </div>
-      <div class="qd__row">
-        <div class="field">
-          <label class="label" for={`${id}-depart`}>Depart</label>
-          <input class="input" id={`${id}-depart`} name="depart" type="date" value={sample.depart} />
-        </div>
-        <div class="field">
-          <label class="label" for={`${id}-cabin`}>Cabin</label>
-          <select class="select" id={`${id}-cabin`} name="cabin">
-            {['Economy', 'Premium economy', 'Business', 'First'].map((c) => <option selected={c === sample.cabin}>{c}</option>)}
-          </select>
-        </div>
-      </div>
-      <input type="hidden" name="trip" value={sample.trip} />
-      <input type="hidden" name="travellers" value={sample.travellers} />
-      <button class="btn btn--ghost qd__go" type="submit">Write the message</button>
-      <p class="qd__note" id={`${id}-note`}>Return trip, one traveller, as in the sample.</p>
+    <form class="qd__form" data-qd-form hidden aria-label="Example trip">
+      <fieldset class="qd__set">
+        <legend class="label">Trip</legend>
+        {
+          trips.map((t, i) => (
+            <label class="qd__opt">
+              <input type="radio" name="trip" value={t.value} checked={i === 0} />
+              <span>{t.label}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <fieldset class="qd__set">
+        <legend class="label">Leaving</legend>
+        {
+          dates.map((d, i) => (
+            <label class="qd__opt">
+              <input type="radio" name="date" value={d.value} checked={i === 0} />
+              <span class="num">{d.label}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <button class="go qd__reset" type="reset">Reset the example</button>
     </form>
 
     <figure class="qd__out">
-      <figcaption class="qd__label">The message WhatsApp would open with</figcaption>
-      <pre class="qd__text" data-quote-out aria-live="polite">{message(sample)}</pre>
+      <figcaption class="qd__label">Draft message, not sent</figcaption>
+      <pre class="qd__text" data-qd-out aria-live="polite">{all[`${trips[0].value}|${dates[0].value}`]}</pre>
+      <p class="qd__note">One traveller, economy, as in the example. On the real site this text opens in WhatsApp for the traveller to send.</p>
     </figure>
   </div>
+  <script type="application/json" data-qd-drafts set:html={JSON.stringify(all)} />
 </section>
 
 <script>
-  const fmt = (iso: string) => {
-    const d = new Date(`${iso}T12:00:00Z`);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  };
-  for (const form of document.querySelectorAll<HTMLFormElement>('[data-quote-demo]')) {
-    const out = form.parentElement!.querySelector<HTMLElement>('[data-quote-out]')!;
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const v = (name: string) => String(new FormData(form).get(name) ?? '').trim();
-      out.textContent = [
-        'Hi Krish Consultancy, please quote this flight:',
-        `Trip: ${v('trip')}`,
-        `From: ${(v('from') || '…').toUpperCase()}`,
-        `To: ${(v('to') || '…').toUpperCase()}`,
-        `Depart: ${v('depart') ? fmt(v('depart')) : '…'}`,
-        `Travellers: ${v('travellers')}`,
-        `Cabin: ${v('cabin')}`,
-      ].join('\n');
-    });
+  for (const root of document.querySelectorAll<HTMLElement>('[data-quote-demo]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-qd-form]')!;
+    const out = root.querySelector<HTMLElement>('[data-qd-out]')!;
+    const drafts = JSON.parse(root.querySelector('[data-qd-drafts]')?.textContent ?? '{}') as Record<string, string>;
+    const update = () => {
+      const data = new FormData(form);
+      const text = drafts[`${data.get('trip')}|${data.get('date')}`];
+      if (text) out.textContent = text;
+    };
+    form.hidden = false;
+    form.addEventListener('change', update);
+    // The form's own reset puts the first choices back; the draft follows once it has.
+    form.addEventListener('reset', () => setTimeout(update));
+    form.addEventListener('submit', (e) => e.preventDefault());
   }
 </script>
 
 <style>
   .qd__grid {
     display: grid;
-    gap: var(--s-7);
+    gap: var(--s-6);
   }
   .qd__head {
     display: grid;
-    gap: var(--head-gap-2);
+    gap: var(--s-3);
     align-content: start;
   }
   .qd__head h2 {
-    max-width: 12ch;
+    margin: 0;
+    max-width: 14ch;
   }
   .qd__lead {
+    margin: 0;
     font-size: var(--fs-lead);
     line-height: 1.45;
     color: var(--text-2);
     max-width: 40ch;
   }
   .qd__tag {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
     font-size: var(--fs-sm);
     color: var(--text-3);
   }
   .qd__form {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-5);
     align-content: start;
   }
-  .qd__row {
+  .qd__form[hidden] {
+    display: none;
+  }
+  .qd__set {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
-  @media (min-width: 36em) {
-    .qd__row {
-      grid-template-columns: 1fr 1fr;
-    }
+  .qd__set legend {
+    margin-bottom: var(--s-2);
+    padding: 0;
   }
-  .qd__go {
+  .qd__opt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-2) var(--ease-out),
+      background-color var(--dur-2) var(--ease-out);
+  }
+  .qd__opt:hover,
+  .qd__opt:focus-within {
+    border-color: var(--text);
+  }
+  .qd__opt:has(input:checked) {
+    border-color: var(--text);
+    background: var(--surface);
+  }
+  .qd__opt input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--text);
+  }
+  .qd__opt:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .qd__reset {
     justify-self: start;
-  }
-  .qd__note {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
   }
   .qd__out {
     margin: 0;
@@ -151,20 +198,24 @@ const message = (s: typeof sample) =>
   .qd__text {
     margin: 0;
     padding: var(--s-5);
-    border-radius: var(--r-md);
-    border-top-left-radius: var(--s-1);
+    border: 1px solid var(--line);
     background: var(--surface);
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
     line-height: 1.7;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+  .qd__note {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    max-width: 44ch;
+  }
   @media (min-width: 64em) {
     .qd__grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--s-6);
+      column-gap: var(--gap);
     }
     .qd__head {
       grid-column: 1 / span 4;

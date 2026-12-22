@@ -4,10 +4,13 @@
  */
 
 export const SERVICE_OPTIONS = [
-  // Plain-language areas shown first on the form; the specific services below are optional detail.
-  { id: 'area-found', label: 'Get found and chosen: Google, Maps and reviews', group: 'area', area: 'A' },
-  { id: 'area-follow-up', label: 'Enquiry follow-up and booking: replies, reminders and one list', group: 'area', area: 'B' },
-  { id: 'area-website', label: 'A website that books work', group: 'area', area: 'C' },
+  // The choices shown first on the form; the specific services below are optional detail. "Cut" (21 Dec 2026): the
+  // first five are the five public services, by their public names (src/data/offer.ts); the ids stay, so links and
+  // stored leads from before keep their meaning. area-search is new; area-content is an add-on, shown in the detail.
+  { id: 'area-website', label: 'Website Design & Redesign', group: 'area', area: 'C' },
+  { id: 'area-follow-up', label: 'Websites That Book Appointments', group: 'area', area: 'B' },
+  { id: 'area-search', label: 'AEO, GEO & SEO', group: 'area', area: 'S' },
+  { id: 'area-found', label: 'ChatGPT & Google Business Profiles', group: 'area', area: 'A' },
   { id: 'area-content', label: 'Print and social content', group: 'area', area: 'D' },
   { id: 'business-profile', label: 'Google Business Profile', group: 'A' },
   { id: 'reviews', label: 'Reviews and review cards', group: 'A' },
@@ -17,12 +20,14 @@ export const SERVICE_OPTIONS = [
   { id: 'enquiry-workflows', label: 'Enquiry list and follow-up', group: 'B' },
   { id: 'booking', label: 'Online booking and reminders', group: 'B' },
   { id: 'integrations', label: 'Connecting my tools', group: 'B' },
+  // "Cut" (21 Dec 2026): the fifth public service, a pilot. Preselected by /contact/?service=ai-receptionist#brief.
+  { id: 'ai-receptionist', label: 'AI receptionist (pilot)', group: 'B' },
   { id: 'websites', label: 'Website fix-up or new site', group: 'C' },
   { id: 'seo', label: 'Service pages and search basics', group: 'C' },
   { id: 'maintenance', label: 'Monthly care plan', group: 'C' },
   { id: 'print-design', label: 'Flyers, business cards, gift-card artwork', group: 'D' },
   { id: 'social-content', label: 'Posts, Reels, stories, hooks and scripts', group: 'D' },
-  { id: 'not-sure', label: 'Not sure yet', group: 'other' },
+  { id: 'not-sure', label: 'Help me decide', group: 'other' },
   { id: 'other', label: 'Something else', group: 'other' },
 ] as const;
 

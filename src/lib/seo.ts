@@ -112,7 +112,7 @@ const areasServed = () => [
  * The business: one ProfessionalService node. Full on the home page and /contact/ (and the Scarborough
  * page later); other pages point at it by id. City-level address only: Mann is a service-area business.
  */
-export function businessJsonLd({ withServices = false }: { withServices?: boolean } = {}) {
+export function businessJsonLd({ withServices = false, withPrices = true }: { withServices?: boolean; withPrices?: boolean } = {}) {
   const url = absoluteUrl('/');
   const range = priceRange();
   return {
@@ -121,7 +121,7 @@ export function businessJsonLd({ withServices = false }: { withServices?: boolea
     '@id': businessId(),
     name: profile.name,
     description:
-      'Toronto web designer: websites, local SEO and Google Business Profile setup for small businesses in Scarborough, North York and across Toronto, with published prices.',
+      'Toronto web designer: websites that make booking easy, search work and Google Business Profiles for small service businesses in Scarborough, North York and across Toronto, with published prices.',
     ...(url ? { url } : {}),
     ...(contact.phone ? { telephone: contact.phone.schema } : {}),
     ...(contact.email ? { email: contact.email } : {}),
@@ -145,7 +145,7 @@ export function businessJsonLd({ withServices = false }: { withServices?: boolea
     ...(range ? { priceRange: range } : {}),
     founder: personRef(),
     ...(businessSameAs.length ? { sameAs: businessSameAs } : {}),
-    ...(withServices ? { hasOfferCatalog: serviceCatalog() } : {}),
+    ...(withServices ? { hasOfferCatalog: serviceCatalog(withPrices) } : {}),
   };
 }
 
@@ -157,7 +157,7 @@ export function personJsonLd() {
     '@id': personId(),
     name: profile.name,
     jobTitle: 'Web designer',
-    description: 'Toronto web designer: websites, local SEO and Google Business Profile setup for small businesses in Toronto and the GTA.',
+    description: 'Toronto web designer: websites that make booking easy, search work and Google Business Profiles for small service businesses in Toronto and the GTA.',
     // Tells search engines (and AI answers) which Mann Patel this is: the name is shared by many developers
     // online (SEO audit, 14 Nov 2026), and Nov 2026 searches mixed this site up with a similar domain.
     // SEO audit, 20 Dec 2026: adds Nest & Rest Cleaning, his other public business. "Is opening", not "founded":
@@ -266,7 +266,8 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
  * at that price). It is part of Google Listing Setup, so that one service names it as a related service instead.
  */
 export const aiSearchCheckName = 'AI search visibility check (GEO and AEO)';
-function serviceCatalog() {
+/** `withPrices: false` on a page that shows no prices ("Cut": Home), so the structured data claims nothing the page doesn't. */
+function serviceCatalog(withPrices = true) {
   const url = absoluteUrl('/');
   const pages = [...servicePages, ...moreServicePages];
   const service = (name: string, page: string, serviceType?: string) => ({
@@ -282,7 +283,7 @@ function serviceCatalog() {
     itemListElement: packages
       .filter((p) => p.price.amount !== null)
       .map((p): Record<string, unknown> & { name: string; itemOffered: { url?: string } } => ({
-        ...packageOffer(p),
+        ...(withPrices ? packageOffer(p) : { '@type': 'Offer', name: p.name, description: p.boundary }),
         name: p.name,
         itemOffered: {
           ...service(p.name, p.page, pages.find((s) => `/services/${s.slug}/` === p.page)?.short),

@@ -7,7 +7,7 @@ import ContactActions from '../../components/ContactActions.astro';
 import Icon from '../../components/ui/Icon.astro';
 import BookingButton from '../../components/ui/BookingButton.astro';
 import { contact, emailHref } from '../../lib/contact';
-import { availability, profile } from '../../data/site';
+import { availability, bookingUrl, profile } from '../../data/site';
 import Crumbs from '../../components/Crumbs.astro';
 import { breadcrumbJsonLd, businessJsonLd } from '../../lib/seo';
 
@@ -37,7 +37,7 @@ const description = contact.phone
   >
     {
       availability.open && (
-        <p class="status status--live" data-reveal="load" style="--d:2">
+        <p class="status status--live">
           <span class="status__dot" aria-hidden="true" />
           {availability.text}
         </p>
@@ -76,6 +76,12 @@ const description = contact.phone
           <h2 id="reach-title" class="aside__title">Prefer to talk?</h2>
           {/* Mann's booking page first, once he adds it (upgrade report §7, 22 Nov 2026; src/data/site.ts → bookingUrl). */}
           <BookingButton size="sm" />
+          {/* "Cut" (21 Dec 2026): if the booking page won't load, or no time suits, the same call by email. */}
+          {bookingUrl && mail && (
+            <p class="small subtle" data-schedule-fallback>
+              No time that suits, or the booking page won’t open? <a class="link" href={`${mail}${mail.includes('?') ? '&' : '?'}subject=${encodeURIComponent('A time for a 15-minute call')}`} data-contact="email">Email me two times</a> and I’ll send an invite.
+            </p>
+          )}
           <ContactActions showNumber />
           {
             contact.email && (

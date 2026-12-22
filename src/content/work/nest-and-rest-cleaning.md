@@ -1,7 +1,7 @@
 ---
 title: Nest & Rest Cleaning
 seoTitle: Nest & Rest Cleaning Website Case Study
-order: 3
+order: 2
 status: launched
 kind: My own business, opening summer 2027
 year: '2026'

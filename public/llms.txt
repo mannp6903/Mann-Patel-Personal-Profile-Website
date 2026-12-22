@@ -1,14 +1,16 @@
 # Mann Patel
 
-> Independent web designer based in Scarborough, Toronto, Ontario, Canada. Builds websites, sets up local SEO and Google Business Profiles, and connects enquiry follow-up and online booking for small service businesses in Toronto and the GTA. All prices are published, in Canadian dollars, plus applicable tax.
+> Independent web designer based in Scarborough, Toronto, Ontario, Canada. Builds websites that make booking easy for small service businesses in Toronto and the GTA: website design and redesign, websites that book appointments, AEO, GEO and SEO, and ChatGPT and Google Business Profiles. Fixed prices are published, in Canadian dollars, plus applicable tax; other work is quoted by scope.
 
 ## Services and prices (CAD, plus tax)
-- Website Fix: $450 to $850. One defined problem on an existing site, fixed and checked against an agreed test.
-- Website: $1,950. Up to five pages, one enquiry path, the client's own text and photos, two rounds of revisions. Paid half at kickoff, half once launch checks pass.
-- Website + Booking: $3,350. Everything in the Website package, plus one booking integration and one defined follow-up workflow. The extra $1,400 over the Website package buys one booking integration plus one workflow.
-- Google Listing Setup: $650. One eligible Google Business Profile, a short named list of other listings, a review routine and a before-and-after snapshot. The AI search visibility check (what ChatGPT, Gemini and Perplexity say about the business) is included, not sold separately.
-- Website Care: $149 a month. A monthly test enquiry, booking link check, up to 30 minutes of edits and a note. Cancel any month.
-Domain, hosting and tool subscriptions are billed to the client directly by each provider.
+1. Website Design & Redesign (the Website package): $1,950. Up to five pages, one enquiry path, the client's own text and photos, two rounds of revisions. Paid in two payments of $975: at kickoff, and once the agreed launch checks pass.
+2. Websites That Book Appointments (the Website + Booking package): $3,350. Everything in the Website package, plus one booking integration and one defined follow-up workflow. The extra $1,400 over the Website package buys one booking integration plus one workflow. Paid in two payments of $1,675. A booking request is not a confirmed appointment until the business confirms it.
+3. AEO, GEO & SEO: quoted by scope after a search review. What ChatGPT, Gemini, Perplexity and Google say about the business, checked and fixed at the source.
+4. ChatGPT & Google Business Profiles (the Google Listing Setup package): $650. One eligible Google Business Profile, a short named list of other listings, a review routine and a before-and-after snapshot, including a check of what AI assistants say about the business.
+5. AI Receptionist Pilot: a pilot, quoted by scope. Discussed through the project brief; nothing is promised before a written scope.
+
+Also: Website Fix, $450 to $850, for one defined problem on an existing site; Website Care, $149 a month, listed separately from one-time prices and cancellable any month; and a free website and Google check.
+Domain, hosting and tool subscriptions are billed to the client directly by each provider. The client owns the domain, the website and its accounts.
 
 ## Where I work
 Based in Scarborough. Working across Toronto and the Greater Toronto Area, including Scarborough and North York.
@@ -25,10 +27,10 @@ Small service businesses such as cleaning companies, salons and spas, and other 
 ## Key pages
 - [Services](https://mannpatel.me/services/): an overview of every service and add-on
 - [Pricing](https://mannpatel.me/pricing/): published prices in CAD, and what each package includes and leaves out
-- [Web design](https://mannpatel.me/services/web-design/): new websites and redesigns of up to five pages
-- [Local SEO and Google Business Profile](https://mannpatel.me/services/local-visibility/): Business Profile setup, listings and review management
-- [ChatGPT and AI search optimization](https://mannpatel.me/services/ai-search-optimization/): what ChatGPT, Gemini and Perplexity say about a business, checked and fixed at the source; part of Google Listing Setup
-- [Enquiry follow-up and booking](https://mannpatel.me/services/enquiry-follow-up/): missed-call text-back, form follow-up and online booking
+- [Website design and redesign](https://mannpatel.me/services/web-design/): new websites and redesigns of up to five pages
+- [Websites that book appointments](https://mannpatel.me/services/enquiry-follow-up/): online booking, missed-call text-back and form follow-up
+- [AEO, GEO and SEO](https://mannpatel.me/services/ai-search-optimization/): what ChatGPT, Gemini, Perplexity and Google say about a business, checked and fixed at the source
+- [ChatGPT and Google Business Profiles](https://mannpatel.me/services/local-visibility/): Business Profile setup, listings and review management
 - [Website care](https://mannpatel.me/services/website-care/): monthly website maintenance, $149 a month
 - [Website redesign](https://mannpatel.me/services/website-redesign/): a dated or hard-to-use website rebuilt, or one problem fixed
 - [Web design in Scarborough, Toronto, Ontario](https://mannpatel.me/web-design-scarborough/): where I’m based, and my work in Scarborough
@@ -40,7 +42,7 @@ Small service businesses such as cleaning companies, salons and spas, and other 
 ## Work
 - [Krish Consultancy](https://mannpatel.me/work/krish-consultancy/): a client website for a travel and visa consultancy in Nairobi, live since 17 December 2026 at krishconsultancy.org
 - [Nest & Rest Cleaning](https://mannpatel.me/work/nest-and-rest-cleaning/): my own business; website live since October 2026, with an animated 3D home page since December 2026; bookings open summer 2027
-- [Samp Hair & Spa](https://mannpatel.me/work/samp-hair-spa/): a client website for a Scarborough salon, in progress
+- [Samp Hair & Spa](https://mannpatel.me/work/samp-hair-spa/): a design preview for a Scarborough salon; not launched, and not a paid engagement
 
 ## Guides
 - [How much does a website cost in Toronto in 2026?](https://mannpatel.me/guides/how-much-does-a-website-cost-in-toronto/): what a small business website costs, using my published prices

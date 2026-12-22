@@ -17,7 +17,8 @@ import MissedCallCalculator from '../../components/MissedCallCalculator.astro';
 import ServiceDetails from '../../components/ServiceDetails.astro';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
 import { profile } from '../../data/site';
-import { servicePages, moreServicePages, type ServicePage } from '../../data/service-pages';
+import { servicePages, moreServicePages, pilotServicePages, type ServicePage } from '../../data/service-pages';
+import { offerBySlug, enquiryHref, offerPrice } from '../../data/offer';
 import FreeCheck from '../../components/home/FreeCheck.astro';
 import { packageById, priceLabel, type Package } from '../../data/packages';
 import { absoluteUrl } from '../../lib/mode';
@@ -25,11 +26,12 @@ import { breadcrumbJsonLd, businessRef, packageOffer, videoJsonLd } from '../../
 import { videos, videoLength } from '../../data/videos';
 import { projectSite } from '../../lib/work';
 import { industryPages } from '../../data/industry-pages';
-import { areaHref, visibleGuides } from '../../lib/published';
+import { areaHref, showDrafts, visibleGuides } from '../../lib/published';
 
 export function getStaticPaths() {
   // The three main services, plus Website Care and AI search optimization (SEO audit Phase 4, 14 Nov 2026).
-  return [...servicePages, ...moreServicePages].map((page) => ({ params: { slug: page.slug }, props: { page } }));
+  // "Cut" (21 Dec 2026): the AI Receptionist pilot is built in previews only.
+  return [...servicePages, ...moreServicePages, ...(showDrafts ? pilotServicePages : [])].map((page) => ({ params: { slug: page.slug }, props: { page } }));
 }
 
 interface Props {
@@ -40,7 +42,17 @@ const pkgs = page.packages.map((id) => packageById(id)).filter(Boolean) as Packa
 const main = pkgs[0];
 const work = (await getCollection('work')).filter((w) => page.work.includes(w.id)).sort((a, b) => a.data.order - b.data.order);
 // Every other service, the smaller ones included, so each page links to all of them (round 12).
-const others = [...servicePages, ...moreServicePages].filter((p) => p.slug !== page.slug);
+const others = [...servicePages, ...moreServicePages, ...(showDrafts ? pilotServicePages : [])].filter((p) => p.slug !== page.slug);
+// "Cut": the five public services each carry a customer's question and one action that opens the brief with the
+// service already chosen. Website Care and Website redesign keep "Ask for a quote".
+const offer = offerBySlug(page.slug);
+const action = offer
+  ? { label: offer.action, href: enquiryHref(offer) }
+  : main
+    ? { label: 'Ask for a quote', href: `/contact/?package=${main.id}#brief` }
+    : { label: 'Ask for a quote', href: '/contact/#brief' };
+const priceLine = offer ? offerPrice(offer).text : main ? priceLabel(main).text : 'Quoted by scope';
+const priceName = offer && offerPrice(offer).quoted ? null : (main?.name ?? null);
 // Phase 4 pages carry no "Service by service" details (those live on the main page for their area, so they are
 // never repeated) and, as new pages, end with the free check.
 const isMain = servicePages.some((p) => p.slug === page.slug);
@@ -104,23 +116,22 @@ const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 ---
 
-<BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
+<BaseLayout title={page.title} description={page.description} jsonLd={[...(page.pilot ? [] : [serviceLd]), faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} />
 
-  <PageHead lines={lines} lead={page.lead} compact>
-    <div class="sp__actions" data-reveal="load" style="--d:2">
+  <PageHead lines={lines} lead={page.lead} question={offer?.question} compact>
+    <div class="sp__actions">
       <div class="btn-row">
-        <Button href={`/contact/?package=${main.id}#brief`} data-head-cta>Ask for a quote</Button>
+        <Button href={action.href} data-head-cta data-offer={offer?.id}>{action.label}</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
       </div>
       <p class="sp__price">
-        {main.name}: <span data-price>{priceLabel(main).text}</span>
+        {priceName && <>{priceName}: </>}<span data-price>{priceLine}</span>
+        {page.pilot && <span class="tag sp__pilot">Pilot</span>}
       </p>
-      {/* SEO audit Phase 2 (14 Nov 2026): where I'm based, and local proof (Samp Hair & Spa is in Scarborough). */}
+      {/* SEO audit Phase 2 (14 Nov 2026): where I'm based. */}
       <p class="sp__local small" data-local>
-        Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. Local work:{' '}
-        <a class="link" href="/work/samp-hair-spa/">Samp Hair &amp; Spa</a>, a Scarborough salon (website in progress), and{' '}
-        <a class="link" href="/work/nest-and-rest-cleaning/">Nest &amp; Rest Cleaning</a>, my own home-cleaning business in Scarborough and North York.
+        Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. You work directly with me, and you own the site and every account.
       </p>
     </div>
   </PageHead>
@@ -286,10 +297,15 @@ const fmtDate = (iso: string) =>
 
   <Ix q="What does it cost?" id="offer">
     <p class="ix__say">Fixed prices, written down before I start.</p>
-    <PriceRows ids={page.packages} anchorBase="/pricing/#pkg-" />
-    <ul class="points" role="list" aria-label={`What ${main.name} includes`}>
-      {main.includes.map((d) => <li>{d}</li>)}
-    </ul>
+    {page.packages.length > 0 && <PriceRows ids={page.packages} anchorBase="/pricing/#pkg-" />}
+    {offer && offerPrice(offer).quoted && <p class="sp__scope">{offerPrice(offer).text}: a written quote after a short brief, before any work starts.</p>}
+    {
+      main && (
+        <ul class="points" role="list" aria-label={`What ${main.name} includes`}>
+          {main.includes.map((d) => <li>{d}</li>)}
+        </ul>
+      )
+    }
     <dl class="sp__facts">
       <div>
         <dt>Limits</dt>
@@ -307,7 +323,7 @@ const fmtDate = (iso: string) =>
       </div>
     </dl>
     <div class="btn-row">
-      <Button href={`/contact/?package=${main.id}#brief`} variant="ghost" aria-label={`Ask for a quote for ${main.name}`}>Ask for a quote</Button>
+      <Button href={action.href} variant="ghost">{action.label}</Button>
     </div>
   </Ix>
 
@@ -407,6 +423,14 @@ const fmtDate = (iso: string) =>
   .sp__local {
     max-width: 60ch;
     color: var(--text-2);
+  }
+  .sp__pilot {
+    margin-left: var(--s-2);
+    vertical-align: 0.15em;
+  }
+  .sp__scope {
+    max-width: 60ch;
+    font-size: var(--fs-lead);
   }
   .sp__steps {
     display: grid;

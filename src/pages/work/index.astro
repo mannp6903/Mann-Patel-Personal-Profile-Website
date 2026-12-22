@@ -1,23 +1,43 @@
 ---
 /**
- * Work (round 12 "Plain", 10 Dec 2026; round 15 "Day and night", 11 Dec 2026): the projects as cards (the first screen
- * of each website, with tags), each with one sentence on the problem, its status and a link to the case study. Everything comes from the case studies
- * (src/content/work/*.md); a paused address shows its paused status (src/lib/work.ts).
+ * Work ("Cut", 21 Dec 2026, docs/44-cut.md): the projects as numbered, image-led rows, in the order Home shows them
+ * (the case studies' `order`). Each row: the first screen of the website, the number, the name, what it is, its honest
+ * status, the problem it answers, and the case study. Then small details from the real screens (#details, where Home's
+ * old #details link now lands) and the pages for a trade. Everything comes from the case studies
+ * (src/content/work/*.md) and src/data/captures.ts; a paused address shows its paused status (src/lib/work.ts).
  */
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Button from '../../components/ui/Button.astro';
 import Ix from '../../components/plain/Ix.astro';
-import WorkCards from '../../components/work/WorkCards.astro';
+import MediaFrame from '../../components/work/MediaFrame.astro';
 import { breadcrumbJsonLd } from '../../lib/seo';
 import { industryPages } from '../../data/industry-pages';
+import { cardShots, detailStrip } from '../../data/captures';
+import { projectSite } from '../../lib/work';
 import { cta } from '../../data/site';
 
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
   { name: 'Work', path: '/work/' },
 ]);
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const rows = work.map((w, i) => ({
+  w,
+  n: String(i + 1).padStart(2, '0'),
+  site: projectSite(w.data),
+  shot: cardShots[w.data.scene],
+}));
+// Never ask for a file wider than the source (as MediaFrame does).
+// A detail is drawn whole inside a 4:3 card with 1rem of padding, so its width is the card's inner width or, for a tall
+// crop, the inner height times its aspect ratio: the smaller of the two, at each card width.
+const detailSizes = (src: ImageMetadata) => {
+  const r = (src.width / src.height).toFixed(3);
+  const at = (w: string) => `min(calc(${w} - 2rem), calc((${w} * 0.75 - 2rem) * ${r}))`;
+  return `(min-width: 64em) ${at('22vw')}, (min-width: 48em) ${at('44vw')}, ${at('min((100vw - 2.5rem) * 0.86, 22rem)')}`;
+};
 ---
 
 <BaseLayout
@@ -28,16 +48,82 @@ const crumbs = breadcrumbJsonLd([
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Work' }]} />
   <PageHead
     lines={['Website projects for Toronto service businesses']}
-    lead="Each project says whether it’s live or still in progress, and what I did. No made-up results."
+    lead="Each project says whether it’s live or still a preview, and what I did. No made-up results."
   >
-    <div class="btn-row" data-reveal="load" style="--d:2">
-      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-    </div>
+    <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
   </PageHead>
 
-  <section class="band" aria-label="Projects">
-    <div class="container wk">
-      <WorkCards eager level="h2" detail />
+  <section class="paper wk" aria-labelledby="wk-h">
+    <div class="container">
+      <h2 class="visually-hidden" id="wk-h">Projects</h2>
+      <ol class="wk__list" role="list">
+        {
+          rows.map((r, i) => (
+            <li class="wk__row" id={r.w.id}>
+              <a class="wk__shot" href={`/work/${r.w.id}/`} tabindex="-1" aria-hidden="true">
+                <MediaFrame
+                  kind="plain"
+                  class="wk__frame"
+                  src={r.shot}
+                  alt=""
+                  widths={[480, 720, 960, 1440, 1920]}
+                  sizes="(min-width: 105rem) 58rem, (min-width: 64em) 55vw, 88vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                />
+              </a>
+              <div class="wk__text">
+                <span class="idx wk__n" aria-hidden="true">
+                  {r.n}
+                </span>
+                <h3 class="wk__title">
+                  <a href={`/work/${r.w.id}/`}>{r.w.data.title}</a>
+                </h3>
+                <p class="wk__kind">{r.w.data.kind}</p>
+                <dl class="wk__facts">
+                  <div>
+                    <dt>Website</dt>
+                    <dd>{r.site.websiteStatus}</dd>
+                  </div>
+                  {r.w.data.businessStatus && (
+                    <div>
+                      <dt>Business</dt>
+                      <dd>{r.w.data.businessStatus}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>My role</dt>
+                    <dd>{r.w.data.roleShort}</dd>
+                  </div>
+                </dl>
+                <p class="wk__problem">{r.w.data.problem}</p>
+                <a class="go" href={`/work/${r.w.id}/`}>
+                  Read the case study<span class="visually-hidden">: {r.w.data.title}</span>
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="paper dt" id="details" aria-labelledby="dt-h">
+    <div class="container">
+      <h2 class="dt__h" id="dt-h">Small details that help people book</h2>
+      {/* Phones: a swipe row with dots (the site's rail), so seven details take one card's height, not seven. */}
+      <ul class="dt__list rail" role="list" aria-label="Details from the projects" data-rail>
+        {
+          detailStrip.map((d) => (
+            <li>
+              <a class="dt__card" href={d.href}>
+                <MediaFrame kind="plain" class="dt__shot" src={d.src} alt={d.alt} widths={[320, 480, 640]} sizes={detailSizes(d.src)} quality={60} />
+                <span class="dt__cap">{d.caption}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -59,6 +145,187 @@ const crumbs = breadcrumbJsonLd([
 
 <style>
   .wk {
-    padding-block: var(--section-tight) var(--section);
+    padding-block: var(--section-tight) 0;
+  }
+  .wk__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wk__row {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--line-strong);
+    scroll-margin-top: var(--s-4);
+  }
+  .wk__row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .wk__shot {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    outline: 1px solid var(--line);
+    background: var(--frame-screen);
+  }
+  /* The capture goes through the one frame (MediaFrame, gate G3); the row's own outline is its edge. */
+  .wk__shot :global(.frame) {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  .wk__row .wk__shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .wk__row:hover .wk__shot :global(img),
+  .wk__row:focus-within .wk__shot :global(img) {
+    transform: scale(1.015);
+  }
+  .wk__text {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-3);
+    align-content: start;
+  }
+  .wk__text > :not(.wk__n) {
+    grid-column: 2;
+  }
+  .wk__n {
+    grid-row: 1;
+    padding-top: 0.5em;
+  }
+  .wk__title {
+    grid-row: 1;
+    margin: 0;
+    font-size: var(--fs-row);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-display);
+    line-height: 1.05;
+  }
+  .wk__title a {
+    color: inherit;
+    text-decoration: underline 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color var(--dur-2) var(--ease-out);
+  }
+  .wk__title a:hover,
+  .wk__title a:focus-visible {
+    text-decoration-color: currentColor;
+  }
+  .wk__kind {
+    margin: var(--s-2) 0 0;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+  }
+  .wk__facts {
+    display: grid;
+    gap: var(--s-2);
+    margin: var(--s-5) 0 0;
+  }
+  .wk__facts div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .wk__facts dt {
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+  }
+  .wk__facts dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+  }
+  .wk__problem {
+    margin: var(--s-4) 0 var(--s-2);
+    color: var(--text-2);
+    max-width: 44ch;
+  }
+  @media (min-width: 64em) {
+    .wk__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+      align-items: start;
+    }
+    .wk__shot {
+      grid-column: 1 / span 7;
+      grid-row: 1;
+    }
+    .wk__text {
+      grid-column: 9 / -1;
+      grid-row: 1;
+    }
+  }
+
+  .dt {
+    padding-block: var(--section-tight);
+  }
+  .dt__h {
+    margin: 0 0 var(--s-5);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line-strong);
+    font-size: var(--fs-h3);
+    letter-spacing: -0.01em;
+  }
+  .dt__list {
+    display: grid;
+    gap: var(--s-5) var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 48em) {
+    .dt__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64em) {
+    .dt__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .dt__card {
+    display: grid;
+    gap: var(--s-3);
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* Every detail sits in the same 4:3 box, the crop whole and centred on the frame's screen colour, so the rows line up
+     however long or tall the crop is. */
+  .dt__card :global(.dt__shot) {
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    padding: var(--s-4);
+    outline: 1px solid var(--line);
+  }
+  .dt__card :global(.dt__shot picture) {
+    display: contents;
+  }
+  .dt__card :global(.dt__shot img) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .dt__cap {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .dt__card:hover .dt__cap,
+  .dt__card:focus-visible .dt__cap {
+    color: var(--text);
+    text-decoration: underline 1px;
+    text-underline-offset: 0.2em;
   }
 </style>

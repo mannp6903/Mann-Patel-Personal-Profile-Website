@@ -26,13 +26,7 @@ html {
 }
 body {
   min-height: 100svh;
-  /* Round 15: faint graph paper behind the page, in both lights. */
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid-paper) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-paper) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-  background-position: center top;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-base);
@@ -124,23 +118,39 @@ h4 {
   line-height: var(--lh-snug);
   text-wrap: balance;
 }
+/* "Cut" (21 Dec 2026): Geist carries every heading. Size, breaks and space make the hierarchy, not a second face. */
 
 /* Round 13 "Proof" (docs/33-proof-redesign.md): page and section titles are the display serif at its one weight
    (Instrument Serif, then Newsreader from round 15). H3 and
    below stay Geist, so item names, prices and labels keep the engineered face of the wordmark. */
 h1,
-h2,
-.serif {
-  font-family: var(--font-display);
-  font-weight: var(--w-body);
+h2 {
+  font-family: var(--font-sans);
+  font-weight: var(--w-ui);
   letter-spacing: var(--track-display);
-  line-height: var(--lh-serif);
 }
 h1 {
   font-size: var(--fs-h1);
+  line-height: var(--lh-display);
 }
 h2 {
   font-size: var(--fs-h2);
+  line-height: 1.02;
+}
+/* The one expressive phrase on the site (Home: "booking easy."): Newsreader italic, a touch larger to match Geist's
+   x-height, with room kept under it so its descenders are never clipped. "Cut" (21 Dec 2026): nothing else is set in
+   the serif; the old `.serif` notes are Geist (below). */
+.serif {
+  font-family: var(--font-sans);
+  font-style: normal;
+}
+.em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-em);
+  letter-spacing: -0.01em;
+  padding-inline-end: 0.04em;
 }
 h3 {
   font-size: var(--fs-h3);
@@ -220,9 +230,28 @@ p {
 /* ═══════════════ Layout ═══════════════ */
 .container {
   width: 100%;
-  max-width: var(--container);
+  max-width: calc(var(--page-max) + 2 * var(--margin));
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: var(--margin);
+}
+/* The grid: 4 columns on phones, 8 on tablets, 12 from 64em (--cols). Children place themselves with grid-column. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.grid > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+/* Indices and figures that must line up: Geist Mono, tabular, small. */
+.idx {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: var(--w-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--text-3);
 }
 .section {
   padding-block: var(--section);
@@ -490,7 +519,7 @@ a.row:focus-visible {
   .rail-dots i {
     width: 6px;
     height: 6px;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-sm);
     background: var(--control);
     transition: width var(--dur-3) var(--ease-out), background-color var(--dur-3);
   }
@@ -532,7 +561,7 @@ a.row:focus-visible {
   background: var(--signal);
   color: var(--on-signal);
   font-weight: var(--w-head);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -556,22 +585,20 @@ a.row:focus-visible {
 /* Round 12 "Plain" (10 Dec 2026, docs/32-plain-redesign.md): a plain pill with its label, no arrow, no label roll, no
    glow. Lime for the one main action; an outline for the rest. Hover and keyboard focus look the same (gate M8). */
 .btn {
-  /* Round 15 "Day and night": the main button is the theme's pill (lime at night, ink by day), raised with an inner
-     highlight and a soft shadow, as a printed key. */
-  --btn-bg: var(--pill-bg);
-  --btn-fg: var(--pill-fg);
-  --btn-line: transparent;
+  /* "Cut": one filled action, lime with ink type on both surfaces; on paper an ink hairline holds its edge. */
+  --btn-bg: var(--lime);
+  --btn-fg: var(--ink);
+  --btn-line: var(--action-line);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  min-height: 3.25rem;
-  padding: 0.5rem 1.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
   border: 1px solid var(--btn-line);
-  border-radius: var(--r-pill);
+  border-radius: 0;
   background: var(--btn-bg);
   color: var(--btn-fg);
-  box-shadow: var(--pill-shadow);
   font-size: var(--fs-ui);
   font-weight: var(--w-ui);
   letter-spacing: -0.01em;
@@ -588,14 +615,17 @@ a.row:focus-visible {
   -webkit-tap-highlight-color: transparent;
 }
 .btn:focus-visible {
-  --btn-bg: var(--pill-hover);
+  --btn-bg: var(--signal-strong);
+  /* 4px off, as before the cut: the ring stays clear of the button's own edge (site.spec "focus rings"). */
   outline-offset: 4px;
-  border-radius: var(--r-pill);
 }
 @media (hover: hover) {
   .btn:hover {
-    --btn-bg: var(--pill-hover);
+    --btn-bg: var(--signal-strong);
   }
+}
+.btn:active {
+  transform: translateY(1px);
 }
 .btn[disabled],
 .btn[aria-disabled='true'] {
@@ -617,8 +647,7 @@ a.row:focus-visible {
 .btn--ghost {
   --btn-bg: transparent;
   --btn-fg: var(--text);
-  --btn-line: var(--control);
-  box-shadow: none;
+  --btn-line: var(--line-strong);
 }
 .btn--ghost:focus-visible {
   --btn-bg: var(--text);
@@ -633,16 +662,16 @@ a.row:focus-visible {
   }
 }
 .btn--ink {
-  --btn-bg: var(--ink);
-  --btn-fg: var(--paper);
-  box-shadow: none;
+  --btn-bg: var(--text);
+  --btn-fg: var(--bg);
+  --btn-line: var(--text);
 }
 .btn--ink:focus-visible {
-  --btn-bg: var(--surface-2);
+  --btn-bg: var(--text-2);
 }
 @media (hover: hover) {
   .btn--ink:hover {
-    --btn-bg: var(--surface-2);
+    --btn-bg: var(--text-2);
   }
 }
 .btn--sm {
@@ -663,7 +692,7 @@ a.row:focus-visible {
   place-items: center;
   width: var(--tap);
   height: var(--tap);
-  border-radius: 50%;
+  border-radius: 0;
   border: 1px solid var(--control);
   background: transparent;
   color: var(--text);
@@ -708,6 +737,68 @@ a.row:focus-visible {
 .link--signal {
   color: var(--signal-ink);
 }
+/* A quiet text link with an arrow that steps forward on hover and focus (120–200ms). The arrow is drawn, so it is
+   never read out or counted as a word. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--tap);
+  color: var(--text);
+  font-weight: var(--w-ui);
+  text-decoration: underline 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--dur-1) var(--ease-out);
+}
+.go::after {
+  content: '';
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  background: currentColor;
+  -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+  mask: var(--arrow-mask) center / contain no-repeat;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.go:hover,
+.go:focus-visible {
+  text-decoration-color: currentColor;
+}
+.go:hover::after,
+.go:focus-visible::after {
+  transform: translateX(0.2em);
+}
+.go--ne::after {
+  transform: rotate(-45deg);
+}
+.go--ne:hover::after,
+.go--ne:focus-visible::after {
+  transform: rotate(-45deg) translateX(0.2em);
+}
+/* The cut ("Cut", 21 Dec 2026): one edge at the angle of the wordmark's Λ gap (17.354°: it drops 25 units across 80).
+   The portrait wears it on its bottom-right corner, with a lime hairline along the cut, like the Λ's lime stroke.
+   --cut-run is how far along the bottom edge the cut reaches; the rise follows from the angle. */
+.cut-edge {
+  --cut-run: clamp(3rem, 12vw, 10rem);
+  --cut-rise: calc(var(--cut-run) * var(--cut-tan));
+  position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-rise)), calc(100% - var(--cut-run)) 100%, 0 100%);
+}
+.cut-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lime);
+  pointer-events: none;
+  clip-path: polygon(
+    calc(100% - var(--cut-run) - 6.4px) 100%,
+    100% calc(100% - var(--cut-rise) - 2px),
+    100% calc(100% - var(--cut-rise)),
+    calc(100% - var(--cut-run)) 100%
+  );
+}
+
 /* Arrows after link text are gone (round 12); the north-east arrow stays where a link leaves the site. */
 .link-arrow .icon:not(.icon--arrow-ne) {
   display: none;
@@ -740,7 +831,7 @@ a.row:focus-visible {
   gap: 0.55em;
   padding: 0.35em 0.8em 0.35em 0.65em;
   border: 1px solid var(--line);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-size: var(--fs-label);
   font-weight: var(--w-ui);
   color: var(--text-2);
@@ -760,12 +851,6 @@ a.row:focus-visible {
   border-radius: 50%;
   border: 1px solid var(--signal-ink);
   opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .js .status--live .status__dot::after {
-    /* A few pulses, then still: nothing on the page moves forever. With JavaScript only, like every entrance (M6). */
-    animation: ping calc(var(--dur-loop) / 2) var(--ease-out) 4;
-  }
 }
 @keyframes ping {
   0% {
@@ -911,7 +996,7 @@ fieldset > legend + * {
   min-height: var(--tap);
   padding: 0.55rem 1rem 0.55rem 0.8rem;
   border: 1px solid var(--control);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   font-weight: var(--w-ui);
   line-height: 1.25;
@@ -1140,7 +1225,7 @@ fieldset > legend + * {
   z-index: 120;
   max-width: calc(100% - 2rem);
   padding: 0.8rem 1.2rem;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--text);
   color: var(--bg);
   font-size: var(--fs-sm);
@@ -1182,13 +1267,9 @@ fieldset > legend + * {
 /* Round 12 "Plain": no scroll-driven reveals; headings and media are simply there. Only the first screen moves, once,
    on load (below). */
 
-/* Page transitions between pages (supporting browsers): the old page leaves fast and eases in (220ms), the new one
-   rises into place (420ms); opacity and transform only. The header holds still across the change. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+/* "Cut" (21 Dec 2026): no page transitions, no load-in rises, no pulses. The site's one motion is the Krish switch on
+   Home; everything else is 120–200ms feedback on links and buttons. The view-transition rules below stay inert (no
+   @view-transition opt-in), and [data-reveal] marks are kept in the markup but no longer animate. */
 ::view-transition-group(root) {
   animation-duration: var(--dur-page-in);
 }
@@ -1257,16 +1338,6 @@ fieldset > legend + * {
 /* First-screen content animates on load in CSS, so it never waits for a script (fast LCP). Design upgrade Phase 4
    (Mann's choice, 17 Nov 2026): page-head text and buttons are visible from the first frame and only rise into place;
    the H1's lines rise out of their mask, and media settles. --d is a step count of --stagger. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal='load'] {
-    animation: rise-in var(--dur-4) var(--ease-out) both;
-    animation-delay: calc(var(--d, 0) * var(--stagger));
-  }
-  .js [data-reveal='load-media'] {
-    animation: media-in var(--dur-5) var(--ease-out) both;
-    animation-delay: calc(var(--d, 0) * var(--stagger));
-  }
-}
 @keyframes rise-in {
   from {
     transform: translateY(12px);
@@ -1315,68 +1386,35 @@ html[data-present] .hdr__clock {
    graph paper. Bands inside it are split by hairlines that meet the edges at a small "+". The column is the container:
    inside it, .container only pads (it no longer caps the width). */
 .page-frame {
-  position: relative;
-  width: min(100% - 2 * var(--frame-edge), var(--frame-max));
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
-  margin-inline: auto;
-  border-inline: 1px solid var(--frame-line);
 }
-.page-frame .container {
-  max-width: none;
+.page-frame > main {
+  flex: 1 0 auto;
 }
-/* The "+" where a band's top hairline meets the frame's edges. */
+/* "Cut" (21 Dec 2026): no blueprint frame. Bands are separated by space and, where two of the same surface meet, one
+   hairline inside the grid's margins. */
 .band,
 .ix {
   position: relative;
 }
-.band {
-  border-top: 1px solid var(--frame-line);
-}
-.ix {
-  border-top-color: var(--frame-line);
-}
-.band::before,
-.band::after,
-.ix::before,
-.ix::after {
+.band + .band:not(.ink):not(.paper)::before {
   content: '';
   position: absolute;
-  z-index: 1;
-  top: -5px;
-  width: 9px;
-  height: 9px;
-  background:
-    linear-gradient(var(--cross), var(--cross)) center / 1px 100% no-repeat,
-    linear-gradient(var(--cross), var(--cross)) center / 100% 1px no-repeat;
-  pointer-events: none;
-}
-.band::before,
-.ix::before {
-  left: -5px;
-}
-.band::after,
-.ix::after {
-  right: -5px;
-}
-.band--open {
-  border-top: 0;
-}
-.band--open::before,
-.band--open::after {
-  content: none;
-}
-:root {
-  --cross: color-mix(in oklab, var(--frame-line), var(--text) 30%);
+  top: 0;
+  left: max(var(--margin), (100% - var(--page-max)) / 2);
+  right: max(var(--margin), (100% - var(--page-max)) / 2);
+  border-top: 1px solid var(--line);
 }
 
-/* A section's name, as the reference's quiet italic (Newsreader Italic): "How I got here", "What I do". */
+/* A section's name, small and quiet: "How I got here", "What I do". */
 .lbl {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: var(--w-body);
-  font-size: var(--fs-h3);
+  font-family: var(--font-sans);
+  font-weight: var(--w-ui);
+  font-size: var(--fs-sm);
   letter-spacing: 0;
-  line-height: 1.2;
+  line-height: 1.3;
   color: var(--text-3);
 }
 /* The grey sentence that opens a band ("Currently taking new projects"). */
@@ -1432,10 +1470,9 @@ html[data-present] .hdr__clock {
   display: inline-flex;
   align-items: stretch;
   max-width: 100%;
-  border: 1px solid var(--card-line);
-  border-radius: var(--r-md);
-  background: var(--card);
-  box-shadow: var(--shadow-media);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
 }
 .mail__addr {
   display: inline-flex;
@@ -1506,19 +1543,12 @@ html[data-present] .hdr__clock {
   }
 }
 
-/* An index section named, not asked ("How I got here", "Where I stand"): the question set as the reference's italic. */
+/* An index section named, not asked ("How I got here", "Where I stand"): the name set quieter than a question. */
 .ix--lbl .ix__q {
-  font-style: italic;
   color: var(--text-2);
 }
 /* The Story page's heading fades up into place as it loads, with JavaScript only (gate M6), never with reduced motion.
    Opacity and movement only: the reference's blur repaints every frame (the motion test allows transform and opacity). */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal='soft'] {
-    animation: soft-in var(--dur-5) var(--ease-out) both;
-    animation-delay: calc(var(--d, 0) * var(--stagger));
-  }
-}
 @keyframes soft-in {
   from {
     opacity: 0;
@@ -1556,13 +1586,6 @@ html[data-present] .hdr__clock {
 [data-theme='night'] .hl::before {
   content: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .js .hl::before {
-    /* The last mark has finished by about 1.1 s, inside the hero's 1.7 s (gates H6 and M3). */
-    animation: hl-in var(--dur-4) var(--ease-out) both;
-    animation-delay: calc(var(--dur-2) + var(--d, 0) * var(--dur-2));
-  }
-}
 @keyframes hl-in {
   from {
     scale: 0 1;
@@ -1599,7 +1622,7 @@ html[data-present] .hdr__clock {
   width: 2.75rem;
   height: 0.4rem;
   margin-bottom: var(--s-4);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--tone);
 }
 .ix--tone .points > li::before {

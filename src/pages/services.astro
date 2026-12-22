@@ -1,27 +1,31 @@
 ---
 /**
- * Services (round 12 "Plain", 10 Dec 2026): the three main services, each with what you get in plain words and its
- * price, then the smaller services, the free check and a question. Old #anchors from the long page still forward to
- * where that content lives (the script at the end).
+ * Services ("Cut", 21 Dec 2026, docs/44-cut.md): the five services as numbered rows, in the order the brief sets and Home
+ * lists them, each with the question a customer asks, what it is, its price line and one action that opens the brief
+ * with it chosen. Then the smaller services, the add-ons (closed until opened), where I work and the free check. Old
+ * #anchors from the long page still forward to where that content lives (the script at the end); the rows keep the
+ * round 12 anchors (#google, #web, #replies).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
-import PriceRows from '../components/plain/PriceRows.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import ServiceDetails from '../components/ServiceDetails.astro';
 import { groups, servicesInGroup, sprint } from '../data/services';
-import { packageById } from '../data/packages';
 import { servicePageBySlug, servicePageForGroup, serviceHref } from '../data/service-pages';
-import { overviewFaqs } from '../data/faqs';
-import { cta } from '../data/site';
+import { offers, offerHref, enquiryHref, offerPrice } from '../data/offer';
+import { packageById, priceLabel } from '../data/packages';
+import { cta, profile } from '../data/site';
 import { breadcrumbJsonLd, servicesJsonLd } from '../lib/seo';
-import { industryPages } from '../data/industry-pages';
-import { packageTone, toneAt, toneClass, type Tone } from '../data/tones';
 import { visibleGuides } from '../lib/published';
+import { industryPages } from '../data/industry-pages';
+import { areaIsDraft, areaPath } from '../data/areas';
+import { showDrafts, visibleAreas } from '../lib/published';
+import { overviewFaqs } from '../data/faqs';
 
+// The page asks one question as a section heading ("Where do you work?"); its FAQPage lists exactly that one.
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -32,48 +36,43 @@ const crumbs = breadcrumbJsonLd([
   { name: 'Services', path: '/services/' },
 ]);
 
-// The three main services, in the order a customer meets a business: find, contact, book.
-const main = [
-  {
-    id: 'google',
-    q: 'Google listings',
-    say: 'Your business on Google and Maps, with the right details and real reviews, so people nearby pick you.',
-    pkg: 'local-visibility' as const,
-    page: servicePageBySlug('local-visibility')!,
-    // SEO audit, 20 Dec 2026: straight to the section on the service page.
-    more: { label: 'Review management', href: '/services/local-visibility/#review-management' },
-  },
-  {
-    id: 'web',
-    q: 'Websites',
-    say: 'A clear, fast website that gets you calls and booking requests. A new one, or a redesign of the one you have.',
-    pkg: 'website-launch' as const,
-    page: servicePageBySlug('web-design')!,
-  },
-  {
-    id: 'replies',
-    q: 'Booking and replies',
-    say: 'Online booking, and an instant reply to every message or call you miss, so no customer is left waiting.',
-    pkg: 'website-enquiry' as const,
-    page: servicePageBySlug('enquiry-follow-up')!,
-    more: { label: 'Online booking', href: '/services/enquiry-follow-up/#online-booking' },
-  },
+/** What each service is, in one sentence (the detail page says the rest). */
+const say: Record<string, string> = {
+  'web-design': 'A clear, fast website, new or rebuilt from the one you have: up to five pages, tested before launch, in your name.',
+  booking: 'Your website plus a way to book or ask for a time without calling, in the booking tool you use.',
+  search: 'What Google, ChatGPT, Gemini and Perplexity say about a business like yours, checked and fixed at the source.',
+  profiles: 'Your Google Business Profile and listings, with the right hours, services and booking link.',
+  'ai-receptionist': 'Answers the calls you miss, says it is automated and sends you a summary. A small pilot.',
+};
+/** The round 12 anchors, kept on the rows that answer the same question. */
+const anchor: Record<string, string> = { 'web-design': 'web', booking: 'replies', profiles: 'google', search: 'search', 'ai-receptionist': 'ai-receptionist' };
+const rows = offers.map((o, i) => ({
+  o,
+  n: String(i + 1).padStart(2, '0'),
+  id: anchor[o.id],
+  href: offerHref(o, showDrafts),
+  page: !o.pilot || showDrafts,
+  price: offerPrice(o),
+  brief: enquiryHref(o),
+}));
+
+// The two smaller paid packages carry their published price here too, so every price is on this page once.
+const fixPrice = priceLabel(packageById('website-fix')!).text;
+const carePrice = priceLabel(packageById('care')!).text;
+const smaller = [
+  { name: 'Website redesign', text: 'Your old site rebuilt, on the address you already have.', href: '/services/website-redesign/' },
+  { name: 'Website fix', text: `One problem on your current site, fixed and tested: ${fixPrice}.`, href: '/services/web-design/#redesign' },
+  { name: 'Website care', text: `${carePrice}: a monthly test of your enquiry form and booking link, and up to 30 minutes of small edits.`, href: '/services/website-care/' },
+  // The two parts other pages link to by name (SEO audit, 20 Dec 2026), each straight to its section.
+  { name: 'Online booking', text: 'What a booking request means.', href: '/services/enquiry-follow-up/#online-booking' },
+  { name: 'Review management', text: 'Asking for reviews, and replying.', href: '/services/local-visibility/#review-management' },
+  ...industryPages.map((ip) => ({ name: ip.linkLabel, text: 'Shown for your trade.', href: `/${ip.slug}/` })),
+  // SEO audit, 13 Dec 2026: one more way into the guides (also in the footer and the menu), while a guide is published.
+  ...((await visibleGuides()).length ? [{ name: 'Guides', text: 'Costs and choices, explained.', href: '/guides/' }] : []),
 ];
-// Round 17 "Colour": each in the tone of the service it belongs to (a redesign with websites, AI search with Google
-// listings); the pages for a trade take the tones in turn. 15 Dec 2026: Website care left this list; it was the
-// Website Care price row above word for word (same sentence, same link to /services/website-care/).
-const smaller: { name: string; text: string; href: string; tone: Tone }[] = [
-  { name: 'Website redesign', text: 'Your old website rebuilt as clear pages, on the address you already have.', href: '/services/website-redesign/', tone: packageTone['website-launch'] },
-  { name: 'AI search', text: 'What ChatGPT and other AI tools say about you, checked and corrected at the source.', href: '/services/ai-search-optimization/', tone: packageTone['local-visibility'] },
-  ...industryPages.map((ip, i) => ({ name: ip.linkLabel, text: 'The same services, shown for your trade.', href: `/${ip.slug}/`, tone: toneAt(i + 2) })),
-  // SEO audit, 13 Dec 2026: one more way into the guides (also in the footer), while a guide is published.
-  ...((await visibleGuides()).length
-    ? [{ name: 'Guides', text: 'Not sure what you need yet? Read the guides.', href: '/guides/', tone: toneAt(industryPages.length + 2) }]
-    : []),
-];
+const areas = visibleAreas();
 
 // Old anchors from the long page → where that content lives now.
-// Round 12: the three paths are now the first three sections; the finder became "Which one do I need?" on /pricing/.
 const forward: Record<string, string> = { process: '/about/#process', paths: '/services/#google', finder: '/pricing/#fit', packages: '/pricing/' };
 for (const g of groups) {
   const page = servicePageForGroup(g.id);
@@ -81,59 +80,66 @@ for (const g of groups) {
   forward[g.id] = `/services/${page.slug}/#details`;
   for (const svc of servicesInGroup(g.id)) forward[svc.id] = serviceHref(svc.id);
 }
+void servicePageBySlug;
 ---
 
 <BaseLayout
-  title="Website, Local SEO & Booking Services"
-  description="Compare web design, local SEO, Google Business Profile setup and enquiry automation for Toronto service businesses. See packages and request a quote."
+  title="Website, Booking & Local SEO Services"
+  description="Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses."
   jsonLd={[faqLd, servicesJsonLd(), ...(crumbs ? [crumbs] : [])]}
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Services' }]} />
   <PageHead
-    lines={['Website, local SEO and enquiry services']}
-    lead="Three services that follow your customer: they find you, they contact you, they book. Each one has a fixed price."
+    lines={['Website, booking and search services']}
+    lead="Five services for owner-run businesses in Toronto. You work directly with me, and you own the site and every account."
   >
-    <div class="btn-row" data-reveal="load" style="--d:2">
-      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <Button href="/pricing/" variant="ghost">See prices</Button>
-    </div>
+    <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+    <a class="go" href="/pricing/">Pricing</a>
   </PageHead>
 
-  {
-    main.map((m) => {
-      const p = packageById(m.pkg)!;
-      return (
-        <Ix q={m.q} id={m.id} tone={packageTone[m.pkg]}>
-          <p class="ix__say">{m.say}</p>
-          <ul class="points" role="list">
-            {p.points.map((pt) => <li>{pt}</li>)}
-          </ul>
-          <PriceRows ids={m.page.packages} />
-          <p>
-            <a class="link link--tap" href={`/services/${m.page.slug}/`}>
-              {m.page.name}: the details
-            </a>
-          </p>
-          {m.more && (
-            <p>
-              <a class="link link--tap" href={m.more.href}>
-                {m.more.label}
-              </a>
-            </p>
-          )}
-        </Ix>
-      );
-    })
-  }
+  <section class="paper svcs" aria-labelledby="svcs-h">
+    <div class="container">
+      <h2 class="visually-hidden" id="svcs-h">The five services</h2>
+      <ol class="svcs__list" role="list">
+        {
+          rows.map((r) => (
+            <li class="svcs__row" id={r.id}>
+              <span class="idx svcs__n" aria-hidden="true">{r.n}</span>
+              <div class="svcs__main">
+                <p class="svcs__q">{r.o.question}</p>
+                <h3 class="svcs__name">
+                  {r.page ? <a href={r.href}>{r.o.name}</a> : r.o.name}
+                  {r.o.pilot && <span class="tag svcs__tag">Pilot</span>}
+                </h3>
+                <p class="svcs__say">{say[r.o.id]}</p>
+              </div>
+              <div class="svcs__side">
+                <p class="svcs__price num" data-price>{r.price.text}</p>
+                <a class="go" href={r.brief} data-offer={r.o.id}>
+                  {r.o.action}
+                </a>
+                {r.page && (
+                  <a class="go svcs__more" href={r.href} aria-label={`Details: ${r.o.name}`}>
+                    Details
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="svcs__fine">Canadian dollars, plus tax.</p>
+    </div>
+  </section>
 
   <Ix q="Also" id="more">
     <ul class="rows" role="list">
       {
-        smaller.map((s) => (
+        smaller.map((x) => (
           <li>
-            <a class:list={['row', 'row--tone', toneClass(s.tone)]} href={s.href}>
-              <span class="row__name">{s.name}</span>
-              <span class="row__text">{s.text}</span>
+            <a class="row" href={x.href}>
+              <span class="row__name">{x.name}</span>
+              <span class="row__text">{x.text}</span>
             </a>
           </li>
         ))
@@ -145,6 +151,7 @@ for (const g of groups) {
   <ServiceDetails
     group="extras"
     id="extras"
+    note={false}
     q="Print and social"
     extra={{
       id: sprint.id,
@@ -160,12 +167,24 @@ for (const g of groups) {
     <p class="ix__say" slot="before">Flyers, business cards, posts and Reels, in one style that matches your website.</p>
   </ServiceDetails>
 
-  <FreeCheck id="check" />
-
-  <Ix q="Where do you work?" id="faq">
-    {overviewFaqs.map((f) => <p class="ix__say">{f.a}</p>)}
+  <Ix q={overviewFaqs[0].q} id="faq">
+    <p class="ix__say">{overviewFaqs[0].a}</p>
+    <ul class="rows" role="list">
+      {
+        areas.map((a) => (
+          <li>
+            <a class="row" href={areaPath(a)}>
+              <span class="row__name">Web design in {a.name}</span>
+              <span class="row__text">{areaIsDraft(a) ? 'Draft, preview only.' : a.name === profile.location ? 'Where I’m based.' : 'Nearby, with a local example.'}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
     <p><a class="link link--tap" href="/pricing/#pr-faq">Questions about prices and payments</a></p>
   </Ix>
+
+  <FreeCheck id="check" />
 
   <script is:inline define:vars={{ forward }}>
     // Old links to a section that moved (e.g. /services/#booking) go to its new home.
@@ -184,3 +203,103 @@ for (const g of groups) {
     })();
   </script>
 </BaseLayout>
+
+<style>
+  .svcs {
+    padding-block: var(--section-tight);
+  }
+  .svcs__fine {
+    margin: var(--s-4) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .svcs__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .svcs__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--s-3);
+    row-gap: var(--s-4);
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: var(--s-4);
+  }
+  .svcs__n {
+    padding-top: 0.35em;
+  }
+  .svcs__main,
+  .svcs__side {
+    grid-column: 2;
+  }
+  .svcs__q {
+    margin: 0 0 var(--s-2);
+    color: var(--text-2);
+    font-size: var(--fs-base);
+  }
+  .svcs__name {
+    margin: 0;
+    font-size: var(--fs-row);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-display);
+    line-height: 1.05;
+  }
+  .svcs__name a {
+    color: inherit;
+    text-decoration: underline 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color var(--dur-2) var(--ease-out);
+  }
+  .svcs__name a:hover,
+  .svcs__name a:focus-visible {
+    text-decoration-color: currentColor;
+  }
+  .svcs__tag {
+    margin-left: var(--s-2);
+    vertical-align: 0.3em;
+    letter-spacing: 0;
+  }
+  .svcs__say {
+    margin: var(--s-3) 0 0;
+    max-width: 58ch;
+    color: var(--text-2);
+  }
+  .svcs__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--s-5);
+  }
+  .svcs__price {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--fs-lead);
+    font-weight: var(--w-ui);
+  }
+  @media (min-width: 64em) {
+    .svcs__row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .svcs__n {
+      grid-column: 1;
+    }
+    .svcs__main {
+      grid-column: 2 / span 7;
+    }
+    .svcs__side {
+      grid-column: 10 / -1;
+      display: grid;
+      justify-items: start;
+      align-content: start;
+      padding-top: 1.6em;
+    }
+    .svcs__price {
+      margin-bottom: var(--s-2);
+    }
+  }
+</style>

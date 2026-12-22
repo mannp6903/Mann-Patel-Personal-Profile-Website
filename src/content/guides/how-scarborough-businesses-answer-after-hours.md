@@ -51,6 +51,6 @@ Write this once the totals are in, and say only what they show. Points to cover:
 ## How to fix it
 
 - **A voicemail greeting that says when you call back.** Free, and the smallest fix.
-- **Missed-call text-back from your business number:** a short automatic text with what happens next. How it works, and what Canada's anti-spam law says, is in the guide below. Setting it up: [enquiry follow-up and online booking](/services/enquiry-follow-up/).
+- **Missed-call text-back from your business number:** a short automatic text with what happens next. How it works, and what Canada's anti-spam law says, is in the guide below. Setting it up: [websites that book appointments](/services/enquiry-follow-up/).
 - **A booking link on your Google profile,** so a caller can book without waiting: [local SEO and Google Business Profile](/services/local-visibility/).
 - **Hear what your callers hear.** The [free website and Google check](/contact/?package=check-up#check) includes a test call after hours, with your permission.

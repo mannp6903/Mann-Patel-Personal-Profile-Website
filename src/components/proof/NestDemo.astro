@@ -1,0 +1,232 @@
+---
+/**
+ * Nest & Rest Cleaning: the area check and the price, as a local demonstration ("Cut", 21 Dec 2026). Only the examples
+ * the case study's own tests verified on the live site (src/content/work/nest-and-rest-cleaning.md → verification,
+ * 18 Dec 2026): three postal codes (two accepted, one declined with a waitlist offer) and a regular clean of a condo
+ * with 1 bathroom and 1 or 2 bedrooms. It keeps the website's availability apart from appointments: the site is live,
+ * bookings open in summer 2027. Nothing is sent or stored, there are no contact fields and no link out. Without
+ * JavaScript the choices stay hidden and the first example's answers show.
+ */
+interface Props {
+  id?: string;
+}
+const { id = 'try' } = Astro.props;
+
+const codes = [
+  { value: 'M1B 2K3', result: 'Accepted: Scarborough is in the area.' },
+  { value: 'M2N 5W9', result: 'Accepted: North York is in the area.' },
+  { value: 'L4C 1A1', result: 'Outside the area: declined politely, with a waitlist offer.' },
+];
+const homes = [
+  { value: '1', label: '1 bedroom', first: '$116', then: '$145' },
+  { value: '2', label: '2 bedrooms', first: '$140', then: '$175' },
+];
+const answers = { codes: Object.fromEntries(codes.map((c) => [c.value, c.result])), homes: Object.fromEntries(homes.map((h) => [h.value, h])) };
+---
+
+<section class="section section--rule nd" id={id} aria-labelledby={`${id}-title`} data-nest-demo>
+  <div class="container nd__grid">
+    <div class="nd__head">
+      <p class="nd__tag"><span class="tag">Demo</span> Verified examples, nothing is sent</p>
+      <h2 id={`${id}-title`}>Try the area check and the price.</h2>
+      <p class="nd__lead">
+        The same answers the live site gave in my tests on 18 Dec 2026. The website is live; appointments aren’t. Bookings open
+        in summer 2027, and until then the real site keeps a waitlist.
+      </p>
+    </div>
+
+    <form class="nd__form" data-nd-form hidden aria-label="Example home">
+      <fieldset class="nd__set">
+        <legend class="label">Postal code</legend>
+        {
+          codes.map((c, i) => (
+            <label class="nd__opt">
+              <input type="radio" name="code" value={c.value} checked={i === 0} />
+              <span class="num">{c.value}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <fieldset class="nd__set">
+        <legend class="label">Condo, 1 bathroom, regular clean</legend>
+        {
+          homes.map((h, i) => (
+            <label class="nd__opt">
+              <input type="radio" name="home" value={h.value} checked={i === 0} />
+              <span>{h.label}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <button class="go nd__reset" type="reset">Reset the example</button>
+    </form>
+
+    <div class="nd__out" aria-live="polite">
+      <p class="nd__label">Area</p>
+      <p class="nd__area" data-nd-area>{codes[0].result}</p>
+      <p class="nd__label">Price</p>
+      <p class="nd__price num">
+        <span data-nd-first>{homes[0].first}</span> first visit, then <span data-nd-then>{homes[0].then}</span>
+      </p>
+      <p class="nd__note">An estimate on the website, before any contact details. Not a booking: none can be made until summer 2027.</p>
+    </div>
+  </div>
+  <script type="application/json" data-nd-answers set:html={JSON.stringify(answers)} />
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-nest-demo]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-nd-form]')!;
+    const data = JSON.parse(root.querySelector('[data-nd-answers]')?.textContent ?? '{}') as {
+      codes: Record<string, string>;
+      homes: Record<string, { first: string; then: string }>;
+    };
+    const area = root.querySelector<HTMLElement>('[data-nd-area]')!;
+    const first = root.querySelector<HTMLElement>('[data-nd-first]')!;
+    const then = root.querySelector<HTMLElement>('[data-nd-then]')!;
+    const update = () => {
+      const f = new FormData(form);
+      const code = data.codes[String(f.get('code'))];
+      const home = data.homes[String(f.get('home'))];
+      if (code) area.textContent = code;
+      if (home) {
+        first.textContent = home.first;
+        then.textContent = home.then;
+      }
+    };
+    form.hidden = false;
+    form.addEventListener('change', update);
+    form.addEventListener('reset', () => setTimeout(update));
+    form.addEventListener('submit', (e) => e.preventDefault());
+  }
+</script>
+
+<style>
+  .nd__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .nd__head {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .nd__head h2 {
+    margin: 0;
+    max-width: 16ch;
+  }
+  .nd__lead {
+    margin: 0;
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+    max-width: 42ch;
+  }
+  .nd__tag {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .nd__form {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .nd__form[hidden] {
+    display: none;
+  }
+  .nd__set {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .nd__set legend {
+    margin-bottom: var(--s-2);
+    padding: 0;
+  }
+  .nd__opt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-2) var(--ease-out),
+      background-color var(--dur-2) var(--ease-out);
+  }
+  .nd__opt:hover,
+  .nd__opt:focus-within,
+  .nd__opt:has(input:checked) {
+    border-color: var(--text);
+  }
+  .nd__opt:has(input:checked) {
+    background: var(--surface);
+  }
+  .nd__opt input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--text);
+  }
+  .nd__opt:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .nd__reset {
+    justify-self: start;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  .nd__out {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .nd__out p {
+    margin: 0;
+  }
+  .nd__label {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .nd__label:not(:first-child) {
+    margin-top: var(--s-3) !important;
+  }
+  .nd__price {
+    font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
+  }
+  .nd__note {
+    margin-top: var(--s-3) !important;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  @media (min-width: 64em) {
+    .nd__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .nd__head {
+      grid-column: 1 / span 4;
+    }
+    .nd__form {
+      grid-column: 5 / span 4;
+    }
+    .nd__out {
+      grid-column: 9 / -1;
+    }
+  }
+</style>

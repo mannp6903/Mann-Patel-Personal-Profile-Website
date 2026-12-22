@@ -86,7 +86,7 @@ const crumbs = breadcrumbJsonLd([
   }
 
   <PageHead lines={lines} lead={area.lead} compact>
-    <div class="ar__actions" data-reveal="load" style="--d:2">
+    <div class="ar__actions">
       <div class="btn-row">
         <Button href="/contact/#brief" data-head-cta>Ask for a quote</Button>
         <Button href="/contact/?package=check-up#check" variant="ghost">Start with the free check</Button>
@@ -99,6 +99,30 @@ const crumbs = breadcrumbJsonLd([
     </div>
   </PageHead>
 
+  {
+    // "Cut" (21 Dec 2026): the worked example from a real project here (src/data/areas.ts → example).
+    area.example && (
+      <Ix q={area.example.q} id="example">
+        <p class="ix__say">{area.example.lead}</p>
+        <ol class="rows ar__steps" role="list" data-area-example>
+          {area.example.steps.map((st, i) => (
+            <li class="row">
+              <span class="row__name">
+                <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {st.k}
+              </span>
+              <span class="row__text">{st.v}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="ix__note small">{area.example.note}</p>
+        <p>
+          <a class="go" href={area.example.href}>
+            {area.example.link}
+          </a>
+        </p>
+      </Ix>
+    )
+  }
   {
     // Local work (16 Nov 2026): shown when there is a project in this area or a local example (or, in previews, the
     // "To confirm" note while a needed example is missing), so a published page never shows an empty list.

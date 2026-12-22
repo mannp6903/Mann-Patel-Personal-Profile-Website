@@ -5,7 +5,7 @@
  */
 import type { Lead } from './delivery';
 import { labelFor, SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS } from './options';
-import { FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, fitSummary } from '../fit';
+import { FIT_TYPE_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, fitSummary, needsLine } from '../fit';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -102,7 +102,7 @@ export function ownerEmailHtml(lead: Lead, subject: string): string {
         row('Fit check', esc(fitSummary(lead.fit))),
         row('Business type', esc(labelFor(FIT_TYPE_OPTIONS, lead.businessType)) || DASH),
         ...(lead.opening ? [row('Opening', esc(labelFor(FIT_OPENING_OPTIONS, lead.opening)))] : []),
-        row('Needs most', esc(labelFor(FIT_NEED_OPTIONS, lead.need)) || DASH),
+        row('Needs', esc(needsLine(lead)) || DASH),
         row('Decides', esc(labelFor(FIT_DECISION_OPTIONS, lead.decision)) || DASH),
       ]
     : [row('Services', servicesHtml), row('Starting point', lead.packageId ? esc(labelFor(PACKAGE_OPTIONS, lead.packageId)) : DASH)];

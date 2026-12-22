@@ -27,7 +27,7 @@ const ventures = [
     tag: 'A',
     name: 'Digital services',
     status: 'Taking clients',
-    text: `Local SEO, websites and AI enquiry follow-up for owner-run businesses in Toronto and the GTA. Prices are published: ${priceLabel(local).text} for Google and AI visibility, ${priceLabel(launch).text} for a website.`,
+    text: `Websites that make booking easy, search and Google profile work, for owner-run service businesses in Toronto and the GTA. Prices are published: ${priceLabel(launch).text} for a website, ${priceLabel(local).text} for ChatGPT & Google Business Profiles.`,
     href: '/services/',
     link: 'Services and prices',
   },
@@ -43,14 +43,14 @@ const ventures = [
 
 const shipped = [
   { date: 'Oct 2026', what: `${nest.name} website`, note: 'Designed and built from scratch. Instant prices, 12 neighbourhood pages, an “opening soon” mode.', href: nest.caseStudy },
-  { date: 'Oct 2026', what: 'Samp Hair & Spa website', note: 'A salon site for a Scarborough client, preview online.', href: '/work/samp-hair-spa/' },
+  { date: 'Oct 2026', what: 'Samp Hair & Spa design preview', note: 'A design preview for a Scarborough salon. Not launched, and not a paid engagement.', href: '/work/samp-hair-spa/' },
   { date: 'Dec 2026', what: 'Krish Consultancy website', note: 'A travel and visa site for a client in Nairobi, live since 17 December at krishconsultancy.org.', href: '/work/krish-consultancy/' },
   { date: 'Dec 2026', what: `${nest.name} 3D home page`, note: 'One day told by an animated 3D house: cleaned room by room as you scroll, then the price, then the waitlist at night.', href: nest.caseStudy },
-  { date: 'Nov 2026', what: 'mannpatel.me', note: 'This site: 13 pages, published prices, two enquiry forms, zero issues in automated accessibility tests.', href: '/' },
+  { date: 'Nov 2026', what: 'mannpatel.me', note: 'This site: published prices, a project brief, a free check and a short fit check.', href: '/' },
 ];
 
 const next = [
-  { when: 'Now', what: 'First paying clients for websites, local SEO and enquiry follow-up, starting with the free check.' },
+  { when: 'Now', what: 'First paying clients for websites that book appointments, search and Google Business Profiles, starting with the free check.' },
   { when: 'Summer 2027', what: `${nest.name} opens for bookings and runs on the same follow-up and booking systems I sell.` },
   { when: 'After that', what: 'Package what works into one repeatable “front desk” system for local service businesses: found on Google, answered in minutes, booked.' },
 ];
@@ -68,14 +68,13 @@ const crumbs = breadcrumbJsonLd([
   fullTitle="Vision | Mann Patel, Web Designer in Toronto"
   description="What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
-  theme="night"
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Vision' }]} />
   <PageHead
     lines={['Local businesses do the work. Software should run the rest.']}
     lead="Many small businesses lose customers between the search and the booking: old details on Google, missed calls, slow replies. I build the tools that fix that, and I test them on my own business first."
   >
-    <div class="btn-row" data-reveal="load" style="--d:2">
+    <div class="btn-row">
       <Button href="#ventures" data-head-cta>What I’m building</Button>
       <Button href="/about/#story" variant="ghost">My story</Button>
     </div>
@@ -119,7 +118,9 @@ const crumbs = breadcrumbJsonLd([
     </ul>
   </Ix>
 
+  {/* "Cut" (21 Dec 2026): plans, kept apart from the finished work above and labelled as plans. */}
   <Ix q="What comes next?" id="next">
+    <p class="ix__note">Plans, not finished work. Dates are goals.</p>
     <ol class="rows" role="list">
       {
         next.map((n) => (

@@ -1,125 +1,85 @@
 ---
 /**
- * "Work out your cost" (round 16, 12 Dec 2026, docs/36-calculator-and-samp-demo.md): pick a package, add Website Care,
- * and see what you would pay and when. Every number and rule comes from src/data/packages.ts and the site's own payment
- * terms (FAQ "How do payments work?"): a website is half at the start and half when the agreed checks pass; a Website
- * Fix is paid once the fix works; Website Care is monthly and can stop any month. The Google Listing Setup has no stated
- * split, so the estimate says its dates are set in the written scope. Prices are in Canadian dollars, plus tax; no tax
- * is calculated here. It is an estimate, not a quote: the written scope is the price.
+ * "Work out your cost" ("Cut", 21 Dec 2026, docs/44-cut.md; was round 16's one-choice calculator). Tick what you need,
+ * as many as apply, and see what it adds up to and when it's paid. The adding up is src/lib/estimate.ts, the same
+ * function the fit check, its next pages and the owner email use, so the rules agree everywhere:
+ * - a website plus a booking website is the booking website's price, once;
+ * - Website Care is monthly and is listed on its own line, never added to the one-time total;
+ * - search work and the pilot are quoted by scope: never free, never $0, and they qualify the total;
+ * - a fix drops out when a website is chosen.
+ * When each part is paid follows the site's own payment terms (FAQ "How do payments work?"). No tax is calculated: it is
+ * an estimate, not a quote; the written scope is the price. Nothing is sent anywhere.
  * Needs JavaScript; without it the section is hidden and the price list above says the same numbers.
  */
-import Button from '../ui/Button.astro';
-import { packageById, priceLabel, type PackageId } from '../../data/packages';
-import { packageTone, toneClass } from '../../data/tones';
+import { estimate, NEED_NAMES, type NeedId } from '../../lib/estimate';
+import { packageById } from '../../data/packages';
 
+const CHOICES: NeedId[] = ['web-design', 'booking', 'search', 'profiles', 'ai-receptionist', 'fix', 'care'];
+/** The contact form's preselection for each need (src/data/offer.ts → enquiry; packages.ts ids). */
+const ENQUIRY: Record<string, { package?: string; service?: string }> = {
+  'web-design': { package: 'website-launch' },
+  booking: { package: 'website-enquiry', service: 'booking' },
+  search: { service: 'area-search' },
+  profiles: { package: 'local-visibility', service: 'business-profile' },
+  'ai-receptionist': { service: 'ai-receptionist' },
+  fix: { package: 'website-fix' },
+  care: { package: 'care' },
+};
+const first = estimate(['web-design']);
+const priceOf = (id: NeedId) => estimate([id]).lines[0]?.text ?? '';
 const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
-const care = packageById('care')!;
-const careText = priceLabel(care).text;
-
-type Terms = 'half' | 'done' | 'scope';
-const choices: { id: string; terms: Terms }[] = [
-  { id: 'website-launch', terms: 'half' },
-  { id: 'website-enquiry', terms: 'half' },
-  { id: 'local-visibility', terms: 'scope' },
-  { id: 'website-fix', terms: 'done' },
-];
-const options = choices
-  .map(({ id, terms }) => ({ p: packageById(id)!, terms }))
-  .filter(({ p }) => p && p.price.amount !== null)
-  .map(({ p, terms }) => {
-    const total = priceLabel(p).text;
-    const half = terms === 'half' ? cad.format(p.price.amount! / 2) : '';
-    return {
-      id: p.id,
-      name: p.name,
-      // Round 17 "Colour": each package in its own tone (src/data/tones.ts), the same as on Home and /services/.
-      tone: toneClass(packageTone[p.id as PackageId]),
-      total,
-      terms,
-      half,
-      // Website Care keeps a website working, so it is offered with the two website packages.
-      care: terms === 'half',
-      href: `/contact/?package=${p.id}#brief`,
-    };
-  });
-const first = options[0];
-const rows = (o: (typeof options)[number]) =>
-  o.terms === 'half'
-    ? [
-        ['To start', o.half],
-        ['When the agreed checks pass', o.half],
-      ]
-    : o.terms === 'done'
-      ? [
-          ['To start', 'Nothing'],
-          ['Once the fix works', o.total],
-        ]
-      : [['Payment dates', 'Set in your written scope, before I start']];
+const half = (id: 'website-launch' | 'website-enquiry') => cad.format((packageById(id)?.price.amount ?? 0) / 2);
 ---
 
 <section class="ix calc" id="calculator" aria-labelledby="calculator-q" data-calc>
   <div class="container ix__grid">
     <h2 class="ix__q" id="calculator-q">Work out your cost</h2>
     <div class="ix__a">
-      <p class="ix__say">Pick what you need and see what you would pay, and when. It’s an estimate: the written scope is the price.</p>
+      <p class="ix__say">Tick what you need, as many as apply. It’s an estimate: the written scope is the price.</p>
 
-      <form class="calc__form">
+      <form class="calc__form" aria-label="Cost estimate">
         <fieldset class="calc__set">
           <legend class="calc__legend">What do you need?</legend>
           <div class="calc__opts">
             {
-              options.map((o, i) => (
-                <label class:list={['calc__opt', o.tone]}>
-                  <input
-                    type="radio"
-                    name="package"
-                    value={o.id}
-                    checked={i === 0}
-                    data-name={o.name}
-                    data-total={o.total}
-                    data-terms={o.terms}
-                    data-half={o.half}
-                    data-care={o.care ? 'yes' : 'no'}
-                    data-href={o.href}
-                    data-tone={o.tone}
-                  />
-                  <span class="calc__name">{o.name}</span>
-                  <span class="calc__price num">{o.total}</span>
+              CHOICES.map((id) => (
+                <label class="calc__opt">
+                  <input type="checkbox" name="need" value={id} checked={id === 'web-design'} data-enquiry={JSON.stringify(ENQUIRY[id])} />
+                  <span class="calc__name">{NEED_NAMES[id]}</span>
+                  <span class="calc__price num">{priceOf(id)}</span>
                 </label>
               ))
             }
           </div>
         </fieldset>
-
-        <div class="calc__care" data-calc-care>
-          <label class:list={['calc__opt', 'calc__opt--care', toneClass(packageTone.care)]}>
-            <input type="checkbox" name="care" />
-            <span class="calc__name">Add Website Care</span>
-            <span class="calc__price num">{careText}</span>
-          </label>
-          <p class="calc__hint">A monthly check, up to 30 minutes of edits and a short note. Stop any month.</p>
-        </div>
       </form>
 
-      <div class:list={['calc__out', first.tone]} aria-live="polite" data-calc-out>
-        <p class="calc__pkg" data-calc-pkg>{first.name}</p>
-        <p class="calc__total num" data-calc-total>{first.total}</p>
-        <dl class="calc__rows" data-calc-rows>
+      <div class="calc__out" aria-live="polite" data-calc-out>
+        <p class="calc__k">Your estimate</p>
+        <p class="calc__total" data-calc-total>{first.summary}</p>
+        <ul class="calc__lines" role="list" data-calc-lines>
           {
-            rows(first).map(([k, v]) => (
-              <div class="calc__row">
-                <dt>{k}</dt>
-                <dd class="num">{v}</dd>
-              </div>
+            first.lines.map((l) => (
+              <li class="calc__line">
+                <span>{l.name}</span>
+                <span class="num">{l.note ?? l.text}</span>
+              </li>
             ))
           }
+        </ul>
+        <dl class="calc__rows" data-calc-rows>
+          <div class="calc__row">
+            <dt>To start</dt>
+            <dd class="num">{half('website-launch')}</dd>
+          </div>
+          <div class="calc__row">
+            <dt>When the agreed checks pass</dt>
+            <dd class="num">{half('website-launch')}</dd>
+          </div>
         </dl>
-        <p class="calc__care-line" data-calc-care-line hidden>
-          Then <span class="num">{careText}</span> for Website Care. You can stop any month.
-        </p>
-        <p class="calc__fine">Canadian dollars, plus tax. Domain, hosting and tools are paid to each company, in your name.</p>
+        <p class="calc__fine">Canadian dollars, plus tax. A website is paid in two equal parts; a fix once it works; a Google profile on the dates in its scope; Website Care monthly, and you can stop any month. Domain, hosting and tools are paid to each company, in your name.</p>
         <div class="btn-row">
-          <Button href={first.href} data-calc-cta aria-label={`Ask for a quote for ${first.name}`}>Ask for a quote</Button>
+          <a class="btn" href="/contact/?package=website-launch#brief" data-calc-cta>Send me a plan for this</a>
         </div>
       </div>
     </div>
@@ -127,47 +87,63 @@ const rows = (o: (typeof options)[number]) =>
 </section>
 
 <script>
+  import { estimate } from '../../lib/estimate';
+
+  const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+  /** The order a preselected package is chosen in: the largest piece of work leads the brief. */
+  const LEAD = ['website-enquiry', 'website-launch', 'local-visibility', 'website-fix', 'care'];
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-calc]')) {
     const form = root.querySelector('form')!;
-    const careBox = form.querySelector<HTMLInputElement>('input[name="care"]')!;
-    const careWrap = root.querySelector<HTMLElement>('[data-calc-care]')!;
-    const careLine = root.querySelector<HTMLElement>('[data-calc-care-line]')!;
+    const total = root.querySelector<HTMLElement>('[data-calc-total]')!;
+    const lines = root.querySelector<HTMLElement>('[data-calc-lines]')!;
     const rowsEl = root.querySelector<HTMLElement>('[data-calc-rows]')!;
     const cta = root.querySelector<HTMLAnchorElement>('[data-calc-cta]')!;
-    const out = root.querySelector<HTMLElement>('[data-calc-out]')!;
-    const set = (sel: string, text: string) => (root.querySelector<HTMLElement>(sel)!.textContent = text);
+    const cell = (tag: string, text: string, cls?: string) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    };
     const row = (k: string, v: string) => {
-      const div = document.createElement('div');
-      div.className = 'calc__row';
-      const dt = document.createElement('dt');
-      dt.textContent = k;
-      const dd = document.createElement('dd');
-      dd.className = 'num';
-      dd.textContent = v;
-      div.append(dt, dd);
+      const div = cell('div', '', 'calc__row');
+      div.append(cell('dt', k), cell('dd', v, 'num'));
       return div;
     };
     const update = () => {
-      const r = form.querySelector<HTMLInputElement>('input[name="package"]:checked')!;
-      const d = r.dataset as Record<string, string>;
-      set('[data-calc-pkg]', d.name);
-      set('[data-calc-total]', d.total);
-      const rows =
-        d.terms === 'half'
-          ? [row('To start', d.half), row('When the agreed checks pass', d.half)]
-          : d.terms === 'done'
-            ? [row('To start', 'Nothing'), row('Once the fix works', d.total)]
-            : [row('Payment dates', 'Set in your written scope, before I start')];
+      const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="need"]:checked')];
+      const e = estimate(boxes.map((b) => b.value));
+      total.textContent = e.summary;
+      lines.replaceChildren(
+        ...e.lines.map((l) => {
+          const li = cell('li', '', 'calc__line');
+          li.append(cell('span', l.name), cell('span', l.note ?? l.text, 'num'));
+          return li;
+        }),
+      );
+      // When it's paid: the website's two equal parts, a fix once it works, the rest as the price list says.
+      const rows: HTMLElement[] = [];
+      const site = e.lines.find((l) => (l.id === 'booking' || l.id === 'web-design') && l.kind === 'once');
+      if (site?.low) {
+        rows.push(row('To start', cad.format(site.low / 2)), row('When the agreed checks pass', cad.format(site.low / 2)));
+      }
+      const fix = e.lines.find((l) => l.id === 'fix' && l.kind === 'once');
+      if (fix) rows.push(row('Once the fix works', fix.text));
+      const listing = e.lines.find((l) => l.id === 'profiles' && l.kind === 'once');
+      if (listing) rows.push(row(`${listing.name}: payment dates`, 'Set in your written scope'));
+      if (e.monthly !== null) rows.push(row('Every month, listed separately', `${cad.format(e.monthly)} a month`));
+      if (e.quoted.length) rows.push(row('Quoted by scope', e.quoted.join(', ')));
       rowsEl.replaceChildren(...rows);
-      const canCare = d.care === 'yes';
-      careWrap.hidden = !canCare;
-      if (!canCare) careBox.checked = false;
-      careLine.hidden = !(canCare && careBox.checked);
-      // The answer takes the chosen package's colour (round 17).
-      out.classList.remove(...[...out.classList].filter((c) => c.startsWith('tone-')));
-      if (d.tone) out.classList.add(d.tone);
-      cta.href = d.href;
-      cta.setAttribute('aria-label', `Ask for a quote for ${d.name}`);
+      rowsEl.hidden = rows.length === 0;
+      // The brief, with what was ticked preselected (ids only; nothing about the visitor goes in the address).
+      const enq = boxes.map((b) => JSON.parse(b.dataset.enquiry ?? '{}') as { package?: string; service?: string });
+      const pkg = LEAD.find((id) => enq.some((x) => x.package === id));
+      const services = [...new Set(enq.map((x) => x.service).filter(Boolean))];
+      const q = new URLSearchParams();
+      if (pkg) q.set('package', pkg);
+      if (services.length) q.set('services', services.join(','));
+      const s = q.toString();
+      cta.href = `/contact/${s ? `?${s}` : ''}#brief`;
     };
     form.addEventListener('submit', (e) => e.preventDefault());
     form.addEventListener('change', update);
@@ -184,8 +160,6 @@ const rows = (o: (typeof options)[number]) =>
     display: block;
   }
   .calc__form {
-    display: grid;
-    gap: var(--s-4);
     margin-top: var(--s-5);
   }
   .calc__set {
@@ -211,129 +185,92 @@ const rows = (o: (typeof options)[number]) =>
     gap: var(--s-3);
     min-height: var(--tap);
     padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--card-line);
-    border-radius: var(--r-md);
-    background: var(--card);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
     cursor: pointer;
     transition: border-color var(--dur-1) var(--ease-out);
   }
-  .calc__opt input {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0;
-    accent-color: var(--tone-ink);
-  }
-  /* Round 17 "Colour": every option shows its tone as a dot by its price, and the chosen one takes it fully: a tinted
-     face and an edge in the tone's ink (lime for the Website package, as before). */
-  .calc__price::before {
-    content: '';
-    display: inline-block;
-    width: 0.6em;
-    height: 0.6em;
-    margin-right: 0.45em;
-    border-radius: 50%;
-    border: 1.5px solid var(--tone-ink);
-    background: var(--tone);
-    vertical-align: 0.02em;
+  .calc__opt:hover,
+  .calc__opt:focus-within {
+    border-color: var(--text);
   }
   .calc__opt:has(input:checked) {
-    border-color: var(--tone-ink);
-    box-shadow: inset 0 0 0 1px var(--tone-ink);
-    background: var(--tone-wash);
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
   }
-  .calc__opt:has(input:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-  @media (hover: hover) {
-    .calc__opt:hover {
-      border-color: var(--text-3);
-    }
-  }
-  .calc__opt:focus-within {
-    border-color: var(--text-3);
+  .calc__opt input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--text);
   }
   .calc__name {
     font-weight: var(--w-ui);
-    color: var(--text);
   }
   .calc__price {
+    font-size: var(--fs-sm);
     color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-  .calc__care[hidden] {
-    display: none;
-  }
-  .calc__care {
-    display: grid;
-    gap: var(--s-2);
-  }
-  .calc__hint {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
+    text-align: right;
   }
   .calc__out {
     display: grid;
     gap: var(--s-3);
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
     padding: var(--s-5);
-    border: 1px solid var(--card-line);
-    border-radius: var(--r-card);
-    background: var(--card);
-    position: relative;
-    overflow: hidden;
-    max-width: 34rem;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
   }
-  /* An edge along the top in the chosen package's tone: the answer is the one place on this block that is lit. */
-  .calc__out::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: var(--tone);
-  }
-  .calc__pkg {
+  .calc__k {
     font-size: var(--fs-sm);
     color: var(--text-3);
   }
   .calc__total {
-    font-family: var(--font-display);
-    font-size: var(--fs-h2);
-    line-height: 1.05;
-    color: var(--tone-ink);
+    font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .calc__lines {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: var(--s-3) 0 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
+  }
+  /* Rows the script writes carry no scoped attribute: matched through their scoped parent. */
+  .calc__lines :global(.calc__line) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+  }
+  .calc__lines :global(.calc__line > :last-child) {
+    color: var(--text-2);
   }
   .calc__rows {
     display: grid;
+    gap: var(--s-2);
     margin: 0;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
   }
-  /* The rows are rebuilt by the script, so they carry no scope attribute: reach them through the list. */
   .calc__rows :global(.calc__row) {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--s-4);
-    padding-block: var(--s-3);
-    border-top: 1px solid var(--card-line);
-    font-size: var(--fs-base);
+    gap: var(--s-1) var(--s-4);
   }
   .calc__rows :global(dt) {
     color: var(--text-2);
   }
   .calc__rows :global(dd) {
     margin: 0;
-    text-align: right;
-    color: var(--text);
-  }
-  .calc__care-line {
-    color: var(--text-2);
-    font-size: var(--fs-sm);
   }
   .calc__fine {
     font-size: var(--fs-sm);
     color: var(--text-3);
-  }
-  @media (forced-colors: active) {
-    .calc__opt:has(input:checked) {
-      outline: 2px solid Highlight;
-    }
   }
 </style>

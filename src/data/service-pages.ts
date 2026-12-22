@@ -41,7 +41,7 @@ export interface Sample {
 }
 
 export interface ServicePage {
-  slug: 'web-design' | 'local-visibility' | 'enquiry-follow-up' | 'website-care' | 'ai-search-optimization' | 'website-redesign';
+  slug: 'web-design' | 'local-visibility' | 'enquiry-follow-up' | 'website-care' | 'ai-search-optimization' | 'website-redesign' | 'ai-receptionist';
   /** The matching area on /services/ (its anchor keeps working). */
   group: GroupId;
   /** Short name used in navigation and breadcrumbs. */
@@ -92,6 +92,8 @@ export interface ServicePage {
    * with the page's own guides, only while published.
    */
   moreGuides?: string[];
+  /** A pilot ("Cut", 21 Dec 2026): previews only, no price, no offer markup. */
+  pilot?: boolean;
 }
 
 export const servicePages: ServicePage[] = [
@@ -169,7 +171,8 @@ export const servicePages: ServicePage[] = [
         cta: { label: 'Start with the free check', href: '/contact/?package=check-up#check' },
       },
     ],
-    work: ['nest-and-rest-cleaning', 'samp-hair-spa'],
+    // "Cut" (21 Dec 2026): Krish Consultancy, the launched client site, leads.
+    work: ['krish-consultancy', 'nest-and-rest-cleaning', 'samp-hair-spa'],
     checklist: {
       title: 'Checked before launch',
       intro: 'The same checks recorded on the case studies, run on every site before it goes live.',
@@ -427,7 +430,8 @@ export const servicePages: ServicePage[] = [
         ],
       },
     ],
-    work: [],
+    // "Cut": the quote request on Krish Consultancy (a request, not a booked trip) and Samp's booking request path.
+    work: ['krish-consultancy', 'samp-hair-spa'],
     demo: true,
     proof: true,
     testLog: {
@@ -601,12 +605,14 @@ export const moreServicePages: ServicePage[] = [
     card: 'What ChatGPT, Gemini and Perplexity say about your business, checked on a dated sheet, and the public facts they draw on fixed.',
     // SEO audit, 1 Dec 2026: "ChatGPT" leads the title and the H1 (the page ranked 41.5 for "chatgpt optimization toronto").
     title: 'ChatGPT & AI Search Optimization in Toronto',
+    // "Cut" (21 Dec 2026): AEO, GEO & SEO work is quoted by scope after a search review; the AI answers check itself stays
+    // part of Google Listing Setup.
     description:
-      'See what ChatGPT, Gemini and Perplexity say about your business, then fix the public facts they draw on. Part of Google Listing Setup, $650 CAD.',
+      'See what ChatGPT, Gemini, Perplexity and Google say about your business, then fix what they draw on. Quoted by scope after a search review.',
     eyebrow: 'AI search visibility',
     h1: 'ChatGPT and AI search optimization for Toronto businesses',
     lines: ['ChatGPT and AI search optimization', 'for Toronto businesses'],
-    lead: 'People now ask ChatGPT, Gemini and Perplexity to recommend a local business. I check what each one says about yours, record it on a dated sheet, and fix the public facts they draw on in your Google Business Profile and listings. It is part of Google Listing Setup, because the fixes are ordinary local SEO done carefully; website fixes are listed in priority order and quoted separately.',
+    lead: 'People now ask ChatGPT, Gemini and Perplexity to recommend a local business. I check what each one says about yours, record it on a dated sheet, and fix the public facts they draw on in your Google Business Profile and listings. The work is quoted by scope after a search review. The AI answers check is also part of Google Listing Setup, because the listing fixes are ordinary local SEO done carefully.',
     packages: ['local-visibility'],
     forWho: [
       'People ask an AI assistant for a business like yours, and you don’t know what it says',
@@ -668,7 +674,7 @@ export const moreServicePages: ServicePage[] = [
       },
       {
         q: 'Is this a separate package?',
-        a: 'No. The check is part of Google Listing Setup ($650), together with your Google Business Profile and listings. Website fixes it turns up are listed in priority order and quoted separately.',
+        a: 'The AI answers check is part of Google Listing Setup ($650), together with your Google Business Profile and listings. Search work beyond that (website pages, structured data, a wider SEO review) is quoted by scope after a search review, in writing, before any work starts.',
       },
       {
         q: 'How often should the check be repeated?',
@@ -768,6 +774,78 @@ export const moreServicePages: ServicePage[] = [
       },
     ],
     sources: [{ label: 'Google: mobile site and mobile-first indexing best practices', url: 'https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing' }],
+  },
+];
+
+/**
+ * "Cut" (21 Dec 2026): the AI Receptionist pilot. Preview builds only (src/lib/published.ts → showDrafts): never built,
+ * listed in the sitemap or marked up as an offer in a release build, where its row links to the brief instead
+ * (src/data/offer.ts → offerHref). Nothing here claims a client, a result or a price: it is a pilot, quoted by scope.
+ */
+export const pilotServicePages: ServicePage[] = [
+  {
+    slug: 'ai-receptionist',
+    group: 'answered',
+    short: 'AI receptionist',
+    name: 'AI Receptionist (pilot)',
+    card: 'A pilot: an assistant that answers the calls you miss, says it is automated, and sends you a short summary.',
+    title: 'AI Receptionist Pilot for Toronto Businesses',
+    description:
+      'A pilot for Toronto service businesses: an AI receptionist that answers missed calls, says it is automated and sends you a summary. Quoted by scope.',
+    eyebrow: 'AI receptionist, pilot',
+    h1: 'AI receptionist pilot for Toronto service businesses',
+    lines: ['AI receptionist pilot', 'for Toronto service businesses'],
+    lead: 'A small pilot for owner-run businesses that miss calls while they work: when you can’t pick up, an assistant answers, says it is automated, takes the caller’s name, what they need and a good time to call back, and sends you a short summary. You approve every word it says before it answers anyone.',
+    packages: [],
+    pilot: true,
+    forWho: [
+      'Calls ring out while you are with a customer, and some callers don’t leave a voicemail',
+      'Most calls are the same few questions: are you open, do you cover my area, can I book',
+      'You want to try it on a small scale, with a way to switch it off, before deciding anything',
+    ],
+    notFor:
+      'Anyone who wants an assistant to quote prices, promise times or confirm bookings on its own. In the pilot it takes messages; you or your booking tool confirm.',
+    steps: [
+      {
+        title: 'Write down what callers ask',
+        body: 'Your real questions and answers, your hours and area, and what the assistant must never say.',
+      },
+      {
+        title: 'You approve the script',
+        body: 'The greeting says it is an automated assistant. You read and approve every answer before it goes live.',
+      },
+      {
+        title: 'Test with sample calls',
+        body: 'Calls that go well, calls it can’t answer, and calls that drop, so you see what each one sends you.',
+      },
+      {
+        title: 'A short pilot, then a decision',
+        body: 'It runs on missed calls only, for an agreed time. Then you keep it, change it or switch it off.',
+      },
+    ],
+    work: [],
+    limits: [
+      'A pilot: it is new, it can misunderstand a caller, and it takes messages rather than making decisions.',
+      'It tells callers it is automated, and it never says it is you or a member of your staff.',
+      'Call handling, recording and messages follow the phone service’s terms and Canadian privacy law; what it keeps, and for how long, is agreed in writing first.',
+    ],
+    costs: 'The phone and AI services bill you directly, at their published rates, in your name. Their costs are listed before you decide.',
+    handover:
+      'You keep the approved script, the test calls, the accounts in your name, and a one-page note on how to change an answer or switch it off.',
+    faqs: [
+      {
+        q: 'Will callers know it isn’t a person?',
+        a: 'Yes. The greeting says it is an automated assistant for your business, every time.',
+      },
+      {
+        q: 'Can it book appointments?',
+        a: 'Not in the pilot. It takes the caller’s request and sends it to you; you or your booking tool confirm the time. A request is not a booking.',
+      },
+      {
+        q: 'What does the pilot cost?',
+        a: 'It is quoted by scope after a short brief: how many calls you miss, what callers ask and which phone service you use. The written quote lists every outside cost.',
+      },
+    ],
   },
 ];
 

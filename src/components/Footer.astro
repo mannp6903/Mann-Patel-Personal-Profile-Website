@@ -1,352 +1,189 @@
 ---
 /**
- * Footer (round 12 "Plain", 10 Dec 2026; the opening part rebuilt in round 15 "Day and night", 11 Dec 2026). Three parts:
- * 1. The close: whether I'm taking new projects, my email in a box with a copy button and the other ways to start, then
- *    my profiles in a band of their own (both left out on the contact page, which is that answer in full, and on short
- *    utility pages).
- * 2. Plain link columns: pages, services and areas (every service, trade and public area page one click from any page).
- * 3. The MΛNN PΛTEL wordmark across the page, then the small print.
+ * Footer ("Cut", 21 Dec 2026, docs/44-cut.md): a quiet ink close on every page.
+ * - "Let’s talk." with the email and the phone, large enough to tap without hunting.
+ * - Inner pages add a compact index (services, work, areas and trades, more), so every public page is one ordinary
+ *   link away. Home leaves it out (its word budget, and the menu already holds it).
+ * - The small print: where I am, Privacy and Terms.
+ * `cta={false}` (the contact page, which is that answer in full) drops the "Let’s talk." heading but keeps the ways to
+ * reach me.
  */
-import { profile, businesses, footerPages, bookingUrl, availability, cta as labels } from '../data/site';
-import { groups } from '../data/services';
-import { moreServicePages, servicePageForGroup } from '../data/service-pages';
+import { businesses, footerPages, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
-import BookingButton from './ui/BookingButton.astro';
-import Icon from './ui/Icon.astro';
-import SocialLinks from './SocialLinks.astro';
-import Wordmark from './ui/Wordmark.astro';
-import { businessHref } from '../lib/work';
-import { visibleAreas, visibleGuides, visibleNav } from '../lib/published';
+import { publicServices } from '../data/offer';
+import { showDrafts, visibleAreas, visibleGuides } from '../lib/published';
 import { areaPath } from '../data/areas';
 import { industryPages } from '../data/industry-pages';
+import { pricesPublished } from '../data/packages';
+import { getCollection } from 'astro:content';
+import { businessHref } from '../lib/work';
+import SocialLinks from './SocialLinks.astro';
 
 interface Props {
   cta?: boolean;
+  /** Home: the close and the small print only. */
+  minimal?: boolean;
 }
-const { cta = true } = Astro.props;
-const year = new Date().getFullYear();
+const { cta = true, minimal = false } = Astro.props;
 const mail = emailHref();
-const nest = businesses[0];
-const nav = await visibleNav();
+const services = publicServices(showDrafts);
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const hasGuides = (await visibleGuides()).length > 0;
-const pages = [{ href: '/', label: 'Home' }, ...nav, ...footerPages.filter((p) => p.href !== '/guides/' || hasGuides), { href: '/contact/', label: 'Contact' }];
-const areas = visibleAreas();
-const footerMore = moreServicePages.filter((sp) => ['website-care', 'ai-search-optimization', 'website-redesign'].includes(sp.slug));
-const services = [
-  ...groups.map((g) => {
-    const sp = servicePageForGroup(g.id);
-    return { href: sp ? `/services/${sp.slug}/` : `/services/#${g.id}`, label: sp ? sp.short : g.title };
-  }),
-  ...footerMore.map((sp) => ({ href: `/services/${sp.slug}/`, label: sp.short })),
-  // SEO audit, 20 Dec 2026: the pages for a trade, one click from every page.
-  ...industryPages.map((ip) => ({ href: `/${ip.slug}/`, label: ip.linkLabel })),
-  // The free check's own page (/free-check/) is for campaign links only; the site links to the form on /contact/.
-  { href: labels.checkHref, label: 'Free website check' },
+const more = [
+  ...(pricesPublished ? [{ href: '/pricing/', label: 'Pricing' }] : []),
+  { href: '/about/', label: 'About' },
+  ...footerPages.filter((p) => p.href !== '/guides/' || hasGuides),
+  { href: '/services/website-redesign/', label: 'Website redesign' },
+  { href: '/services/website-care/', label: 'Website care' },
+  { href: '/contact/?package=check-up#check', label: 'Free website check' },
 ];
+const nest = businesses[0];
 ---
 
-<footer class="ftr">
-  {
-    cta && (
-      <>
-        <section class="band ftr__close" aria-labelledby="ftr-close-h">
-          <div class="container ftr__closein">
-            {/* One quiet line says whether I'm taking projects: the dot is its status (lime while open). */}
-            <h2 class:list={['ftr__q', availability.open ? 'status--live' : 'status--progress']} id="ftr-close-h">
-              <span class="status__dot ftr__dot" aria-hidden="true" />
-              {availability.text}
-            </h2>
-            {mail && (
-              <div class="mail ftr__mail">
-                <a class="mail__addr" href={mail} data-contact="email">{contact.email}</a>
-                <button class="mail__copy" type="button" data-copy={contact.email} aria-label={`Copy ${contact.email}`}>
-                  <Icon name="copy" />
-                </button>
-              </div>
-            )}
-            <ul class="ftr__reach" role="list" aria-label="Other ways to start">
-              <li>
-                <a class="link link--tap" href={labels.checkHref}>{labels.check}</a>
-              </li>
-              {contact.phone && (
-                <li>
-                  <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
-                    <Icon name="phone" />
-                    <span class="visually-hidden">Call </span>
-                    {contact.phone.display}
-                  </a>
-                </li>
-              )}
-              {contact.phone && (
-                <li>
-                  <a class="link link--tap" href="/contact/#reach" data-reach="whatsapp" data-k={contact.phone.key} data-contact="whatsapp" rel="noopener">
-                    <Icon name="whatsapp" />
-                    WhatsApp
-                  </a>
-                </li>
-              )}
-              {bookingUrl && (
-                <li>
-                  <BookingButton />
-                </li>
-              )}
-            </ul>
-          </div>
-        </section>
-        {/* The profiles in a band of their own, as square buttons (the reference's "Connect on socials"). */}
-        <div class="band ftr__else">
-          <div class="container ftr__elsein">
-            <SocialLinks compact maps label="Find me elsewhere" class="ftr__social-top" />
-          </div>
-        </div>
-      </>
-    )
-  }
-
-  <div class="band ftr__links">
-    <div class="container ftr__grid">
-      <nav class="ftr__col" aria-label="Footer">
-        <p class="ftr__h">Pages</p>
-        <ul role="list">
-          {pages.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-        </ul>
-      </nav>
-      <div class="ftr__col">
-        <p class="ftr__h">Services</p>
-        <ul role="list">
-          {services.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-        </ul>
-      </div>
-      {
-        areas.length > 0 && (
-          <div class="ftr__col">
-            <p class="ftr__h">Areas</p>
-            <ul role="list">
-              {areas.map((a) => <li><a href={areaPath(a)}>Web design in {a.name}</a></li>)}
-            </ul>
-          </div>
-        )
-      }
-      <div class="ftr__col">
-        <p class="ftr__h">Elsewhere</p>
-        {/* With the close above, the profiles are already there as icons. */}
-        {!cta && <SocialLinks class="ftr__social" />}
-        <p class="ftr__line">
-          <a href={businessHref(nest)} rel={nest.siteLive ? 'noopener' : undefined}>{nest.name}</a>, my cleaning business
-        </p>
-        <p class="ftr__line">
-          {/* Plain text: the Areas column already links the Scarborough page, once. */}
-          Based in {profile.location}, working across {profile.serviceArea}.
-        </p>
-        {profile.contact.replyTime && <p class="ftr__line" data-reply-time>{profile.contact.replyTime}</p>}
-      </div>
+<footer class="ftr ink">
+  <div class="container ftr__in">
+    <div class="ftr__close">
+      {cta && <h2 class="ftr__q">Let’s talk.</h2>}
+      <ul class="ftr__reach" role="list">
+        {mail && <li><a class="ftr__big" href={mail} data-contact="email">{contact.email}</a></li>}
+        {contact.phone && <li><a class="ftr__big num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a></li>}
+      </ul>
     </div>
-  </div>
 
-  <div class="ftr__name container" aria-hidden="true">
-    <Wordmark class="ftr__wm" />
-  </div>
+    {
+      !minimal && (
+        <nav class="ftr__index" aria-label="Footer">
+          <div class="ftr__col">
+            <p class="ftr__h idx">Services</p>
+            <ul role="list">
+              {services.map((s) => <li><a href={s.href}>{s.name}</a></li>)}
+            </ul>
+          </div>
+          <div class="ftr__col">
+            <p class="ftr__h idx">Work</p>
+            <ul role="list">
+              <li><a href="/work/">All work</a></li>
+              {work.map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}
+            </ul>
+          </div>
+          <div class="ftr__col">
+            <p class="ftr__h idx">Areas and trades</p>
+            <ul role="list">
+              {visibleAreas().map((a) => <li><a href={areaPath(a)}>Web design in {a.name}</a></li>)}
+              {industryPages.map((ip) => <li><a href={`/${ip.slug}/`}>{ip.linkLabel}</a></li>)}
+            </ul>
+          </div>
+          <div class="ftr__col">
+            <p class="ftr__h idx">More</p>
+            <ul role="list">
+              {more.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
+              {/* "Cut": the live site by its address, so it isn't mistaken for the case study of the same name under Work. */}
+              {nest.siteLive && (
+                <li>
+                  <a href={businessHref(nest)} rel="noopener">
+                    {new URL(nest.url).hostname.replace(/^www\./, '')}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        </nav>
+      )
+    }
+    {!minimal && <SocialLinks class="ftr__social" compact maps label="Find me elsewhere" />}
 
-  <div class="ftr__bottom container">
-    <p>© {year} {profile.name}, Toronto</p>
-    <p class="ftr__legal">
+    <div class="ftr__base">
+      <p>{profile.location}, Toronto</p>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
-    </p>
+    </div>
   </div>
 </footer>
 
 <style>
   .ftr {
     margin-top: auto;
-    overflow: clip;
   }
-  /* ── The close (round 15, after the reference): left-aligned and quiet. A grey line with the status dot, the email
-     in its box, the other ways to start; then the profiles in a band of their own. ── */
-  .ftr__closein {
+  .ftr__in {
     display: grid;
-    justify-items: start;
-    gap: var(--s-5);
-    padding-block: var(--section-tight);
+    gap: var(--s-7);
+    padding-block: var(--section-tight) var(--s-5);
   }
-  .ftr__dot {
-    display: inline-block;
-    vertical-align: 0.1em;
-    margin-right: 0.5em;
-  }
+  /* A quiet close: a section heading's size, never larger than a page's H1 (gate H1). */
   .ftr__q {
-    font-family: var(--font-sans);
-    font-size: var(--fs-lead);
-    font-weight: var(--w-body);
-    letter-spacing: 0;
-    line-height: 1.4;
-    color: var(--text-2);
-  }
-  /* The email box's top edge: the page's ink with lime in its second quarter (round 17's line of tones, cut to the
-     site's three colours in round 19). */
-  .ftr__mail {
-    background:
-      linear-gradient(90deg, var(--text) 0 25%, var(--lime) 25% 50%, var(--text) 50%) top / 100% 5px no-repeat border-box,
-      var(--card);
+    font-size: var(--fs-h2);
+    line-height: var(--lh-display);
+    letter-spacing: var(--track-display);
+    margin-bottom: var(--s-5);
   }
   .ftr__reach {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--s-6);
+    gap: 0 var(--s-7);
   }
-  .ftr__reach :global(.icon) {
-    width: 1rem;
-    height: 1rem;
-    color: var(--text-3);
+  .ftr__big {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--text);
+    font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-head);
+    text-decoration: underline 1px;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+    overflow-wrap: anywhere;
   }
-  .ftr__elsein {
-    padding-block: var(--section-tight);
+  .ftr__big:hover,
+  .ftr__big:focus-visible {
+    text-decoration-color: var(--signal);
   }
-  .ftr__elsein :global(.sl__label) {
-    font-family: var(--font-sans);
-    font-size: var(--fs-lead);
-    font-weight: var(--w-body);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--text-2);
-  }
-  .ftr__elsein :global(.sl__list) {
-    gap: var(--s-3);
-  }
-  /* Rounded squares like app icons, each on a soft face of its tone with its icon in the tone (round 17; since round
-     19 lime once in every four, black and white otherwise); pointed at or focused, the square fills with the tone. */
-  .ftr__elsein :global(.sl__btn) {
-    width: 3rem;
-    height: 3rem;
-    border-color: color-mix(in oklab, var(--tone-ink) 30%, transparent);
-    border-radius: 12px;
-    background: var(--tone-wash);
-    color: var(--tone-ink);
-  }
-  .ftr__elsein :global(.sl__btn:hover),
-  .ftr__elsein :global(.sl__btn:focus-visible) {
-    border-color: var(--tone-ink);
-    background: var(--tone);
-    color: var(--tone-on);
-  }
-  .ftr__elsein :global(.sl__list > li),
-  .ftr__grid > .ftr__col {
-    --tone: var(--text);
-    --tone-on: var(--bg);
-    --tone-ink: var(--text);
-    --tone-wash: var(--mono-wash);
-  }
-  .ftr__elsein :global(.sl__list > li:nth-child(4n + 2)),
-  .ftr__grid > .ftr__col:nth-child(4n + 2) {
-    --tone: var(--lime);
-    --tone-on: var(--ink);
-    --tone-ink: var(--lime-ink);
-    --tone-wash: var(--lime-wash);
-  }
-
-  .ftr__links {
-    padding-block: var(--section-tight);
-  }
-  .ftr__grid {
+  .ftr__index {
     display: grid;
-    gap: var(--s-6) var(--s-5);
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--gap);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
   }
   @media (min-width: 64em) {
-    .ftr__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-    .ftr__col {
-      grid-column: span 3;
+    .ftr__index {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .ftr__h {
-    font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
-    color: var(--text-3);
     margin-bottom: var(--s-2);
-  }
-  /* Each column's heading led by a dot in its tone (round 17). */
-  .ftr__h::before {
-    content: '';
-    display: inline-block;
-    width: 0.55em;
-    height: 0.55em;
-    margin-right: 0.5em;
-    border: 1.5px solid var(--tone-ink);
-    border-radius: 50%;
-    background: var(--tone);
-    vertical-align: 0.05em;
-  }
-  @media (forced-colors: active) {
-    .ftr__h::before {
-      forced-color-adjust: none;
-      background: CanvasText;
-    }
   }
   .ftr__col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    min-width: var(--tap);
     color: var(--text-2);
+    font-size: var(--fs-sm);
     text-decoration: underline 1px transparent;
     text-underline-offset: 0.3em;
-    transition:
-      color var(--dur-2) var(--ease-out),
-      text-decoration-color var(--dur-2) var(--ease-out);
+    transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
   }
+  .ftr__col a:hover,
   .ftr__col a:focus-visible {
     color: var(--text);
-    text-decoration-color: var(--text);
+    text-decoration-color: currentColor;
   }
-  @media (hover: hover) {
-    .ftr__col a:hover {
-      color: var(--text);
-      text-decoration-color: var(--text);
-    }
-  }
-  /* A full finger's height and width on every screen (Website Playbook, 16 Nov 2026; gate R4), rows touching. */
-  .ftr__col li a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    min-width: var(--tap);
-    font-size: var(--fs-sm);
-  }
-  .ftr__line {
-    margin-top: var(--s-3);
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-    max-width: 32ch;
-  }
-  .ftr__line a {
-    color: var(--text-2);
-    text-decoration-color: var(--control);
-  }
-  .ftr__col :global(.ftr__social) {
-    margin-bottom: var(--s-2);
-  }
-
-  .ftr__name {
-    padding-top: var(--section-tight);
-    color: var(--text);
-  }
-  .ftr__name :global(.ftr__wm) {
-    width: 100%;
-    height: auto;
-  }
-  .ftr__bottom {
+  .ftr__base {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: var(--s-3) var(--s-5);
-    padding-block: var(--s-6);
-    font-size: var(--fs-sm);
+    gap: 0 var(--s-6);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
     color: var(--text-3);
+    font-size: var(--fs-sm);
   }
-  .ftr__legal {
-    display: flex;
-    gap: var(--s-5);
+  .ftr__base p {
+    margin-right: auto;
   }
-  .ftr__legal a {
+  .ftr__base a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
@@ -355,14 +192,9 @@ const services = [
     text-decoration: underline 1px transparent;
     text-underline-offset: 0.3em;
   }
-  .ftr__legal a:focus-visible {
+  .ftr__base a:hover,
+  .ftr__base a:focus-visible {
     color: var(--text);
-    text-decoration-color: var(--text);
-  }
-  @media (hover: hover) {
-    .ftr__legal a:hover {
-      color: var(--text);
-      text-decoration-color: var(--text);
-    }
+    text-decoration-color: currentColor;
   }
 </style>

@@ -3,7 +3,7 @@
  * /websites-for-salons-and-spas/. One template renders both (src/components/IndustryPage.astro).
  *
  * Each page leads with its case study, framed honestly (Nest & Rest is Mann's own business, opening summer
- * 2027; Samp Hair & Spa is a client website still in progress), then the package that fits. Every fact about
+ * 2027; Samp Hair & Spa is a design preview, not launched and not a paid engagement), then the package that fits. Every fact about
  * the case studies comes from src/content/work/*.md; prices come from src/data/packages.ts. No invented
  * reviews, clients or results, and no promises Google or a customer decides.
  */
@@ -115,10 +115,10 @@ export const industryPages: IndustryPage[] = [
     eyebrow: 'For salons and spas',
     h1: 'Salon and spa website design in Toronto',
     lines: ['Salon and spa website', 'design in Toronto'],
-    lead: 'Websites for hair salons, spas and beauty businesses in Toronto and the GTA: a service menu clients can scan on a phone, your real hours, and an appointment request or online booking connected to your booking tool. The example is a Scarborough salon and spa whose website I’m building now, with an appointment request form.',
+    lead: 'Websites for hair salons, spas and beauty businesses in Toronto and the GTA: a service menu clients can scan on a phone, your real hours, and an appointment request or online booking connected to your booking tool. The example is a design preview I made for a Scarborough salon and spa, with an appointment request form.',
     caseStudy: 'samp-hair-spa',
     caseIntro:
-      'Samp Hair & Spa is a salon and spa in Scarborough, and a client. Its new website is in progress: the preview is online for review, the accessibility findings from my tests are still open, and nothing has launched, so no results are claimed.',
+      'Samp Hair & Spa is a salon and spa in Scarborough. The website is a design preview, not a paid engagement: it is online for review, the accessibility findings from my tests are still open, and nothing has launched, so no results are claimed. A request on it is not an appointment until the salon confirms it.',
     shows: [
       {
         title: 'Open now, in Toronto time',

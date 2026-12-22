@@ -29,6 +29,9 @@ interface Props {
    * About and Vision. The header's Work / Story switch moves between them.
    */
   theme?: 'day' | 'night';
+  /** Home ("Cut", 21 Dec 2026): no header wordmark (the opening's full-width name is the home link), a minimal footer,
+   * and the serif italic for its one expressive phrase is fetched with the first bytes. */
+  home?: boolean;
 }
 
 const {
@@ -41,6 +44,7 @@ const {
   jsonLd,
   footerCta = true,
   theme = 'day',
+  home = false,
 } = Astro.props;
 const pageTitle = fullTitle ?? `${title} | ${profile.name}`;
 const ogImageAlt = ogAlt ?? defaultOgAlt(pageTitle);
@@ -60,17 +64,17 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content={theme === 'day' ? '#f2f1ec' : '#0b0b0a'} />
-    <meta name="color-scheme" content={theme === 'day' ? 'light' : 'dark'} />
+    {/* Every page opens on the ink header, so the browser's own chrome matches it. */}
+    <meta name="theme-color" content="#0b0b0a" />
+    <meta name="color-scheme" content={theme === 'day' ? 'light dark' : 'dark'} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/geist-sans-wght.sub.woff2" as="font" type="font/woff2" crossorigin />
-    {/* Round 14: every page's H1 is set in the display serif (Newsreader from round 15, 13 KB), so it is fetched with
-        the first bytes and is usually ready before the first paint; Home's headline words then never shift when it
-        arrives. */}
-    <link rel="preload" href="/fonts/newsreader-400.sub.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Home's one serif phrase ("booking easy.") is in its H1: the italic (15 KB) comes with the first bytes there, so the
+        headline doesn't reflow when it lands. Other pages fetch it only if they use it. */}
+    {home && <link rel="preload" href="/fonts/newsreader-400-italic.sub.woff2" as="font" type="font/woff2" crossorigin />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
@@ -115,11 +119,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <!-- The consent prompt comes after the skip link, so the skip link is the first Tab stop (design upgrade task 2.6). -->
     <Analytics />
     <div class="page-frame">
-      <Header theme={theme} />
+      <Header home={home} />
       <main id="main" tabindex="-1">
         <slot />
       </main>
-      <Footer cta={footerCta} />
+      <Footer cta={footerCta} minimal={home} />
     </div>
     <script>
       import '../scripts/motion';

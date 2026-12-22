@@ -34,13 +34,11 @@ const EXACT = {
   '/': {
     // Competitor gap work (16 Nov 2026): keyword first.
     title: 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel',
+    // "Cut" (21 Dec 2026, docs/44-cut.md): the brief sets Home's one H1 word for word, and the description follows it.
+    // The title (and its keyword) is unchanged.
     description:
-      'Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from $1,950 CAD. Free website check.',
-    // 22 Nov 2026 (upgrade report §6, Option A): "Google listings", the owner's word; the title keeps "Local SEO".
-    // 2 Dec 2026 (SEO audit of 1 Dec): "Web design and", the title's main term.
-    // 11 Dec 2026 (round 15 "Day and night"): Home is one sentence with Mann's face in it; this expectation caught up
-    // on 15 Dec 2026 (the e2e tests already expected it).
-    h1: 'Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.',
+      'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.',
+    h1: 'I build websites that make booking easy.',
   },
   '/pricing/': {
     title: 'Web Design & Local SEO Pricing in Toronto | Mann Patel',
@@ -375,14 +373,21 @@ for (const path of [...BUSINESS_PAGES, ...[...pages.keys()].filter((p) => /^\/we
   if (!logoUrl?.startsWith(`${SITE}/`)) err('ProfessionalService', `${path}: no logo on ${SITE}`);
   else if (!existsSync(join(DIST, new URL(logoUrl).pathname))) err('ProfessionalService', `${path}: logo ${logoUrl} is not in the build`);
 }
-// The business catalogue (home page): every Offer priced in CAD.
+// The business catalogue (home page): every package as an Offer. "Cut" (22 Dec 2026): Home shows no prices (the brief's
+// copy), so its Offers carry none (structured data claims only what the page shows); a priced Offer is priced in CAD.
+// The prices are in the structured data of /pricing/ and the service pages, which show them.
 {
-  const biz = nodes(pages.get('/')?.ld ?? []).find((n) => types(n).includes('ProfessionalService') && n.hasOfferCatalog);
+  const home = pages.get('/');
+  const biz = nodes(home?.ld ?? []).find((n) => types(n).includes('ProfessionalService') && n.hasOfferCatalog);
   const offers = [].concat(biz?.hasOfferCatalog?.itemListElement ?? []);
   if (!offers.length) err('ProfessionalService', '/: no hasOfferCatalog with offers');
-  for (const o of offers)
-    if (o.priceCurrency !== 'CAD' || (o.price === undefined && o.priceSpecification?.minPrice === undefined))
+  const homeShowsPrice = /\$\s?\d/.test(text(((home?.html ?? '').match(/<main\b[\s\S]*<\/main>/) || [''])[0]));
+  for (const o of offers) {
+    const priced = o.price !== undefined || o.priceSpecification !== undefined;
+    if (priced && !homeShowsPrice) err('ProfessionalService', `/: catalogue Offer "${o.name}" has a price the page doesn't show`);
+    if (priced && (o.priceCurrency !== 'CAD' || (o.price === undefined && o.priceSpecification?.minPrice === undefined)))
       err('ProfessionalService', `/: catalogue Offer "${o.name}" has no CAD price`);
+  }
 }
 
 // ── The services overview: short, and not a copy of other pages

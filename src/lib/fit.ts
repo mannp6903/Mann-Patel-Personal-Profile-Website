@@ -17,6 +17,7 @@
  * The budget rule reads the published prices (src/data/packages.ts), so it can't drift from /pricing/.
  */
 import { packages, type PackageId } from '../data/packages';
+import { estimate, toNeed, NEED_NAMES, type NeedId } from './estimate';
 
 export const FIT_FORM = 'fit';
 
@@ -31,13 +32,19 @@ export const FIT_TYPE_OPTIONS = [
   { id: 'not-started', label: 'I haven’t opened yet' },
 ] as const;
 
-export const FIT_NEED_OPTIONS = [
+/**
+ * "Cut" (21 Dec 2026): what they need, as the five public services plus "Help me decide", and more than one may be
+ * chosen. The names are the services' own (src/lib/estimate.ts → NEED_NAMES).
+ */
+const FIT_NEEDS: NeedId[] = ['web-design', 'booking', 'search', 'profiles', 'ai-receptionist', 'not-sure'];
+export const FIT_NEED_OPTIONS = FIT_NEEDS.map((id) => ({ id, label: NEED_NAMES[id] }));
+/** Answers sent before "Cut" (one need, older ids) are still read, and labelled the way they were asked. */
+const LEGACY_NEED_OPTIONS = [
   { id: 'new-website', label: 'A new website' },
   { id: 'redo-website', label: 'Fix or redo my website' },
   { id: 'google', label: 'Show up on Google and Maps' },
-  { id: 'booking', label: 'Online booking and follow-up' },
-  { id: 'not-sure', label: 'Not sure yet' },
 ] as const;
+export const FIT_NEED_LABELS: readonly { id: string; label: string }[] = [...FIT_NEED_OPTIONS, ...LEGACY_NEED_OPTIONS];
 
 /** Asked only when the business hasn't opened yet. */
 export const FIT_OPENING_OPTIONS = [
@@ -53,7 +60,7 @@ export const FIT_DECISION_OPTIONS = [
 ] as const;
 
 export const FIT_TYPE_IDS: readonly string[] = FIT_TYPE_OPTIONS.map((o) => o.id);
-export const FIT_NEED_IDS: readonly string[] = FIT_NEED_OPTIONS.map((o) => o.id);
+export const FIT_NEED_IDS: readonly string[] = FIT_NEED_LABELS.map((o) => o.id);
 export const FIT_OPENING_IDS: readonly string[] = FIT_OPENING_OPTIONS.map((o) => o.id);
 export const FIT_DECISION_IDS: readonly string[] = FIT_DECISION_OPTIONS.map((o) => o.id);
 
@@ -62,12 +69,17 @@ export const FIT_DECISION_IDS: readonly string[] = FIT_DECISION_OPTIONS.map((o) 
  * site), so a booking budget is measured against it, not against Website + Booking.
  */
 const STARTS_WITH: Record<string, PackageId> = {
+  'web-design': 'website-launch',
+  booking: 'website-launch',
+  profiles: 'local-visibility',
+  'not-sure': 'website-fix',
+  // Older answers, as they were scored.
   'new-website': 'website-launch',
   'redo-website': 'website-fix',
   google: 'local-visibility',
-  booking: 'website-launch',
-  'not-sure': 'website-fix',
 };
+/** Quoted by scope: no published price to measure a budget against, so the budget never rules these out. */
+export const QUOTED_NEEDS: readonly string[] = ['search', 'ai-receptionist'];
 
 /** The most each budget answer allows (src/lib/enquiry/options.ts → BUDGET_OPTIONS). "Not sure" never rules anyone out. */
 const BUDGET_CEILING: Record<string, number> = {
@@ -95,7 +107,10 @@ export type FitReason = 'not-open' | 'later' | 'budget' | 'decider';
 
 export interface FitAnswers {
   businessType: string;
+  /** The first need chosen (kept for answers sent before "Cut"). */
   need: string;
+  /** Every need chosen ("Cut"); when empty or absent, `need` alone. */
+  needs?: readonly string[];
   opening?: string;
   budget: string;
   timeframe: string;
@@ -107,12 +122,23 @@ export interface FitResult {
   reasons: FitReason[];
 }
 
+/** Every need in the answers, as given (old single answers included). */
+export const needsOf = (a: Pick<FitAnswers, 'need' | 'needs'>): string[] => {
+  const all = a.needs && a.needs.length ? [...a.needs] : a.need ? [a.need] : [];
+  return [...new Set(all)];
+};
+
 export function scoreFit(a: FitAnswers): FitResult {
   const reasons: FitReason[] = [];
   const notOpen = a.businessType === 'not-started' && a.opening !== 'soon';
   if (notOpen) reasons.push('not-open');
   if (a.timeframe === 'later') reasons.push('later');
-  const price = startingPrice(a.need);
+  // With several needs, the budget rules a lead out only when it can't start any of them: the cheapest published
+  // starting price among what they chose. Quoted needs have no price, so they never trigger it.
+  const prices = needsOf(a)
+    .map(startingPrice)
+    .filter((p): p is number => p !== null);
+  const price = prices.length ? Math.min(...prices) : null;
   const ceiling = BUDGET_CEILING[a.budget] ?? Number.POSITIVE_INFINITY;
   if (price !== null && ceiling < price) reasons.push('budget');
   if (a.decision === 'other') reasons.push('decider');
@@ -138,4 +164,23 @@ export function fitSummary(result: FitResult): string {
     decider: 'someone else decides: invite them to the call',
   };
   return result.reasons.length ? `${head} (${result.reasons.map((r) => notes[r]).join('; ')})` : head;
+}
+
+/** What they chose and what it adds up to, for the next page, the receipt and the owner summary (src/lib/estimate.ts). */
+export function needsSummary(a: Pick<FitAnswers, 'need' | 'needs'>): { names: string[]; estimate: string } {
+  const ids = needsOf(a);
+  const e = estimate(ids);
+  const names = ids.map((id) => FIT_NEED_LABELS.find((o) => o.id === id)?.label ?? NEED_NAMES[toNeed(id) ?? 'not-sure']);
+  return { names, estimate: e.summary };
+}
+
+/**
+ * The needs as one line ("Websites That Book Appointments; Website Care. Estimate: …"), for the brief text, the owner
+ * email and the receipt. Reads a list or a single value (forms and stored leads differ). Empty when none were chosen.
+ */
+export function needsLine(raw: { need?: unknown; needs?: unknown }): string {
+  const read = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? v.split(',').map((x) => x.trim()).filter(Boolean) : []);
+  const needs = read(raw.needs);
+  const { names, estimate: est } = needsSummary({ need: read(raw.need)[0] ?? '', needs: needs.length ? needs : read(raw.need) });
+  return names.length ? `${names.join('; ')}. Estimate: ${est}` : '';
 }

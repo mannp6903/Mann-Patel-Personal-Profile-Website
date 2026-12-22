@@ -1,8 +1,8 @@
 ---
 /**
- * The opening of an inner page (round 12 "Plain", 10 Dec 2026): the H1 and one or two plain sentences, left-aligned,
- * then any extras (buttons). `eyebrow` is kept for callers but no longer shown: the menu and the breadcrumb already
- * say where you are. `lines` are joined into one heading (the line-by-line mask animation is gone).
+ * The opening of an inner page ("Cut", 21 Dec 2026): an ink band under the header, the H1 large on the grid, one or two
+ * plain sentences, then any extras (an action, a status). Inner pages then turn to paper (or stay ink at night).
+ * `eyebrow` is kept for callers but not shown; `lines` are joined into one heading.
  */
 interface Props {
   eyebrow?: string;
@@ -11,58 +11,126 @@ interface Props {
   class?: string;
   /** Longer, descriptive titles (a service and a place): a smaller size and a wider measure. */
   compact?: boolean;
+  /** The customer's question this page answers ("Cut": the five services), set above the title. */
+  question?: string;
 }
-const { lines, lead, class: cls, compact = false } = Astro.props;
+const { lines, lead, class: cls, compact = false, question } = Astro.props;
 const title = lines.join(' ');
+/** A picture beside the title (About: Mann's portrait), five columns on the right from 40em, half the width above the
+ *  title on phones. */
+const media = Astro.slots.has('media');
 ---
 
-<header class:list={['ph', compact && 'ph--compact', cls]}>
-  <div class="container ph__inner">
-    <h1 class="ph__title" data-reveal="load" set:html={title} />
-    {lead && <p class="ph__lead" data-reveal="load" style="--d:1">{lead}</p>}
-    <slot />
+<header class:list={['ph', 'ink', compact && 'ph--compact', media && 'ph--media', cls]}>
+  <div class="container grid ph__inner">
+    {
+      media && (
+        <div class="ph__media">
+          <slot name="media" />
+        </div>
+      )
+    }
+    <div class="ph__text">
+      {question && <p class="ph__q">{question}</p>}
+      <h1 class="ph__title" set:html={title} />
+      {lead && <p class="ph__lead">{lead}</p>}
+      <div class="ph__more"><slot /></div>
+    </div>
   </div>
 </header>
 
 <style>
   .ph {
-    position: relative;
-    overflow: clip;
-    padding-block: clamp(var(--s-7), 6vw, var(--s-9)) var(--section-tight);
-  }
-  /* Round 15: the same lime glow as Home's opening, smaller, behind the heading. */
-  .ph::before {
-    content: '';
-    position: absolute;
-    inset: -50% -10% auto;
-    height: 110%;
-    background: radial-gradient(42% 40% at 30% 30%, var(--glow), transparent 72%);
-    opacity: 0.7;
-    pointer-events: none;
+    padding-block: clamp(var(--s-6), 5vw, var(--s-9)) var(--section-tight);
   }
   .ph__inner {
-    position: relative;
-  }
-  .ph__inner {
-    display: grid;
     row-gap: var(--s-5);
-    justify-items: start;
+    align-items: start;
   }
   .ph__title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-body);
-    line-height: var(--lh-serif);
+    line-height: var(--lh-display);
     letter-spacing: var(--track-display);
-    max-width: 18ch;
+    max-width: 16ch;
     text-wrap: balance;
   }
   .ph--compact .ph__title {
-    max-width: 24ch;
+    font-size: var(--fs-h1-compact);
+    max-width: 20ch;
+  }
+  /* The customer's question, as they'd ask it: quiet, above the title. */
+  .ph__q {
+    margin: 0 0 calc(var(--s-2) - var(--s-5));
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+    max-width: 40ch;
   }
   .ph__lead {
     font-size: var(--fs-lead);
     line-height: 1.45;
     color: var(--text-2);
-    max-width: 50ch;
+    max-width: 46ch;
+  }
+  .ph__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-6);
+  }
+  .ph__more:empty {
+    display: none;
+  }
+  /* The words are one column beside the media (from 40em); without media they sit straight on the grid. */
+  .ph__text {
+    display: contents;
+  }
+  .ph__text > * {
+    grid-column: 1 / -1;
+  }
+  .ph__media {
+    grid-column: 1 / span 2;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--portrait-bg);
+  }
+  .ph__media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  @media (min-width: 40em) {
+    .ph--media .ph__media {
+      grid-column: 6 / -1;
+      grid-row: 1;
+    }
+    .ph--media .ph__text {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--s-5);
+    }
+  }
+  @media (min-width: 64em) {
+    .ph--media .ph__media {
+      grid-column: 9 / -1;
+    }
+    .ph__title {
+      grid-column: 1 / span 10;
+    }
+    .ph__lead,
+    .ph__q {
+      grid-column: 1 / span 6;
+    }
+    .ph__more {
+      grid-column: 1 / span 8;
+    }
+    .ph--media .ph__text {
+      grid-column: 1 / span 7;
+    }
   }
 </style>

@@ -1,43 +1,69 @@
 ---
 /**
- * Header. Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the MΛNN PΛTEL wordmark, and the site's
- * two lights as a switch: Work (day: Home and every page about the work) and Story (night: About). On wide screens the
- * three pages a client looks for next (Services, Prices, Contact) sit beside the switch; on phones they are in the Menu
- * (a native <dialog>: focus is contained, Esc closes, focus returns). The switch's lit half moves between the two
- * places as the page changes (a view transition), so the click reads as turning the light.
- * Round 12's "Free check" button left the bar: the first screen of every page has its own main button.
+ * Header ("Cut", 21 Dec 2026, docs/44-cut.md). An ink bar on every page: the compact MΛNN PΛTEL wordmark (left out on
+ * Home, where the full-width name in the opening is the home link), Work, Services, About and Contact, and a menu with
+ * the whole site index.
+ * - Phones keep Contact in the bar; Work, Services and About move into the menu.
+ * - The menu is a <details> disclosure, so it opens without JavaScript. With JavaScript it closes on Escape (focus
+ *   returns to its button), on a link, or on the space around it, and the page behind it is inert while it is open.
+ * - The bar is not sticky: nothing floats over the work.
  */
-import { primaryCta, profile, sideNav, lights } from '../data/site';
+import { cta, footerPages, profile } from '../data/site';
 import { contact, emailHref } from '../lib/contact';
-import { visibleNav } from '../lib/published';
-import Icon from './ui/Icon.astro';
-import Button from './ui/Button.astro';
+import { publicServices } from '../data/offer';
+import { showDrafts, visibleAreas, visibleGuides } from '../lib/published';
+import { areaPath } from '../data/areas';
+import { industryPages } from '../data/industry-pages';
+import { pricesPublished } from '../data/packages';
+import { getCollection } from 'astro:content';
+import { PUBLIC_GA4_ID } from 'astro:env/client';
 import Wordmark from './ui/Wordmark.astro';
 
 interface Props {
-  theme?: 'day' | 'night';
+  home?: boolean;
 }
-const { theme = 'day' } = Astro.props;
+const { home = false } = Astro.props;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-const nav = await visibleNav();
-// Beside the switch on wide screens: Services, Prices (while a price is published) and Contact.
-const side = sideNav.filter((item) => item.href !== '/pricing/' || nav.some((n) => n.href === '/pricing/'));
-const sheetLinks = [{ href: '/', label: 'Home' }, lights[0], ...side.filter((s) => s.href !== '/contact/'), lights[1], { href: '/contact/', label: 'Contact' }];
+
+const primary = [
+  { href: '/work/', label: 'Work', wide: true },
+  { href: '/services/', label: 'Services', wide: true },
+  { href: '/about/', label: 'About', wide: true },
+  { href: '/contact/', label: 'Contact', wide: false },
+];
+const hasGuides = (await visibleGuides()).length > 0;
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const services = publicServices(showDrafts);
+const pages = [
+  { href: '/', label: 'Home' },
+  { href: '/work/', label: 'Work' },
+  { href: '/services/', label: 'Services' },
+  ...(pricesPublished ? [{ href: '/pricing/', label: 'Pricing' }] : []),
+  { href: '/about/', label: 'About' },
+  ...footerPages.filter((p) => p.href !== '/guides/' || hasGuides),
+  { href: '/contact/', label: 'Contact' },
+];
 const mail = emailHref();
 ---
 
-<header class="hdr" data-header>
-  <div class="hdr__bar container">
-    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>
-      <Wordmark class="wordmark__logo" cut="small" ink />
-    </a>
+<header class="hdr ink" data-header>
+  <div class="container hdr__bar">
+    {
+      home ? (
+        <span class="hdr__lead" aria-hidden="true" />
+      ) : (
+        <a class="hdr__home" href="/" aria-label={`${profile.name}, home`}>
+          <Wordmark class="hdr__wm" cut="small" height={15} />
+        </a>
+      )
+    }
 
     <nav class="hdr__nav" aria-label="Main">
       <ul role="list">
         {
-          side.map((item) => (
-            <li>
+          primary.map((item) => (
+            <li class:list={[item.wide && 'hdr__wide']}>
               <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
@@ -47,432 +73,311 @@ const mail = emailHref();
       </ul>
     </nav>
 
-    {/* The two lights. The lit half follows the page's theme (day for every page about the work); aria-current marks
-        only the page itself. */}
-    <nav class="dn" aria-label="Work and story">
-      {
-        lights.map((l, i) => {
-          const on = (i === 0 && theme === 'day') || (i === 1 && theme === 'night');
-          return (
-            <a class:list={['dn__opt', on && 'is-on']} href={l.href} aria-current={path === l.href ? 'page' : undefined}>
-              <Icon name={i === 0 ? 'sun' : 'moon'} />
-              <span>{l.label}</span>
-            </a>
-          );
-        })
-      }
-    </nav>
-
-    <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Menu">
-      <Icon name="menu" />
-    </button>
-  </div>
-
-  <dialog class="sheet" id="site-menu" aria-label="Site menu" data-menu>
-    {/* The menu's contents join the page on first open (gate P3); it needs JavaScript anyway. */}
-    <template data-menu-content>
-      <div class="sheet__inner container">
-        <div class="sheet__top">
-          <Wordmark class="sheet__wm" cut="small" ink />
-          <button class="menu-btn menu-btn--close" type="button" data-menu-close>Close</button>
-        </div>
-        <nav aria-label="Menu">
-          <ul class="sheet__links" role="list">
-            {
-              sheetLinks.map((item) => (
-                <li>
-                  <a href={item.href} aria-current={isCurrent(item.href) && (item.href !== '/' || path === '/') ? 'page' : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-        <div class="sheet__foot">
-          <Button href={primaryCta.href} class="sheet__cta">{primaryCta.label}</Button>
-          {
-            mail && (
-              <a class="link link--tap" href={mail} data-contact="email">
-                {contact.email}
-              </a>
-            )
-          }
-          {
-            contact.phone && (
-              <a class="link link--tap num" href={contact.phone.tel} data-contact="phone">
-                <Icon name="phone" />
-                <span class="visually-hidden">Call </span>
-                {contact.phone.display}
-              </a>
-            )
-          }
+    <details class="menu" data-menu>
+      <summary class="menu__btn">
+        <span class="visually-hidden">Menu</span>
+        <span class="menu__icon" aria-hidden="true"><span></span><span></span></span>
+      </summary>
+      <div class="menu__panel ink" data-menu-panel>
+        <div class="container menu__in">
+          <nav class="menu__cols" aria-label="Site index">
+            <div class="menu__col">
+              <p class="menu__h idx">Pages</p>
+              <ul role="list" class="menu__big">
+                {pages.map((p) => <li><a href={p.href} aria-current={path === p.href ? 'page' : undefined}>{p.label}</a></li>)}
+              </ul>
+              {/* The ways to reach Mann follow the main pages, so on a phone they are on the menu's first screen. */}
+              <div class="menu__reach">
+                <a class="btn" href={cta.checkHref}>{cta.check}</a>
+                {mail && <a class="go" href={mail} data-contact="email">{contact.email}</a>}
+                {contact.phone && <a class="go num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
+              </div>
+            </div>
+            <div class="menu__col">
+              <p class="menu__h idx">Services</p>
+              <ul role="list">
+                {services.map((s) => <li><a href={s.href}>{s.name}{s.pilot && <span class="menu__tag"> Pilot</span>}</a></li>)}
+                <li><a href="/services/website-redesign/">Website redesign</a></li>
+                <li><a href="/services/website-care/">Website care</a></li>
+              </ul>
+              <p class="menu__h idx">Work</p>
+              <ul role="list">
+                {work.map((w) => <li><a href={`/work/${w.id}/`}>{w.data.title}</a></li>)}
+              </ul>
+            </div>
+            <div class="menu__col">
+              <p class="menu__h idx">Areas and trades</p>
+              <ul role="list">
+                {visibleAreas().map((a) => <li><a href={areaPath(a)}>Web design in {a.name}</a></li>)}
+                {industryPages.map((ip) => <li><a href={`/${ip.slug}/`}>{ip.linkLabel}</a></li>)}
+              </ul>
+              <p class="menu__h idx">Small print</p>
+              <ul role="list">
+                <li><a href="/privacy/">Privacy</a></li>
+                <li><a href="/terms/">Terms</a></li>
+                {PUBLIC_GA4_ID && <li><button class="menu__linkbtn" type="button" data-consent-open>Privacy choices</button></li>}
+              </ul>
+            </div>
+          </nav>
         </div>
       </div>
-    </template>
-  </dialog>
+    </details>
+  </div>
 </header>
 
 <script>
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  if (header) {
-    // A hairline under the bar once the page scrolls.
-    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    if ('requestIdleCallback' in window) requestIdleCallback(onScroll, { timeout: 1000 });
-    else setTimeout(onScroll, 1);
-    addEventListener('scroll', onScroll, { passive: true });
-
-    const sheet = header.querySelector<HTMLDialogElement>('[data-menu]')!;
-    const openBtn = header.querySelector<HTMLButtonElement>('[data-menu-open]')!;
-    openBtn.addEventListener('click', () => {
-      const content = sheet.querySelector<HTMLTemplateElement>('template[data-menu-content]');
-      if (content) content.replaceWith(content.content);
-      sheet.showModal();
-      openBtn.setAttribute('aria-expanded', 'true');
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    const btn = menu.querySelector('summary')!;
+    const behind = () => document.querySelectorAll<HTMLElement>('main, footer, .skip-link, .hdr__nav, .hdr__home');
+    const sync = () => {
+      const open = menu.open;
+      behind().forEach((el) => (el.inert = open));
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    menu.addEventListener('toggle', sync);
+    const close = (focus = true) => {
+      if (!menu.open) return;
+      menu.open = false;
+      if (focus) btn.focus();
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        e.preventDefault();
+        close();
+      }
     });
-    sheet.addEventListener('close', () => {
-      openBtn.setAttribute('aria-expanded', 'false');
-      openBtn.focus();
+    menu.querySelector('[data-menu-panel]')!.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('a')) close(false);
+      else if (!t.closest('.menu__cols, .menu__reach')) close();
     });
-    sheet.addEventListener('click', (event) => {
-      const target = event.target as Element;
-      // A tap on the close button, on a link, or on the empty space around the links (the sheet's backdrop) closes it.
-      // The logo row and the contact block close only from their own controls.
-      if (target.closest('[data-menu-close], a') || !target.closest('.sheet__top, .sheet__foot')) sheet.close();
-    });
-    // Wide enough for the links in the bar? The menu is not needed.
-    matchMedia('(min-width: 64em)').addEventListener('change', (e) => e.matches && sheet.open && sheet.close());
   }
 </script>
 
 <style>
   .hdr {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    /* The layout depends on the header's own width in ems, so enlarged text falls back to the Menu layout. */
-    container: hdr / inline-size;
-    height: var(--header-h);
-    background: var(--bg);
-    border-bottom: 1px solid var(--frame-line);
-    view-transition-name: site-header;
-  }
-  /* The frame's "+" where the header's hairline meets its edges. */
-  .hdr::before,
-  .hdr::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    width: 9px;
-    height: 9px;
-    background:
-      linear-gradient(var(--cross), var(--cross)) center / 1px 100% no-repeat,
-      linear-gradient(var(--cross), var(--cross)) center / 100% 1px no-repeat;
-    pointer-events: none;
-  }
-  .hdr::before {
-    left: -5px;
-  }
-  .hdr::after {
-    right: -5px;
-  }
-  @media (forced-colors: active) {
-    .hdr {
-      border-bottom-color: CanvasText;
-    }
+    position: relative;
+    z-index: 30;
   }
   .hdr__bar {
-    height: 100%;
     display: flex;
     align-items: center;
-    gap: var(--s-3);
+    gap: var(--s-4);
+    min-height: var(--header-h);
   }
-
-  .wordmark {
+  .hdr__home {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
     margin-right: auto;
     color: var(--text);
-    text-decoration: none;
-    flex: none;
   }
-  .wordmark :global(.wordmark__logo) {
-    height: 14px;
+  .hdr__lead {
+    margin-right: auto;
+  }
+  /* The small cut: at least 13px tall on phones, 16px from 1024 (gate C4, DESIGN.md → The wordmark). The svg belongs to
+     Wordmark.astro, so this page's scoped class doesn't reach it: :global() under the link does. */
+  .hdr__home :global(.hdr__wm) {
+    flex-shrink: 0;
+    height: 15px;
     width: auto;
   }
-  @media (min-width: 64em) {
-    .wordmark :global(.wordmark__logo) {
-      height: 16px;
+  /* 320px phones: 13px (the phone minimum), so the mark fits beside Contact and Menu without being squeezed. */
+  @media (max-width: 22em) {
+    .hdr__home :global(.hdr__wm) {
+      height: 13px;
     }
   }
-
-  .hdr__nav {
-    display: none;
+  @media (min-width: 64em) {
+    .hdr__home :global(.hdr__wm) {
+      height: 16px;
+    }
   }
   .hdr__nav ul {
     display: flex;
     align-items: center;
-    gap: clamp(var(--s-3), 1.6vw, var(--s-5));
+    gap: clamp(var(--s-2), 2vw, var(--s-6));
   }
   .hdr__nav a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     min-height: var(--tap);
-    min-width: var(--tap);
-    padding-inline: var(--s-1);
-    font-size: var(--fs-sm);
+    padding-inline: var(--s-2);
+    color: var(--text);
+    font-size: var(--fs-ui);
     font-weight: var(--w-ui);
-    color: var(--text-2);
     text-decoration: underline 1px transparent;
-    text-underline-offset: 0.35em;
-    transition:
-      color var(--dur-2) var(--ease-out),
-      text-decoration-color var(--dur-2) var(--ease-out);
+    text-underline-offset: 0.4em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
   }
+  .hdr__nav a:hover,
+  .hdr__nav a:focus-visible,
   .hdr__nav a[aria-current='page'] {
-    color: var(--text);
-    text-decoration-color: var(--text);
+    text-decoration-color: currentColor;
   }
-  .hdr__nav a:focus-visible {
-    color: var(--text);
+  /* The current page: a heavier underline in the text's own colour (lime stays for the action, focus and the
+     wordmark; gate G5). */
+  .hdr__nav a[aria-current='page'] {
+    text-decoration-thickness: 2px;
   }
-  @media (hover: hover) {
-    .hdr__nav a:hover {
-      color: var(--text);
-    }
+  /* On Home the nav starts the bar, on the grid's first column. */
+  .hdr__lead + .hdr__nav {
+    order: -1;
+    margin-left: calc(-1 * var(--s-2));
   }
-  @container hdr (min-width: 52em) {
-    .hdr__nav {
-      display: block;
-      margin-right: var(--s-2);
-    }
-  }
-
-  /* The switch: one rounded track, two 44px-tall halves; the lit half is a raised pill (an inset ring of the track's
-     colour gives it its margin without shrinking the tap area). */
-  .dn {
-    display: inline-flex;
-    flex: none;
-    border: 1px solid var(--card-line);
-    border-radius: var(--r-md);
-    background: var(--card);
-    --dn-track: var(--card);
-  }
-  .dn__opt {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4em;
-    min-height: var(--tap);
-    padding-inline: 0.85rem 0.95rem;
-    border-radius: var(--r-md);
-    color: var(--text-3);
-    font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
-    line-height: 1;
-    text-decoration: none;
-    transition: color var(--dur-1) var(--ease-out);
-  }
-  .dn__opt :global(.icon) {
-    width: 1.05rem;
-    height: 1.05rem;
-    stroke-width: 2;
-  }
-  .dn__opt.is-on {
-    background: var(--text);
-    color: var(--bg);
-    box-shadow: inset 0 0 0 3px var(--dn-track);
-    view-transition-name: dn-lit;
-  }
-  .dn__opt:not(.is-on):focus-visible {
-    color: var(--text);
-  }
-  @media (hover: hover) {
-    .dn__opt:not(.is-on):hover {
-      color: var(--text);
-    }
-  }
-  @media (forced-colors: active) {
-    .dn__opt.is-on {
-      forced-color-adjust: none;
-      background: Highlight;
-      color: HighlightText;
-    }
-  }
-  /* Phones: the labels only, so the wordmark, the switch and the Menu fit on one line from 360px. */
-  @container hdr (max-width: 24em) {
-    .dn__opt {
-      padding-inline: 0.7rem;
-    }
-    .dn__opt :global(.icon) {
+  @media (max-width: 39.99em) {
+    .hdr__wide {
       display: none;
     }
   }
-  /* Phones up to 390px: the sun and the moon alone, the words kept for screen readers, so the wordmark keeps its clear
-     space (gate C4) and the Menu still fits. */
-  @container hdr (max-width: 22.5em) {
-    /* Each half a full 44px square (gate R4); the bar's gap gives back the width, so the clear space holds. */
-    .hdr__bar {
-      gap: var(--s-2);
-    }
-    .dn__opt {
-      min-width: var(--tap);
-      padding-inline: 0;
-    }
-    .dn__opt :global(.icon) {
-      display: block;
-    }
-    .dn__opt span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
 
-  .menu-btn {
+  /* ── The menu ── */
+  .menu {
+    position: static;
+  }
+  .menu__btn {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-right: calc(-1 * var(--s-2));
+    list-style: none;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .menu__btn::-webkit-details-marker {
     display: none;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    min-height: var(--tap);
-    min-width: var(--tap);
-    padding-inline: var(--s-3);
-    border: 1px solid var(--card-line);
-    border-radius: var(--r-md);
-    background: var(--card);
-    font-size: var(--fs-sm);
-    font-weight: var(--w-ui);
-    color: var(--text);
   }
-  .menu-btn :global(.icon) {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-  .menu-btn:focus-visible {
-    border-color: var(--text);
-  }
-  @media (hover: hover) {
-    .menu-btn:hover {
-      border-color: var(--text);
-    }
-  }
-  /* Below the width that shows the links: the Menu, with JavaScript. On the narrowest phones (320px) the bar has room
-     for the wordmark, its clear space and one control, so the Menu (which lists Work and Story too) takes the switch's
-     place; without JavaScript the switch stays, since the Menu needs a script. */
-  @container hdr (max-width: 51.99em) {
-    :global(.js) .menu-btn {
-      display: inline-flex;
-    }
-  }
-  @container hdr (max-width: 18.5em) {
-    :global(.js) .dn {
-      display: none;
-    }
-  }
-
-  /* The full-screen menu. */
-  .sheet {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: var(--bg);
-    color: var(--text);
-  }
-  .sheet::backdrop {
-    background: var(--bg);
-  }
-  .sheet__inner {
-    min-height: 100%;
+  .menu__icon {
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: var(--s-6);
-    padding-bottom: var(--s-6);
+    gap: 6px;
+    width: 22px;
   }
-  .sheet__top {
-    height: var(--header-h);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  .menu__icon span {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--dur-2) var(--ease-out);
   }
-  .sheet__top .menu-btn {
+  .menu[open] .menu__icon span:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  .menu[open] .menu__icon span:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+  .menu__panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: var(--header-h);
+  }
+  :global(.menu-open) {
+    overflow: hidden;
+  }
+  .menu__in {
+    display: grid;
+    gap: var(--s-7);
+    padding-block: var(--s-6) var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+  .menu__cols {
+    display: grid;
+    gap: var(--s-6) var(--gap);
+  }
+  @media (min-width: 40em) {
+    .menu__cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .menu__h {
+    margin-bottom: var(--s-2);
+  }
+  .menu__h:not(:first-child) {
+    margin-top: var(--s-5);
+  }
+  /* Plain links only: the free-check button in the first column keeps its own fill (.btn). */
+  .menu__col a:not(.btn),
+  .menu__linkbtn {
     display: inline-flex;
-  }
-  .sheet__top :global(.sheet__wm) {
-    height: 14px;
-    width: auto;
-    color: var(--text);
-  }
-  .sheet__links {
-    display: grid;
-    align-content: start;
-  }
-  /* Round 13: the menu is set like a contents page, in the display serif, so it reads as the same voice as the titles. */
-  .sheet__links a {
-    display: flex;
     align-items: center;
-    min-height: 3.5rem;
-    font-family: var(--font-display);
-    font-size: var(--fs-h2);
-    font-weight: var(--w-body);
-    letter-spacing: var(--track-display);
-    line-height: 1.05;
-    color: var(--text-2);
-    text-decoration: none;
-    transition: color var(--dur-1) var(--ease-out);
-  }
-  .sheet__links a[aria-current='page'] {
+    min-height: var(--tap);
     color: var(--text);
+    font: inherit;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.3em;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
   }
-  .sheet__links a:focus-visible {
-    color: var(--text);
+  .menu__col a:not(.btn):hover,
+  .menu__col a:not(.btn):focus-visible,
+  .menu__linkbtn:hover,
+  .menu__linkbtn:focus-visible {
+    text-decoration-color: currentColor;
   }
-  @media (hover: hover) {
-    .sheet__links a:hover {
-      color: var(--text);
-    }
+  .menu__big a:not(.btn) {
+    font-size: var(--fs-h3);
+    font-weight: var(--w-ui);
+    letter-spacing: var(--track-head);
   }
-  .sheet__foot {
-    display: grid;
-    justify-items: start;
+  .menu__col a[aria-current='page'] {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
   }
-  .sheet__foot :global(.sheet__cta) {
-    margin-bottom: var(--s-4);
+  .menu__tag {
+    margin-left: 0.5em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: var(--w-ui);
+    color: var(--text-3);
   }
-  .sheet__foot :global(.icon) {
-    width: 1rem;
-    height: 1rem;
+  .menu__reach {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--s-5);
+    margin-top: var(--s-5);
   }
-  /* Short screens (a 320x568 phone): the same menu, tighter, so it fits without scrolling. Links stay tap-sized. */
+  .menu__reach .btn {
+    flex-basis: 100%;
+    max-width: max-content;
+    margin-bottom: var(--s-2);
+  }
+  /* Short screens (320 × 568 and landscape phones): the main pages in two columns, so the free check, the email and
+     the phone number stay on the menu's first screen. */
   @media (max-height: 40em) {
-    .sheet__inner {
-      gap: var(--s-4);
-      padding-bottom: var(--s-4);
+    .menu__in {
+      padding-top: var(--s-4);
     }
-    .sheet__links a {
-      min-height: var(--tap);
-      font-size: var(--fs-h3);
+    .menu__big {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-4);
     }
-    .sheet__foot :global(.sheet__cta) {
-      margin-bottom: var(--s-2);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sheet[open] {
-      animation: sheet-in var(--dur-3) var(--ease-out);
+    .menu__reach {
+      margin-top: var(--s-4);
     }
   }
-  @keyframes sheet-in {
-    from {
-      opacity: 0;
+  /* Landscape phones (844 × 390): the first column takes two of the three, its pages in one or two rows of four and
+     the free check beside the email, so all of them stay on the first screen. */
+  @media (min-width: 40em) and (max-height: 30em) {
+    .menu__col:first-child {
+      grid-column: span 2;
+    }
+    .menu__big {
+      grid-template-columns: repeat(4, max-content);
+      column-gap: var(--s-6);
+    }
+    .menu__reach .btn {
+      flex-basis: auto;
+      margin-bottom: 0;
     }
   }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreFit, nextPath, startingPrice, fitSummary, FIT_NEED_IDS, type FitAnswers } from '../../src/lib/fit';
+import { scoreFit, nextPath, startingPrice, fitSummary, needsSummary, FIT_NEED_IDS, QUOTED_NEEDS, type FitAnswers } from '../../src/lib/fit';
 import { validateEnquiry } from '../../src/lib/enquiry/validate';
 import { handleEnquiry } from '../../src/lib/enquiry/handler';
 import { RateLimiter, Dedupe } from '../../src/lib/enquiry/limits';
@@ -19,7 +19,8 @@ describe('fit check scoring (the inbound system, src/lib/fit.ts)', () => {
   it('measures the budget against the published starting price for the need', () => {
     expect(startingPrice('new-website')).toBe(packageById('website-launch')!.price.amount);
     expect(startingPrice('google')).toBe(packageById('local-visibility')!.price.amount);
-    for (const need of FIT_NEED_IDS) expect(startingPrice(need), need).not.toBeNull();
+    // Every need has a published starting price, or is quoted by scope ("Cut": AEO, GEO & SEO and the pilot).
+    for (const need of FIT_NEED_IDS) expect(startingPrice(need) !== null || QUOTED_NEEDS.includes(need), need).toBe(true);
     // Under $1,000 can't buy a website, but it can buy a fix or a Google listing.
     expect(scoreFit({ ...base, need: 'new-website', budget: 'under-1000' }).outcome).toBe('smaller-start');
     expect(scoreFit({ ...base, need: 'booking', budget: 'under-1000' }).outcome).toBe('smaller-start');
@@ -30,6 +31,18 @@ describe('fit check scoring (the inbound system, src/lib/fit.ts)', () => {
     // "Not sure" never rules anyone out.
     expect(scoreFit({ ...base, need: 'new-website', budget: 'not-sure' }).outcome).toBe('fit');
     expect(nextPath(scoreFit({ ...base, need: 'new-website', budget: 'under-1000' }))).toBe('/start/resources/?why=budget');
+  });
+
+  it('with several needs, the budget rules a lead out only when it can start none of them ("Cut")', () => {
+    expect(scoreFit({ ...base, need: 'web-design', needs: ['web-design', 'booking'], budget: 'under-1000' }).outcome).toBe('smaller-start');
+    // A Google profile ($650) fits under $1,000 even beside a website.
+    expect(scoreFit({ ...base, need: 'web-design', needs: ['web-design', 'profiles'], budget: 'under-1000' }).outcome).toBe('fit');
+    // Quoted work has no price to measure against, so it never rules anyone out.
+    expect(scoreFit({ ...base, need: 'search', needs: ['search'], budget: 'under-1000' }).outcome).toBe('fit');
+    expect(needsSummary({ need: 'booking', needs: ['booking', 'web-design'] })).toEqual({
+      names: ['Websites That Book Appointments', 'Website Design & Redesign'],
+      estimate: '$3,350 once',
+    });
   });
 
   it('too early is "not yet": not open and not opening soon, or more than 3 months away', () => {
@@ -103,7 +116,8 @@ describe('fit check validation and handling', () => {
     const lead = { ...(sent[0].lead as never as Parameters<typeof ownerSubject>[0]) };
     expect(ownerSubject(lead)).toBe('Fit check, smaller start: Priya Shah');
     expect(ownerEmailText(lead)).toContain('Fit check: Budget below the starting price');
-    expect(ownerEmailHtml(lead, ownerSubject(lead))).toContain('Needs most');
+    expect(ownerEmailHtml(lead, ownerSubject(lead))).toContain('Needs');
+    expect(ownerEmailText(lead)).toContain('Needs: A new website. Estimate: $1,950 once');
     expect(ownerSubject({ ...lead, fit: { outcome: 'fit', reasons: [] } })).toBe('Qualified lead: Priya Shah');
   });
 
@@ -111,7 +125,7 @@ describe('fit check validation and handling', () => {
     const text = briefText({ ...answers, businessType: 'not-started', opening: 'soon' });
     expect(text).toContain('Business type: I haven’t opened yet');
     expect(text).toContain('Opening: In the next 3 months');
-    expect(text).toContain('Needs most: Online booking and follow-up');
+    expect(text).toContain('Needs: Websites That Book Appointments. Estimate: $3,350 once');
     expect(text).toContain('Decides: I do');
   });
 });

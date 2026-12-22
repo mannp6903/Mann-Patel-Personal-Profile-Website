@@ -28,8 +28,10 @@ interface Props {
   /** The section's question. */
   q?: string;
   extra?: Extra;
+  /** The line saying what opening one shows (off on /services/, which keeps under its word limit). */
+  note?: boolean;
 }
-const { group, id = 'details', q = 'What does each part include?', extra } = Astro.props;
+const { group, id = 'details', q = 'What does each part include?', extra, note = true } = Astro.props;
 const list = servicesInGroup(group);
 ---
 
@@ -38,7 +40,7 @@ const list = servicesInGroup(group);
     <Ix q={q} id={id} class="sd">
       {/* Optional lines before the list (slot "before"). */}
       <slot name="before" />
-      <p class="ix__note">Open one to see what you get, what I need from you and what isn’t included. Your written quote confirms it.</p>
+      {note && <p class="ix__note">Open one to see what you get, what I need from you and what isn’t included. Your written quote confirms it.</p>}
         <div>
           {list.map((s) => (
             <details class="acc svc" id={s.id} data-svc>

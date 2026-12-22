@@ -14,6 +14,9 @@ import DetailFigure from '../../components/proof/DetailFigure.astro';
 import BookingPath from '../../components/proof/BookingPath.astro';
 import QuoteDemo from '../../components/proof/QuoteDemo.astro';
 import SampDemo from '../../components/proof/SampDemo.astro';
+import NestDemo from '../../components/proof/NestDemo.astro';
+import { offers } from '../../data/offer';
+import { showDrafts } from '../../lib/published';
 import { servicePageForGroup, serviceHref, type ServicePage } from '../../data/service-pages';
 import { breadcrumbJsonLd, personRef } from '../../lib/seo';
 import { absoluteUrl } from '../../lib/mode';
@@ -62,6 +65,8 @@ const proofMeta = `${site.live ? 'Live site' : 'Preview site, not launched yet'}
 const servicePagesShown = [...new Set(services.map((s) => servicePageForGroup(s.group)).filter(Boolean))] as ServicePage[];
 // The industry page this project leads (SEO audit Phase 3, 14 Nov 2026).
 const industry = industryPageForWork(entry.id);
+// "Cut" (21 Dec 2026): the services this project shows, by their public names, each linked to its page.
+const offered = offers.filter((o) => o.work.includes(entry.id) && (!o.pilot || showDrafts));
 // SEO audit, 1 Dec 2026: the project as a CreativeWork, beside the breadcrumbs, built from the front matter. The live
 // website is its workExample only when it is public and reachable (`liveUrl`, else a launched, unpaused project's
 // link), never a preview. The Offer catalog stays on the home page, unchanged.
@@ -88,7 +93,7 @@ const workLd = {
   ogAlt={`Case study: ${d.title}. ${[d.relationship, site.websiteStatus, d.businessStatus].filter(Boolean).join(', ')}.`}
 >
   <article>
-    <header class="cs-head">
+    <header class="cs-head ink">
       <div class="container cs-head__inner">
         <div class="cs-head__text">
           {
@@ -113,23 +118,38 @@ const workLd = {
             <span class="subtle small">{d.kind} · {d.year}</span>
           </div>
           {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-          <h1 class="cs-title" data-reveal="load">{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
-          <p class="lead" data-reveal="load" style="--d:2">{d.summary}</p>
+          <h1 class="cs-title">{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
+          <p class="lead">{d.summary}</p>
           {
             /* SEO audit, 13 Dec 2026: what I did for the client, and what I don't do (only when `scopeNote` is set). */
             d.scopeNote && (
-              <p class="cs-scope small" data-reveal="load" style="--d:3">
+              <p class="cs-scope small">
                 {d.scopeNote}
               </p>
             )
           }
-          {site.note && <p class="cs-paused small" data-reveal="load" style="--d:3">{site.note}</p>}
-          <p class="cs-choice" data-reveal="load" style="--d:3">
+          {site.note && <p class="cs-paused small">{site.note}</p>}
+          <p class="cs-choice">
             <span class="cs-choice__k">The design choice</span>
             {proof.sentence}
           </p>
+          {
+            offered.length > 0 && (
+              <p class="cs-offers small" data-offers>
+                <span class="subtle">Services like this:</span>{' '}
+                {offered.map((o, i) => (
+                  <>
+                    {i > 0 && ' · '}
+                    <a class="link" href={`/services/${o.slug}/`}>
+                      {o.name}
+                    </a>
+                  </>
+                ))}
+              </p>
+            )
+          }
           {/* U4 (design upgrade Phase 3): the free check is the main button, beside the link to the live site. */}
-          <div class="btn-row" data-reveal="load" style="--d:4">
+          <div class="btn-row">
             <Button href="/contact/?package=check-up#check" data-head-cta>Get a free website check</Button>
             {site.links.map((l) => (
               <Button href={l.url} variant="ghost" icon="arrow-ne" rel="noopener">
@@ -144,7 +164,7 @@ const workLd = {
       </div>
     </header>
 
-    <div class="container cs-hero" data-reveal="load-media" style="--d:2">
+    <div class="container cs-hero">
       <ProjectMedia scene={d.scene} sizes="(min-width: 80em) 1130px, 86vw" phoneSizes="(min-width: 64em) 168px, 22vw" />
     </div>
 
@@ -186,6 +206,7 @@ const workLd = {
     {d.scene === 'samp' && <BookingPath />}
     {d.scene === 'samp' && <SampDemo />}
     {d.scene === 'krish' && <QuoteDemo />}
+    {d.scene === 'nest-and-rest' && <NestDemo />}
 
     <section class="section cs-body-wrap" aria-label="Case study">
       <div class="container cs-body">
@@ -426,8 +447,14 @@ const workLd = {
 </script>
 
 <style>
+  /* "Cut" (21 Dec 2026): the opening is ink, like every page's; the capture and the rest are paper. */
   .cs-head {
-    padding-block: clamp(var(--s-6), 6vw, var(--s-9)) var(--s-7);
+    padding-block: var(--s-5) var(--s-8);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .cs-hero {
+    margin-top: var(--s-7);
   }
   .cs-head__inner {
     display: grid;
@@ -526,9 +553,9 @@ const workLd = {
   }
   .cs-title {
     font-size: var(--fs-h1);
-    font-weight: var(--w-body);
+    font-weight: var(--w-ui);
     letter-spacing: var(--track-display);
-    line-height: var(--lh-serif);
+    line-height: 1.02;
     text-wrap: balance;
   }
   .cs-head .lead {
@@ -813,7 +840,7 @@ const workLd = {
     font-family: var(--font-display);
     font-size: var(--fs-h1);
     letter-spacing: var(--track-display);
-    line-height: var(--lh-serif);
+    line-height: var(--lh-display);
     text-decoration: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 2px;

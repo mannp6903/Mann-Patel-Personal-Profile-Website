@@ -1,4 +1,23 @@
-# DESIGN.md · "Live" (round 14) over "Proof" (round 13, Dec 2026), "Plain" (round 12) and the "Signal" tokens (round 5)
+# DESIGN.md · "Cut" (21 Dec 2026) over "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
+
+> **"Cut" (21 Dec 2026; `docs/44-cut.md`). Overrides every round below where they differ.**
+> - **One motif**: the slanted break in the right leg of each Λ in MΛNN PΛTEL, 17.354° (tan 0.3125, from the wordmark's
+>   own paths), as `--cut-tan` / `--cut-angle`. It appears in three places only: the wordmark (untouched), one corner of
+>   Mann's portrait (`.cut-edge`, with a lime sliver) and the Krish switch's narrow lime diagonal on Home.
+> - **Opening study A**: the full-width wordmark is Home's link home (no header logo on Home), above an asymmetric face
+>   and the one H1, "I build websites that make booking easy." Study B (a compact name beside a full-height portrait)
+>   was tried at 390 × 844 and 1440 × 900 and set aside.
+> - **Surfaces**: ink opening, warm paper for the work, a quiet ink close. See Colour.
+> - **Type**: Geist is the voice, headings included. Newsreader italic for one phrase only ("booking easy.", `.em`).
+>   Geist Mono sparingly, for indices and figures. Display 42–54px on phones, 76–112px wide (`--fs-display`).
+> - **Grid**: 4 columns on phones (18–22px margins), 8 from 40em, 12 from 64em with 5–7vw margins and a max width. No
+>   forced viewport heights.
+> - **Motion**: 120–200ms feedback on links and buttons; one transition that shows something change, the Krish switch
+>   (380ms, eased out, reversed on the way back). No page transitions, no load-in rises, no loops. Reduced motion swaps
+>   instantly. Tokens `--dur-1`…`--dur-5`: 140, 200, 280, 380, 420ms.
+> - **The public offer**: five services in one order everywhere (`src/data/offer.ts`); prices in `PriceList.astro`; one
+>   estimate rule for the calculator, the fit check, the recap and the emails (`src/lib/estimate.ts`).
+
 
 > **Round 14, "Live" (11 Dec 2026; `docs/34-live-redesign.md`). Home only; overrides round 13 where they differ.**
 > Mann asked for a site that feels live, with motion and his photo on Home. Unchanged: the logo, every colour token,
@@ -379,109 +398,114 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 
 ## Colour
 
-Night (`color-scheme: dark`) below; day is in "Round 15" after this table. Text contrast measured against `--bg`.
+> **"Cut" (21 Dec 2026, `docs/44-cut.md`). This section replaces the round 15–19 colour tables.** Three colours:
+> ink `#0B0B0A`, cream `#F2F1EC` and lime `#D4F84A`. Two surfaces, set with `<html data-theme>` or a band class:
+> **ink** (`:root`, `.ink`: the opening, page heads, the close) and **paper** (`:root[data-theme='day']`, `.paper`:
+> the work, services, prices and forms). Every token below has the same name on both, so a component written once
+> reads right on either. Lime is a fill (the main action), the Krish wipe, the Λ-cut sliver, the wordmark and the
+> focus ring on ink; it is never text on paper (1.07:1), where the darker accent `#526505` (5.76:1) stands in.
+> Gate C6 checks that every colour token is listed here with its value; gate C2 that no hex lives outside
+> `tokens.css`; gate C7 the tone pairs; gate G5 where lime may appear.
 
-| Token | Value | Role | Contrast |
+### Fixed colours (both surfaces)
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--lime` | `#d4f84a` | The brand lime (#D4F84A), fixed: the filled main action, the Krish wipe, the Λ cut sliver, the wordmark |
+| `--cream` | `#f2f1ec` | The brand cream, fixed: text on ink |
+| `--ink` | `#0b0b0a` | The brand ink, fixed: text on paper and on lime |
+| `--paper` | `#f2f1ec` | Warm paper, fixed: the work, services and prices bands |
+| `--portrait-bg` | `#0e120c` | Behind Mann’s portrait while it loads (the photo’s own darkest tone) |
+| `--on-signal` | `#0b0b0a` | Text and icons on a lime fill |
+| `--frame-screen` | `#ffffff` | Inside a capture frame and the Krish frame |
+| `--krish-page` | `#f4f6f9` | Krish Consultancy’s own page colour, in the drawn quote panel on Home |
+| `--krish-panel` | `#f0f3f7` | Krish Consultancy’s panel colour, in the same drawing |
+| `--krish-line` | `#d8dde5` | Krish Consultancy’s hairline, in the same drawing |
+| `--krish-night` | `#0a2444` | Krish Consultancy’s night blue, behind the Home capture while it loads |
+| `--tone-krish` | `#dde3ee` | Home's work band while Krish Consultancy is in view: its night blue, lightened to a paper tint |
+| `--tone-nest` | `#d6ecf5` | Home's work band while Nest & Rest is in view: its snow-day sky, lightened |
+| `--tone-samp` | `#f5e1e5` | Home's work band while Samp Hair & Spa is in view: its blush, lightened |
+| `--frame-bar` | `#e9e9ec` | Phone chrome in older frames |
+| `--frame-bezel` | `#1c1c20` | A phone capture’s bezel |
+| `--frame-phone-bezel` | `#1c1c20` | The same, for the phone frame |
+| `--focus-on-light` | `#0b0b0a` | The focus ring where lime would vanish (paper) |
+| `--accent-on-light` | `#526505` | The darker accent for lime-family text on paper |
+| `--paper-section` | `#f2f1ec` | The paper band (kept for components that name it) |
+| `--paper-text` | `#0b0b0a` | Text on the paper band |
+| `--paper-text-2` | `#43473b` | Secondary text on the paper band |
+| `--paper-text-3` | `#575a50` | Labels on the paper band |
+| `--paper-line` | `#c9c8bf` | Hairlines on the paper band |
+
+### Surfaces
+
+Contrast is measured on that surface’s `--bg` (ink `#0B0B0A`, paper `#F2F1EC`).
+
+| Token | Ink | Paper | Role | Contrast (ink / paper) |
+| --- | --- | --- | --- | --- |
+| `--bg` | `#0b0b0a` | `#f2f1ec` | The surface | — |
+| `--bg-2` | `#121211` | `#e9e8e1` | Alternate rows, form fields | — |
+| `--surface` | `#161614` | `#f8f7f3` | Raised panels, menus, a chosen option | — |
+| `--surface-2` | `#1f1f1c` | `#e4e3dc` | Hover on surfaces | — |
+| `--line` | `#34342f` | `#c9c8bf` | Hairlines and dividers (decorative) | — |
+| `--line-strong` | `#5c5c55` | `#8f8e86` | Row rules in indexes (work, services, prices) | — |
+| `--control` | `#74746c` | `#7a7b70` | Borders of inputs, checkboxes, outline buttons (≥ 3:1) | 4.18:1 / 3.79:1 |
+| `--text` | `#f2f1ec` | `#0b0b0a` | Headings and body text | 17.41:1 / 17.41:1 |
+| `--text-2` | `#b3b2ab` | `#43473b` | Secondary text, the customer’s question above a title | 9.26:1 / 8.43:1 |
+| `--text-3` | `#8d8c86` | `#575a50` | Labels, captions, metadata | 5.84:1 / 6.22:1 |
+| `--signal` | `#d4f84a` | `#d4f84a` | Lime as a fill: the main action | — |
+| `--signal-strong` | `#e4ff73` | `#e4ff73` | The main action, pointed at | — |
+| `--signal-ink` | `#d4f84a` | `#526505` | Lime as a line or a word: the lime on ink, the darker accent on paper | 16.25:1 / 5.76:1 |
+| `--signal-wash` | `rgb(212 248 74 / 0.12)` | `rgb(82 101 5 / 0.1)` | A chosen chip or a soft highlight | — |
+| `--signal-a60` | `rgb(212 248 74 / 0.6)` | `rgb(82 101 5 / 0.6)` | A lime-tipped rule | — |
+| `--accent` | `#d4f84a` | `#526505` | Accent text: lime on ink, the darker accent on paper | 16.25:1 / 5.76:1 |
+| `--focus` | `#d4f84a` | `#0b0b0a` | The focus ring | — |
+| `--scrim` | `rgb(11 11 10 / 0.8)` | `rgb(242 241 236 / 0.82)` | Behind the menu | — |
+| `--scrim-soft` | `rgb(11 11 10 / 0.6)` | `rgb(242 241 236 / 0.6)` | A lighter scrim | — |
+| `--error` | `#ff8a78` | `#b3321c` | Errors | 8.59:1 / 5.48:1 |
+| `--error-wash` | `rgb(255 138 120 / 0.1)` | `rgb(179 50 28 / 0.08)` | Behind an error | — |
+| `--warn` | `#f2f1ec` | `#0b0b0a` | “In progress” and preview notes: the page’s own ink | 17.41:1 / 17.41:1 |
+| `--warn-wash` | `rgb(242 241 236 / 0.08)` | `rgb(11 11 10 / 0.06)` | Behind those notes | — |
+| `--card` | `#161614` | `#f8f7f3` | Card and email-box fill | — |
+| `--card-line` | `#34342f` | `#c9c8bf` | Card and email-box border | — |
+| `--frame-line` | `#34342f` | `#c9c8bf` | Frame edges and band hairlines | — |
+| `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(11 11 10 / 0.045)` | Faint graph-paper lines (where a page still draws them) | — |
+| `--dot-grid` | `rgb(242 241 236 / 0.06)` | `rgb(11 11 10 / 0.06)` | A dot grid (where a page still draws one) | — |
+| `--dot-field` | `rgb(242 241 236 / 0.12)` | `rgb(11 11 10 / 0.1)` | A denser dot field | — |
+| `--glow` | `rgb(212 248 74 / 0.12)` | `rgb(212 248 74 / 0.5)` | A soft lime light (unused on the Cut pages) | — |
+| `--glow-core` | `rgb(212 248 74 / 0.24)` | `rgb(212 248 74 / 0.9)` | Its core | — |
+| `--pill-bg` | `#f2f1ec` | `#0b0b0a` | The secondary filled button: cream on ink, ink on paper | — |
+| `--pill-fg` | `#0b0b0a` | `#f2f1ec` | Its label | — |
+| `--pill-hover` | `#ffffff` | `#2a2a26` | Its hover and focus | — |
+| `--chip-bg` | `rgb(11 11 10 / 0.82)` | `rgb(11 11 10 / 0.84)` | The dark tag | — |
+| `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tag | — |
+| `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag | — |
+| `--chip-lead-fg` | `#0b0b0a` | `#0b0b0a` | Text on the light tag | — |
+| `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon in the calculator and tones | 16.25:1 / 5.76:1 |
+| `--lime-wash` | `rgb(212 248 74 / 0.14)` | `#e6efc0` | A soft lime face for a cell | — |
+| `--mono-wash` | `rgb(242 241 236 / 0.08)` | `#e4e3dc` | A soft grey face | — |
+| `--mono-mark` | `rgb(242 241 236 / 0.18)` | `rgb(11 11 10 / 0.16)` | A grey highlighter | — |
+| `--graph-mesh` | `#3a3e2c` | `#c9cbbb` | Line art: mesh | — |
+| `--graph-spoke` | `#5b6236` | `#9aa07a` | Line art: spokes | — |
+| `--graph-node` | `#8d9a4a` | `#526505` | Line art: nodes | — |
+| `--media-bg-1` | `#1a1a17` | `#e4e3dc` | Backdrop behind a capture | — |
+| `--media-bg-2` | `#222220` | `#d9d8d0` | A second backdrop | — |
+| `--action-line` | `#d4f84a` | `#0b0b0a` | The main action’s 1px edge: lime on ink, an ink hairline on paper (lime on paper is 1.07:1) | — |
+
+### Tones (gate C7)
+
+Kept from round 19 for the price calculator and the service rows: a component sets `.tone-lime` or `.tone-mono`
+and reads the parts.
+
+| Token | `.tone-lime` | `.tone-mono` | Role |
 | --- | --- | --- | --- |
-| `--bg` | `#0B0B0A` | Page background ("night"); warmed 22 Nov 2026 (upgrade report R4.1), as are the five below. Day (round 15): `#f2f1ec`. | — |
-| `--bg-2` | `#121211` | Alternate sections, form fields. Day (round 15): `color-mix(in oklab, #f2f1ec 94%, #181a13)`. | — |
-| `--surface` | `#1A1A17` | Raised panels, menus, phone screens. Day (round 15): `color-mix(in oklab, #f2f1ec 45%, #ffffff)`. | — |
-| `--surface-2` | `#222220` | Hover on surfaces. Day (round 15): `color-mix(in oklab, #f2f1ec 88%, #181a13)`. | — |
-| `--line` | `#2D2D29` | Hairlines and dividers (decorative only). Day (round 15): `color-mix(in oklab, #f2f1ec 84%, #181a13)`. | — |
-| `--control` | `#74746C` | Borders of inputs, checkboxes, outline buttons. Day (round 15): `#7a7b70`. | 4.2:1 (≥ 3:1 for UI) |
-| `--text` | `#F2F1EC` | Headings and body text. Day (round 15): `#181a13`. | 17.4:1 |
-| `--text-2` | `#B3B2AB` | Secondary text, descriptions. Day (round 15): `#43473b`. | 9.3:1 |
-| `--text-3` | `#8D8C86` | Labels, captions, metadata. Day (round 15): `#575a50`. | 5.8:1 |
-| `--signal` | `#D4F84A` | The one accent: the primary button, focus ring, the wordmark's Λ's, live states (round 12: nothing else) | 16.2:1 |
-| `--signal-strong` | `#E4FF73` | The footer wordmark's Λ's as they light near the pointer | — |
-| `--on-signal` | `#0B0B0C` | Text and icons on `--signal` | 16.2:1 |
-| `--signal-wash` | `rgb(212 248 74 / 0.12)` | Selected chips, soft highlights. Day (round 15): `rgb(99 123 5 / 0.1)`. | — |
-| `--signal-*` (alphas) | `rgb(212 248 74 / 0.6)` (`-a60`) | The lime-tipped rule (upgrade report R4.1: lifted out of the component). Day (round 15): `rgb(99 123 5 / 0.6)`. | — |
-| `--scrim`, `--scrim-*` | `rgb(11 11 10 / 0.72)`, soft `rgb(11 11 10 / 0.55)` | Behind the phone menu and the quick menu. Day (round 15): `--scrim` `rgb(242 241 236 / 0.78)`, `--scrim-soft` `rgb(242 241 236 / 0.6)`. | — |
-| `--ink-*` (alphas) | `rgb(11 11 12 / 0.25)`, `rgb(11 11 12 / 0.4)` (`-a25`, `-a40`) | Ink hairlines on the lime band and the free-check receipt | — |
-| `--dot-*` | grid `rgb(255 255 255 / 0.07)`, field `rgb(242 241 236 / 0.13)` | The hero's dot grid and the signal field. Day (round 15): `--dot-grid` `rgb(24 26 19 / 0.07)`, `--dot-field` `rgb(24 26 19 / 0.12)`. | — |
-| `--focus` | `var(--signal)` | The focus ring; light surfaces set it to `--focus-on-light` | — |
-| `--focus-on-light` | `var(--ink)` (`#0B0B0C`) | The focus ring on light surfaces (the paper band, the free-check band), where lime is 1.2:1 | 17.4:1 on `--paper` |
-| `--accent-on-light` | `#637B05` | Lime-family text or icons on white, if one is ever needed (not used today) | 4.81:1 on white |
-| `--error` | `#FF6B57` | Errors and destructive notices. Day (round 15): `#b3321c`. | 7.0:1 |
-| `--error-wash` | `rgb(255 107 87 / 0.1)` | Behind error notices and a field in error. Day (round 15): `rgb(179 50 28 / 0.08)`. | — |
-| `--warn` | `#f2f1ec` | "In progress", "waiting", "Not connected" and preview notes. Amber (`#F5C451`, day `#7d5800`) until round 19; now the page's own ink, so the site keeps to black, white and lime. Day: `#181a13`. | 17.4:1 (15.5:1 by day) |
-| `--warn-wash` | `rgb(242 241 236 / 0.08)` | Behind those notices: a grey face. Day: `rgb(24 26 19 / 0.06)`. | — |
-| `--paper` / `--ink` | `#F2F1EC` / `#0B0B0C` | Inverted moments (rare): prose code, toasts | 17.4:1 |
-| `--paper-section` | `#F0F0E8` | The light Selected Work band | — |
-| `--paper-text` / `-2` / `-3` | `#181A13` / `#43473B` / `#575A50` | Text on the paper band | measured on `--paper-section` |
-| `--paper-line` | `#C7C8BA` | Hairlines on the paper band | — |
-| `--media-bg-1` / `-2` | `color-mix(in oklab, var(--paper-section) 80%, var(--surface))` / `color-mix(in oklab, var(--paper-section) 68%, var(--surface))` (about `#BFBFBA` / `#A3A3A0`) | Backdrops behind project mockups: two tints of the paper band toward the surface colour (Phase 3; were teal `#BFC9C9` and pink `#D5C4C9`) | — |
-| `--frame-*` | screen `#FFFFFF`, bar `#E9E9EC` (the services phone's chrome), bezel `#1C1C20` | Capture and phone frames (no drawn browser bar since 22 Nov 2026, upgrade report R2.2) | — |
-| `--graph-*` | mesh `#3A3E2C`, spokes `#5B6236`, nodes `#8D9A4A` | Lime-tinted greys for line art: the services scenes and phone (first drawn for the agent graph, removed 22 Nov 2026). Day (round 15): `--graph-mesh` `#c9cbbb`, `--graph-spoke` `#9aa07a`, `--graph-node` `#637b05`. | — |
+| `--tone` | `var(--lime)` | `var(--text)` | The fill |
+| `--tone-on` | `var(--ink)` | `var(--bg)` | Text or an icon on the fill |
+| `--tone-ink` | `var(--lime-ink)` | `var(--text)` | The tone as text, a line or a stroke |
+| `--tone-wash` | `var(--lime-wash)` | `var(--mono-wash)` | A soft face for a cell |
+| `--tone-mark` | `var(--lime)` | `var(--mono-mark)` | A highlighter under text |
 
-
-### Round 15 "Day and night" (11 Dec 2026)
-
-Two lights since round 15 (docs/35-day-and-night.md). Night is the table above, unchanged. Day (`:root[data-theme='day']`, Home, Work, services, prices, contact and the other pages) is warm paper with ink text; About and Vision stay at night. Each row above that changes by day gives its day value. The tokens below are new in round 15.
-
-| Token | Night | Day | Role |
-| --- | --- | --- | --- |
-| `--lime` | `#d4f84a` | `#d4f84a` | The brand lime as a fixed value, for light that stays lime by day: the live dot on a dark tag |
-| `--cream` | `#f2f1ec` | `#f2f1ec` | The brand cream as a fixed value: the paper of the Story page's prints |
-| `--signal-ink` | `var(--signal)` | `#637b05` | Lime where it must read as text or an icon: the brand lime at night, the darker accent on paper (the header wordmark's Λ's, links, focus on inputs) |
-| `--glow` | `rgb(212 248 74 / 0.16)` | `rgb(212 248 74 / 0.55)` | The light behind an opening heading (Home, inner pages) |
-| `--glow-core` | `rgb(212 248 74 / 0.3)` | `rgb(212 248 74 / 0.92)` | The core of Home's opening light, at the top edge of the first screen |
-| `--grid-paper` | `rgb(242 241 236 / 0.045)` | `rgb(24 26 19 / 0.045)` | The faint graph-paper lines behind every page |
-| `--frame-line` | `var(--line)` | `color-mix(in oklab, #f2f1ec 80%, #181a13)` | The blueprint frame: its edges and the hairlines between bands |
-| `--card` | `var(--surface)` | `color-mix(in oklab, #f2f1ec 45%, #ffffff)` | Card and email-box fill |
-| `--card-line` | `var(--line)` | `color-mix(in oklab, #f2f1ec 82%, #181a13)` | Card and email-box border |
-| `--pill-bg` | `var(--cream)` | `#181a13` | The main button: cream at night (lime until 11 Dec 2026), ink by day |
-| `--pill-fg` | `var(--ink)` | `#f2f1ec` | The main button's label |
-| `--pill-hover` | `#ffffff` | `#2b2e22` | The main button, pointed at or focused |
-| `--chip-bg` | `rgb(11 11 10 / 0.78)` | `rgb(24 26 19 / 0.82)` | The dark tag (`.tag` in `global.css`). Since round 18 the work cards tint their tags by the project's tone instead, so no page shows it today |
-| `--chip-fg` | `#f2f1ec` | `#f2f1ec` | Text on the dark tags |
-| `--chip-lead-bg` | `#f2f1ec` | `#ffffff` | The light tag (`.tag--lead`); unused on the work cards since round 18 |
-| `--chip-lead-fg` | `#181a13` | `#181a13` | Text on the light tag; the Story page's prints still use it for their captions |
-
-### Round 19 "Black, white and lime" (13 Dec 2026), over round 17 "Colour"
-
-Round 17 made the site colourful with lime and three friendly colours (sky, coral, lilac) as a code for the services
-(`docs/37-colour.md`). The same day Mann asked for three colours only: **black, white and lime**
-(`docs/39-black-white-lime.md`). Lime keeps every place it had (Websites, the free check, Home's "chosen", the second
-of every four in a list); everything that was sky, coral or lilac is now **mono**, the page's own ink: black by day,
-the cream white at night. Each project's scene stands in front of a lime or a black disc, alternating. The mechanism is
-round 17's: components set `.tone-*` and read the parts below; gate C7 checks the pairs and that the old colours are
-gone.
-
-| Token | Night | Day | Role |
-| --- | --- | --- | --- |
-| `--tone` | `var(--lime)` or `var(--text)` | the same | The tone's fill: lime, or the page's text colour (mono) |
-| `--tone-on` | `var(--ink)` on lime, `var(--bg)` on mono | the same | Text or an icon on the fill: ink on lime, the page colour on black (or on white at night) |
-| `--tone-ink` | `var(--lime-ink)` or `var(--text)` | the same | The tone as text, a line or an icon stroke |
-| `--tone-wash` | `var(--lime-wash)` or `var(--mono-wash)` | the same | A soft face for a card or a cell |
-| `--tone-mark` | `var(--lime)` or `var(--mono-mark)` | the same | A highlighter under text; a word marked in mono is underlined instead (`.hl.tone-mono`) |
-| `--lime-ink` | `#d4f84a` | `#526505` | Lime as text, a line or an icon: the fill at night, a darker lime on paper (5.8:1; `--signal-ink`, `#637b05`, is 4.3:1 on paper and stays for its old marks) |
-| `--lime-wash` | `rgb(212 248 74 / 0.14)` | `#ebf3c5` | A soft lime face for a card or a cell (paper with 24% of the fill by day) |
-| `--mono-wash` | `rgb(242 241 236 / 0.08)` | `#e6e5de` | A soft grey face: white at 8% at night, a warm light grey by day (text on it 13.9:1 by day) |
-| `--mono-mark` | `color-mix(in oklab, var(--text) 18%, transparent)` | the same | The grey highlighter under a mono price (text on it about 10.7:1) |
-
-Removed in round 19: `--sky`, `--coral`, `--lilac`, their `-ink` and `-wash` tokens, and `.tone-sky`, `.tone-coral`,
-`.tone-lilac`.
-
-### Round 18 "Showcase and prices" (13 Dec 2026)
-
-Mann didn't like the work shown in boxes and asked for the prices to be arranged properly
-(`docs/38-showcase-and-pricing.md`). No new colour tokens.
-
-- **The work** (`components/work/WorkCards.astro`, Home `#work` and `/work/`): each project is an open scene with no
-  box. A desktop screen and a phone screen of the real site stand in front of a disc of the project's tone (since
-  round 19: Krish and Nest & Rest lime, Samp black; `projectTone` in `data/tones.ts`), with a thin orbit ring behind;
-  the words sit beside it. Scenes alternate sides from 64em; on phones the picture comes first. Pointing at or focusing a project
-  lifts the two screens and straightens the phone (only when motion is welcome). The whole scene is one link.
-  "Your business could be next" closes the list as an open card with a dashed edge, lime in one corner and grey in
-  the other.
-- **Prices** (`components/plain/PriceCards.astro`, `/pricing/` `#list`): six cards, three to a row from wide screens,
-  in two rows with a label each ("New website or Google listing", then "Fixes, monthly care and the free check").
-  Each card has a 6px strip and a soft wash of its service's tone (lime for Website and the free check, black for the rest), the step it helps with, the price large in the
-  display serif (the unit, such as "a month", smaller beside it), when it is paid, what's included, the fine print
-  folded away, and a quote button. The free check is the sixth card, with a dashed edge. The anchors `#pkg-*` are
-  unchanged.
+Retired in "Cut": the work scenes with tone discs (`WorkCards.astro`) and the six price cards (`PriceCards.astro`);
+the files stay in the repo, unused. The work is a numbered, image-led index; prices are `PriceList.astro`.
 
 Every hex colour lives in `tokens.css`; components use the tokens (gate C2, `tests/unit/design-tokens.test.ts`).
 

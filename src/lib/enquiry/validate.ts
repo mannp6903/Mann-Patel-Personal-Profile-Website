@@ -32,7 +32,13 @@ export interface Enquiry {
   form: string;
   /** Fit check answers ('' on the other forms). */
   businessType: string;
+  /** The first need chosen (answers sent before "Cut" had one). */
   need: string;
+  /**
+   * Every need chosen at /start/ ("Cut", 21 Dec 2026: more than one may be picked). Optional so a lead made before
+   * "Cut" still reads: every reader goes through needsOf() (src/lib/fit.ts), which falls back to `need`.
+   */
+  needs?: string[];
   opening: string;
   decision: string;
 }
@@ -129,7 +135,11 @@ export function validateEnquiry(raw: Record<string, unknown>): ValidationResult 
     return v;
   };
   const businessType = pick('businessType', FIT_TYPE_IDS, 'Please choose the kind of business.');
-  const need = pick('need', FIT_NEED_IDS, 'Please choose what you need most.');
+  // Several needs may be chosen (a list, or one value from an older page).
+  const needs = [...new Set(toList(raw.needs ?? raw.need))];
+  if (needs.length > FIT_NEED_IDS.length || needs.some((n) => !FIT_NEED_IDS.includes(n))) errors.need = 'Please choose from the list.';
+  else if (isFit && !needs.length) errors.need = 'Please choose what you need, or “Help me decide”.';
+  const need = needs[0] ?? '';
   const decision = pick('decision', FIT_DECISION_IDS, 'Please choose who makes the final call.');
   let opening = clean(raw.opening);
   if (businessType === 'not-started') opening = pick('opening', FIT_OPENING_IDS, 'Please choose when you plan to open.');
@@ -152,6 +162,6 @@ export function validateEnquiry(raw: Record<string, unknown>): ValidationResult 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, email, business, website, phone, services, packageId, budget, timeframe, message, form: isFit ? FIT_FORM : '', businessType, need, opening, decision },
+    value: { name, email, business, website, phone, services, packageId, budget, timeframe, message, form: isFit ? FIT_FORM : '', businessType, need, needs: errors.need ? [] : needs, opening, decision },
   };
 }

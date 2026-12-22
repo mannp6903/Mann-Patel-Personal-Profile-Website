@@ -8,26 +8,28 @@ import { SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS } f
 import { LIMITS } from '../lib/enquiry/validate';
 import { HONEYPOT_FIELD } from '../lib/enquiry/spam';
 import { bookingUrl, cta, profile } from '../data/site';
+import { offers } from '../data/offer';
 import Button from './ui/Button.astro';
 import Icon from './ui/Icon.astro';
 import Turnstile from './Turnstile.astro';
 
 const email = profile.contact.email;
 const groups = [
-  { id: 'A', title: 'Get found and chosen' },
-  { id: 'B', title: 'Enquiry follow-up and booking' },
-  { id: 'C', title: 'A website that books work' },
+  { id: 'A', title: 'Google, Maps and reviews' },
+  { id: 'B', title: 'Booking and follow-up' },
+  { id: 'C', title: 'Website' },
   { id: 'D', title: 'Add-ons: print and social' },
   { id: 'other', title: 'Other' },
 ];
+// "Cut" (21 Dec 2026): the first choices are the five public services in their order, each with the question it answers
+// (src/data/offer.ts), then "Help me decide". The pilot is a service, not an area, so it is ticked directly.
+const questionOf = (id: string) => offers.find((o) => o.enquiry.service === id || (id === 'area-website' && o.id === 'web-design') || (id === 'area-follow-up' && o.id === 'booking') || (id === 'area-found' && o.id === 'profiles'))?.question;
+const FIRST = ['area-website', 'area-follow-up', 'area-search', 'area-found', 'ai-receptionist', 'not-sure'];
 const areaHints: Record<string, string> = {
-  'area-found': 'Correct details on Google and Maps, and more recent, real reviews.',
-  'area-follow-up': 'Missed-call text-back, enquiries in one list, booking reminders.',
-  'area-website': 'Clear service information and a book-or-quote button on every page.',
-  'area-content': 'Add-on: flyers, business cards, gift-card artwork, posts, Reels and stories.',
   'not-sure': 'Describe the problem and I’ll suggest where to start.',
 };
-const areas = SERVICE_OPTIONS.filter((o) => o.group === 'area' || o.id === 'not-sure');
+const areas = FIRST.map((id) => SERVICE_OPTIONS.find((o) => o.id === id)!).map((o) => ({ ...o, hint: areaHints[o.id] ?? questionOf(o.id) ?? '' }));
+const IN_FIRST = new Set(FIRST);
 const steps = ['About you', 'What you need', 'Your message'];
 const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
 ---
@@ -106,7 +108,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
       <legend class="step__legend"><span class="step__n num" aria-hidden="true">2</span>What you need</legend>
       <fieldset class="field services" aria-describedby="h-services e-services">
         <legend class="legend">What would you like help with?</legend>
-        <p class="hint" id="h-services">Pick what sounds closest. You don’t need to know the technical names.</p>
+        <p class="hint" id="h-services">Choose as many as apply, or “Help me decide”.</p>
         <div class="areas">
           {
             areas.map((o) => (
@@ -114,8 +116,8 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
                 <input type="checkbox" name="services" value={o.id} data-area={'area' in o ? o.area : undefined} />
                 <span class="chip__box" aria-hidden="true" set:html={tick} />
                 <span class="area__text">
-                  <strong>{o.id === 'not-sure' ? 'Not sure yet' : o.label.split(':')[0]}</strong>
-                  <span class="area__hint">{areaHints[o.id]}</span>
+                  <strong>{o.id === 'ai-receptionist' ? 'AI Receptionist Pilot' : o.label}</strong>
+                  <span class="area__hint">{o.hint}</span>
                 </span>
               </label>
             ))
@@ -129,7 +131,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
                 <div class="svc-group">
                   <p class="svc-title">{g.title}</p>
                   <div class="chips">
-                    {SERVICE_OPTIONS.filter((o) => o.group === g.id && o.id !== 'not-sure').map((o) => (
+                    {SERVICE_OPTIONS.filter((o) => o.group === g.id && !IN_FIRST.has(o.id)).map((o) => (
                       <label class="chip">
                         <input type="checkbox" name="services" value={o.id} data-group={g.id} />
                         <span class="chip__box" aria-hidden="true" set:html={tick} />
@@ -401,6 +403,11 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
     }
     const single = params.get('service');
     if (single) svcs.push(single);
+    // "Cut": a package link also ticks its service (?package=website-launch → Website Design & Redesign), and older area
+    // links keep working (print and social now sit in the detail).
+    const PKG_AREA: Record<string, string> = { 'website-launch': 'area-website', 'website-fix': 'area-website', care: 'area-website', 'website-enquiry': 'area-follow-up', 'local-visibility': 'area-found' };
+    if (pkg && PKG_AREA[pkg]) svcs.push(PKG_AREA[pkg]);
+    if (svcs.includes('area-content')) svcs.push('print-design', 'social-content');
     const details = root.querySelector<HTMLDetailsElement>('[data-svc-detail]');
     form.querySelectorAll<HTMLInputElement>('input[name="services"]').forEach((cb) => {
       if (!svcs.includes(cb.value)) return;

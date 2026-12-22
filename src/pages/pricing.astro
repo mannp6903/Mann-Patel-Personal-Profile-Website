@@ -1,7 +1,8 @@
 ---
 /**
- * Prices (round 12 "Plain", 10 Dec 2026; round 18, 13 Dec 2026, docs/38-showcase-and-pricing.md). Every offer as a card,
- * side by side (PriceCards), with the fine print one tap away; then the calculator, which one you need, an example,
+ * Prices ("Cut", 21 Dec 2026, docs/44-cut.md; before it rounds 12 and 18). The two websites side by side, then every
+ * other service as a row, quoted work marked as quoted (PriceList); then the calculator, which adds several services up
+ * with the same rules as the fit check and the owner email (src/lib/estimate.ts); then which one you need, an example,
  * what changes the price, what you pay others, and the questions. Every number and boundary comes from
  * src/data/packages.ts.
  * If every price is set back to null (`pricesPublished` false), this page leaves search and the menus.
@@ -11,13 +12,13 @@ import PageHead from '../components/PageHead.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
-import PriceCards from '../components/plain/PriceCards.astro';
+import PriceList from '../components/plain/PriceList.astro';
 import PriceCalculator from '../components/plain/PriceCalculator.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
 import { packages, pricesPublished, packageById, priceLabel } from '../data/packages';
 import { cta } from '../data/site';
 import { breadcrumbJsonLd } from '../lib/seo';
-import { visibleGuides } from '../lib/published';
+import { visibleGuides, showDrafts } from '../lib/published';
 
 const price = (id: string) => priceLabel(packageById(id)!).text;
 const care = packageById('care')!;
@@ -28,7 +29,7 @@ const costGuide = (await visibleGuides()).find((g) => g.id === 'how-much-does-a-
 const fits = [
   {
     t: 'My website is old or hard to use on a phone',
-    d: `The Website package, ${price('website-launch')}. I rebuild it as up to five clear pages on the address you already have.`,
+    d: `Website Design & Redesign, ${price('website-launch')}. I rebuild it as up to five clear pages on the address you already have.`,
     href: '/services/website-redesign/',
   },
   {
@@ -39,13 +40,18 @@ const fits = [
   // SEO audit, 20 Dec 2026: the two questions owners ask most, straight to the section that answers them.
   {
     t: 'I have few reviews, or people can’t find me on Maps',
-    d: `Google Listing Setup, ${price('local-visibility')}. It includes review management: a simple way to ask every customer, and reply templates.`,
+    d: `ChatGPT & Google Business Profiles, ${price('local-visibility')}. It includes review management: a simple way to ask every customer, and reply templates.`,
     href: '/services/local-visibility/#review-management',
   },
   {
     t: 'I want customers to book online',
-    d: `Website + Booking, ${price('website-enquiry')}. Your booking tool connected to the site and your Google profile, with reminders.`,
+    d: `Websites That Book Appointments, ${price('website-enquiry')}, once. It includes the website: your booking tool connected to the site and your Google profile, with reminders.`,
     href: '/services/enquiry-follow-up/#online-booking',
+  },
+  {
+    t: 'I want to know what ChatGPT and Google say about me',
+    d: 'AEO, GEO & SEO, quoted by scope after a search review.',
+    href: '/services/ai-search-optimization/',
   },
   {
     t: 'I’m not sure what I need',
@@ -115,16 +121,15 @@ const faqLd = {
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Prices' }]} />
   <PageHead
     lines={['Toronto website prices, and what they cover.']}
-    lead="Five services with fixed prices, and a free check if you’re not sure where to start. Canadian dollars, plus tax."
+    lead="Fixed prices where the work is fixed, quotes where it isn’t, and a free check if you’re not sure where to start. Canadian dollars, plus tax."
   >
-    <div class="btn-row" data-reveal="load" style="--d:2">
+    <div class="btn-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       <Button href={cta.briefHref} variant="ghost">{cta.brief}</Button>
     </div>
   </PageHead>
 
-  {/* Round 18 (13 Dec 2026, docs/38-showcase-and-pricing.md): the prices as cards side by side, then the calculator. */}
-  <PriceCards />
+  <PriceList pilotPage={showDrafts} />
 
   <PriceCalculator />
 
@@ -148,7 +153,7 @@ const faqLd = {
     <dl class="rows pr__dl">
       <div class="row"><dt class="row__name">Pages</dt><dd class="row__text">Home, Services and Prices, About, Gallery and Contact.</dd></div>
       <div class="row"><dt class="row__name">You send</dt><dd class="row__text">Your service menu, photos, opening hours and account access.</dd></div>
-      <div class="row"><dt class="row__name">Booking</dt><dd class="row__text">Messages reach your inbox, or the site links to your booking page. Connected booking is the $3,350 package.</dd></div>
+      <div class="row"><dt class="row__name">Booking</dt><dd class="row__text">Messages reach your inbox, or the site links to your booking page. Connected booking is Websites That Book Appointments, $3,350 once, website included.</dd></div>
       <div class="row"><dt class="row__name">Done when</dt><dd class="row__text">The menu reads well on a phone, a test message arrives, and I’ve shown you how to edit it.</dd></div>
       <div class="row"><dt class="row__name">You pay</dt><dd class="row__text">$975 at the start and $975 when those checks pass, plus tax.</dd></div>
     </dl>

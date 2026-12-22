@@ -1,20 +1,32 @@
 ---
-import { Picture } from 'astro:assets';
+/**
+ * About ("Cut", reworked 22 Dec 2026, docs/44-cut.md). Personal and short, in the brief's order:
+ * 1. The opening line as the brief gives it, beside Mann's real portrait.
+ * 2. One specific story: what planning Nest & Rest taught a programmer from Seneca about customers, and the one decision
+ *    it led to (the price before any form, the owner on the first screen), shown on the live site's own screens.
+ *    The longer biography, in Mann's confirmed words, is there for anyone who opens it.
+ * 3. Handover: who owns each account, and what happens at launch and if you stop.
+ * 4. How a project works (#process), where I'm going (a plan, labelled as one) and the profiles elsewhere.
+ * Old anchors: #story, #process, #handover, #vision and #elsewhere are here; #rules, #glance and #businesses forward to the
+ * section that answers the same question now.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
 import Steps from '../components/plain/Steps.astro';
-import LiquidLogo from '../components/LiquidLogo.astro';
-import { profile, businesses, gbp, social, cta } from '../data/site';
-import { businessHref } from '../lib/work';
+import PageHead from '../components/PageHead.astro';
+import Portrait from '../components/home/Portrait.astro';
+import MediaFrame from '../components/work/MediaFrame.astro';
 import Crumbs from '../components/Crumbs.astro';
-import Icon from '../components/ui/Icon.astro';
-import nestPhone from '../assets/work/nest-and-rest/live-2026-12-18-mobile.png';
-import sampPhone from '../assets/work/samp-hair-spa/preview-2026-12-10-mobile.png';
+import { businesses, gbp, social, cta } from '../data/site';
+import { proofs, detailStrip } from '../data/captures';
+import { businessHref } from '../lib/work';
 import { breadcrumbJsonLd, personJsonLd } from '../lib/seo';
-import { toneAt, toneClass } from '../data/tones';
 
 const nest = businesses[0];
+const price = proofs['nest-and-rest'];
+// The live site's first-screen line with the owner's name and starting price (a crop of the 18 Dec 2026 capture).
+const owner = detailStrip.find((d) => d.href === nest.caseStudy && /owner/i.test(d.caption)) ?? null;
 // "Find me elsewhere" (16 Nov 2026): the profiles that are set, so people (and search engines) can match this site to
 // the same Mann Patel elsewhere. YouTube and Facebook appear once their links are added in src/data/site.ts.
 const profileUrl = (id: string) => social.find((s) => s.id === id)?.url ?? null;
@@ -26,19 +38,13 @@ const elsewhere = [
   { t: 'YouTube', d: 'My videos.', url: profileUrl('youtube'), me: true, id: 'youtube' },
   { t: 'Facebook', d: 'My business page.', url: profileUrl('facebook'), me: false, id: 'facebook' },
 ].filter((p): p is typeof p & { url: string } => Boolean(p.url));
-// Round 12 "Plain": the buyer's practical questions, each answered in a sentence or two.
-const glance = [
-  { t: 'What I make', d: 'Websites, Google listings, online booking and quick replies to messages, and monthly website care.', href: '/services/', link: 'Services' },
-  { t: 'Who it’s for', d: 'Owner-run businesses in Toronto and the GTA that meet customers in person: cleaners, salons, trades and more.' },
-  { t: 'How I check it', d: 'Every contact form and booking link is tested before launch. The case studies show the results, with dates.', href: '/work/', link: 'See the work' },
-  { t: 'How I reply', d: 'I answer every message myself, by email. I speak English, Gujarati and Hindi.', href: '/contact/', link: 'Contact' },
-  { t: 'What you keep', d: 'Every account, domain and file, in your name. I’m added as a helper, not the owner.' },
-];
-const principles = [
-  { title: 'Plain words, written down.', text: 'Every proposal says what you get, what you give me, what’s not included and who pays for what.' },
-  { title: 'You own it.', text: 'Domains, accounts and files are in your name. You can remove my access at any time.' },
-  { title: 'Small first, then better.', text: 'A small version that works, checked with real messages, then improved.' },
-  { title: 'Honest about limits.', text: 'No promised rankings or results. I tell you what I control and what Google controls.' },
+// Who owns each account, from the packages' handover lines (src/data/packages.ts) and the care terms (/pricing/).
+const owns = [
+  { what: 'Domain name', who: 'You' },
+  { what: 'Hosting', who: 'You' },
+  { what: 'Google Business Profile and Google accounts', who: 'You' },
+  { what: 'Website files', who: 'You' },
+  { what: 'My access', who: 'A helper login, which you can remove at any time' },
 ];
 // Mann's story, in his words (confirmed for the site). Each chapter is tied to a place.
 const chapters = [
@@ -63,24 +69,10 @@ const chapters = [
     text: 'Today I work overnight at Walmart Canada, with a second role as a modular associate. I was trained on power equipment within my first 45 days, and I’ve been trusted as acting lead for the dairy and frozen department. I still learn something new every day.',
   },
 ];
-// Round 15 "Day and night": three photos stacked like prints on a table; a tap (or the button) moves the top one to the
-// back. Captions are short and in the serif's italic, as if written on the print.
-const prints = [
-  ...(profile.portrait ? [{ src: profile.portrait.src, alt: profile.portrait.alt, caption: 'Me, Mann Patel', fit: 'cover' }] : []),
-  {
-    src: nestPhone,
-    alt: 'Nest & Rest Cleaning’s home page on a phone: “We clean.”, “Done by Mann, the owner. From $145.” and the 3D house in the snow.',
-    caption: 'Nest & Rest, my own business',
-    fit: 'top',
-  },
-  {
-    src: sampPhone,
-    alt: 'Samp Hair & Spa’s home page on a phone: “Where beauty meets calm.” and a Book an appointment button.',
-    caption: 'Samp Hair & Spa, a client site',
-    fit: 'top',
-  },
-];
-const tilts = [-3, 4, -6];
+// The proof column: at most 44rem, inside the answer column (full width below 64em, between the page margins).
+const proofSizes = '(min-width: 64em) 44rem, (min-width: 40em) min(88vw, 44rem), calc(100vw - 2.5rem)';
+// Anchors from before this rework → the section that answers the same question now.
+const forward: Record<string, string> = { rules: '#handover', glance: '#story', businesses: '#story', why: '#story' };
 // The page about Mann himself is the profile page; the home page carries the WebSite (src/lib/seo.ts).
 const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd() };
 // SEO report follow-up (19 Nov 2026): a breadcrumb, as on the service, area and guide pages.
@@ -95,148 +87,110 @@ const crumbs = breadcrumbJsonLd([
   fullTitle="About Mann Patel, Web Designer in Scarborough, Toronto"
   description="Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
-  theme="night"
 >
   <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
-  {/* Round 15, after the reference's Story page: the statement at the foot of the first screen and one light button;
-      the photos follow the story, in a band of their own. */}
-  <header class="band band--open ab">
-    <div class="ab__glow" aria-hidden="true"></div>
-    <div class="container ab__in">
-      <h1 class="ab__title" data-reveal="soft">Hi, I’m Mann. I build websites for small businesses in Toronto, and I’m opening one of my own.</h1>
-      <div class="ab__go" data-reveal="load" style="--d:2">
-        <Button href={cta.checkHref} class="btn--go" data-head-cta>{cta.check}</Button>
-      </div>
+  <PageHead
+    compact
+    lines={['I’m Mann. I build websites in Scarborough, and I’m building a service business of my own.']}
+    lead="I studied computer programming at Seneca College. Today I design and build websites for Toronto service businesses, and I’m opening Nest & Rest, a home-cleaning business, in summer 2027."
+  >
+    <Portrait slot="media" sizes="(min-width: 64em) 28vw, (min-width: 40em) 34vw, 45vw" />
+    <div class="btn-row">
+      <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
+      <Button href="/work/" variant="ghost">See my work</Button>
     </div>
-  </header>
+  </PageHead>
 
-  <Ix q="How I got here" id="story" class="ix--lbl">
-    <ol class="ab__story" role="list" aria-label="My story, in six chapters">
-      {
-        chapters.map((c, i) => (
-          <li class:list={['row', toneClass(toneAt(i))]}>
-            <span class="row__name">{c.place}</span>
-            <span class="row__text">{c.text}</span>
-          </li>
-        ))
-      }
-      <li class:list={['row', toneClass(toneAt(chapters.length))]}>
-        <span class="row__name">{nest.name}</span>
-        <span class="row__text text-links">
-          I also built{' '}
-          {nest.siteLive ? (
-            <a href={nest.url} rel="noopener">nestnrestcleaning.com</a>
-          ) : (
-            <a href={businessHref(nest)}>the {nest.name} website</a>
-          )}{' '}
-          from scratch for my own home-cleaning business{nest.siteLive ? `, ${nest.name}` : ''}. It starts taking clients in summer 2027, and I’ll clean every home myself.
-        </span>
-      </li>
-    </ol>
-    <div class="ab__why">
-      <h3 class="ab__why-title">Why I do this</h3>
-      <p class="ix__note">
-        Building {nest.name} showed me how much the basics matter: a clear offer, a website people understand on their
-        phone, an easy way to book, and answering every message. Many owners have a page they can’t update, messages spread
-        across DMs and voicemail, and no idea if anyone finds them on Google. I fix that.
-      </p>
-    </div>
-  </Ix>
-
-  {/* The prints, stacked and tipped on the table. A tap, or the button, sends the top one away to the back; with motion
-      welcome, the stack goes round once by itself the first time it comes into view, then waits. */}
-  <div class="band pols">
-    <div class="container pols__in">
-      <div class="pol" data-pol role="group" aria-label="Three photos: me, and two websites I built">
+  <Ix q="What my own business taught me" id="story">
+    <p class="ix__say">
+      Planning {nest.name} taught me what a customer needs before they contact someone new: a straight answer to “what will it
+      cost?” and the name of the person who’ll turn up.
+    </p>
+    <p class="ix__note">
+      A new business has no reviews yet. So on the {nest.name} site you choose your bedrooms and bathrooms and see the price
+      before any form, and my name is on the first screen. Every site I build starts from that decision: let people check the
+      price, or reach the owner, without hunting for it.
+    </p>
+    <figure class="ab__proof">
+      <div class="ab__shots">
+        <div class="ab__shot ab__shot--price">
+          <MediaFrame kind="plain" src={price.detail!} alt={price.detailAlt ?? ''} widths={[480, 720, 980]} sizes={proofSizes} />
+        </div>
         {
-          prints.map((ph, i) => (
-            <figure class="pol__card" style={`--i:${i};--r:${tilts[i % tilts.length]}deg`} data-pol-card>
-              <div class:list={['pol__img', `pol__img--${ph.fit}`]}>
-                <Picture
-                  src={ph.src}
-                  alt={ph.alt}
-                  formats={['avif']}
-                  fallbackFormat="webp"
-                  widths={[...new Set([320, 400, 480, 560, 640, 720].map((w) => Math.min(w, ph.src.width)))]}
-                  data-src-w={ph.src.width}
-                  sizes="(min-width: 27.65em) 19.75rem, 71vw"
-                  quality={60}
-                />
-              </div>
-              <figcaption class="pol__cap">{ph.caption}</figcaption>
-            </figure>
+          owner && (
+            <div class="ab__shot ab__shot--owner">
+              <MediaFrame kind="plain" src={owner.src} alt={owner.alt} widths={[480, 720, 1060]} sizes={proofSizes} />
+            </div>
+          )
+        }
+      </div>
+      <figcaption class="ab__cap">{nest.name}, live: the price before any form, and the owner on the first screen.</figcaption>
+    </figure>
+    <p class="ab__links">
+      {
+        nest.siteLive ? (
+          <a class="go" href={nest.url} rel="noopener">
+            Visit {nest.name}
+          </a>
+        ) : (
+          <a class="go" href={businessHref(nest)}>
+            The {nest.name} website
+          </a>
+        )
+      }
+      <a class="go" href={nest.caseStudy}>Read the case study</a>
+    </p>
+    <details class="ab__more" id="longer-story">
+      <summary class="ab__more-sum">The longer story</summary>
+      <ol class="ab__story" role="list" aria-label="My story, in five places">
+        {
+          chapters.map((c) => (
+            <li class="row">
+              <span class="row__name">{c.place}</span>
+              <span class="row__text">{c.text}</span>
+            </li>
           ))
         }
-        <button class="pol__next" type="button" data-pol-next aria-label="Show the next photo">
-          <Icon name="arrow" />
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <Ix q="Where I stand" id="rules" class="ix--lbl">
-    <dl class="ab__dl">
-      {
-        principles.map((p) => (
-          <div class="row">
-            <dt class="row__name">{p.title}</dt>
-            <dd class="row__text">{p.text}</dd>
-          </div>
-        ))
-      }
-    </dl>
+      </ol>
+    </details>
   </Ix>
 
-  <Ix q="At a glance" id="glance">
-    <dl class="ab__dl">
-      {
-        glance.map((g) => (
-          <div class="row">
-            <dt class="row__name">{g.t}</dt>
-            <dd class="row__text">
-              {g.d}
-              {g.href && (
-                <>
-                  {' '}
-                  <a class="link" href={g.href}>
-                    {g.link}
-                  </a>
-                </>
-              )}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+  <Ix q="Handover and ownership" id="handover">
+    <p class="ix__say">Everything is in your name from the first day. I’m added as a helper, never the owner.</p>
+    <table class="own">
+      <caption class="visually-hidden">Who owns each account</caption>
+      <thead>
+        <tr>
+          <th scope="col">Account</th>
+          <th scope="col">Who owns it</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          owns.map((o) => (
+            <tr>
+              <th scope="row">{o.what}</th>
+              <td>{o.who}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="ix__note">
+      At launch you get every login, a short guide to editing your site and the results of the tests I ran on your forms and
+      booking links. If you stop, you keep the site and every account, and Website Care stops any month.
+    </p>
   </Ix>
 
   <Ix q="How a project works" id="process">
     <Steps />
   </Ix>
 
+  {/* A plan, kept apart from the finished work above and labelled as one. */}
   <Ix q="Where I’m going" id="vision">
-    <div class="ab__vision">
-      <div>
-        <p class="ix__say">To be the person Toronto’s small-business owners call to set up their Google listing, website and replies properly, and explain them plainly.</p>
-        <p class="ix__note">At the same time, I’m growing {nest.name} into a business that proves this works.</p>
-        <p><a class="link link--tap" href="/vision/">What I’m building</a></p>
-      </div>
-      {/* 9 Dec 2026 (Mann's request): the mark in liquid metal (src/components/LiquidLogo.astro, tools/liquid-logo). */}
-      <LiquidLogo class="ab__mark" />
-    </div>
-  </Ix>
-
-  <Ix q="My business" id="businesses">
-    <p class="ix__say">{nest.name}</p>
-    <p class="ix__note">{nest.description}</p>
-    <div class="btn-row">
-      {nest.siteLive && (
-        <Button href={nest.url} variant="ghost" icon="arrow-ne" rel="noopener">
-          Visit {nest.name}
-        </Button>
-      )}
-      <Button href={nest.caseStudy} variant="ghost">Read the case study</Button>
-    </div>
+    <p class="ab__plan">A plan, not finished work</p>
+    <p class="ix__say">To be the person Toronto’s small-business owners call to set up their Google listing, website and replies properly, and explain them plainly.</p>
+    <p><a class="go" href="/vision/">What I’m building</a></p>
   </Ix>
 
   <Ix q="Find me elsewhere" id="elsewhere">
@@ -253,256 +207,151 @@ const crumbs = breadcrumbJsonLd([
       }
     </ul>
   </Ix>
+
+  <script is:inline define:vars={{ forward }}>
+    (function () {
+      var go = function () {
+        var id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch (e) {
+          return;
+        }
+        if (id && Object.prototype.hasOwnProperty.call(forward, id)) location.replace(forward[id]);
+      };
+      go();
+      addEventListener('hashchange', go);
+    })();
+  </script>
 </BaseLayout>
 
-<script>
-  // The print stack: the top print flies off and slides in at the back, on a tap of the stack or the button. With
-  // motion welcome, the stack goes round once by itself the first time it is mostly in view (one print every 2.6 s),
-  // then stops for good; a tap stops it too. Nothing runs while it is out of view.
-  document.querySelectorAll<HTMLElement>('[data-pol]').forEach((pol) => {
-    const cards = [...pol.querySelectorAll<HTMLElement>('[data-pol-card]')];
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let busy = false;
-    const order = () =>
-      cards.forEach((c) => {
-        const i = Number(c.style.getPropertyValue('--i'));
-        c.style.setProperty('--i', String((i - 1 + cards.length) % cards.length));
-      });
-    const next = () => {
-      if (busy) return;
-      const top = cards.find((c) => c.style.getPropertyValue('--i') === '0');
-      if (reduce || !top) return order();
-      busy = true;
-      top.classList.add('is-out');
-      window.setTimeout(() => {
-        order();
-        top.classList.remove('is-out');
-        busy = false;
-      }, 420);
-    };
-    let left = reduce ? 0 : cards.length;
-    let timer = 0;
-    const stop = () => {
-      left = 0;
-      window.clearInterval(timer);
-    };
-    if (left > 0 && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        ([e]) => {
-          window.clearInterval(timer);
-          if (!e.isIntersecting || left <= 0) return;
-          timer = window.setInterval(() => {
-            if (left-- <= 0) return stop();
-            next();
-          }, 2600);
-        },
-        { threshold: 0.6 },
-      );
-      io.observe(pol);
-    }
-    const byHand = () => {
-      stop();
-      next();
-    };
-    pol.querySelector('[data-pol-next]')?.addEventListener('click', byHand);
-    cards.forEach((c) => c.addEventListener('click', byHand));
-  });
-</script>
-
 <style>
-  /* The opening fills the first screen, less the crumbs and the next band's first line. */
-  .ab {
+  /* The proof: the live site's own screens, the price builder above the owner's line. */
+  .ab__proof {
+    margin: var(--s-6) 0 0;
+  }
+  .ab__shots {
     display: grid;
-    min-height: min(calc(100svh - var(--header-h) - 8rem), 56rem);
-    padding-block: var(--section-tight);
-    overflow: clip;
+    gap: var(--s-4);
+    max-width: 44rem;
   }
-  .ab__glow {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 70%;
-    /* Round 19: lime at the centre with a soft white light around it (round 17 had sky, coral and lilac there). */
-    background:
-      radial-gradient(40% 80% at 50% 0%, var(--glow-core), var(--glow) 40%, transparent 80%),
-      radial-gradient(38% 75% at 15% 0%, color-mix(in oklab, var(--cream), transparent 90%), transparent 75%),
-      radial-gradient(38% 75% at 85% 0%, color-mix(in oklab, var(--cream), transparent 92%), transparent 75%);
-    opacity: 0.85;
-    pointer-events: none;
-  }
-  .ab__in {
-    position: relative;
-    display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: var(--s-6);
-  }
-  .ab__title {
-    font-size: var(--fs-h1);
-    font-weight: var(--w-body);
-    line-height: 1.04;
-    letter-spacing: var(--track-display);
-    max-width: 17ch;
-    text-wrap: balance;
-  }
-  /* Short phones: the statement follows the screen's height, as Home's does, so its button is on the first screen. */
-  @media (max-width: 47.99em) {
-    .ab__title {
-      font-size: var(--fs-h1-short);
-    }
-  }
-  @media (max-height: 31.25em) and (orientation: landscape) {
-    .ab {
-      min-height: 0;
-    }
-  }
-
-  /* The prints: cream paper with a wide bottom margin, stacked and tipped, centred in their band. --i is the place in
-     the stack (0 on top). */
-  .pols__in {
-    display: grid;
-    justify-items: center;
-    padding-block: var(--section-tight) calc(var(--section-tight) * 1.5);
-  }
-  .pol {
-    position: relative;
-    width: min(21rem, 76vw);
-    aspect-ratio: 0.84;
-  }
-  .pol__card {
-    position: absolute;
-    inset: 0;
-    z-index: calc(10 - var(--i));
-    margin: 0;
-    padding: 10px 10px 0;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    border-radius: 6px;
-    background: var(--cream);
-    color: var(--chip-lead-fg);
-    box-shadow: var(--shadow-pop);
-    transform: translate(calc(var(--i) * 10px), calc(var(--i) * -6px)) rotate(var(--r));
-    transition:
-      transform var(--dur-4) var(--ease-out),
-      opacity var(--dur-3) var(--ease-out);
-  }
-  /* The top print on its way to the back: thrown up and to the right, fading as it goes. */
-  .pol__card.is-out {
-    opacity: 0;
-    transform: translate(62%, -22%) rotate(16deg);
-    transition:
-      transform var(--dur-3) var(--ease-in),
-      opacity var(--dur-3) var(--ease-in);
-  }
-  .pol__img {
-    aspect-ratio: 1;
+  .ab__shot {
     overflow: hidden;
-    border-radius: 2px;
+    outline: 1px solid var(--line);
     background: var(--frame-screen);
   }
-  .pol__img :global(img) {
+  .ab__shot :global(.frame) {
+    border: 0;
+    border-radius: 0;
+  }
+  .ab__shot :global(img) {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
   }
-  .pol__img--top :global(img) {
-    object-position: 50% 0;
+  .ab__cap {
+    margin-top: var(--s-3);
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+    max-width: 52ch;
   }
-  .pol__cap {
-    display: grid;
-    place-items: center;
-    padding: 0 0.5rem;
-    font-family: var(--font-display);
-    font-style: italic;
+  .ab__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+  }
+
+  /* The longer story: closed until someone asks for it. */
+  .ab__more {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .ab__more-sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: var(--tap);
+    padding-block: var(--s-4);
     font-size: var(--fs-lead);
-    line-height: 1.15;
-    text-align: center;
-  }
-  /* The button to move the top print to the back: with JavaScript only, round, on the stack's corner. */
-  .pol__next {
-    display: none;
-    position: absolute;
-    z-index: 20;
-    right: -0.75rem;
-    bottom: -0.75rem;
-    width: var(--tap);
-    height: var(--tap);
-    place-items: center;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--bg);
-    color: var(--text);
-  }
-  :global(.js) .pol__next {
-    display: inline-grid;
-  }
-  :global(.js) .pol__card {
     cursor: pointer;
+    list-style: none;
   }
-  .pol__next :global(.icon) {
-    width: 1.1rem;
-    height: 1.1rem;
+  .ab__more-sum::-webkit-details-marker {
+    display: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pol__card,
-    .pol__card.is-out {
-      transition: none;
-    }
+  /* A plus that turns to a minus, drawn with two lines. */
+  .ab__more-sum::after {
+    content: '';
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+    transition: transform var(--dur-2) var(--ease-out);
   }
-  .ab__dl > div + div,
+  .ab__more[open] > .ab__more-sum::after {
+    transform: rotate(90deg);
+    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+  }
+  .ab__more-sum:hover,
+  .ab__more-sum:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .ab__story {
+    padding-bottom: var(--s-5);
+  }
   .ab__story > li + li {
     border-top: 1px solid var(--line);
   }
-  .ab__dl > .row:first-child,
-  .ab__story > .row:first-child {
-    padding-top: 0;
-  }
-  .ab__dl .row__name,
-  .ab__story .row__name,
-  :global(#elsewhere) .row__name {
+  .ab__story .row__name {
     font-size: var(--fs-lead);
   }
   .ab__story .row__text {
     max-width: 60ch;
   }
-  /* Round 17 "Colour": each chapter's place with a dot in its tone, lit at night (lime once in every four, white
-     otherwise, since round 19). */
-  .ab__story .row__name::before {
-    content: '';
-    display: inline-block;
-    width: 0.5em;
-    height: 0.5em;
-    margin-right: 0.5em;
-    border-radius: 50%;
-    background: var(--tone);
-    box-shadow: 0 0 0 3px var(--tone-wash);
-    vertical-align: 0.1em;
+
+  /* Who owns what: a real table, two columns, hairlines between rows. */
+  .own {
+    width: 100%;
+    max-width: 44rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
   }
-  @media (forced-colors: active) {
-    .ab__story .row__name::before {
-      forced-color-adjust: none;
-      background: CanvasText;
-      box-shadow: none;
-    }
+  .own th,
+  .own td {
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: baseline;
   }
-  .ab__why {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .ab__why-title {
-    font-size: var(--fs-lead);
+  .own thead th {
+    padding-top: 0;
+    color: var(--text-3);
+    font-size: var(--fs-label);
     font-weight: var(--w-ui);
+    letter-spacing: var(--track-label);
+    border-bottom-color: var(--line-strong);
   }
-  .ab__vision {
-    display: grid;
-    gap: var(--s-6);
-    align-items: center;
+  .own tbody th {
+    font-weight: var(--w-body);
+    color: var(--text);
   }
-  .ab__vision > div > * + * {
-    margin-top: var(--s-5);
+  .own td {
+    color: var(--text-2);
   }
-  @media (min-width: 64em) {
-    .ab__vision {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+
+  :global(#elsewhere) .row__name {
+    font-size: var(--fs-lead);
+  }
+  .ab__plan {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-3);
   }
 </style>

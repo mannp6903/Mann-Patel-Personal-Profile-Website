@@ -1,4 +1,4 @@
-/* Design tokens — "Signal" direction (round 5), retyped in round 13 "Proof" (Dec 2026). Documented in /DESIGN.md. */
+/* Design tokens. "Cut" (21 Dec 2026) over the "Signal" font set. Documented in /DESIGN.md and docs/44-cut.md. */
 
 /* Tech type system (Nov 2026): Geist for everything, Geist Mono for labels and numbers. The same
    family as the MΛNN PΛTEL wordmark. Both are subsets cut to the characters the site uses
@@ -66,146 +66,75 @@
   line-gap-override: 0%;
 }
 
+/* ═══════════════ "Cut" (21 Dec 2026, docs/44-cut.md) ═══════════════
+   One grid, two surfaces and one motif.
+   - Surfaces: ink (#0b0b0a, cream type) and warm paper (#f2f1ec, ink type). A page sets its light with
+     <html data-theme>, and any band can switch with .ink or .paper: every colour below is a custom property, so a
+     component written once reads right on both.
+   - Type: Geist is the voice (headings included). Newsreader italic is kept for one expressive phrase a page at most
+     (.em); Geist Mono only for indices and figures that must align.
+   - The motif: the slanted break in the right leg of each Λ in the MΛNN PΛTEL wordmark. Its edges run from
+     (1582, 299) to (1502, 324) in the wordmark's own units: 25 down for 80 across, 17.354° (tan 0.3125). --cut-tan and
+     --cut-angle carry it to the portrait's edge and the Krish wipe; nothing else on the site is slanted. */
+
 :root {
-  color-scheme: dark;
-
-  /* ── Colour roles ── */
-  /* 22 Nov 2026 (upgrade report R4.1): the surfaces warmed to match the warm text greys (they were cool Tailwind zinc). */
-  --bg: #0b0b0a;
-  --bg-2: #121211;
-  --surface: #1a1a17;
-  --surface-2: #222220;
-  --line: #2d2d29;
-  --control: #74746c;
-  --text: #f2f1ec;
-  --text-2: #b3b2ab;
-  --text-3: #8d8c86;
-  --signal: #d4f84a;
-  --signal-strong: #e4ff73;
-  --on-signal: #0b0b0c;
-  --signal-wash: rgb(212 248 74 / 0.12);
-  /* Lime at a set strength, for the lime-tipped rule (upgrade report R4.1: it was a literal). The agent graph's strengths
-     went with the graph (22 Nov 2026). */
-  --signal-a60: rgb(212 248 74 / 0.6);
-  /* Behind the phone menu and the quick menu. */
-  --scrim: rgb(11 11 10 / 0.72);
-  --scrim-soft: rgb(11 11 10 / 0.55);
-  /* Ink hairlines on the lime band and the free-check receipt. */
-  --ink-a25: rgb(11 11 12 / 0.25);
-  --ink-a40: rgb(11 11 12 / 0.4);
-  /* The faint dot patterns: the hero's graph paper and the signal field. */
-  --dot-grid: rgb(255 255 255 / 0.07);
-  --dot-field: rgb(242 241 236 / 0.13);
-  --error: #ff6b57;
-  --error-wash: rgb(255 107 87 / 0.1);
-  /* Round 19 (docs/39-black-white-lime.md): three colours only, so "in progress", "waiting" and notes are the page's own
-     ink on a grey face, not amber. Lime still means live; red stays for a form field that needs fixing. */
-  --warn: #f2f1ec;
-  --warn-wash: rgb(242 241 236 / 0.08);
+  /* ── Brand constants ── */
+  --lime: #d4f84a;
+  --cream: #f2f1ec;
+  --ink: #0b0b0a;
   --paper: #f2f1ec;
-  --ink: #0b0b0c;
-  --focus: var(--signal);
-  /* The lime glow behind a lime button on hover or focus (design upgrade Phase 4, task 4.9): live things and the
-     primary action only. */
-  --signal-glow: 0 0 0 1px rgb(212 248 74 / 0.45), 0 12px 40px -12px rgb(212 248 74 / 0.55);
-  /* Website Playbook (16 Nov 2026): on light surfaces the lime fails (1.21:1 on white). Focus rings there are
-     near-black; lime text or icons there use the darker accent (4.81:1 on white). */
-  --focus-on-light: var(--ink);
-  --accent-on-light: #637b05;
-
-  /* The light Selected Work band (paper). Lime never sits on paper as text: tags take a lime fill with ink text
-     (16.2:1) and accents are ink (design upgrade Phase 1). */
-  --paper-section: #f0f0e8;
-  --paper-text: #181a13;
-  --paper-text-2: #43473b;
-  --paper-text-3: #575a50;
-  --paper-line: #c7c8ba;
-  /* Backdrops behind project mockups (design upgrade task 3.5): two tints of the paper band toward the surface colour,
-     so the mockups sit in the palette instead of on off-palette teal and pink. */
-  --media-bg-1: color-mix(in oklab, var(--paper-section) 80%, var(--surface));
-  --media-bg-2: color-mix(in oklab, var(--paper-section) 68%, var(--surface));
-  /* Browser and phone frames around project captures. */
-  --frame-screen: #ffffff;
-  --frame-bar: #e9e9ec;
-  --frame-bezel: #1c1c20;
-  /* The one shadow for mockups: project captures, the services phone and the free-check receipt (design upgrade Phase
-     5, task 5.1). The single exception to "depth comes from surfaces" (DESIGN.md → Shape and depth); floating UI keeps
-     --shadow-pop. One plain shadow with no spread, so it works in box-shadow and in filter: drop-shadow() alike. */
-  --shadow-media: 0 24px 36px rgb(0 0 0 / 0.55);
-  /* The wordmark's crossbar-less Λ (components/ui/Wordmark.astro), as a mask: eyebrows paint it lime. */
-  --lambda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1102 0 628 710'%3E%3Cpath d='M1102 710 1358 0 1474 0 1582 299 1502 324 1416 75 1196 710ZM1603 359 1730 710 1636 710 1523 384Z'/%3E%3C/svg%3E");
-  /* Line-art strokes: lime-tinted greys, first drawn for the agent graph (removed 22 Nov 2026), now the services scenes
-     and the promise icons. */
-  --graph-mesh: #3a3e2c;
-  --graph-spoke: #5b6236;
-  --graph-node: #8d9a4a;
-  /* Line weights shared by the services scenes, the services phone and the promise icons (design upgrade Phase 5, task
-     5.4; first set for the agent graph): hairline for the mesh and outlines, regular for nodes, spokes and drawings, bold for one highlighted mark, and
-     signal for a lit route. Ends are round; lime marks only the signal. */
-  --graph-stroke-fine: 1;
-  --graph-stroke: 1.5;
-  --graph-stroke-bold: 2;
-  --graph-stroke-signal: 3;
+  /* Behind Mann's portrait while it loads: the photo's own darkest green-black, so the box never flashes. */
+  --portrait-bg: #0e120c;
+  --cut-tan: 0.3125;
+  --cut-angle: 17.354deg;
+  /* The site's one link sign: an arrow, drawn as a mask so it takes the text colour and is never read out. */
+  --arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 7.25h11.2L7.6 2.65 8.66 1.6 15.06 8l-6.4 6.4-1.06-1.05 4.6-4.6H1z'/%3E%3C/svg%3E");
 
   /* ── Type ── */
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --font-display: 'Newsreader', 'Newsreader Fallback', ui-serif, Georgia, serif;
+  --font-serif: 'Newsreader', 'Newsreader Fallback', ui-serif, Georgia, serif;
+  /* Headings are Geist now; the name stays for the components that ask for "the display face". */
+  --font-display: var(--font-sans);
 
-  /* Type scale (design upgrade Phase 1, 17 Nov 2026; DESIGN_AUDIT.md → Typography). Fluid from 375 to 1440px.
-     A component picks one of these, never a raw size (tests/unit/design-tokens.test.ts, gate T1). The hierarchy holds at
-     every width: hero ≥ h1 > h2 > h3 > lead > base > ui > sm > label. */
-  --fs-hero: clamp(2.6rem, 1.4rem + 5.11vw, 6rem); /* 41.6 → 96px: the Home H1 (from Phase 2) */
-  /* The Home H1 in the two-column hero (26 Nov 2026, typesetting): --fs-hero, or smaller where its column can't take
-     its longest line, "small businesses." (7.84em). 12.7cqi is 1/7.87 of the column (the hero's text column is the
-     container). In practice 768–1100px; from about 1100px it is --fs-hero. */
-  --fs-hero-fit: min(var(--fs-hero), 12.7cqi);
-  /* The Home H1 on a phone held sideways (10 Dec 2026, round 12): sized by the screen's height and still a step above
-     --fs-h2, so the headline takes two lines and the buttons stay above the consent prompt (gate H7). The one place the
-     hero is below --fs-h1 (about 48px at 844 × 390, where --fs-h1 is 57px). */
-  --fs-hero-short: max(calc(var(--fs-h2) + 0.25rem), 11svh);
-  /* Round 13 "Proof": the Home headline, in the display serif (Instrument Serif then). --fs-display-fit holds it to two lines in its column at
-     every width: its longest line, "someone decides to book.", is 8.6em wide, so 11.4cqi of the column leaves room
-     (37px at 360, 41px at 390, 101px at 1440). Below 64em the column is the page's width, so the slope is gentler:
-     the headline then grows without a step down where the crop moves beside it (71px at 1023 and 1024, gate R2).
-     The 6.3rem cap keeps it from shrinking past 1600, where the gutter grows faster than the column. */
-  --fs-display: clamp(2.5rem, 1.37rem + 4.8vw, 6.3rem);
-  --fs-display-fit: min(var(--fs-display), 11.4cqi);
-  /* A phone held sideways: the cover's headline sized by the screen's height, so its buttons stay on the first screen,
-     above the consent prompt (47px at 844 × 390). */
-  --fs-display-land: min(var(--fs-display-fit), 12svh);
-  /* Round 15 video pass: an opening statement (Home, Story) on a short phone, sized by the screen's height so its button
-     stays on the first screen, above the consent prompt (39px at 320 × 568; --fs-h1 from about 650px tall). */
-  --fs-h1-short: min(var(--fs-h1), 6.8svh);
-  /* Page and section titles are serif from round 13; a serif at 400 needs more size than Geist at 600 for the same
-     weight on the page, so both steps went up. */
-  --fs-h1: clamp(2.75rem, 1.7rem + 4.4vw, 6rem); /* 44 → 96px: page titles */
-  /* Section titles start small: on a 320px phone the Home H1 is 33px and stays 1.25× the largest H2 (gate H1). */
-  --fs-h2: clamp(1.625rem, 0.9rem + 3.4vw, 4.25rem); /* 26 → 68px: section titles, never above --fs-h1 */
-  --fs-q: clamp(1.5rem, 1.2rem + 1.5vw, 2.75rem); /* 24 → 44px: serif questions that open an index section, prose H2 */
-  --fs-h3: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem); /* 22 → 30px: item titles, project names, prices */
-  --fs-lead: clamp(1.125rem, 1.04rem + 0.38vw, 1.375rem); /* 18 → 22px: intros, sublines */
-  --fs-base: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem); /* 17 → 18px: body */
-  --fs-ui: 1rem; /* 16px: button labels and form labels */
-  --fs-sm: 0.9375rem; /* 15px: hints, captions, small UI */
-  --fs-label: 0.8125rem; /* 13px: mono labels and metadata; the floor for any visible text (gate T5) */
+  /* Fluid sizes, 375 → 1440px. The Home H1: 42px on a 390 phone, 77px at 1440, 95px at 1920 (the brief: 42–54 on a
+     phone, 76–112 on a wide screen). */
+  --fs-display: clamp(2.625rem, 1.4rem + 3.8vw, 7rem);
+  --fs-hero: var(--fs-display);
+  --fs-display-fit: var(--fs-display);
+  /* Landscape phones (Home opening under 30em tall): the headline fits beside the portrait, CTA on the first screen. */
+  --fs-display-land: min(var(--fs-display), 11svh);
+  /* Page titles. */
+  --fs-h1: clamp(2.5rem, 1.6rem + 3.9vw, 6rem);
+  /* Internal pages with a compact head (PageHead compact). */
+  --fs-h1-compact: clamp(2.25rem, 1.5rem + 3vw, 4.75rem);
+  --fs-h1-short: min(var(--fs-h1), 7svh);
+  --fs-h2: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
+  --fs-q: clamp(1.375rem, 1.15rem + 0.95vw, 2.25rem);
+  --fs-h3: clamp(1.25rem, 1.12rem + 0.55vw, 1.75rem);
+  /* A row in an index (services, projects): between h3 and h2. */
+  --fs-row: clamp(1.5rem, 1.1rem + 1.75vw, 3rem);
+  --fs-lead: clamp(1.125rem, 1.04rem + 0.4vw, 1.4375rem);
+  --fs-base: clamp(1rem, 0.95rem + 0.22vw, 1.1875rem);
+  --fs-ui: 1rem;
+  --fs-sm: 0.9375rem;
+  --fs-label: 0.8125rem;
+  /* The one serif phrase ("booking easy."), a touch larger to match Geist's x-height. */
+  --fs-em: 1.08em;
 
-  --lh-display: 0.92;
-  /* Serif display lines: 1.0 keeps the descender of "design" clear of the ascenders below it. */
+  --lh-display: 0.94;
   --lh-serif: 1;
-  --lh-tight: 0.98;
+  --lh-tight: 1;
   --lh-snug: 1.15;
-  --lh-body: 1.6;
-  /* Tracking never goes below -0.035em (gate T4). */
-  --track-hero: -0.035em; /* H1s */
-  --track-head: -0.025em; /* H2, H3 */
-  --track-label: 0.08em; /* mono uppercase labels */
-  --track-display: -0.015em; /* the display serif at display sizes */
-  /* Three weights (gate T3): body, UI and emphasis, headings. Mono text is always --w-ui. */
+  --lh-body: 1.55;
+  --track-hero: -0.035em;
+  --track-head: -0.025em;
+  --track-display: -0.035em;
+  --track-label: 0.02em;
   --w-body: 400;
   --w-ui: 500;
   --w-head: 600;
-  --measure: 68ch;
+  --measure: 64ch;
 
   /* ── Space (4px base) ── */
   --s-1: 0.25rem;
@@ -218,154 +147,216 @@
   --s-8: 4rem;
   --s-9: 6rem;
   --s-10: 8rem;
-  /* Section padding comes only from these two (gate L2). --section: tighter on phones (3.5rem). --section-tight: the
-     hero, the Selected Work band and compact sections (32 → 64px). */
-  --section: clamp(3.5rem, 1.4rem + 8.6vw, 10rem);
-  --section-tight: clamp(2rem, 0.75rem + 3.5vw, 4rem);
-  /* Section heads: eyebrow → heading, then heading → lead or intro. The same everywhere. */
+  --section: clamp(4rem, 2rem + 7vw, 10rem);
+  --section-tight: clamp(2.5rem, 1.4rem + 3.6vw, 5rem);
   --head-gap-1: clamp(0.75rem, 0.6rem + 0.5vw, 1.25rem);
   --head-gap-2: clamp(1rem, 0.75rem + 0.9vw, 1.75rem);
-  --container: 90rem;
-  --gutter: clamp(1rem, 0.35rem + 2.8vw, 3rem);
-  --header-h: 4.25rem;
+
+  /* ── The grid: 4 columns on phones, 8 on tablets, 12 from 64em ── */
+  --cols: 4;
+  --margin: clamp(1.125rem, 5vw, 1.375rem);
+  --gap: clamp(1rem, 0.6rem + 1.4vw, 2rem);
+  --page-max: 105rem;
+  --gutter: var(--margin);
+  --container: var(--page-max);
+  --header-h: 3.75rem;
   --tap: 2.75rem;
 
-  /* ── Shape ── */
-  --r-sm: 8px;
-  --r-md: 14px;
-  --r-lg: 28px;
+  /* ── Shape: hairlines and square corners; a radius only where a real screen has one ── */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-card: 10px;
+  --r-card-in: 6px;
   --r-pill: 999px;
-  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 30px 60px -20px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --hair: 1px;
 
-  /* ── Motion (design upgrade Phase 4, 17 Nov 2026; DESIGN_AUDIT.md → Motion system → Tokens) ──
-     One set, used everywhere: a component picks one of these, never a raw duration (tests/unit/design-tokens.test.ts,
-     gate M1). Entrances ease out, exits ease in at about 70% of the entrance, and nothing loops forever. */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* entrances, reveals, the hero */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* state changes, accordions */
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* exits: menu close, toast out, the old page */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* magnetic return, small pops */
-  --dur-1: 160ms; /* colour, press, link response (round 13: inside the brief's 140–200ms) */
-  --dur-2: 200ms; /* small UI: chips, icon buttons; exits */
-  --dur-3: 320ms; /* menus, accordions, toasts */
-  --dur-4: 520ms; /* element reveals, the Home proof's crop and full screen (round 13: inside 400–550ms) */
-  --dur-5: 800ms; /* hero headline lines */
-  --stagger: 60ms; /* lists and lines */
-  --dur-loop: 4200ms; /* a slow loop (the live dot's ping is half of one); every loop plays a few times, then rests (D8) */
-  /* Page transitions: the old page leaves in 220ms (--ease-in), the new one arrives in 420ms (--ease-out); gate M4
-     keeps both at or under 450ms. */
-  --dur-page-out: 220ms;
-  --dur-page-in: 420ms;
+  /* ── Motion: 120–200ms feedback, 280–420ms for the one transition that shows something change ── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 140ms;
+  --dur-2: 200ms;
+  --dur-3: 280ms;
+  --dur-4: 380ms;
+  --dur-5: 420ms;
+  --stagger: 40ms;
+  --dur-loop: 4200ms;
+  --dur-page-out: 160ms;
+  --dur-page-in: 240ms;
+
+  /* ── Fixed colours shared by both surfaces ── */
+  --on-signal: #0b0b0a;
+  --frame-screen: #ffffff;
+  /* Krish Consultancy's own page colours, for the drawn quote panel in Home's Krish switch (KrishSwitch.astro). */
+  --krish-page: #f4f6f9;
+  --krish-panel: #f0f3f7;
+  --krish-line: #d8dde5;
+  --krish-night: #0a2444;
+  /* The work tints the page (Home's Selected work): each project's colour, taken from its own screenshot and lightened
+     so every text colour on paper still reads (ink 15:1, the quietest text 5.4:1 or more). */
+  --tone-krish: #dde3ee;
+  --tone-nest: #d6ecf5;
+  --tone-samp: #f5e1e5;
+  --frame-bar: #e9e9ec;
+  --frame-bezel: #1c1c20;
+  --frame-phone-bezel: #1c1c20;
+  --focus-on-light: #0b0b0a;
+  --accent-on-light: #526505;
+  --signal-glow: 0 0 0 1px rgb(212 248 74 / 0.45);
+  --paper-section: #f2f1ec;
+  --paper-text: #0b0b0a;
+  --paper-text-2: #43473b;
+  --paper-text-3: #575a50;
+  --paper-line: #c9c8bf;
+  --lambda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1102 0 628 710'%3E%3Cpath d='M1102 710 1358 0 1474 0 1582 299 1502 324 1416 75 1196 710ZM1603 359 1730 710 1636 710 1523 384Z'/%3E%3C/svg%3E");
+  --graph-stroke-fine: 1;
+  --graph-stroke: 1.5;
+  --graph-stroke-bold: 2;
+  --graph-stroke-signal: 3;
+  --grid-size: 24px;
+  --frame-max: var(--page-max);
+  --frame-edge: var(--margin);
 }
 
-/* ═══════════════ Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md) ═══════════════
-   The site has two lights. Night is the palette above, unchanged: the Story pages (About, Vision). Day is the same
-   palette turned over: the cream (#f2f1ec) becomes the paper, the ink (#181a13, the paper band's text) the type, and the
-   lime stays lime, used as light (the glow over the first screen, the Λ's, a live dot), never as text on paper. Where
-   lime would be text or a stroke on paper, it is the darker accent (#637b05, 4.8:1). No new colour: every value is an
-   existing token or a mix of two. The header's Work / Story switch is the way between them. */
-:root {
-  /* Theme-independent names for the brand's two constants, for the few places that need the real lime or cream. */
-  --lime: #d4f84a;
-  --cream: #f2f1ec;
-  /* The blueprint frame (Home and every page): the page's column edges and the faint graph paper behind it. */
-  --frame-max: 76rem;
-  --frame-edge: clamp(0.5rem, 0.1rem + 1.6vw, 2rem);
-  --frame-line: var(--line);
+@media (min-width: 40em) {
+  :root {
+    --cols: 8;
+    --margin: clamp(1.5rem, 6vw, 8rem);
+  }
+}
+@media (min-width: 64em) {
+  :root {
+    --cols: 12;
+    --header-h: 4.5rem;
+  }
+}
+
+/* ── Ink: the opening, the close, and the Story pages ── */
+:root,
+.ink {
+  color-scheme: dark;
+  --bg: #0b0b0a;
+  --bg-2: #121211;
+  --surface: #161614;
+  --surface-2: #1f1f1c;
+  --line: #34342f;
+  --line-strong: #5c5c55;
+  --control: #74746c;
+  --text: #f2f1ec;
+  --text-2: #b3b2ab;
+  --text-3: #8d8c86;
+  --signal: #d4f84a;
+  --signal-strong: #e4ff73;
+  --signal-ink: #d4f84a;
+  --signal-wash: rgb(212 248 74 / 0.12);
+  --signal-a60: rgb(212 248 74 / 0.6);
+  --accent: #d4f84a;
+  --focus: #d4f84a;
+  --scrim: rgb(11 11 10 / 0.8);
+  --scrim-soft: rgb(11 11 10 / 0.6);
+  --error: #ff8a78;
+  --error-wash: rgb(255 138 120 / 0.1);
+  --warn: #f2f1ec;
+  --warn-wash: rgb(242 241 236 / 0.08);
+  --card: #161614;
+  --card-line: #34342f;
+  --frame-line: #34342f;
   --grid-paper: rgb(242 241 236 / 0.045);
-  --grid-size: 24px;
-  /* Cards that hold the work: a lighter surface than the page, a hairline, and the radius the reference's prints use. */
-  --card: var(--surface);
-  --card-line: var(--line);
-  --r-card: 22px;
-  --r-card-in: 14px;
-  /* The hero's light: a lime glow from the top of the first screen, strongest at its core (Home's opening pours it in
-     from the top edge, as the reference's yellow does). Strength is per theme. */
-  --glow: rgb(212 248 74 / 0.16);
-  --glow-core: rgb(212 248 74 / 0.3);
-  /* The main button: a raised pill. Night (the Story pages) turns it to cream, as the reference's Story page does (it was
-     lime until 11 Dec 2026: set these four back to the --signal ones to return to lime); day turns it to ink (lime on
-     paper is 1.2:1). */
-  --pill-bg: var(--cream);
-  --pill-fg: var(--ink);
+  --dot-grid: rgb(242 241 236 / 0.06);
+  --dot-field: rgb(242 241 236 / 0.12);
+  --glow: rgb(212 248 74 / 0.12);
+  --glow-core: rgb(212 248 74 / 0.24);
+  --shadow-media: 0 18px 32px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 0 0 1px rgb(242 241 236 / 0.1), 0 24px 48px -20px rgb(0 0 0 / 0.8);
+  --pill-bg: #f2f1ec;
+  --pill-fg: #0b0b0a;
   --pill-hover: #ffffff;
-  --pill-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 -2px 0 rgb(0 0 0 / 0.14) inset, 0 10px 24px -10px rgb(0 0 0 / 0.9);
-  /* Chips on the work cards. */
-  --chip-bg: rgb(11 11 10 / 0.78);
+  --pill-shadow: none;
+  --chip-bg: rgb(11 11 10 / 0.82);
   --chip-fg: #f2f1ec;
   --chip-lead-bg: #f2f1ec;
-  --chip-lead-fg: #181a13;
-  /* Lime as a mark that must read on the theme's paper (a stroke, a dot with a label beside it). */
-  --signal-ink: var(--signal);
-}
-:root[data-theme='day'] {
-  color-scheme: light;
-  --bg: #f2f1ec;
-  --bg-2: color-mix(in oklab, #f2f1ec 94%, #181a13);
-  --surface: color-mix(in oklab, #f2f1ec 45%, #ffffff);
-  --surface-2: color-mix(in oklab, #f2f1ec 88%, #181a13);
-  --line: color-mix(in oklab, #f2f1ec 84%, #181a13);
-  --control: #7a7b70;
-  --text: #181a13;
-  --text-2: #43473b;
-  --text-3: #575a50;
-  /* Lime stays the brand's lime as a fill (the glow, the Λ's, dots); --signal-ink is the accent for lines and marks
-     that must stand out on paper. */
-  --signal-ink: #637b05;
-  --signal-wash: rgb(99 123 5 / 0.1);
-  --signal-a60: rgb(99 123 5 / 0.6);
-  --scrim: rgb(242 241 236 / 0.78);
-  --scrim-soft: rgb(242 241 236 / 0.6);
-  --dot-grid: rgb(24 26 19 / 0.07);
-  --dot-field: rgb(24 26 19 / 0.12);
-  --error: #b3321c;
-  --error-wash: rgb(179 50 28 / 0.08);
-  --warn: #181a13;
-  --warn-wash: rgb(24 26 19 / 0.06);
-  --focus: var(--focus-on-light);
-  --graph-mesh: #c9cbbb;
-  --graph-spoke: #9aa07a;
-  --graph-node: #637b05;
-  --shadow-media: 0 18px 30px rgb(24 26 19 / 0.16);
-  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 24px 48px -20px rgb(24 26 19 / 0.28), 0 0 0 1px rgb(24 26 19 / 0.08);
-  --frame-line: color-mix(in oklab, #f2f1ec 80%, #181a13);
-  --grid-paper: rgb(24 26 19 / 0.045);
-  --card: color-mix(in oklab, #f2f1ec 45%, #ffffff);
-  --card-line: color-mix(in oklab, #f2f1ec 82%, #181a13);
-  --glow: rgb(212 248 74 / 0.55);
-  --glow-core: rgb(212 248 74 / 0.92);
-  --pill-bg: #181a13;
-  --pill-fg: #f2f1ec;
-  --pill-hover: #2b2e22;
-  --pill-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 -2px 0 rgb(0 0 0 / 0.35) inset, 0 10px 20px -10px rgb(24 26 19 / 0.7);
-  --chip-bg: rgb(24 26 19 / 0.82);
-  --chip-fg: #f2f1ec;
-  --chip-lead-bg: #ffffff;
-  --chip-lead-fg: #181a13;
-}
-
-/* ═══════════════ Round 17 "Colour" (13 Dec 2026, docs/37-colour.md), cut to three colours in round 19 ═══════════════
-   Round 17 added sky, coral and lilac beside lime as a code for the services. Round 19 (13 Dec 2026,
-   docs/39-black-white-lime.md): Mann asked for three colours only, black, white and lime. Lime keeps every place it had;
-   what was sky, coral or lilac is now "mono", the page's own ink (black by day, the cream white at night). A tone has:
-   - --tone, the fill: lime, or the text colour;
-   - --tone-on: text or an icon on the fill (ink on lime, the page colour on mono);
-   - --tone-ink: the tone as text, a line or an icon stroke on the page (4.5:1 or better on paper, card and wash by day,
-     and on the night surfaces);
-   - --tone-wash: a soft face for a card or a cell;
-   - --tone-mark: a highlighter under text (lime, or a light grey under mono, so the text stays readable).
-   Components set .tone-* on an element and read these. Gate C7 (tests/unit/design-tokens.test.ts) checks the pairs. */
-:root {
+  --chip-lead-fg: #0b0b0a;
   --lime-ink: #d4f84a;
   --lime-wash: rgb(212 248 74 / 0.14);
   --mono-wash: rgb(242 241 236 / 0.08);
-  --mono-mark: color-mix(in oklab, var(--text) 18%, transparent);
+  --mono-mark: rgb(242 241 236 / 0.18);
+  --graph-mesh: #3a3e2c;
+  --graph-spoke: #5b6236;
+  --graph-node: #8d9a4a;
+  --media-bg-1: #1a1a17;
+  --media-bg-2: #222220;
+  /* The filled action: lime on ink. */
+  --action-line: #d4f84a;
 }
-:root[data-theme='day'] {
+
+/* ── Paper: the work, services, prices and every page about them ── */
+:root[data-theme='day'],
+.paper {
+  color-scheme: light;
+  --bg: #f2f1ec;
+  --bg-2: #e9e8e1;
+  --surface: #f8f7f3;
+  --surface-2: #e4e3dc;
+  --line: #c9c8bf;
+  --line-strong: #8f8e86;
+  --control: #7a7b70;
+  --text: #0b0b0a;
+  --text-2: #43473b;
+  --text-3: #575a50;
+  --signal: #d4f84a;
+  --signal-strong: #e4ff73;
+  /* Lime can't be read on paper (1.07:1): where it would be a line, a dot or a word, it is this darker accent (5.8:1). */
+  --signal-ink: #526505;
+  --signal-wash: rgb(82 101 5 / 0.1);
+  --signal-a60: rgb(82 101 5 / 0.6);
+  --accent: #526505;
+  --focus: #0b0b0a;
+  --scrim: rgb(242 241 236 / 0.82);
+  --scrim-soft: rgb(242 241 236 / 0.6);
+  --error: #b3321c;
+  --error-wash: rgb(179 50 28 / 0.08);
+  --warn: #0b0b0a;
+  --warn-wash: rgb(11 11 10 / 0.06);
+  --card: #f8f7f3;
+  --card-line: #c9c8bf;
+  --frame-line: #c9c8bf;
+  --grid-paper: rgb(11 11 10 / 0.045);
+  --dot-grid: rgb(11 11 10 / 0.06);
+  --dot-field: rgb(11 11 10 / 0.1);
+  --glow: rgb(212 248 74 / 0.5);
+  --glow-core: rgb(212 248 74 / 0.9);
+  --shadow-media: 0 16px 28px rgb(11 11 10 / 0.14);
+  --shadow-pop: 0 0 0 1px rgb(11 11 10 / 0.1), 0 24px 48px -20px rgb(11 11 10 / 0.3);
+  --pill-bg: #0b0b0a;
+  --pill-fg: #f2f1ec;
+  --pill-hover: #2a2a26;
+  --pill-shadow: none;
+  --chip-bg: rgb(11 11 10 / 0.84);
+  --chip-fg: #f2f1ec;
+  --chip-lead-bg: #ffffff;
+  --chip-lead-fg: #0b0b0a;
   --lime-ink: #526505;
-  --lime-wash: #ebf3c5;
-  --mono-wash: #e6e5de;
+  --lime-wash: #e6efc0;
+  --mono-wash: #e4e3dc;
+  --mono-mark: rgb(11 11 10 / 0.16);
+  --graph-mesh: #c9cbbb;
+  --graph-spoke: #9aa07a;
+  --graph-node: #526505;
+  --media-bg-1: #e4e3dc;
+  --media-bg-2: #d9d8d0;
+  /* The filled action on paper: still lime, held by an ink hairline so its edge reads (lime on paper is 1.07:1). */
+  --action-line: #0b0b0a;
 }
-/* The tone scopes: an element with one of these, and everything inside it, reads its tone from --tone*. */
+
+.ink,
+.paper {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Tones (round 17, cut to lime and mono in round 19): kept for the price calculator and the service rows. */
 .tone-lime {
   --tone: var(--lime);
   --tone-on: var(--ink);
@@ -379,20 +370,6 @@
   --tone-ink: var(--text);
   --tone-wash: var(--mono-wash);
   --tone-mark: var(--mono-mark);
-}
-
-/* From 64em the Home headline shares the cover with the crop, and its column, not the slope, sets its size. */
-@media (min-width: 64em) {
-  :root {
-    --fs-display: clamp(2.5rem, 1.6rem + 5.6vw, 6.3rem);
-  }
-}
-/* A phone held sideways: section titles follow the screen's height as the Home headline does (--fs-display-land), so
-   the headline stays 1.25× the largest of them (gate H1): 35px at 844 × 390, under a 47px headline. */
-@media (max-height: 31.25em) and (orientation: landscape) {
-  :root {
-    --fs-h2: min(clamp(1.625rem, 0.9rem + 3.4vw, 4.25rem), 9svh);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

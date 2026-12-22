@@ -1,11 +1,11 @@
 ---
 title: Samp Hair & Spa
 seoTitle: Samp Hair & Spa Website Preview
-order: 2
+order: 3
 status: in-progress
-kind: Client website, Scarborough salon and spa
+kind: Design preview, Scarborough salon and spa
 year: '2026'
-summary: A new website for a neighbourhood hair salon and spa on Painted Post Drive in Scarborough, currently in progress.
+summary: A design preview of a new website for a neighbourhood hair salon and spa on Painted Post Drive in Scarborough. It isn’t launched, and the salon takes bookings its own way.
 role: I'm building it with Lovable (an AI-assisted website builder), working from a brief I wrote using the salon's verified details.
 serviceIds: [websites, seo, enquiry-workflows]
 tags: [Website, Booking requests]
@@ -18,9 +18,10 @@ scene: samp
 links:
   - label: See the work-in-progress preview
     url: https://samp-hair-spa.lovable.app/
-relationship: Client website
-websiteStatus: In progress, preview online
+relationship: Design preview
+websiteStatus: Design preview online, not launched
 checked: '2026-11-08'
+scopeNote: A preview I’m building, not a paid engagement or an endorsement. Its appointment form asks for a request; a request isn’t an appointment until the salon confirms it.
 roleShort: Wrote the brief from verified facts; building it with Lovable.
 problem: People choosing a salon on their phone need the services, starting prices, opening hours and an easy way to ask for an appointment.
 verification:

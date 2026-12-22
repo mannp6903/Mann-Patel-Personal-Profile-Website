@@ -128,20 +128,24 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
 
   it('M1: one motion token set in tokens.css, with the plan’s values, all 0 under reduced motion', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+    // "Cut" (21 Dec 2026, docs/44-cut.md): the brief asks for quieter motion: 120–200ms feedback on links and buttons,
+    // and 280–420ms for the one transition that shows something change (the Krish switch). No load-in rises and no page
+    // transitions, so the long reveal values (520ms, 800ms) and the page pair (220/420ms) came down. Same token set,
+    // same rules: one set, nothing literal, all 0 under reduced motion.
     const want: Record<string, string> = {
       '--ease-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
       '--ease-in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
       '--ease-in': 'cubic-bezier(0.7, 0, 0.84, 0)',
       '--ease-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-      '--dur-1': '160ms',
+      '--dur-1': '140ms',
       '--dur-2': '200ms',
-      '--dur-3': '320ms',
-      '--dur-4': '520ms',
-      '--dur-5': '800ms',
-      '--stagger': '60ms',
+      '--dur-3': '280ms',
+      '--dur-4': '380ms',
+      '--dur-5': '420ms',
+      '--stagger': '40ms',
       '--dur-loop': '4200ms',
-      '--dur-page-out': '220ms',
-      '--dur-page-in': '420ms',
+      '--dur-page-out': '160ms',
+      '--dur-page-in': '240ms',
     };
     for (const [name, value] of Object.entries(want)) expect(tokens, name).toContain(`${name}: ${value};`);
     // Every duration token, and only those, is in the set above.
@@ -356,7 +360,9 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
   it('C7: the two tones (lime, and mono since round 19) set every part, and every pair a visitor reads passes 4.5:1', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     // The values a token takes at night (the first :root that sets it) and by day (the day block that sets it).
-    const blocks = [...tokens.matchAll(/(:root(?:\[data-theme='day'\])?)\s*\{([^}]*)\}/g)];
+    // "Cut" (21 Dec 2026): each surface block also names its band class (`:root, .ink` and
+    // `:root[data-theme='day'], .paper`), so a band can switch inside a page; the block is read by its :root selector.
+    const blocks = [...tokens.matchAll(/(:root(?:\[data-theme='day'\])?)(?:,\s*\.(?:ink|paper))?\s*\{([^}]*)\}/g)];
     const value = (name: string, day: boolean): string | undefined => {
       const set = (sel: string) =>
         blocks.filter(([, s]) => s === sel).map(([, , body]) => body.match(new RegExp(`(?:^|[;\\s])${name}:\\s*([^;]+);`))?.[1].trim());

@@ -174,7 +174,8 @@ export const POST: APIRoute = async (context) => {
       body = {};
       for (const [k, v] of form.entries()) {
         if (typeof v !== 'string') continue;
-        if (k === 'services') body.services = [...((body.services as string[]) ?? []), v];
+        // Lists: the brief's services, and the fit check's needs (more than one since "Cut", 21 Dec 2026).
+        if (k === 'services' || k === 'need') body[k] = [...((body[k] as string[]) ?? []), v];
         else body[k] = v;
       }
     }

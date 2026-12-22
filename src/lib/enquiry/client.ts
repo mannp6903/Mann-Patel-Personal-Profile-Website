@@ -9,7 +9,7 @@
  *   "Copy my brief" button, so nothing typed is lost when the website can't send.
  */
 import { SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS, labelFor } from './options';
-import { FIT_FORM, FIT_TYPE_OPTIONS, FIT_NEED_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS } from '../fit';
+import { FIT_FORM, FIT_TYPE_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, needsLine } from '../fit';
 
 export type SendOutcome =
   | { kind: 'accepted'; body: { ok: true; id: string; duplicate?: boolean; acknowledgement?: string; fit?: string; next?: string } }
@@ -61,7 +61,7 @@ export function briefText(data: Record<string, unknown>): string {
     ['Help with', services.join('; ')],
     ['Business type', v('businessType') && labelFor(FIT_TYPE_OPTIONS, v('businessType'))],
     ['Opening', v('opening') && labelFor(FIT_OPENING_OPTIONS, v('opening'))],
-    ['Needs most', v('need') && labelFor(FIT_NEED_OPTIONS, v('need'))],
+    ['Needs', needsLine(data)],
     ['Decides', v('decision') && labelFor(FIT_DECISION_OPTIONS, v('decision'))],
     ['Starting point', v('packageId') && labelFor(PACKAGE_OPTIONS, v('packageId'))],
     ['Budget', v('budget') && labelFor(BUDGET_OPTIONS, v('budget'))],

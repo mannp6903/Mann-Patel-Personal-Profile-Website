@@ -46,6 +46,7 @@ export const faqs: Faq[] = [
 export const overviewFaqs: Faq[] = [
   {
     q: 'Where do you work?',
-    a: 'I’m based in Scarborough and work with small businesses across Toronto and the GTA, with a focus on Scarborough and North York.',
+    // "Cut" (21 Dec 2026): the answer /services/ shows under the question, word for word (its FAQPage repeats it).
+    a: 'I’m based in Scarborough, Toronto, and work with businesses across Toronto and the GTA, on a call, by email or in person.',
   },
 ];

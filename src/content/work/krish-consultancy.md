@@ -59,7 +59,7 @@ result: No results yet. The site launched on 17 December 2026, and no visitor or
 fact: Live since 17 December 2026. 29 pages, 0 broken links in a check the next day.
 nextStep: In the weeks after launch, add the site to Google Search Console and Bing, set up a Google Business Profile for the Nairobi office, and fill in the owner's details (email, office address, licence numbers) as he confirms them.
 description: 'How I built the website for Krish Consultancy, a Nairobi travel and visa firm, with every enquiry sent as a WhatsApp message. Live since 17 December 2026.'
-scopeNote: "I designed and built this website. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services."
+scopeNote: "I designed and built this website to a custom scope. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services. A quote request isn't a booked trip: the form writes a WhatsApp message, the owner replies with a price, and nothing is booked or paid on the website."
 updated: '2026-12-18'
 ---
 

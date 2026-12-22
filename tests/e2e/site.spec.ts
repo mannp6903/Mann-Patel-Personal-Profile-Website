@@ -161,7 +161,8 @@ test.describe('pages', () => {
     for (const path of ['/', '/about/', '/contact/', '/work/', '/work/nest-and-rest-cleaning/', '/services/web-design/', '/this-page-does-not-exist/']) {
       await page.goto(path);
       const out = page.locator(`a[href="${NEST_URL}"]`);
-      if (NEST_LIVE && ['/', '/about/', '/contact/'].includes(path)) await expect(out.first()).toBeAttached();
+      // "Cut": Home is the brief's short copy, which names Nest & Rest and links to its case study only.
+      if (NEST_LIVE && ['/about/', '/contact/'].includes(path)) await expect(out.first()).toBeAttached();
       if (!NEST_LIVE) {
         await expect(out).toHaveCount(0);
         if (path !== '/this-page-does-not-exist/') await expect(page.locator('a[href="/work/nest-and-rest-cleaning/"]').first()).toBeAttached();
@@ -187,14 +188,17 @@ test.describe('pages', () => {
     // Round 13 "Proof" (10 Dec 2026): the Home H1 is the headline Mann asked for; the title, the description and the
     // sentence under the H1 carry the service and the place (docs/33-proof-redesign.md, "Search").
     // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the H1 says who, what and where again.
-    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.', 'Websites, local SEO and Google Business Profile setup for Toronto small businesses. Published prices: websites from $1,950 CAD. Free website check.'],
-    ['/services/', 'Website, Local SEO & Booking Services | Mann Patel', 'Website, local SEO and enquiry services', 'Compare web design, local SEO, Google Business Profile setup and enquiry automation for Toronto service businesses. See packages and request a quote.'],
+    // "Cut" (21 Dec 2026): the brief's Home headline; the title and description keep the service and the place.
+    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'I build websites that make booking easy.', 'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.'],
+    // "Cut": the five public services, in the brief's words.
+    ['/services/', 'Website, Booking & Local SEO Services | Mann Patel', 'Website, booking and search services', 'Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses.'],
     // SEO audit, 20 Dec 2026: the price in the web design title, and answer-first descriptions with prices from the
     // price data on all three (the copy changed on purpose; the H1s are unchanged).
     ['/services/web-design/', 'Toronto Small Business Web Design from $1,950 | Mann Patel', 'Web design for Toronto small businesses', 'Small business websites in Toronto from $1,950 CAD: up to five pages, built for phones, tested before launch, in your name. Get a free website check.'],
     ['/services/local-visibility/', 'Local SEO & Google Business Profile Toronto | Mann Patel', 'Local SEO and Google Business Profile setup in Toronto', 'Google Business Profile setup and local SEO in Toronto for $650 CAD: categories, service area, listings and a simple way to ask for honest reviews.'],
     ['/services/enquiry-follow-up/', 'Online Booking & Missed-Call Text-Back, Toronto | Mann Patel', 'Enquiry follow-up and online booking for Toronto businesses', 'Online booking, missed-call text-back and quick replies for Toronto small businesses. $3,350 CAD with a new website, or added to the site you have.'],
-    ['/about/', 'About Mann Patel, Web Designer in Scarborough, Toronto', 'Hi, I’m Mann. I build websites for small businesses in Toronto, and I’m opening one of my own.', 'Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here.'],
+    // "Cut": About opens with the brief's line.
+    ['/about/', 'About Mann Patel, Web Designer in Scarborough, Toronto', 'I’m Mann. I build websites in Scarborough, and I’m building a service business of my own.', 'Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here.'],
     ['/work/', 'Toronto Small Business Website Projects | Mann Patel', 'Website projects for Toronto service businesses', 'See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks.'],
     ['/pricing/', 'Web Design & Local SEO Pricing in Toronto | Mann Patel', 'Toronto website prices, and what they cover.', 'Published prices in CAD: 5-page website $1,950, website + booking $3,350, fixes $450–$850, local SEO setup $650, care $149/month. Toronto and GTA.'],
     ['/vision/', 'Vision | Mann Patel, Web Designer in Toronto', 'Local businesses do the work. Software should run the rest.', 'What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next.'],
@@ -206,7 +210,8 @@ test.describe('pages', () => {
     // SEO audit Phase 4 (14 Nov 2026): plan C15, C16.
     ['/services/website-care/', 'Small Business Website Maintenance in Toronto | Mann Patel', 'Website maintenance for Toronto small businesses', 'Website Care, $149 a month: a monthly test enquiry through your form, your booking link checked, up to 30 minutes of edits and a note. Stop any month.'],
     // SEO audit, 1 Dec 2026: "ChatGPT" in the title and the H1; "Toronto" in the Scarborough title.
-    ['/services/ai-search-optimization/', 'ChatGPT & AI Search Optimization in Toronto | Mann Patel', 'ChatGPT and AI search optimization for Toronto businesses', 'See what ChatGPT, Gemini and Perplexity say about your business, then fix the public facts they draw on. Part of Google Listing Setup, $650 CAD.'],
+    // "Cut": AEO, GEO & SEO is quoted by scope after a search review (src/data/offer.ts).
+    ['/services/ai-search-optimization/', 'ChatGPT & AI Search Optimization in Toronto | Mann Patel', 'ChatGPT and AI search optimization for Toronto businesses', 'See what ChatGPT, Gemini, Perplexity and Google say about your business, then fix what they draw on. Quoted by scope after a search review.'],
     ['/web-design-scarborough/', 'Web Design in Scarborough, Toronto, Ontario | Mann Patel', 'Web design in Scarborough, Ontario', 'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.'],
   ];
   test('search copy: titles, H1s and descriptions name the service and the place', async ({ page }) => {
@@ -364,29 +369,24 @@ test.describe('layout', () => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       // Round 13 "Proof" (10 Dec 2026) moved the service and place words from the H1 to the sentence under it.
-      // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the H1 is one sentence that says who, what and where
-      // again (the growth report's service-and-place rule, 10 Nov 2026), with Mann's face in it.
+      // "Cut" (21 Dec 2026): the brief's headline; the line above it says who and where ("a web designer for Toronto
+      // service businesses"), and the name is the opening's full-width wordmark, its home link.
       const h1 = page.locator('h1');
-      expect((await h1.innerText()).replace(/\s+/g, ' ').trim()).toBe(
-        'Hi! I’m Mann Patel, a web designer helping Toronto’s small businesses get found, chosen and booked.',
-      );
+      expect((await h1.innerText()).replace(/\s+/g, ' ').trim()).toBe('I build websites that make booking easy.');
       await expect(h1).toBeInViewport();
       const hero = page.locator('#hero');
+      await expect(hero.locator('.hero__intro')).toHaveText('I’m a web designer for Toronto service businesses.');
+      await expect(hero.locator('.hero__intro')).toBeInViewport();
+      await expect(hero.getByRole('link', { name: 'Mann Patel, home' })).toHaveAttribute('href', '/');
       const cta = hero.getByRole('link', { name: 'Get a free website check' });
       await expect(cta).toBeInViewport();
       await expect(cta).toHaveAttribute('href', '/contact/?package=check-up#check');
-      // What the free check is, and the starting price, stay in the open. Round 15 video pass (11 Dec 2026): they are the
-      // sentence that peeks below the opening, not a note under the button.
-      await expect(page.locator('.intro__say')).toContainText('The website check is free: I look at your website and Google listing, then reply myself.');
-      await expect(page.locator('.intro__price')).toHaveText('$1,950');
-      await expect(page.locator('.intro__price')).toBeInViewport();
-      // D1 and D2 (17 Nov 2026) stay: no service chips or recent-work cards in the hero, and one main action. "What I do"
-      // links all three core services, and the work cards name every project.
-      // SEO audit, 20 Dec 2026: + a quieter "Call 647-978-6903" beside the free check (changed on purpose).
+      // D1 and D2 (17 Nov 2026) stay: no service chips or recent-work cards in the hero, and one main action, with the
+      // phone number beside it (SEO audit, 20 Dec 2026; "Cut": the number on its own, as the brief writes it).
       await expect(hero.locator('.hero__services, .hero__recent')).toHaveCount(0);
-      expect(await hero.locator('a').evaluateAll((els) => els.map((e) => e.textContent!.replace(/\s+/g, ' ').trim()))).toEqual([
+      expect(await hero.locator('a:not([data-home-name])').evaluateAll((els) => els.map((e) => e.textContent!.replace(/\s+/g, ' ').trim()))).toEqual([
         'Get a free website check',
-        'Call 647-978-6903',
+        '647-978-6903',
       ]);
       const call = hero.locator('[data-hero-call]');
       await expect(call).toHaveAttribute('href', /^tel:\+16479786903$/);
@@ -395,8 +395,8 @@ test.describe('layout', () => {
       const box = (await call.boundingBox())!;
       expect(box.height, 'call link tap height').toBeGreaterThanOrEqual(43.5);
       expect(box.width, 'call link tap width').toBeGreaterThanOrEqual(43.5);
-      for (const href of ['/services/local-visibility/', '/services/enquiry-follow-up/', '/services/web-design/'])
-        await expect(page.locator(`#what a[href="${href}"]`)).toHaveCount(1);
+      // "Cut": the five services follow the work, each linked to its own page.
+      await expect(page.locator('#what a[href^="/services/"]')).toHaveCount(5);
       for (const slug of ['krish-consultancy', 'samp-hair-spa', 'nest-and-rest-cleaning'])
         await expect(page.locator(`#work a[href="/work/${slug}/"]`)).toHaveCount(1);
     });
@@ -413,10 +413,11 @@ test.describe('layout', () => {
     test(`selected work starts by y=${maxProject} at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
+      // "Cut" (21 Dec 2026): the projects are the numbered list (#work .wl > li): Krish first, then Nest & Rest and Samp.
       const pos = await page.evaluate(() => ({
         next: document.querySelector('main > section[id]:not(#hero)')!.id,
-        first: document.querySelector('#work .wc')!.getBoundingClientRect().top + scrollY,
-        last: [...document.querySelectorAll('#work .wc:not(.wc--next)')].pop()!.getBoundingClientRect().top + scrollY,
+        first: document.querySelector('#work .wl > li')!.getBoundingClientRect().top + scrollY,
+        last: [...document.querySelectorAll('#work .wl > li')].pop()!.getBoundingClientRect().top + scrollY,
         what: document.getElementById('what')!.getBoundingClientRect().top + scrollY,
       }));
       expect(pos.next).toBe('work');
@@ -427,87 +428,117 @@ test.describe('layout', () => {
 });
 
 test.describe('navigation', () => {
-  test('phone menu opens as a dialog, closes with Escape and returns focus', async ({ page }) => {
+  // "Cut" (21 Dec 2026, docs/44-cut.md): the menu is a <details> disclosure, so it opens without JavaScript; with
+  // JavaScript it closes on Escape (focus back on its button), on a link, or on the space around the index.
+  test('phone menu opens, closes with Escape and returns focus', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const btn = page.locator('[data-menu-open]');
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    const menu = page.locator('[data-header] [data-menu]');
+    const btn = menu.locator('summary');
+    await expect(btn).toHaveAccessibleName('Menu');
+    await expect(menu).not.toHaveAttribute('open');
+    // Contact stays in the bar on phones (the brief); the other places are in the menu.
+    await expect(page.locator('[data-header] nav[aria-label="Main"]').getByRole('link', { name: 'Contact', exact: true })).toBeVisible();
     await btn.click();
-    const sheet = page.locator('#site-menu');
-    await expect(sheet).toBeVisible();
-    await expect(btn).toHaveAttribute('aria-expanded', 'true');
-    // Round 12 "Plain" (10 Dec 2026): Home, Work, Services, Prices, About and Contact, then the free-check button and the
-    // direct ways to reach Mann. Guides and Vision are in the footer (D3, 17 Nov 2026; Guides since round 12).
-    // Round 15 "Day and night": the same six places, named Work, Projects, Services, Prices, Story and Contact.
-    await expect(sheet.getByRole('navigation', { name: 'Menu' }).getByRole('link')).toHaveCount(6);
-    await expect(sheet.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute('href', '/contact/');
-    await expect(sheet.locator('.sheet__cta')).toHaveAttribute('href', '/contact/?package=check-up#check');
-    await expect(sheet.getByRole('link', { name: 'Prices', exact: true })).toHaveAttribute('href', '/pricing/');
-    await expect(sheet.getByRole('link', { name: 'Vision', exact: true })).toHaveCount(0);
-    await expect(page.locator('footer nav[aria-label="Footer"] a[href="/vision/"]')).toHaveText('Vision');
-    await expect(sheet.locator('a[href="/contact/"]')).toHaveCount(1);
-    await expect(sheet.locator('a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me\?/);
-    await expect(sheet.getByRole('link', { name: 'Services' })).toBeVisible();
+    await expect(menu).toHaveAttribute('open', '');
+    const panel = menu.locator('[data-menu-panel]');
+    await expect(panel).toBeVisible();
+    const index = panel.getByRole('navigation', { name: 'Site index' });
+    for (const [name, href] of [
+      ['Home', '/'],
+      ['Work', '/work/'],
+      ['Services', '/services/'],
+      ['Pricing', '/pricing/'],
+      ['About', '/about/'],
+      ['Contact', '/contact/'],
+    ])
+      await expect(index.getByRole('link', { name, exact: true }).first()).toHaveAttribute('href', href);
+    await expect(panel.locator('.menu__reach .btn')).toHaveAttribute('href', '/contact/?package=check-up#check');
+    await expect(panel.locator('a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me/);
+    await expect(page.locator('main')).toHaveJSProperty('inert', true);
     await page.keyboard.press('Escape');
-    await expect(sheet).toBeHidden();
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).not.toHaveAttribute('open');
+    await expect(panel).toBeHidden();
     await expect(btn).toBeFocused();
+    await expect(page.locator('main')).toHaveJSProperty('inert', false);
   });
 
-  test('phone menu dismisses from the backdrop and marks the current page', async ({ page }) => {
+  test('phone menu dismisses from the space around it and marks the current page', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/services/');
-    const btn = page.locator('[data-menu-open]');
-    await btn.click();
-    const sheet = page.locator('#site-menu');
-    await expect(sheet.getByRole('link', { name: 'Services', exact: true })).toHaveAttribute('aria-current', 'page');
-    await page.waitForTimeout(400);
-    await page.mouse.click(2, 400);
-    await expect(sheet).toBeHidden();
-    await expect(btn).toBeFocused();
+    const menu = page.locator('[data-header] [data-menu]');
+    await menu.locator('summary').click();
+    const panel = menu.locator('[data-menu-panel]');
+    await expect(panel.getByRole('navigation', { name: 'Site index' }).getByRole('link', { name: 'Services', exact: true })).toHaveAttribute('aria-current', 'page');
+    // The panel's own margin, outside the index and the contact links.
+    const box = (await panel.boundingBox())!;
+    await page.mouse.click(box.x + 2, Math.min(box.y + box.height, 844) - 10);
+    await expect(menu).not.toHaveAttribute('open');
+    // A link closes it too.
+    await menu.locator('summary').click();
+    await panel.getByRole('link', { name: 'Work', exact: true }).click();
+    await expect(page).toHaveURL(/\/work\/$/);
   });
 
-  test('the header keeps the whole MANN PATEL wordmark at every scroll position (18 Nov 2026, Mann)', async ({ page }) => {
+  test('menu without JavaScript: the disclosure still opens and every link is there', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const menu = page.locator('[data-header] [data-menu]');
+    await menu.locator('summary').click();
+    await expect(menu.getByRole('navigation', { name: 'Site index' }).getByRole('link', { name: 'Contact', exact: true })).toBeVisible();
+    await ctx.close();
+  });
+
+  // Mann, 18 Nov 2026: the header kept the whole MANN PATEL wordmark at every scroll position. "Cut" (the brief, 21 Dec
+  // 2026): "If using the oversized wordmark as the home link, omit a competing header logo there. On internal pages use
+  // the compact wordmark." So Home's bar has no logo (the opening's name is the home link), and every other page's bar
+  // has the compact wordmark, whole and at full opacity, on a solid bar.
+  test('the header: no competing logo on Home; the compact wordmark on every other page', async ({ page }) => {
     for (const viewport of [
       { width: 390, height: 844 },
       { width: 1440, height: 900 },
     ]) {
       await page.setViewportSize(viewport);
       await page.goto('/');
-      // Round 12 "Plain" (10 Dec 2026): no lock-on any more. The whole wordmark is shown, inside the bar, at full opacity:
-      // on load, scrolled well past the hero, and back at the top.
-      const shown = () =>
-        page.evaluate(() => {
-          const svg = document.querySelector('[data-header] .wordmark__logo')!;
+      await expect(page.locator('[data-header] .hdr__home')).toHaveCount(0);
+      await expect(page.locator('#hero [data-home-name]')).toHaveAccessibleName('Mann Patel, home');
+      await expect(page.locator('#hero [data-home-name]')).toBeInViewport();
+      for (const path of ['/services/', '/about/', '/work/krish-consultancy/']) {
+        await page.goto(path);
+        const shown = await page.evaluate(() => {
+          const link = document.querySelector('[data-header] .hdr__home')!;
+          const svg = link.querySelector('svg')!;
           const bar = document.querySelector('[data-header]')!.getBoundingClientRect();
           const r = svg.getBoundingClientRect();
           let opacity = 1;
           for (let e: Element | null = svg; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
           return opacity === 1 && r.width > 50 && r.top >= bar.top && r.bottom <= bar.bottom ? 'whole' : `opacity ${opacity}, ${r.top}–${r.bottom} in ${bar.top}–${bar.bottom}`;
         });
-      expect(await shown(), `${viewport.width}px on load`).toBe('whole');
-      await page.mouse.wheel(0, 2500);
-      await page.waitForTimeout(800);
-      expect(await shown(), `${viewport.width}px scrolled`).toBe('whole');
-      // The bar behind it is solid, so text scrolling underneath never shows through the logo.
-      const bar = await page.evaluate(() => {
-        const cs = getComputedStyle(document.querySelector('[data-header]')!);
-        return { background: cs.backgroundColor, opacity: cs.opacity };
-      });
-      expect(bar.background, `${viewport.width}px header background`).toMatch(/^rgb\(/);
-      expect(bar.opacity).toBe('1');
-      await page.mouse.wheel(0, -5000);
-      await page.waitForTimeout(800);
-      expect(await shown(), `${viewport.width}px back at the top`).toBe('whole');
+        expect(shown, `${path} at ${viewport.width}px`).toBe('whole');
+        await expect(page.locator('[data-header] .hdr__home')).toHaveAttribute('href', '/');
+        const bar = await page.evaluate(() => getComputedStyle(document.querySelector('[data-header]')!).backgroundColor);
+        expect(bar, `${path} header background`).toMatch(/^rgb\(/);
+      }
     }
   });
 
-  test('the header stays on screen while scrolling', async ({ page }) => {
+  // "Cut": the bar is not sticky, so nothing floats over the work (the brief: no floating strips covering the work). Index
+  // questions may still stay beside their answers (sticky inside their own section, gate L1).
+  // This replaces "the header stays on screen while scrolling" (docs/44-cut.md lists it for Mann to confirm).
+  test('the header scrolls away with the page; nothing is fixed over the work', async ({ page }) => {
     await page.goto('/services/');
     await page.mouse.wheel(0, 3000);
     await page.waitForTimeout(400);
-    const box = await page.locator('[data-header]').boundingBox();
-    expect(box?.y).toBe(0);
+    const box = (await page.locator('[data-header]').boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(0);
+    const fixed = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        // checkVisibility(): the closed menu's panel is fixed too, but not shown.
+        .filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility() && !e.closest('[data-consent], .skip-link'))
+        .map((e) => e.className || e.tagName),
+    );
+    expect(fixed).toEqual([]);
   });
 
   test('skip link moves focus to main content', async ({ page }) => {
@@ -545,22 +576,22 @@ test.describe('home interactions', () => {
   // agent graph and the old framed portrait stay gone.
   // Dec 2026 (Mann: remove the round photo from the headline; show a profile photo like the story's, to earn trust):
   // the headline is text only, and a framed print of Mann follows the opening with a line saying who does the work.
-  test('Home: no round photo in the headline; a framed profile photo with his name follows', async ({ page }) => {
+  // "Cut" (21 Dec 2026): the brief's opening sets the portrait beside the name (a cut edge on its frame), so the
+  // photo moved from the framed print after the opening into it. The headline itself is still text only.
+  test('Home: no round photo in the headline; the portrait sits beside the name in the opening', async ({ page }) => {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       await expect(page.locator('#hero-title img, #hero-title .hero__face')).toHaveCount(0);
       await expect(page.locator('#hero-title :is(a, button)')).toHaveCount(0);
-      const photo = page.locator('.meet__print img');
+      const photo = page.locator('#hero .hero__face img');
       await expect(photo).toHaveCount(1);
-      await photo.scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => (document.querySelector('.meet__print img') as HTMLImageElement).naturalWidth > 0);
-      await expect(photo).toBeVisible();
-      await expect(photo).not.toHaveAttribute('alt', '');
-      await expect(page.locator('.meet__cap')).toHaveText('Me, Mann Patel');
+      await page.waitForFunction(() => (document.querySelector('#hero .hero__face img') as HTMLImageElement).naturalWidth > 0);
+      await expect(photo).toBeInViewport();
+      await expect(photo).toHaveAttribute('alt', /^Mann Patel /);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${w}px sideways scroll`).toBe(true);
     }
-    await expect(page.locator('[data-agent-graph], [data-ag-toggle], [data-tune], [data-signal-sculpture], [data-hero-portrait], .hp__print, .stage, .moment')).toHaveCount(0);
+    await expect(page.locator('[data-agent-graph], [data-ag-toggle], [data-tune], [data-signal-sculpture], [data-hero-portrait], .hp__print, .meet__print, .stage, .moment')).toHaveCount(0);
   });
 
   // Round 13 "Proof" (docs/33-proof-redesign.md §4): the signature interaction. "See the full screen" pulls the crop of
@@ -622,8 +653,9 @@ test.describe('home interactions', () => {
       const ctx = await browser.newContext({ ...opts, viewport: { width: 390, height: 844 } });
       const page = await ctx.newPage();
       await page.goto('/');
-      await expect(page.locator('.meet__print img')).toHaveCount(1);
-      for (const sel of ['#hero-title', '.wc__link'])
+      // "Cut" (21 Dec 2026): the portrait is in the opening; the second and third projects are links with a picture.
+      await expect(page.locator('#hero .hero__face img')).toHaveCount(1);
+      for (const sel of ['#hero-title', '#hero .hero__face', '#work .wp'])
         expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName), `${sel} ${JSON.stringify(opts)}`).toBe('none');
       await ctx.close();
     }
@@ -633,41 +665,40 @@ test.describe('home interactions', () => {
   // 14 "Live": in the order a customer meets them (get found, get chosen, get booked).
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): "What I do", three columns with an
   // icon each, and each service's price under it (the price list left Home for /pricing/).
-  test('"What I do" names the three core services, links to each focused page and gives each its price', async ({ page }) => {
+  // "Cut" (21 Dec 2026): the brief's Home lists the five services by name only, under "Services", each linking to its
+  // page, with "Pricing" beside the heading. "Move … prices … to appropriate linked pages": the prices are on
+  // /pricing/ and /services/, and Home's structured data carries no offers (scripts/seo-check.mjs).
+  test('Home names the five services, links each to its page, and leaves the prices to /pricing/', async ({ page }) => {
     await page.goto('/');
     const what = page.locator('#what');
-    // Round 15 video pass (11 Dec 2026): the heading is for screen readers and the outline; the three services say it.
-    // SEO audit, 20 Dec 2026: renamed on purpose (it was "What I do").
-    await expect(what.getByRole('heading', { level: 2 })).toHaveText('Websites, Google listings and booking');
-    const items = what.locator('.svc__item');
-    await expect(items).toHaveCount(3);
-    for (const [i, [slug, name, price]] of [
-      ['local-visibility', 'Google listings', '$650 one-time setup'],
-      ['web-design', 'Websites', '$1,950 for up to five pages'],
-      ['enquiry-follow-up', 'Booking and replies', '$3,350 with a new website'],
-    ].entries()) {
-      const link = items.nth(i).getByRole('heading', { level: 3 }).getByRole('link');
-      await expect(link).toHaveText(name);
-      await expect(link).toHaveAttribute('href', `/services/${slug}/`);
-      await expect(items.nth(i).locator('.svc__text')).not.toBeEmpty();
-      await expect(items.nth(i).locator('.svc__price')).toHaveText(price);
-    }
-    await expect(what.getByRole('link', { name: 'All services' })).toHaveAttribute('href', '/services/');
+    await expect(what.getByRole('heading', { level: 2 })).toHaveText('Services');
+    const links = what.locator('.sv__a');
+    expect(await links.evaluateAll((els) => els.map((e) => [e.getAttribute('href'), (e.querySelector('.sv__name')?.textContent ?? '').trim()]))).toEqual([
+      ['/services/web-design/', 'Website Design & Redesign'],
+      ['/services/enquiry-follow-up/', 'Websites That Book Appointments'],
+      ['/services/ai-search-optimization/', 'AEO, GEO & SEO'],
+      ['/services/local-visibility/', 'ChatGPT & Google Business Profiles'],
+      ['/services/ai-receptionist/', 'AI Receptionist'],
+    ]);
+    await expect(what.getByRole('link', { name: 'Pricing', exact: true })).toHaveAttribute('href', '/pricing/');
     // Case studies link to the service they are evidence for.
     await page.goto('/work/nest-and-rest-cleaning/');
     await expect(page.locator('main a[href="/services/web-design/"]').first()).toBeAttached();
   });
 
-  // Round 15: the five-row price list left Home; each core service's price is said once, in "What I do", in Canadian
-  // dollars plus tax, with a link to what each price includes.
-  test('the home page gives each core service’s price, in Canadian dollars plus tax, and links to the full pricing page', async ({ page }) => {
+  // Round 15: each core service's price was said once on Home, in "What I do".
+  // "Cut" (21 Dec 2026): none on Home now (the brief moves prices off it); /pricing/ and /services/ give each one, in
+  // Canadian dollars plus tax.
+  test('prices: none on Home; /pricing/ and /services/ give each one in Canadian dollars plus tax', async ({ page }) => {
     await page.goto('/');
-    const what = page.locator('#what');
-    expect(await what.locator('.svc__price').allInnerTexts()).toEqual(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
-    await expect(what.locator('.svc__tax')).toHaveText('Canadian dollars, plus tax.');
-    await expect(what.getByRole('link', { name: 'What each price includes' })).toHaveAttribute('href', '/pricing/');
-    // No price list or summary repeating them.
+    expect(((await page.locator('main').textContent()) ?? '').match(/\$\d/g)).toBeNull();
     await expect(page.locator('#prices, #summary')).toHaveCount(0);
+    for (const path of ['/pricing/', '/services/']) {
+      await page.goto(path);
+      const text = (await page.locator('main').textContent()) ?? '';
+      for (const price of ['$1,950', '$3,350', '$650', '$149']) expect(text, `${path} ${price}`).toContain(price);
+      expect(text, path).toMatch(/Canadian dollars, plus tax|plus tax/);
+    }
   });
 
   test('reduced motion: headings and reveals are visible immediately and the hero does not animate', async ({ browser }) => {
@@ -685,38 +716,40 @@ test.describe('home interactions', () => {
     await ctx.close();
   });
 
-  for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
+  // "Cut" (21 Dec 2026): + a landscape phone (the first column takes two of three there).
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844], [844, 390]]) {
     test(`phones: the menu fits on one ${w}x${h} screen, down to the email address`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      await page.locator('[data-menu-open]').click();
-      const sheet = page.locator('[data-menu]');
+      await page.locator('[data-header] [data-menu] summary').click();
+      const sheet = page.locator('[data-header] [data-menu-panel]');
       await expect(sheet).toBeVisible();
       await page.waitForTimeout(700);
-      const fit = await sheet.evaluate((d) => d.scrollHeight - d.clientHeight);
-      expect(fit).toBeLessThanOrEqual(1);
-      // D3 (design upgrade, 17 Nov 2026): Vision is in the footer, not the menu (and Guides, since round 12).
-      // Round 15: Work (Home) and Projects (/work/), and About is Story.
-      for (const name of ['Home', 'Work', 'Services', 'Prices', 'Story', 'Contact'])
-        await expect(sheet.getByRole('link', { name, exact: true }).first()).toBeInViewport();
-      await expect(sheet.locator('.sheet__cta')).toBeInViewport();
-      await expect(sheet.locator('a[data-contact="email"]')).toBeInViewport();
+      // "Cut" (21 Dec 2026): the panel scrolls on to the projects and services, but the main pages, the free check, the
+      // email address and the phone number are all on its first screen.
+      for (const name of ['Home', 'Work', 'Services', 'Pricing', 'About', 'Contact'])
+        await expect(sheet.locator('.menu__big').getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(sheet.locator('.menu__reach .btn')).toBeInViewport({ ratio: 1 });
+      await expect(sheet.locator('a[data-contact="email"]')).toBeInViewport({ ratio: 1 });
+      await expect(sheet.locator('a[data-contact="phone"]')).toBeInViewport({ ratio: 1 });
     });
   }
 
   // Round 13 "Proof" and round 14 "Live" opened the phone page with the stage and the proof crop.
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the headline (with Mann's face in it)
-  // opens the page under the header; the header has no button at all (gate U2) and keeps the Work | Story switch and
-  // Menu.
-  test('phones: the header has no Contact or free-check button, and the headline opens the page', async ({ page }) => {
+  // opens the page under the header; the header has no button at all (gate U2).
+  // "Cut" (21 Dec 2026): the brief asks to "keep Contact visible on mobile", so Contact is a plain text link in the bar
+  // (still no filled button there), beside the Menu; this reverses the 14 Nov 2026 choice (docs/44-cut.md).
+  test('phones: the header keeps Contact as a link (no free-check button), and the opening comes first', async ({ page }) => {
     for (const [w, h] of [[360, 800], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      // 14 Nov 2026 (round 2): Mann asked to remove the top Contact button on phones; Contact stays in the menu.
-      await expect(page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true })).toBeHidden();
-      await expect(page.locator('[data-header] .hdr__bar .btn')).toHaveCount(0);
-      await expect(page.locator('[data-menu-open]')).toBeVisible();
-      await expect(page.locator('[data-header] .dn')).toBeVisible();
+      const contact = page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true });
+      await expect(contact).toBeVisible();
+      await expect(contact).toHaveAttribute('href', '/contact/');
+      await expect(page.locator('[data-header] .hdr__bar .btn:visible')).toHaveCount(0);
+      await expect(page.locator('[data-header] [data-menu] summary')).toBeVisible();
+      await expect(page.locator('[data-header]').getByRole('link', { name: 'Work', exact: true })).toBeHidden();
       // Round 15 video pass (11 Dec 2026): the opening fills the first screen, with the headline and its button at its
       // foot under the light, so the headline is no longer right under the header. It is still the first thing in the
       // page, and all of it is on the first screen.
@@ -728,7 +761,9 @@ test.describe('home interactions', () => {
         );
         return before.map((e) => e.className);
       });
-      expect(first, `${w}px: nothing with words comes before the headline`).toEqual([]);
+      // "Cut" (22 Dec 2026): the brief's Home copy reads name, role line, headline, so the one line "I'm a web designer
+      // for Toronto service businesses." comes before the H1 (the name is the wordmark, which has no visible words).
+      expect(first, `${w}px: only the role line comes before the headline`).toEqual(['hero__intro']);
     }
   });
 
@@ -755,7 +790,9 @@ test.describe('home interactions', () => {
         () => [...document.querySelectorAll<HTMLImageElement>('main img')].filter((i) => /mann-patel-(avatar|portrait)/.test(i.currentSrc || i.src)).length,
       );
       expect(portraits, `${w}px`).toBe(1);
-      await expect(page.locator('.meet__print img')).toHaveAttribute('src', /mann-patel-portrait/);
+      // "Cut" (21 Dec 2026): the portrait is in the opening, beside the name (.hero__face), not in the H1.
+      await expect(page.locator('.hero__face img')).toHaveAttribute('src', /mann-patel-portrait/);
+      await expect(page.locator('#hero-title img')).toHaveCount(0);
       await expect(page.locator('#who, #how')).toHaveCount(0);
     }
     for (const [from, to] of [['who', '/about/'], ['how', '/about/#process']]) {
@@ -768,18 +805,19 @@ test.describe('home interactions', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await page.goto('/');
-    // Round 15 video pass (11 Dec 2026): on a phone the header is the wordmark and the Work | Story switch; the menu
-    // needs a script, so without one it is not offered, and the footer's links reach every page.
-    await expect(page.locator('[data-header] .dn').getByRole('link', { name: 'Story' })).toBeVisible();
-    await expect(page.locator('[data-menu-open]')).toBeHidden();
-    await expect(page.locator('footer a[href="/services/"]').first()).toBeAttached();
-    await page.locator('.meet__print img').scrollIntoViewIfNeeded();
-    await expect(page.locator('.meet__print img')).toBeVisible();
-    // Round 15: the work cards' screens and the small details show without a script.
-    await page.locator('#work .wc').first().scrollIntoViewIfNeeded();
-    await expect(page.locator('#work .wc__media img').first()).toBeVisible();
-    await page.locator('#details').scrollIntoViewIfNeeded();
-    await expect(page.locator('#details .ds__card').first()).toBeVisible();
+    // "Cut" (21 Dec 2026): Contact stays in the bar, and the menu is a <details> disclosure, so it still opens without a
+    // script, with the site index (Home's footer is the brief's short close).
+    await expect(page.locator('[data-header]').getByRole('link', { name: 'Contact', exact: true })).toBeVisible();
+    await expect(page.locator('[data-header] [data-menu] summary')).toBeVisible();
+    await page.locator('[data-header] [data-menu] summary').click();
+    await expect(page.locator('[data-menu-panel] a[href="/services/"]').first()).toBeVisible();
+    await page.locator('[data-header] [data-menu] summary').click();
+    await expect(page.locator('.hero__face img')).toBeVisible();
+    // The projects' screens show without a script; Krish's frame shows its landing page and a link to the quote example.
+    await page.locator('#work .wl > li').first().scrollIntoViewIfNeeded();
+    await expect(page.locator('#work .wl > li img').first()).toBeVisible();
+    await expect(page.locator('[data-kx] [data-kx-btn]').first()).toBeHidden();
+    await expect(page.locator('[data-kx] a[data-kx-static]').first()).toBeVisible();
     // Without JavaScript the proof on Samp's case study shows its readable crop, and its two buttons (which need a
     // script) are not offered.
     await page.goto('/work/samp-hair-spa/');
@@ -827,7 +865,9 @@ test.describe('phones: short pages', () => {
     // booking request (a swipe row, about 1.2 screens). Measured 8.07 and 9.32. Were 7.75.
     // 19 Dec 2026 (inbound system, bookingUrl set): + "Book a 15-minute call" in the footer's close (8.24 before, 8.31
     // after). Was 8.25.
-    '/work/nest-and-rest-cleaning/': 8.5,
+    // "Cut" (21 Dec 2026, docs/44-cut.md): + the hands-on price builder the brief asks for (#try, about 1.3 screens at
+    // 390), while the footer is about 340px shorter (1195 against 1537). 9.30 measured. Was 8.5.
+    '/work/nest-and-rest-cleaning/': 9.5,
     // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): + the hands-on booking card, one phone-sized panel
     // (about a screen; 10.31 measured). Was 9.5. /pricing/ gains the calculator and measures 15.25, inside its 16.
     '/work/samp-hair-spa/': 10.5,
@@ -844,7 +884,9 @@ test.describe('phones: short pages', () => {
     // "I work in English, Gujarati and Hindi." line in the "Prefer to talk?" card. Was 3.75.
     // Round 15 "Day and night": + "Currently taking new projects in Toronto and the GTA" under the heading (4.34
     // measured). Was 4.25.
-    '/contact/': 4.5,
+    // "Cut" (21 Dec 2026): the page itself is the same height (2615 against 2626); the footer's index now appears here as
+    // on every page (+62px). 4.53 measured. Was 4.5.
+    '/contact/': 4.6,
     '/services/web-design/': 15, // plus the Website Fix package, the redesign section and its services
     // 16 Nov 2026 (Website Playbook): footer links at least 44 × 44px make the phone footer about 70px taller.
     // SEO audit, 20 Dec 2026: + "Review management", its own section with an anchor the other pages link to (about 0.7
@@ -893,8 +935,10 @@ test.describe('phones: short pages', () => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');
       // Round 12 "Plain" (10 Dec 2026): the projects are rows, one under the other, each linking to its case study.
-      // Round 15 "Day and night": cards, still one under the other on phones; the open card for the next project follows.
-      const cards = page.locator('#work .wc:not(.wc--next)');
+      // Round 15 "Day and night": cards, still one under the other on phones.
+      // "Cut" (21 Dec 2026): a numbered list in the brief's order and words: 01 Krish (a client), 02 Nest & Rest (Mann's
+      // own business), 03 Samp (a design preview, so never shown as a live client site).
+      const cards = page.locator('#work .wl > li');
       // 6 Dec 2026: Krish Consultancy, a second client website, joins the work.
       await expect(cards).toHaveCount(3);
       const boxes = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, top: r.top })));
@@ -905,19 +949,18 @@ test.describe('phones: short pages', () => {
       expect(boxes[1].top).toBeGreaterThan(boxes[0].top);
       expect(boxes[2].top).toBeGreaterThan(boxes[1].top);
       await expect(page.locator('#work [data-rail]')).toHaveCount(0);
-      // 22 Nov 2026 (upgrade report R12.3): the client projects lead; Mann's own business follows, labelled as his.
-      // 18 Dec 2026: Krish Consultancy launched at krishconsultancy.org (17 Dec), so its card says "Live"; Samp is still in progress.
-      for (const [i, name, label] of [[0, 'Krish Consultancy', 'Live'], [1, 'Samp Hair & Spa', 'In progress']] as const) {
-        await expect(cards.nth(i)).toContainText(name);
-        await expect(cards.nth(i)).toContainText('Client website');
-        await expect(cards.nth(i).locator('.wc__tags')).toContainText(label);
+      for (const [i, n, name, label, href] of [
+        [0, '01', 'Krish Consultancy', 'Client · Nairobi', '/work/krish-consultancy/'],
+        [1, '02', 'Nest & Rest Cleaning', 'My business', '/work/nest-and-rest-cleaning/'],
+        [2, '03', 'Samp Hair & Spa', 'Design preview', '/work/samp-hair-spa/'],
+      ] as const) {
+        await expect(cards.nth(i)).toContainText(n);
+        await expect(cards.nth(i).getByRole('heading', { level: 3 })).toHaveText(name);
+        await expect(cards.nth(i)).toContainText(label);
+        await expect(cards.nth(i).locator(`a[href="${href}"]`).first()).toBeAttached();
       }
-      await expect(cards.nth(2)).toContainText('My own business');
-      // The card's status tags are short: "Website live" (or "Live link paused"), and since 13 Dec 2026 when the business
-      // opens, so a live site never reads as an open business (the case study keeps the full status line).
-      await expect(cards.nth(2).locator('.wc__tags')).toContainText(NEST_LIVE ? 'Website live' : 'Live link paused');
-      await expect(cards.nth(2).locator('.wc__tags')).toContainText('Opens summer 2027');
-      await expect(cards.nth(2)).toContainText('opening summer 2027');
+      // No project on Home claims more than it is: Samp is not called live or a client launch.
+      await expect(cards.nth(2)).not.toContainText(/\blive\b|launched/i);
       await noHorizontalOverflow(page);
     }
   });
@@ -943,7 +986,8 @@ test.describe('phones: short pages', () => {
   // SEO audit Phase 2 (14 Nov 2026): the long question list on /services/ was split up, each question in one
   // place. Every FAQPage in structured data lists exactly the questions the page shows.
   test('FAQ structured data matches the questions each page shows', async ({ page }) => {
-    for (const path of ['/', '/services/', '/pricing/', '/services/web-design/', '/services/local-visibility/', '/services/enquiry-follow-up/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/', '/web-design-scarborough/', '/services/website-care/', '/services/ai-search-optimization/']) {
+    // "Cut" (21 Dec 2026): Home has no questions now, so it has no FAQPage either (checked below).
+    for (const path of ['/services/', '/pricing/', '/services/web-design/', '/services/local-visibility/', '/services/enquiry-follow-up/', '/websites-for-cleaning-companies/', '/websites-for-salons-and-spas/', '/web-design-scarborough/', '/services/website-care/', '/services/ai-search-optimization/']) {
       await page.goto(path);
       const blocks = await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => JSON.parse(x.textContent || '{}')));
       const faq = blocks.find((b) => b['@type'] === 'FAQPage');
@@ -956,6 +1000,10 @@ test.describe('phones: short pages', () => {
       const shown = [...asked, ...headings].sort();
       expect(shown, path).toEqual(inSchema);
     }
+    await page.goto('/');
+    const home = await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => JSON.parse(x.textContent || '{}')['@type']));
+    expect(home).not.toContain('FAQPage');
+    await expect(page.locator('main details.acc')).toHaveCount(0);
   });
 
   test('a case study opens with its start, and "Read the full case study" shows the rest', async ({ page }) => {
@@ -995,7 +1043,8 @@ test.describe('new pages (SEO audit Phase 3)', () => {
 
   const INDUSTRY: [string, string, string[], [string, string][]][] = [
     ['/websites-for-cleaning-companies/', 'nest-and-rest-cleaning', ['My own business', NEST_STATUS, 'Business opens summer 2027'], [['Website', '$1,950'], ['Google Listing Setup', '$650']]],
-    ['/websites-for-salons-and-spas/', 'samp-hair-spa', ['Client website', 'In progress'], [['Website + Booking', '$3,350'], ['Website', '$1,950']]],
+    // "Cut" (21 Dec 2026): Samp is labelled a design preview, online for review and not launched (the brief).
+    ['/websites-for-salons-and-spas/', 'samp-hair-spa', ['Design preview', 'not launched'], [['Website + Booking', '$3,350'], ['Website', '$1,950']]],
   ];
   for (const [path, study, labels, pkgs] of INDUSTRY) {
     test(`${path} leads with its case study, honestly labelled, then the package that fits`, async ({ page }) => {
@@ -1280,9 +1329,12 @@ test.describe('motion: transform and opacity only', () => {
     await page.waitForTimeout(300);
     const onScroll = await page.evaluate(() => document.getAnimations().filter((a) => a.timeline && !(a.timeline instanceof DocumentTimeline)).length);
     expect(onScroll).toBe(0);
-    const name = page.locator('.ftr__name');
-    await name.scrollIntoViewIfNeeded();
-    const box = (await name.boundingBox())!;
+    // "Cut" (21 Dec 2026): the footer's oversized name is gone (the close is "Let's talk." and the two ways to reach
+    // Mann), so there is no name to light up; any wordmark left in the footer stays still under the pointer.
+    await expect(page.locator('footer .ftr__name')).toHaveCount(0);
+    const close = page.locator('footer .ftr__close');
+    await close.scrollIntoViewIfNeeded();
+    const box = (await close.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width * 0.35, box.y + box.height / 2, { steps: 5 });
     await page.waitForTimeout(100);
@@ -1299,11 +1351,20 @@ test.describe('services', () => {
 
   test('packages each ask for a quote with the package pre-selected', async ({ page }) => {
     // Package detail lives on /pricing/ only (SEO audit Phase 2, 14 Nov 2026).
-    // Round 12 "Plain" (10 Dec 2026): one section per package, Website first, each with "Ask for a quote".
+    // "Cut" (21 Dec 2026): one section per package, the website first; each action is the service's own ("Plan my
+    // website", "Plan my booking flow", "Check my eligibility", "Ask about a fix", "Add Website Care").
     await page.goto('/pricing/');
-    const links = page.locator('section.pkg').getByRole('link', { name: /Ask for a quote for/ });
-    await expect(links).toHaveCount(5);
-    await links.first().click();
+    const pkgs = page.locator('section.pkg');
+    await expect(pkgs).toHaveCount(5);
+    const hrefs = await pkgs.evaluateAll((els) => els.map((e) => e.querySelector<HTMLAnchorElement>('a[href^="/contact/"]')?.getAttribute('href')));
+    expect(hrefs).toEqual([
+      '/contact/?package=website-launch#brief',
+      '/contact/?package=website-enquiry&service=booking#brief',
+      '/contact/?package=local-visibility&service=business-profile#brief',
+      '/contact/?package=website-fix#brief',
+      '/contact/?package=care#brief',
+    ]);
+    await pkgs.first().getByRole('link', { name: 'Plan my website' }).click();
     await expect(page.locator('#f-package')).toHaveValue('website-launch');
   });
 
@@ -1319,7 +1380,8 @@ test.describe('services', () => {
   // Round 18 (13 Dec 2026): the packages are cards again (section.pkg inside #list), so the list and the sections are
   // the same five prices, still in this order.
   test('every price line agrees: the price list, each package section and the services overview', async ({ page }) => {
-    const PRICES = ['$1,950', '$650', '$3,350', '$450–$850', '$149 a month'];
+    // "Cut" (21 Dec 2026): the public order, the two websites first.
+    const PRICES = ['$1,950', '$3,350', '$650', '$450–$850', '$149 a month'];
     await page.goto('/pricing/');
     expect(await page.locator('#list [data-price]').allInnerTexts()).toEqual(PRICES);
     expect(await page.locator('section.pkg [data-price]').allInnerTexts()).toEqual(PRICES);
@@ -1327,7 +1389,9 @@ test.describe('services', () => {
     await page.goto('/services/');
     const main = page.locator('main');
     for (const price of PRICES) await expect(main).toContainText(price);
-    await expect(main.getByRole('link', { name: 'See prices' })).toHaveAttribute('href', '/pricing/');
+    // "Cut" (21 Dec 2026): the link beside the free check is "Pricing" (the brief's word); the tax line follows the five.
+    await expect(main.locator('header').getByRole('link', { name: 'Pricing', exact: true })).toHaveAttribute('href', '/pricing/');
+    await expect(main.locator('.svcs__fine')).toHaveText('Canadian dollars, plus tax.');
     await expect(main.locator('table, .pkg')).toHaveCount(0);
     // No popularity badges, discounts or scarcity.
     expect(await main.innerText()).not.toMatch(/most popular|best value|% off|limited time|only \d+ (spots|places)/i);
@@ -1335,11 +1399,16 @@ test.describe('services', () => {
 
   test('focused service pages: a distinct answer, honest evidence and a route to enquire', async ({ page }) => {
     const titles = new Set<string>();
-    for (const [slug, pkg] of [['web-design', 'website-launch'], ['local-visibility', 'local-visibility'], ['enquiry-follow-up', 'website-enquiry']]) {
+    // "Cut" (21 Dec 2026): each page's action is named for what it starts (the brief's "Plan my website" and so on).
+    for (const [slug, action, href] of [
+      ['web-design', 'Plan my website', '/contact/?package=website-launch#brief'],
+      ['local-visibility', 'Check my eligibility', '/contact/?package=local-visibility&service=business-profile#brief'],
+      ['enquiry-follow-up', 'Plan my booking flow', '/contact/?package=website-enquiry&service=booking#brief'],
+    ]) {
       await page.goto(`/services/${slug}/`);
       titles.add(await page.title());
       await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/services/');
-      await expect(page.locator('main').getByRole('link', { name: 'Ask for a quote' }).first()).toHaveAttribute('href', `/contact/?package=${pkg}#brief`);
+      await expect(page.locator('main').getByRole('link', { name: action }).first()).toHaveAttribute('href', href);
       await expect(page.locator('main')).toContainText('Not a fit:');
       await expect(page.locator('main')).toContainText('Paid to other providers');
       expect(await page.locator('main').innerText()).not.toMatch(/guaranteed? (rankings|results|leads)|#1 on google/i);
@@ -1348,7 +1417,7 @@ test.describe('services', () => {
     // Web design links only to real work, with its honest status.
     await page.goto('/services/web-design/');
     await expect(page.locator('main')).toContainText('Business opens summer 2027');
-    await expect(page.locator('main')).toContainText('In progress, preview online');
+    await expect(page.locator('main')).toContainText('Design preview online, not launched');
     // Local visibility shows a sample, labelled as one, and cites Google's own guidance.
     await page.goto('/services/local-visibility/');
     await expect(page.locator('main')).toContainText('Sample, fictional business');
@@ -1365,17 +1434,22 @@ test.describe('services', () => {
   test('services overview: the three services come first, each with its package; every old anchor still works', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/services/');
-    // Round 12 "Plain" (10 Dec 2026): the three paths are the first three sections, in the customer's order.
-    const ids = await page.evaluate(() => [...document.querySelectorAll('main > section')].slice(0, 3).map((e) => e.id));
-    expect(ids).toEqual(['google', 'web', 'replies']);
-    for (const [id, slug, name, pkg] of [
-      ['google', 'local-visibility', 'Local SEO and Google Business Profile', 'Google Listing Setup'],
-      ['web', 'web-design', 'Web design and redesign', 'Website'],
-      ['replies', 'enquiry-follow-up', 'Enquiry follow-up and online booking', 'Website + Booking'],
+    // Round 12 "Plain" (10 Dec 2026): the three paths were the first three sections, in the customer's order.
+    // "Cut" (21 Dec 2026): the brief's five services are the first section, in its order, each row keeping an old anchor
+    // (#web, #replies, #google) or a new one, and each linking to its own page.
+    const ids = await page.evaluate(() => [...document.querySelectorAll('main > section')][0].querySelectorAll(':scope li[id]').length);
+    expect(ids).toBe(5);
+    expect(await page.locator('main > section').first().locator('li[id]').evaluateAll((els) => els.map((e) => e.id))).toEqual(['web', 'replies', 'search', 'google', 'ai-receptionist']);
+    for (const [id, slug, name] of [
+      ['web', 'web-design', 'Website Design & Redesign'],
+      ['replies', 'enquiry-follow-up', 'Websites That Book Appointments'],
+      ['search', 'ai-search-optimization', 'AEO, GEO & SEO'],
+      ['google', 'local-visibility', 'ChatGPT & Google Business Profiles'],
+      ['ai-receptionist', 'ai-receptionist', 'AI Receptionist'],
     ]) {
-      const section = page.locator(`#${id}`);
-      await expect(section.locator(`a[href="/services/${slug}/"]`).last()).toContainText(name);
-      await expect(section.locator('.row__name').first()).toHaveText(pkg);
+      const row = page.locator(`#${id}`);
+      await expect(row.locator(`a[href="/services/${slug}/"]`).first()).toBeAttached();
+      await expect(row).toContainText(name);
     }
     // SEO audit Phase 2 (14 Nov 2026): a short overview; the package detail is on /pricing/ only.
     await expect(page.locator('main table')).toHaveCount(0);
@@ -1517,8 +1591,9 @@ test.describe('direct contact', () => {
     // the number and WhatsApp as plain links.
     // Round 15 video pass (11 Dec 2026): the footer's close sets the email address on its own line (".ftr__mail"), with a
     // copy button, above the other ways to reach Mann.
+    // "Cut" (21 Dec 2026): the close is "Let’s talk." with the email and the number, large (.ftr__reach).
     await page.goto('/');
-    const footer = page.locator('.ftr__mail');
+    const footer = page.locator('footer .ftr__reach');
     await expect(footer.locator('a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me\?subject=/);
     await page.goto('/contact/');
     const hero = page.locator('#reach');
@@ -1533,13 +1608,18 @@ test.describe('direct contact', () => {
     await expect(page.locator('#reach .ca__number')).toContainText(/\d{3}-\d{3}-\d{4}/);
   });
 
-  test('call, WhatsApp and LinkedIn stay available in the footer; LinkedIn is also on About', async ({ page }) => {
+  // "Cut" (21 Dec 2026): every footer has the email and the number; inner pages add LinkedIn and the other profiles.
+  // WhatsApp is on /contact/ with the other ways to reach Mann (the brief's footer has no WhatsApp line).
+  test('call stays in every footer, LinkedIn in the inner pages’ footer, WhatsApp on /contact/; LinkedIn is also on About', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await expect(page.locator('footer a[data-contact="phone"]').first()).toHaveAttribute('href', /^tel:\+1\d{10}$/);
+    await page.goto('/services/');
     const footer = page.locator('footer');
     await expect(footer.locator('a[data-contact="phone"]').first()).toHaveAttribute('href', /^tel:\+1\d{10}$/);
-    await expect(footer.getByRole('link', { name: 'WhatsApp', exact: true })).toHaveAttribute('href', /^https:\/\/wa\.me\/1\d{10}\?text=/);
     await expect(footer.getByRole('link', { name: 'Mann Patel on LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mannp6903/');
+    await page.goto('/contact/');
+    await expect(page.locator('#reach a[data-contact="whatsapp"]')).toHaveAccessibleName('Message Mann on WhatsApp');
     await page.goto('/about/');
     // Round 12 "Plain" (10 Dec 2026): once, in the "Find me elsewhere" list (the button by the intro went with the old
     // About header).
@@ -1577,17 +1657,23 @@ test.describe('direct contact', () => {
     const footerCall = page.locator('footer .ftr__reach a[data-contact="phone"]');
     await expect(footerCall).toContainText(shown);
     await expect(footerCall).toHaveAttribute('href', `tel:+${digits}`);
-    await expect(page.locator('footer')).toContainText('Based in Scarborough, working across Toronto and the GTA.');
+    // "Cut" (21 Dec 2026): the footer's small print says where, in the brief's words.
+    await expect(page.locator('footer .ftr__base')).toContainText('Scarborough, Toronto');
     expect(await (await request.get('/')).text()).not.toContain('X-XXXX');
   });
 
   test('footer column labels are styled text, not headings', async ({ page }) => {
+    // "Cut" (21 Dec 2026): Home's footer is the brief's short close, with no columns.
     await page.goto('/');
+    await expect(page.locator('footer .ftr__h, footer nav')).toHaveCount(0);
+    await page.goto('/services/');
     const labels = page.locator('footer .ftr__h');
     // Round 12 "Plain" (10 Dec 2026): the ways to reach Mann sit under "How do we start?"; the area pages have a column.
-    await expect(labels).toHaveText(['Pages', 'Services', 'Areas', 'Elsewhere']);
+    // "Cut" (21 Dec 2026, docs/44-cut.md): the footer's index has four columns, services first. Its one heading is the
+    // quiet close above them ("Let’s talk.", .ftr__q), which is a heading on purpose.
+    await expect(labels).toHaveText(['Services', 'Work', 'Areas and trades', 'More']);
     expect(await labels.evaluateAll((els) => els.map((e) => e.tagName))).toEqual(['P', 'P', 'P', 'P']);
-    await expect(page.locator('footer').getByRole('heading', { name: /^(Pages|Services|Areas|Elsewhere)$/ })).toHaveCount(0);
+    await expect(page.locator('footer').getByRole('heading', { name: /^(Services|Work|Areas and trades|More)$/ })).toHaveCount(0);
   });
 
   test('copy buttons copy the email address and confirm it', async ({ browser }) => {
@@ -1620,7 +1706,7 @@ test.describe('enquiry form', () => {
     await page.locator('#f-business').fill('Example Salon');
     await page.locator('#f-website').fill('examplesalon.ca');
     await next(page).click();
-    await page.locator('label.area', { hasText: 'Get found and chosen' }).click();
+    await page.locator('label.area', { hasText: 'ChatGPT & Google Business Profiles' }).click();
     await next(page).click();
     await page.locator('#f-message').fill(msg);
   };
@@ -1633,7 +1719,8 @@ test.describe('enquiry form', () => {
     await page.locator('#f-email').fill('owner@example.ca');
     await next(page).click();
     await expect(page.locator('[data-step-count]')).toHaveText('Step 2 of 3');
-    for (const v of ['Get found and chosen', 'Enquiry follow-up and booking', 'A website that books work', 'Print and social content', 'Not sure yet']) {
+    // "Cut" (21 Dec 2026): the five public services, in order, then "Help me decide".
+    for (const v of ['Website Design & Redesign', 'Websites That Book Appointments', 'AEO, GEO & SEO', 'ChatGPT & Google Business Profiles', 'AI Receptionist Pilot', 'Help me decide']) {
       await expect(page.locator('label.area', { hasText: v })).toBeVisible();
     }
     await expect(page.locator('[data-svc-detail]')).not.toHaveAttribute('open', '');
@@ -1763,7 +1850,8 @@ test.describe('enquiry form', () => {
     await mailBtn.click();
     const href = await page.locator('[data-brief-form]').getAttribute('data-mailto');
     expect(href).toMatch(/^mailto:info@mannpatel\.me\?subject=Project%20brief%20from%20Test%20Owner%20\(Example%20Salon\)&body=/);
-    expect(decodeURIComponent(href!)).toContain('Help with: Get found and chosen: Google, Maps and reviews');
+    // "Cut" (21 Dec 2026): the needs are the five public services (the form's fill() picks the Google one).
+    expect(decodeURIComponent(href!)).toContain('Help with: ChatGPT & Google Business Profiles');
     expect(decodeURIComponent(href!)).toContain('two-chair salon');
     await expect(page.locator('[data-brief] [data-mail-note]')).toContainText('email app should open');
     expect(posted).toBe(false);
@@ -1818,9 +1906,14 @@ test.describe('enquiry form', () => {
 test.describe('fit check (inbound system, docs/42-inbound-system.md)', () => {
   // The POST is answered here, not by the server: its limit of 5 sends in 10 minutes is already reached by the rest
   // of the suite (see "lead events" below). The server's scoring and redirect are covered by tests/unit/fit.test.ts.
+  // "Cut" (21 Dec 2026): the needs are the five services plus "Help me decide", and more than one may be ticked, so
+  // that step goes on with its Continue button; the other steps still move on once an answer is chosen.
   const answer = async (page: Page, labels: string[]) => {
     for (const label of labels) {
-      await page.locator('[data-fit] label.chip', { hasText: label }).filter({ visible: true }).click();
+      const chip = page.locator('[data-fit] label.chip', { hasText: label }).filter({ visible: true });
+      await chip.click();
+      const next = page.locator('[data-fit] fieldset:has(input[type="checkbox"]:checked) [data-next]').filter({ visible: true });
+      if (await next.count()) await next.click();
     }
   };
   const contact = async (page: Page) => {
@@ -1838,14 +1931,14 @@ test.describe('fit check (inbound system, docs/42-inbound-system.md)', () => {
     await page.goto('/start/');
     await expect(page.locator('[data-fit] [data-count]')).toHaveText('Question 1 of 5');
     await expect(page.locator('[data-fit] [data-step]:visible')).toHaveCount(1);
-    await answer(page, ['Salon, spa or beauty', 'Online booking and follow-up', '$2,500 – $5,000', 'As soon as possible', 'I do']);
+    await answer(page, ['Salon, spa or beauty', 'Websites That Book Appointments', '$2,500 – $5,000', 'As soon as possible', 'I do']);
     await expect(page.locator('[data-fit] [data-count]')).toHaveText('Last step');
     await contact(page);
     await page.getByRole('button', { name: 'See my next step' }).click();
     await expect(page).toHaveURL(/\/start\/fit\/$/);
     await expect(page.locator('h1')).toHaveText('Good news: it sounds like a fit.');
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ form: 'fit', businessType: 'beauty', need: 'booking', budget: '2500-5000', timeframe: 'asap', decision: 'me' });
+    expect(sent[0]).toMatchObject({ form: 'fit', businessType: 'beauty', need: ['booking'], budget: '2500-5000', timeframe: 'asap', decision: 'me' });
   });
 
   test('the opening date is asked only before opening; a small budget goes to the smaller options', async ({ page }) => {
@@ -1858,7 +1951,7 @@ test.describe('fit check (inbound system, docs/42-inbound-system.md)', () => {
     await expect(page.locator('[data-fit] legend:visible')).toHaveText('When do you plan to open?');
     await expect(page.locator('[data-fit] [data-count]')).toHaveText('Question 2 of 6');
     await page.locator('[data-fit] [data-back]:visible').click();
-    await answer(page, ['Trades or contractor', 'A new website', 'Under $1,000', 'In the next 1–3 months', 'Someone else']);
+    await answer(page, ['Trades or contractor', 'Website Design & Redesign', 'Under $1,000', 'In the next 1–3 months', 'Someone else']);
     await contact(page);
     await page.getByRole('button', { name: 'See my next step' }).click();
     await expect(page).toHaveURL(/\/start\/resources\/\?why=budget$/);
@@ -1876,7 +1969,7 @@ test.describe('fit check (inbound system, docs/42-inbound-system.md)', () => {
     });
     await page.goto('/start/');
     await expect(page.locator('[data-fit] [data-step]')).toHaveCount(7);
-    for (const label of ['Clinic, health or wellness', 'Show up on Google and Maps', '$1,000 – $2,500', 'Later than 3 months', 'Me and a partner'])
+    for (const label of ['Clinic, health or wellness', 'ChatGPT & Google Business Profiles', '$1,000 – $2,500', 'Later than 3 months', 'Me and a partner'])
       await page.locator('label.chip', { hasText: label }).click();
     await page.locator('#fit-name').fill('No JS Fit');
     await page.locator('#fit-email').fill('nojs-fit@example.ca');
@@ -1884,7 +1977,7 @@ test.describe('fit check (inbound system, docs/42-inbound-system.md)', () => {
     await expect(page).toHaveURL(/\/start\/resources\/\?why=later$/);
     const sent = new URLSearchParams(body);
     expect(Object.fromEntries(['form', 'businessType', 'need', 'budget', 'timeframe', 'decision'].map((k) => [k, sent.get(k)]))).toEqual({
-      form: 'fit', businessType: 'health', need: 'google', budget: '1000-2500', timeframe: 'later', decision: 'shared',
+      form: 'fit', businessType: 'health', need: 'profiles', budget: '1000-2500', timeframe: 'later', decision: 'shared',
     });
     await ctx.close();
   });
@@ -1913,7 +2006,8 @@ test.describe('motion (restrained in round 7)', () => {
     await page.mouse.move(400, 400);
     await page.waitForTimeout(1200);
     await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('.meet__print img')).toHaveCount(1);
+    // "Cut" (21 Dec 2026): the portrait is in the opening.
+    await expect(page.locator('#hero .hero__face img')).toHaveCount(1);
     await expect(page.locator('[data-scramble] [aria-hidden="true"]')).toHaveCount(0);
     await ctx.close();
   });
@@ -1936,11 +2030,11 @@ test.describe('motion (restrained in round 7)', () => {
     await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.8, { steps: 4 });
     await page.waitForTimeout(300);
     expect(await btn.evaluate((e) => (e as HTMLElement).style.translate)).toBe('');
-    // The prices are plain text the whole way into view (round 12: the "What does it cost?" rows; round 15: under each
-    // service in "What I do", which comes into focus as it scrolls in).
-    await page.locator('#what .svc__price').last().scrollIntoViewIfNeeded();
+    // The prices are plain text the whole way into view. "Cut" (21 Dec 2026): they left Home, so on /pricing/.
+    await page.goto('/pricing/');
+    await page.locator('#list [data-price]').last().scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    expect(await page.locator('#what .svc__price').allInnerTexts()).toEqual(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
+    expect(await page.locator('#list [data-price]').allInnerTexts()).toEqual(['$1,950', '$3,350', '$650', '$450–$850', '$149 a month']);
     await expect(page.locator('.pt-odo, .is-rolling')).toHaveCount(0);
   });
 
@@ -1948,37 +2042,30 @@ test.describe('motion (restrained in round 7)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.locator('#hero [data-scramble]')).toHaveCount(0);
-    // Round 13 "Proof": the sentence beside the photo is plain text, and the headline's two lines are plain spans.
-    // Round 14 "Live": each word is its own plain span (for the entrance), with no hidden copies of the text.
-    // Round 15 "Day and night": the headline is plain text around one hidden element, the face (a picture, no text).
-    // Round 17 "Colour" (docs/37-colour.md): "found", "chosen" and "booked" are each a plain span with a highlighter in
-    // its tone; each holds its own word and nothing else. Round 19 (docs/39-black-white-lime.md): three colours only, so
-    // "chosen" keeps its lime highlighter and "found" and "booked" are underlined in black.
-    expect(await page.locator('#hero-title').evaluate((e) => [...e.children].map((c) => c.className))).toEqual([
-      'hl tone-mono',
-      'hl tone-lime',
-      'hl tone-mono',
-    ]);
-    expect(await page.locator('#hero-title .hl').allInnerTexts()).toEqual(['found', 'chosen', 'booked']);
-    await expect(page.locator('#hero-title .visually-hidden')).toHaveCount(0);
+    // Round 13 to 19: the headline's words were plain spans with highlighters (docs/37, docs/39).
+    // "Cut" (21 Dec 2026): the brief's sentence, with Newsreader italic for "booking easy." and nowhere else in it;
+    // the other span only keeps "that make" on one line. No hidden copies of the text.
+    expect(await page.locator('#hero-title').evaluate((e) => [...e.children].map((c) => c.className.split(' ')[0]))).toEqual(['hero__keep', 'em']);
+    await expect(page.locator('#hero-title .em')).toHaveText('booking easy.');
+    const face = await page.locator('#hero-title .em').evaluate((e) => [getComputedStyle(e).fontFamily, getComputedStyle(e).fontStyle]);
+    expect(face[0]).toMatch(/^"?Newsreader/);
+    expect(face[1]).toBe('italic');
+    expect(await page.locator('#hero-title').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Geist/);
+    await expect(page.locator('#hero-title .visually-hidden, #hero-title .hl')).toHaveCount(0);
   });
 
-  // Round 12 "Plain" (10 Dec 2026): the reading line is gone; once the page scrolls, a still hairline fades in under the
-  // bar.
-  test('page changes: the header holds still, and a hairline (not a reading line) shows once the page scrolls', async ({ page }) => {
+  // Round 12 "Plain" (10 Dec 2026): the reading line went; round 15 drew the header's bottom edge as a page frame with
+  // a "+" mark at its end, and named the header for page transitions.
+  // "Cut" (21 Dec 2026): the Λ cut is the only motif, so the frame's "+" mark went too; the header scrolls away with
+  // the page and the site opts into no page transitions, so it carries no transition name.
+  test('page changes: no reading line, no page-frame mark; the Λ cut is the only motif', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/services/');
-    expect(await page.locator('[data-header]').evaluate((e) => getComputedStyle(e).viewTransitionName)).toBe('site-header');
     await page.mouse.wheel(0, 2500);
     await page.waitForTimeout(600);
-    // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the hairline is the header's own bottom edge, part
-    // of the page frame, so it is there before and after scrolling; ::after is the frame's still "+" mark at its end.
-    const line = await page.locator('[data-header]').evaluate((e) => {
-      const cs = getComputedStyle(e);
-      const mark = getComputedStyle(e, '::after');
-      return { edge: cs.borderBottomWidth, style: cs.borderBottomStyle, transform: mark.transform, opacity: mark.opacity, mark: mark.height };
-    });
-    expect(line).toEqual({ edge: '1px', style: 'solid', transform: 'none', opacity: '1', mark: '9px' });
+    const mark = await page.locator('[data-header]').evaluate((e) => getComputedStyle(e, '::after').content);
+    expect(['none', 'normal']).toContain(mark);
+    expect(await page.locator('[data-header]').evaluate((e) => getComputedStyle(e).viewTransitionName)).toBe('none');
     expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'read-progress').length)).toBe(0);
   });
 
@@ -2015,7 +2102,8 @@ test.describe('motion (restrained in round 7)', () => {
 test.describe('case studies (round 7)', () => {
   for (const [path, website, extra] of [
     ['/work/nest-and-rest-cleaning/', NEST_STATUS, 'Business opens summer 2027'],
-    ['/work/samp-hair-spa/', 'In progress, preview online', null],
+    // "Cut" (21 Dec 2026): Samp is a design preview (the brief), never shown as a paid engagement or a launch.
+    ['/work/samp-hair-spa/', 'Design preview online, not launched', 'Design preview'],
   ] as const) {
     test(`${path} leads with a summary and shows dated, real test evidence`, async ({ page, request }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -2038,12 +2126,14 @@ test.describe('case studies (round 7)', () => {
 
   // SEO audit, 13 Dec 2026: Krish Consultancy sells travel, visa and OCI services, so its case study says near the top
   // that Mann built the website only. The other case studies set no scope note.
-  test('Krish Consultancy says Mann built the website only; no other case study has a scope note', async ({ page }) => {
+  test('Krish Consultancy says Mann built the website only; Samp says it is a preview; Nest & Rest has no scope note', async ({ page }) => {
     await page.goto('/work/krish-consultancy/');
     const note = page.locator('.cs-head .cs-scope');
     await expect(note).toHaveCount(1);
+    // "Cut" (21 Dec 2026): + the custom scope, and what a quote request is (the brief: say what the example shows, and
+    // that nothing is booked or paid on the website).
     await expect(note).toHaveText(
-      "I designed and built this website. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services.",
+      "I designed and built this website to a custom scope. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services. A quote request isn't a booked trip: the form writes a WhatsApp message, the owner replies with a price, and nothing is booked or paid on the website.",
     );
     // Near the top: straight after the summary, before the first screen of the work.
     expect(await page.locator('.cs-head .lead + .cs-scope').count()).toBe(1);
@@ -2052,10 +2142,14 @@ test.describe('case studies (round 7)', () => {
       // 18 Dec 2026: the site launched on 17 Dec, so the description says so.
       'How I built the website for Krish Consultancy, a Nairobi travel and visa firm, with every enquiry sent as a WhatsApp message. Live since 17 December 2026.',
     );
-    for (const slug of ['samp-hair-spa', 'nest-and-rest-cleaning']) {
-      await page.goto(`/work/${slug}/`);
-      await expect(page.locator('.cs-scope')).toHaveCount(0);
-    }
+    // "Cut" (22 Dec 2026): Samp now has a note too, because the brief says its case study must not imply a paid
+    // engagement and must tell a request from a confirmed appointment. Nest & Rest, Mann's own business, still has none.
+    await page.goto('/work/samp-hair-spa/');
+    await expect(page.locator('.cs-head .lead + .cs-scope')).toHaveText(
+      'A preview I’m building, not a paid engagement or an endorsement. Its appointment form asks for a request; a request isn’t an appointment until the salon confirms it.',
+    );
+    await page.goto('/work/nest-and-rest-cleaning/');
+    await expect(page.locator('.cs-scope')).toHaveCount(0);
   });
 });
 
@@ -2170,9 +2264,10 @@ test.describe('audit of 11 Nov 2026', () => {
     await expect(page).toHaveURL(/\/contact\/\?package=check-up#check$/);
     // Round 12 "Plain" (10 Dec 2026): the button's short name everywhere: the form, Home's price list and /pricing/.
     await expect(page.locator('#check-title')).toHaveText('Free website check');
-    // Round 15: Home's price list is gone; the open card after the projects uses the button's name.
+    // Round 15: Home's price list is gone. "Cut" (21 Dec 2026): the menu's button uses the same name.
     await page.goto('/');
-    await expect(page.locator('#work .wc__open-go')).toHaveText('Get a free website check');
+    await page.locator('[data-header] [data-menu] summary').click();
+    await expect(page.locator('[data-menu-panel] .menu__reach .btn')).toHaveText('Get a free website check');
     await page.goto('/pricing/');
     await expect(page.locator('#pkg-check-up-q')).toHaveText('Free website check');
     await page.goto('/services/');
@@ -2180,11 +2275,13 @@ test.describe('audit of 11 Nov 2026', () => {
   });
 
   test('published prices agree everywhere, and the check stays optional', async ({ page }) => {
-    // Round 15: the hero's starting price and "What I do".
+    // Round 15: the hero's starting price and "What I do" said them on Home.
+    // "Cut" (21 Dec 2026): Home has none (its description still names the starting price); /services/ gives each
+    // service's price beside it, the same as /pricing/.
     await page.goto('/');
-    await expect(page.locator('.intro__price')).toHaveText('$1,950');
-    await expect(page.locator('#what .svc__price')).toHaveText(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /from \$1,950 CAD/);
     await page.goto('/services/');
+    expect(await page.locator('.svcs__row [data-price]').allInnerTexts()).toEqual(['$1,950 CAD', '$3,350 CAD', 'Quoted by scope', '$650 CAD', 'Pilot, quoted by scope']);
     await expect(page.locator('#check')).toContainText('Free, with no obligation.');
     await page.goto('/pricing/');
     await expect(page.locator('main')).toContainText('$975 at the start and $975 when those checks pass');
@@ -2204,9 +2301,12 @@ test.describe('audit of 11 Nov 2026', () => {
   });
 
   test('the vision page: founder story for partners, linked from the footer, with real shipped work', async ({ page }) => {
-    await page.goto('/');
     // D3 (design upgrade, 17 Nov 2026): linked from the footer's Pages column (was the menu and the hero).
+    // "Cut" (21 Dec 2026): from every footer but Home's (the brief's short close), and from the menu on every page.
+    await page.goto('/about/');
     await expect(page.locator('footer nav[aria-label="Footer"] a[href="/vision/"]')).toHaveText('Vision');
+    await page.goto('/');
+    await expect(page.locator('[data-menu-panel] a[href="/vision/"]').first()).toBeAttached();
     await page.goto('/vision/');
     await expect(page.locator('h1')).toContainText('Local businesses do the work.');
     for (const href of ['/work/nest-and-rest-cleaning/', '/work/samp-hair-spa/', '/services/']) await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
@@ -2222,10 +2322,15 @@ test.describe('audit of 11 Nov 2026', () => {
   // Round 13 "Proof" (10 Dec 2026): the headline was Mann's line in two set lines, with the service and place words in
   // the sentence under it. Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): one sentence
   // with the face inside it, and the service and place words back in the H1.
-  test('the headline is one sentence that keeps the service and place words', async ({ page }) => {
+  // "Cut" (21 Dec 2026): the brief's opening. The H1 is its one sentence; the name (the home link) and the line above
+  // the H1 carry the service and place words, and the title still names the service and the place.
+  test('the headline is one sentence; the opening around it keeps the service and place words', async ({ page }) => {
     await page.goto('/');
-    const h1 = page.locator('#hero-title');
-    for (const words of ['Mann Patel', 'web designer', 'Toronto', 'small businesses', 'booked']) await expect(h1).toContainText(words);
+    await expect(page.locator('#hero-title')).toHaveText('I build websites that make booking easy.');
+    await expect(page.locator('#hero a[data-home-name]')).toHaveAccessibleName('Mann Patel, home');
+    const intro = page.locator('#hero .hero__intro');
+    for (const words of ['web designer', 'Toronto', 'service businesses']) await expect(intro).toContainText(words);
+    await expect(page).toHaveTitle(/Web Design.*Scarborough, Toronto/);
     await expect(page.locator('#hero .cover__say, #hero-title .cover__line')).toHaveCount(0);
   });
 
@@ -2233,26 +2338,19 @@ test.describe('audit of 11 Nov 2026', () => {
   // quoted with its question. The "at a glance" summary stays gone (upgrade report R1.1); the definition opens llms.txt.
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): each section is labelled by its
   // subject ("Recent work", "What I do"), and its first line is still a sentence that answers it.
-  test('Home is easy to quote: an answer-first opening, and each section’s first line answers it', async ({ page }) => {
+  // "Cut" (21 Dec 2026): who, what and where come first, in two short sentences either side of the H1, then the
+  // work by name, then the five services by name (Home's longer answers moved to the pages that hold them).
+  test('Home is easy to quote: who and what first, then the work and the services by name', async ({ page }) => {
     await page.goto('/');
-    expect((await page.locator('#hero-title').innerText()).replace(/\s+/g, ' ')).toMatch(/^Hi! I’m Mann Patel, a web designer/);
-    await expect(page.locator('#summary')).toHaveCount(0);
-    // Round 15 video pass (11 Dec 2026): the sections lost their grey lead sentence (the video has none); the content
-    // itself is the answer. The opening sentence under the headline says what the free check is, the area sheet says
-    // where Mann is based, and each service is one plain sentence.
-    await expect(page.locator('.intro__say')).toContainText('The website check is free: I look at your website and Google listing, then reply myself.');
-    // SEO audit, 20 Dec 2026: the headings name the service and the place (renamed on purpose).
+    const said = (await page.locator('#hero :is(.hero__intro, .hero__h, .hero__own)').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+    expect(said).toEqual(['I’m a web designer for Toronto service businesses.', 'I build websites that make booking easy.', 'You work directly with me. You own the site.']);
+    await expect(page.locator('#summary, #where, #details, #faq')).toHaveCount(0);
     for (const [id, label] of [
-      ['work', 'Recent websites'],
-      ['where', 'Web design in Scarborough and North York'],
-      ['what', 'Websites, Google listings and booking'],
+      ['work', 'Selected work'],
+      ['what', 'Services'],
     ] as const)
       await expect(page.locator(`#${id} h2`)).toHaveText(label);
-    const home = page.locator('#where .areas__cell').filter({ hasText: 'Based here' });
-    await expect(home).toHaveCount(1);
-    await expect(home).toContainText('Web design in Scarborough');
-    for (const text of await page.locator('#what .svc__text').allInnerTexts()) expect(text).toMatch(/^[A-Z].+\.$/);
-    // The work answer names the clients on its cards.
+    // The work names the clients on its cards.
     for (const name of ['Krish Consultancy', 'Samp Hair & Spa', 'Nest & Rest Cleaning']) await expect(page.locator('#work')).toContainText(name);
   });
 
@@ -2261,10 +2359,10 @@ test.describe('audit of 11 Nov 2026', () => {
     const page = await context.newPage();
     await page.goto('/');
     // Round 12 "Plain" (10 Dec 2026): a small round photo beside Mann's name. Round 14 "Live": the stage's portrait.
-    // Round 15 "Day and night": the face in the headline.
-    const photo = page.locator('.meet__print img');
+    // Round 15 "Day and night": the face in the headline. "Cut" (21 Dec 2026): the portrait beside the name.
+    const photo = page.locator('#hero .hero__face img');
     await photo.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => (document.querySelector('.meet__print img') as HTMLImageElement).complete);
+    await page.waitForFunction(() => (document.querySelector('#hero .hero__face img') as HTMLImageElement).complete);
     // The width of the file the browser chose, from the srcset entry it loaded, against the drawn width.
     const [chosen, drawn] = await photo.evaluate((img: HTMLImageElement) => {
       const pic = img.closest('picture')!;
@@ -2290,59 +2388,67 @@ test.describe('audit of 11 Nov 2026', () => {
   test('about on a phone: the headline and its button open the page, and the photos follow the story', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/about/');
-    // 23 Nov 2026: About uses the same square portrait as the hero. Round 12: it follows the introduction.
-    // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the portrait is the top print of a small stack of
-    // three (Mann, then Nest & Rest and Samp). Round 15 video pass: the opening is the statement and one button, as in
-    // the video, and the stack has a band of its own after "How I got here".
-    await expect(page.locator('.pol__card').first().locator('img')).toHaveAttribute('src', /mann-patel-portrait/);
-    await expect(page.locator('.pol__card')).toHaveCount(3);
+    // 23 Nov 2026: About uses the same square portrait as the hero. Round 15 put it in a stack of three prints.
+    // "Cut" (21 Dec 2026, docs/44-cut.md): the portrait sits in the page head (beside the words from 640px, above
+    // them on phones, half the width); the two project details follow the story, as the proof for it.
+    await expect(page.locator('main header.ph img')).toHaveAttribute('src', /mann-patel-portrait/);
     await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('.ab [data-head-cta]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('main header.ph [data-head-cta]')).toBeInViewport({ ratio: 1 });
     const pos = await page.evaluate(() => {
       const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top + scrollY;
-      return { story: top('#story'), photo: top('.pol'), rules: top('#rules') };
+      return { story: top('#story'), proof: top('.ab__proof'), handover: top('#handover') };
     });
-    expect(pos.photo).toBeGreaterThan(pos.story);
-    expect(pos.photo).toBeLessThan(pos.rules);
+    expect(pos.proof).toBeGreaterThan(pos.story);
+    expect(pos.proof).toBeLessThan(pos.handover);
+    await expect(page.locator('.ab__proof img')).toHaveCount(2);
     await noHorizontalOverflow(page);
-    // Desktop keeps the stack in its own band, centred in the frame.
+    // Desktop: the portrait beside the words, not under them.
     await page.setViewportSize({ width: 1440, height: 900 });
-    const centred = await page.evaluate(() => {
-      const p = document.querySelector('.pol')!.getBoundingClientRect();
-      return Math.abs(p.left + p.width / 2 - document.documentElement.clientWidth / 2) < 2;
+    const side = await page.evaluate(() => {
+      const img = document.querySelector('main header.ph .ph__media')!.getBoundingClientRect();
+      const h1 = document.querySelector('main header.ph h1')!.getBoundingClientRect();
+      return { right: img.left >= h1.right - 1, top: Math.abs(img.top - h1.top) < img.height };
     });
-    expect(centred).toBe(true);
+    expect(side).toEqual({ right: true, top: true });
   });
 });
 
 test.describe('desktop layout (14 Nov 2026)', () => {
-  // Round 12 "Plain" (10 Dec 2026): one surface. The hero is as tall as its content, and no section has a band of its own
-  // colour, so no strip of another section can show below it.
-  test('one surface: no section on the main pages has a background band of its own', async ({ page }) => {
+  // Round 12 "Plain" (10 Dec 2026): one surface, with no section in a band of its own colour.
+  // "Cut" (21 Dec 2026): the brief's three surfaces: an ink opening, warm paper for the work, a quiet ink close. So
+  // each page opens on ink, its sections are paper (or the page's own paper), and the footer is ink; nothing else.
+  test('three surfaces: an ink opening, warm paper for the work, a quiet ink close', async ({ page }) => {
+    const INK = 'rgb(11, 11, 10)';
+    const PAPER = 'rgb(242, 241, 236)';
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const path of ['/', '/services/', '/pricing/', '/work/', '/about/', '/contact/']) {
       await page.goto(path);
-      const bands = await page.$$eval('main > section, main > header, footer > section', (els) =>
-        els.filter((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').map((e) => e.id || e.className),
+      const bands = await page.$$eval('body, main > section, main > header, footer', (els) =>
+        els.map((e) => [e.tagName.toLowerCase(), getComputedStyle(e).backgroundColor] as const),
       );
-      expect(bands, path).toEqual([]);
+      expect(bands[0], `${path} page`).toEqual(['body', PAPER]);
+      expect(bands[1][1], `${path} opening`).toBe(INK);
+      expect(bands.at(-1), `${path} close`).toEqual(['footer', INK]);
+      for (const [tag, bg] of bands.slice(2, -1)) expect([PAPER, 'rgba(0, 0, 0, 0)'], `${path} ${tag}`).toContain(bg);
     }
   });
 
-  // Round 15 "Day and night": the price rows left Home. "What I do" sets the three services side by side from 48em, and
-  // their icons, names and prices each share a line.
-  test('the home services line up: icons, names and prices on the same lines across the three columns', async ({ page }) => {
+  // Round 15 "Day and night": "What I do" set three services side by side, with icons, names and prices.
+  // "Cut" (21 Dec 2026): Home names the five services as one list of full-width rows, each a link at least 44px tall.
+  test('the home services are one list of five rows, aligned and easy to tap', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const rows = await page.$$eval('#what .svc__item', (items) =>
-      items.map((it) => ({
-        icon: Math.round(it.querySelector('.svc__icon')!.getBoundingClientRect().top),
-        name: Math.round(it.querySelector('.svc__name')!.getBoundingClientRect().top),
-        price: Math.round(it.querySelector('.svc__price')!.getBoundingClientRect().top),
-      })),
+    const rows = await page.$$eval('#what .sv__a', (els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { left: Math.round(r.left), width: Math.round(r.width), tall: r.height >= 43.5 };
+      }),
     );
-    expect(rows).toHaveLength(3);
-    for (const key of ['icon', 'name', 'price'] as const) expect(new Set(rows.map((r) => r[key])).size, key).toBe(1);
+    expect(rows).toHaveLength(5);
+    expect(new Set(rows.map((r) => r.left)).size).toBe(1);
+    expect(new Set(rows.map((r) => r.width)).size).toBe(1);
+    expect(rows.every((r) => r.tall)).toBe(true);
+    await expect(page.locator('#what .svc__icon, #what .svc__price')).toHaveCount(0);
   });
 
   // Round 12 "Plain" (10 Dec 2026): the tiles and the side-by-side table were removed; each offer was a section of the
@@ -2350,19 +2456,26 @@ test.describe('desktop layout (14 Nov 2026)', () => {
   // Round 18 (13 Dec 2026, docs/38-showcase-and-pricing.md): Mann asked for a proper arrangement of the prices, so the
   // offers are cards side by side again, three to a row: the three core packages, then the fix, care and the free check.
   // Still no table, and no badge says which one is popular.
-  test('pricing: the offers stand side by side, three to a row, and the free check links to its form', async ({ page }) => {
+  // "Cut" (21 Dec 2026): the brief's buying decision. A website and a booking website side by side on desktop (stacked
+  // on phones); then the Google setup, the fix, care and the free check as rows under them.
+  test('pricing: the website and the booking website side by side, the rest in rows, and the free check links to its form', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/pricing/');
     const cards = await page.$$eval('section.pkg, #pkg-check-up', (els) =>
-      els.map((e) => ({ id: e.id, top: Math.round(e.getBoundingClientRect().top + scrollY), h: Math.round(e.getBoundingClientRect().height) })),
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { id: e.id, top: Math.round(r.top + scrollY), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
+      }),
     );
-    expect(cards.map((c) => c.id)).toEqual(['pkg-website-launch', 'pkg-local-visibility', 'pkg-website-enquiry', 'pkg-website-fix', 'pkg-care', 'pkg-check-up']);
-    // Each row shares its top and its height, so the prices and the buttons line up across it.
-    for (const row of [cards.slice(0, 3), cards.slice(3)]) {
-      expect(new Set(row.map((c) => c.top)).size).toBe(1);
-      expect(new Set(row.map((c) => c.h)).size).toBe(1);
+    expect(cards.map((c) => c.id)).toEqual(['pkg-website-launch', 'pkg-website-enquiry', 'pkg-local-visibility', 'pkg-website-fix', 'pkg-care', 'pkg-check-up']);
+    const [site, booking, ...rows] = cards;
+    expect(site.top).toBe(booking.top);
+    expect(site.h).toBe(booking.h);
+    expect(booking.left).toBeGreaterThanOrEqual(site.left + site.w);
+    for (const [i, row] of rows.entries()) {
+      expect(row.top, row.id).toBeGreaterThanOrEqual(i ? rows[i - 1].top + rows[i - 1].h - 1 : site.top + site.h);
+      expect(row.left, row.id).toBe(site.left);
     }
-    expect(cards[3].top).toBeGreaterThan(cards[0].top + cards[0].h);
     await expect(page.locator('#pkg-check-up').getByRole('link', { name: 'Get a free website check' })).toHaveAttribute('href', '/contact/?package=check-up#check');
     await expect(page.locator('main table')).toHaveCount(0);
     expect(await page.locator('main').innerText()).not.toMatch(/most popular|best value|% off|limited time/i);
@@ -2456,14 +2569,10 @@ test.describe('competitor gap work (16 Nov 2026)', () => {
     await page.goto('/');
     // Round 12 "Plain" (10 Dec 2026): each heading is the owner's own question, in the order they would ask it.
     // Round 15 "Day and night": a short label per section, in the portfolio's order; the questions keep their section.
+    // "Cut" (21 Dec 2026): two sections after the opening, each with a short label (the brief's words).
     const sections: [string, string][] = [
-      // SEO audit, 20 Dec 2026: renamed on purpose, so each heading names the service, the place or the questions.
-      ['#work', 'Recent websites'],
-      ['#where', 'Web design in Scarborough and North York'],
-      ['#what', 'Websites, Google listings and booking'],
-      // Round 15 video pass (11 Dec 2026): the details heading is a statement, as in the video.
-      ['#details', 'Small details that help people book'],
-      ['#faq', 'Questions about cost and ownership'],
+      ['#work', 'Selected work'],
+      ['#what', 'Services'],
     ];
     for (const [id, h2] of sections) {
       const section = page.locator(id);
@@ -2471,7 +2580,9 @@ test.describe('competitor gap work (16 Nov 2026)', () => {
       await expect(section.locator('.eyebrow:not(.eyebrow--plain)')).toHaveCount(0);
     }
     // The questions are the body face, sentence case and never tracked out (no mono capitals). Large type may be set a
-    // hair tighter (round 12: -0.01em at heading sizes), never wider.
+    // hair tighter (round 12: -0.01em at heading sizes), never wider. Home asks none now; /services/ asks "Where do you
+    // work?" as a section heading.
+    await page.goto('/services/');
     const style = await page.locator('#faq .ix__q').evaluate((e) => {
       const cs = getComputedStyle(e);
       return { transform: cs.textTransform, spacing: cs.letterSpacing, family: cs.fontFamily };
@@ -2479,10 +2590,12 @@ test.describe('competitor gap work (16 Nov 2026)', () => {
     expect(style.transform).toBe('none');
     expect(style.spacing === 'normal' ? 0 : parseFloat(style.spacing)).toBeLessThanOrEqual(0);
     expect(style.family).not.toMatch(/mono/i);
+    await page.goto('/');
     expect(await page.locator('main').innerText()).not.toMatch(/\b0\d \/ /);
     // Links to the old section names still land on the section that answers the same question.
     // Round 15: who and how moved to Story (About).
-    for (const [from, to] of [['what-i-do', '/#what'], ['with-me', '/about/'], ['how-i-work', '/about/#process'], ['check', '/contact/?package=check-up#check']]) {
+    // "Cut" (21 Dec 2026): + the sections that left Home (where, details, prices).
+    for (const [from, to] of [['what-i-do', '/#what'], ['with-me', '/about/'], ['how-i-work', '/about/#process'], ['check', '/contact/?package=check-up#check'], ['where', '/services/#faq'], ['details', '/work/#details'], ['prices', '/pricing/']]) {
       await page.goto(`/#${from}`);
       await page.waitForURL((u) => u.pathname + u.search + u.hash === to);
     }
@@ -2491,7 +2604,8 @@ test.describe('competitor gap work (16 Nov 2026)', () => {
   test('every FAQ question is an h3 inside its summary, set exactly like the summary', async ({ page }) => {
     // Round 12 "Plain": /services/ has one question ("Where do you work?"), answered as its own section (an h2), so it has
     // no accordion; the FAQ schema test checks that its question is shown.
-    for (const path of ['/', '/pricing/', '/services/web-design/', '/web-design-scarborough/', '/websites-for-cleaning-companies/']) {
+    // "Cut" (21 Dec 2026): not Home, which has no questions now (the FAQ data test checks that).
+    for (const path of ['/pricing/', '/services/web-design/', '/web-design-scarborough/', '/websites-for-cleaning-companies/']) {
       await page.goto(path);
       const faqs = page.locator('details.acc:has(.acc__q)');
       expect(await faqs.count(), path).toBeGreaterThan(0);
@@ -2550,7 +2664,8 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
     const fit = page.locator('#fit');
     // Round 12 "Plain": asked the way an owner would.
     await expect(fit.getByRole('heading', { level: 2 })).toHaveText('Which one do I need?');
-    await expect(fit).toContainText('The Website package, $1,950');
+    // "Cut" (21 Dec 2026): the answers use the five public service names.
+    await expect(fit).toContainText('Website Design & Redesign, $1,950');
     await expect(fit).toContainText('Website Fix, $450–$850');
     // Every price question is asked as a question, under a plain heading.
     await expect(page.locator('#pr-faq-q')).toHaveText('Questions about prices');
@@ -2559,12 +2674,15 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
 
   test('the pages for a trade are linked from Home and from every footer', async ({ page }) => {
     // SEO audit, 20 Dec 2026: before this they were reached only from Services, the case studies and the guides.
-    for (const path of ['/', '/contact/', '/about/']) {
+    // "Cut" (21 Dec 2026): Home's footer is the brief's short close, so on Home they are in the menu's site index (in
+    // the page's HTML, open or closed); every other page keeps them in the footer too.
+    await page.goto('/');
+    for (const slug of ['websites-for-cleaning-companies', 'websites-for-salons-and-spas'])
+      await expect(page.locator(`[data-header] [data-menu-panel] a[href="/${slug}/"]`), `/ menu → ${slug}`).toHaveCount(1);
+    for (const path of ['/contact/', '/about/']) {
       await page.goto(path);
-      for (const slug of ['websites-for-cleaning-companies', 'websites-for-salons-and-spas']) {
+      for (const slug of ['websites-for-cleaning-companies', 'websites-for-salons-and-spas'])
         await expect(page.locator(`footer .ftr__col a[href="/${slug}/"]`), `${path} footer → ${slug}`).toHaveCount(1);
-        if (path === '/') await expect(page.locator(`main .work__trade a[href="/${slug}/"]`)).toHaveCount(1);
-      }
     }
   });
 
@@ -2621,7 +2739,11 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
 
 test.describe('Website Playbook, SEO foundations (16 Nov 2026)', () => {
   test('AI search and Website care are linked from /services/ and from the footer of every page', async ({ page }) => {
-    for (const path of ['/', '/services/', '/about/', '/guides/how-much-does-a-website-cost-in-toronto/']) {
+    // "Cut" (21 Dec 2026): on Home, from the menu's site index (Home's footer is the brief's short close).
+    await page.goto('/');
+    for (const href of ['/services/ai-search-optimization/', '/services/website-care/'])
+      await expect(page.locator(`[data-header] [data-menu-panel] a[href="${href}"]`), `/ menu → ${href}`).toHaveCount(1);
+    for (const path of ['/services/', '/about/', '/guides/how-much-does-a-website-cost-in-toronto/']) {
       await page.goto(path);
       for (const href of ['/services/ai-search-optimization/', '/services/website-care/'])
         await expect(page.locator(`footer a[href="${href}"]`), `${path} footer → ${href}`).toHaveCount(1);
@@ -2672,7 +2794,7 @@ test.describe('Website Playbook, conversion tracking (16 Nov 2026)', () => {
     await page.locator('#f-name').fill('Lead Test');
     await page.locator('#f-email').fill('lead-test@example.ca');
     await next.click();
-    await page.locator('label.area', { hasText: 'Get found and chosen' }).click();
+    await page.locator('label.area', { hasText: 'ChatGPT & Google Business Profiles' }).click();
     await next.click();
     // Too short: the browser's own check stops it, nothing is sent.
     await page.locator('#f-message').fill('Short');
@@ -2738,11 +2860,12 @@ test.describe('Website Playbook, conversion tracking (16 Nov 2026)', () => {
 
     await page.goto('/?ga_debug=1');
     await clickWithoutLeaving('footer a[data-contact="email"]');
-    // D4 (design upgrade, 17 Nov 2026): the contact icons left the hero, so WhatsApp is clicked in the footer, and the
-    // hero's free-check button now carries the "hero" placement (was the hero's WhatsApp icon).
-    await clickWithoutLeaving('footer a[data-contact="whatsapp"]');
+    // D4 (design upgrade, 17 Nov 2026): the contact icons left the hero, and the hero's free-check button carries the
+    // "hero" placement. "Cut" (21 Dec 2026): Home's footer is the brief's short close (email and phone), so WhatsApp is
+    // clicked where it is offered, on /contact/.
     await clickWithoutLeaving('#hero [data-hero-cta]');
-    await page.goto('/contact/');
+    await page.goto('/contact/?ga_debug=1');
+    await clickWithoutLeaving('main a[data-contact="whatsapp"]');
     await clickWithoutLeaving('main a[data-contact="phone"]');
     await expect.poll(() => logged.length).toBeGreaterThanOrEqual(7);
     const events = await Promise.all(logged);
@@ -2750,7 +2873,7 @@ test.describe('Website Playbook, conversion tracking (16 Nov 2026)', () => {
     const named = events.filter(([n]) => n.endsWith('_click') && n !== 'contact_click' && n !== 'cta_click');
     expect(named).toEqual([
       ['email_click', { location: 'footer' }],
-      ['whatsapp_click', { location: 'footer' }],
+      ['whatsapp_click', { location: 'contact' }],
       ['phone_click', { location: 'contact' }],
     ]);
     expect(events.find(([n]) => n === 'cta_click')?.[1]).toMatchObject({ cta: 'free_check', location: 'hero' });
@@ -2767,13 +2890,15 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
   const tooSmall = (page: Page, selector: string) =>
     page.$$eval(selector, (els) =>
       (els as HTMLElement[])
-        .filter((e) => e.offsetWidth > 0 && e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden')
+        // checkVisibility(): "Cut" (21 Dec 2026), the closed menu's links are laid out but not shown (a closed <details>).
+        .filter((e) => e.offsetWidth > 0 && e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility())
         .map((e) => ({ name: (e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30), w: e.offsetWidth, h: e.offsetHeight }))
         .filter((t) => t.w < 43.5 || t.h < 43.5),
     );
   // Round 12 "Plain" (10 Dec 2026): the footer's links by their places (a link inside a sentence is exempt, as in WCAG).
+  // "Cut" (21 Dec 2026): + the menu's summary (it is the Menu button now) and the footer's base row (.ftr__base).
   const TARGETS =
-    'header a, header button, footer .ftr__col li a, footer .ftr__reach a, footer .ftr__legal a, footer button, .sl__btn, .ca__btn, a.btn, button.btn';
+    'header a, header button, header summary, footer .ftr__col li a, footer .ftr__reach a, footer .ftr__base a, footer button, .sl__btn, .ca__btn, a.btn, button.btn';
 
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`nav links, buttons and social icons are at least 44 × 44px (${viewport.width}px)`, async ({ page }) => {
@@ -2787,8 +2912,8 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
       await page.goto('/services/web-design/');
       expect(await tooSmall(page, '.crumbs a'), 'service breadcrumb').toEqual([]);
       if (viewport.width < 600) {
-        await page.getByRole('button', { name: 'Menu' }).click();
-        expect(await tooSmall(page, '#site-menu a, #site-menu button'), 'phone menu').toEqual([]);
+        await page.locator('[data-header] [data-menu] summary').click();
+        expect(await tooSmall(page, '[data-menu-panel] a, [data-menu-panel] button'), 'phone menu').toEqual([]);
       } else {
         await page.goto('/privacy/');
         await expect(page.locator('[data-toc] a').first()).toBeVisible();
@@ -2805,11 +2930,14 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
   });
 
   test('the wordmark is an image named "Mann Patel"; names, titles and H1s use Latin letters; lang is en-CA', async ({ page }) => {
-    await page.goto('/');
-    const home = page.locator('header a.wordmark');
-    await expect(home).toHaveAccessibleName('Mann Patel, home');
-    await expect(home.locator('svg')).toHaveAttribute('role', 'img');
-    await expect(home.locator('svg')).toHaveAccessibleName('Mann Patel');
+    // "Cut" (21 Dec 2026): on Home the home link is the opening's full-width name; elsewhere it is the header's.
+    for (const [path, sel] of [['/', '#hero a[data-home-name]'], ['/about/', 'header a.hdr__home']]) {
+      await page.goto(path);
+      const home = page.locator(sel);
+      await expect(home, path).toHaveAccessibleName('Mann Patel, home');
+      await expect(home.locator('svg'), path).toHaveAttribute('role', 'img');
+      await expect(home.locator('svg'), path).toHaveAccessibleName('Mann Patel');
+    }
     for (const path of ['/', '/about/', '/contact/', '/services/web-design/', '/guides/', '/work/nest-and-rest-cleaning/', '/no-such-page/']) {
       await page.goto(path);
       await expect(page.locator('html'), path).toHaveAttribute('lang', 'en-CA');
@@ -2824,29 +2952,37 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the work pages are day, so their ring is ink; Story
   // and Vision are night, and keep the lime ring. Same width and offsets on both.
   test('focus rings: 2px, 2px off (4px for buttons), ink by day and lime at night', async ({ page }) => {
+    // "Cut" (22 Dec 2026): Home's project titles are links that cover their card, and the ring is drawn on the card
+    // (.wp:has(.wp__a:focus-visible)), so the ring is read where it's drawn.
     const ring = async (selector: string) => {
       const el = page.locator(selector).first();
       await el.focus();
       return el.evaluate((e) => {
-        const s = getComputedStyle(e);
+        const s = getComputedStyle(e.closest('.wp') ?? e);
         return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset];
       });
     };
-    for (const [path, colour] of [
-      ['/', 'rgb(11, 11, 12)'],
-      ['/about/', 'rgb(212, 248, 74)'],
+    // "Cut" (21 Dec 2026): ink opening and close (lime ring), warm paper for the work (ink ring), on every page.
+    const LIME = 'rgb(212, 248, 74)';
+    const INK = 'rgb(11, 11, 10)';
+    // Buttons and the project cards sit their ring 4px off; text links 2px.
+    for (const [path, sel, colour, offset] of [
+      ['/', '#hero a.btn', LIME, '4px'],
+      ['/', '#work a.wp__a', INK, '4px'],
+      ['/services/', 'footer nav[aria-label="Footer"] a', LIME, '2px'],
+      ['/services/', 'main section.paper a:not(.btn)', INK, '2px'],
+      ['/about/', 'main header.ph a.btn', LIME, '4px'],
     ] as const) {
       await page.goto(path);
       await page.keyboard.press('Tab'); // keyboard mode, so focus() below shows :focus-visible
-      // Buttons sit their ring 4px off, clear of the pill.
-      for (const sel of ['footer nav[aria-label="Footer"] a', 'main a.btn'])
-        expect(await ring(sel), `${path} ${sel}`).toEqual(['solid', '2px', colour, /btn/.test(sel) ? '4px' : '2px']);
+      expect(await ring(sel), `${path} ${sel}`).toEqual(['solid', '2px', colour, offset]);
     }
+    // The light-surface tokens: the logo's ink (#0B0B0A) and the darker lime that reads on paper (5.8:1).
     const tokens = await page.evaluate(() => {
       const s = getComputedStyle(document.documentElement);
       return [s.getPropertyValue('--accent-on-light').trim(), s.getPropertyValue('--focus-on-light').trim()];
     });
-    expect(tokens).toEqual(['#637b05', '#0b0b0c']);
+    expect(tokens).toEqual(['#526505', '#0b0b0a']);
   });
 
   // Round 12 "Plain" (10 Dec 2026): links carry no arrows and About's process track no longer fills with the scroll, so
@@ -3046,11 +3182,13 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   // headline again; the hero's soft light (.hero__glow) sits behind the whole hero, not the photo. Still one per page;
   // the photo itself has no lime surface, ring or border.
   test('R3.1: one portrait on Home, in the hero, with no lime surface or ring on the photo', async ({ page }) => {
+    // "Cut" (21 Dec 2026): the portrait sits beside the name in the opening (.hero__face). Its one cut edge is the
+    // wordmark's angle in the frame's shape, not a lime fill or ring.
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await page.locator('.meet__print').scrollIntoViewIfNeeded();
-    await expect(page.locator('.meet__print img')).toBeVisible();
-    const around = await page.locator('.meet__print .meet__img').evaluate((e) => {
+    await expect(page.locator('main img[src*="mann-patel-portrait"], main img[srcset*="mann-patel-portrait"]')).toHaveCount(1);
+    await expect(page.locator('#hero .hero__face img')).toBeVisible();
+    const around = await page.locator('#hero .hero__face').evaluate((e) => {
       const out: string[] = [];
       for (const el of [e, ...e.querySelectorAll('*')]) {
         const cs = getComputedStyle(el);
@@ -3068,10 +3206,20 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   test('R6.2: the sentence that names him is plain; the face in it is a picture only', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // SEO audit, 20 Dec 2026: + the line under the H1 ("Web design and local SEO for Toronto small businesses").
-    expect(await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className))).toEqual(['hero__h', 'hero__sub', 'hero__go']);
-    await expect(page.locator('#hero .hero__sub')).toHaveText('Web design and local SEO for Toronto small businesses');
-    await expect(page.locator('#hero-title .hero__face :is(figcaption, button, svg, a)')).toHaveCount(0);
+    // "Cut" (21 Dec 2026): the opening is the brief's: the name (the home link), the portrait, who and where, the
+    // headline, the ownership line, then the free check and the number. Nothing else sits in it.
+    expect(await page.locator('#hero .hero__grid > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]))).toEqual([
+      'hero__name',
+      'hero__face',
+      'hero__intro',
+      'hero__h',
+      'hero__own',
+      'hero__go',
+    ]);
+    await expect(page.locator('#hero .hero__intro')).toHaveText('I’m a web designer for Toronto service businesses.');
+    await expect(page.locator('#hero .hero__own')).toHaveText('You work directly with me. You own the site.');
+    await expect(page.locator('#hero .hero__face :is(figcaption, button, svg, a)')).toHaveCount(0);
+    await expect(page.locator('#hero-title img')).toHaveCount(0);
     await expect(page.locator('#hero .stage, #hero .moment, #hero figcaption')).toHaveCount(0);
   });
 
@@ -3083,16 +3231,16 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
         expect(labels, `${path}: ${retired}`).not.toContain(retired);
     }
     await page.goto('/');
-    // Round 12: the footer's opening holds the closing actions. Round 13 "Proof": it asks "Where do your customers get
-    // stuck?", with the free check as its button and the short brief (or, once set, the call) as a quiet link under it.
-    // Round 15 "Day and night": the close says whether Mann is taking projects, then the email with a copy button, then
-    // the free check and the direct ways to reach him as links, and, once set, the call.
+    // Round 12: the footer's opening holds the closing actions. Round 15 "Day and night": the close said whether Mann
+    // was taking projects, then the email, the free check and the call.
+    // "Cut" (21 Dec 2026): the brief's quiet close: "Let's talk." and the two direct ways to reach him. The free check
+    // is the opening's button (and the menu's); the 15-minute call is on /contact/, /pricing/ and the area pages.
     const close = page.locator('footer .ftr__close');
-    await expect(close.locator('.mail__addr')).toHaveAttribute('href', /^mailto:info@mannpatel\.me/);
-    const check = close.locator('.ftr__reach a').first();
-    await expect(check).toHaveText('Get a free website check');
-    await expect(check).toHaveAttribute('href', '/contact/?package=check-up#check');
-    if (BOOKING_SET) await expect(close.getByRole('link', { name: 'Book a 15-minute call' })).toHaveCount(1);
+    await expect(close.getByRole('heading', { level: 2 })).toHaveText('Let’s talk.');
+    expect(await close.locator('.ftr__reach a').evaluateAll((els) => els.map((e) => e.getAttribute('data-contact')))).toEqual(['email', 'phone']);
+    await expect(close.locator('a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me/);
+    await expect(close.locator('a[data-contact="phone"]')).toHaveAttribute('href', 'tel:+16479786903');
+    await expect(page.locator('#hero a.btn')).toHaveText('Get a free website check');
   });
 
   // R7.3's phone action bar was removed in round 12 "Plain" (10 Dec 2026): on phones the free check is the hero's first
@@ -3105,23 +3253,25 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     await expect(page.locator('[data-abar], .abar')).toHaveCount(0);
     const href = '/contact/?package=check-up#check';
     await expect(page.locator('#hero [data-hero-cta]')).toHaveAttribute('href', href);
-    // Round 15: the footer's close offers it as its first link.
-    await expect(page.locator('footer .ftr__close .ftr__reach a').first()).toHaveAttribute('href', href);
+    // "Cut" (21 Dec 2026): the menu's button, and on the other pages the footer's "More" list.
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await page.locator('[data-menu-open]').click();
-    await expect(page.locator('#site-menu .sheet__cta')).toHaveAttribute('href', href);
+    await page.locator('[data-header] [data-menu] summary').click();
+    await expect(page.locator('[data-menu-panel] .menu__reach .btn')).toHaveAttribute('href', href);
+    await page.goto('/services/');
+    await expect(page.locator(`footer a[href="${href}"]`)).toHaveCount(1);
   });
 
   test('R12.3: the client projects lead the work, on Home and on /work/', async ({ page }) => {
-    // 6 Dec 2026: Krish Consultancy, the newest client project, comes first; Mann's own business stays last.
+    // 6 Dec 2026: Krish Consultancy, the newest client project, comes first. "Cut" (22 Dec 2026): after it, the order the
+    // brief gives Home (02 Nest & Rest, 03 Samp), so a project has the same number on Home and on /work/.
     await page.goto('/');
-    await expect(page.locator('#work .wc__name').first()).toHaveText('Krish Consultancy');
+    await expect(page.locator('#work .wl > li').first().getByRole('heading', { level: 3 })).toHaveText('Krish Consultancy');
     await expect(page.locator('#work .sw__index')).toHaveCount(0);
     await page.goto('/work/');
     await expect(page.locator('main a[href="/work/krish-consultancy/"]').first()).toBeVisible();
     const order = await page.locator('main a[href^="/work/"][href$="/"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')))]);
     expect(order.indexOf('/work/krish-consultancy/')).toBeLessThan(order.indexOf('/work/samp-hair-spa/'));
-    expect(order.indexOf('/work/samp-hair-spa/')).toBeLessThan(order.indexOf('/work/nest-and-rest-cleaning/'));
+    expect(order.indexOf('/work/nest-and-rest-cleaning/')).toBeLessThan(order.indexOf('/work/samp-hair-spa/'));
   });
 });
 
@@ -3146,10 +3296,13 @@ test.describe('the services overview says each thing once (15 Dec 2026)', () => 
     for (const id of ['print-design', 'social-content', 'brand-content']) await expect(page.locator(`#${id} .svc__one`), `${id} on desktop`).toBeVisible();
   });
 
-  test('Website care is listed once, as its price row (it was also an "Also" row with the same sentence)', async ({ page }) => {
+  // "Cut" (21 Dec 2026): the overview has no price rows now (the five services come first); Website care is one row
+  // under "Also", with its price and one sentence, and nowhere else on the page.
+  test('Website care is listed once on the services overview, with its price', async ({ page }) => {
     await page.goto('/services/');
-    await expect(page.locator('#more a[href="/services/website-care/"]')).toHaveCount(0);
-    await expect(page.locator('main a[data-package="care"][href="/services/website-care/"]')).toHaveCount(1);
-    await expect(page.locator('main')).toContainText('I keep your website working and make small changes each month.');
+    const care = page.locator('main a[href="/services/website-care/"]');
+    await expect(care).toHaveCount(1);
+    await expect(care).toContainText('$149 a month');
+    expect((await page.locator('main').innerText()).match(/monthly test of your enquiry form/g)).toHaveLength(1);
   });
 });

@@ -101,7 +101,11 @@ test.describe('design gates: colour (Phase 1)', () => {
           // Round 13 "Proof" (docs/33-proof-redesign.md): the brief's one fine lime annotation on the proof crops (the
           // question's leader, the held corner, the caption tick) and the footer's rule that lines up with it. Hairlines,
           // not fills: the free-check button is still the only lime surface on a screen.
-          const EXEMPT = '.hdr, .abar, .wm, .fc, .status__dot, .sw__state--live, h1 .stop, h2 .stop, .proof, .df, .ftr__rule';
+          // "Cut" (21 Dec 2026, docs/44-cut.md): the wordmark's Λ gap is the site's one motif, and the brief echoes it in one
+          // edge of Mann's portrait as a lime sliver (.cut-edge). It is the wordmark's mark, exempt as the wordmark is;
+          // the free-check button is still the only lime surface on a screen. (The Krish wipe's edge is drawn only while
+          // it moves, so at rest there is nothing to count.)
+          const EXEMPT = '.hdr, .abar, .wm, .fc, .status__dot, .sw__state--live, h1 .stop, h2 .stop, .proof, .df, .ftr__rule, .cut-edge';
           const inView = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width * r.height > 4;
           const ownText = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
           const hits: Element[] = [];
@@ -241,19 +245,21 @@ test.describe('design gates: hero (Phase 2)', () => {
   // Round 15 "Day and night" (docs/35-day-and-night.md): the hero is one sentence (with Mann's face in it) and the button
   // with its note. By day the button is ink, so the hero has no lime surface at all: lime is only light there (the glow
   // is a gradient, not a fill).
-  test('H2 and H3: the hero holds the sentence and the button with its note, and no lime surface', async ({ page }) => {
+  // "Cut" (21 Dec 2026, docs/44-cut.md), opening study A: the full-width name (the home link), Mann's face, one line on
+  // who he works for, the H1, the trust line, and the action with the phone number. The ink opening's one lime surface
+  // is that action (the brief's lime is the main action); nothing else in the opening is filled with lime.
+  test('H2 and H3: the opening holds the name, the face, the H1, the trust line and the action, and one lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const kids = await page.locator('#hero .hero__in > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      // SEO audit, 20 Dec 2026: + the line under the H1 that names the service and the place (changed on purpose).
-      expect(kids).toEqual(['hero__h', 'hero__sub', 'hero__go']);
+      const kids = await page.locator('#hero .hero__grid > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
+      expect(kids).toEqual(['hero__name', 'hero__face', 'hero__intro', 'hero__h', 'hero__own', 'hero__go']);
       await expect(page.locator('#hero .hero__go [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
-        (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.className),
+        (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.getAttribute('data-hero-cta') !== null ? 'cta' : e.className),
         LIME,
       );
-      expect(lime, `${width}px`).toEqual([]);
+      expect(lime, `${width}px`).toEqual(['cta']);
     }
   });
 
@@ -264,7 +270,10 @@ test.describe('design gates: hero (Phase 2)', () => {
   // Round 15 "Day and night": the opening is the sentence alone, as in the portfolio Mann chose; the work cards follow
   // straight after it, so the proof crop leaves the first screen. Mann's face (in the sentence) and the published
   // website price (in the button's note) stay on it.
-  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the price too', async ({ page }) => {
+  // "Cut" (21 Dec 2026): the brief's Home copy has no price in the opening (prices are one tap away, on /pricing/ and
+  // in the description); it asks that a way to reach Mann is on the first screen of a phone. So the second half of this
+  // gate is the phone number beside the action, not the price.
+  test('H4: the H1 and the button are on the first screen at every size; from 375×812 up, the phone number too', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -272,8 +281,7 @@ test.describe('design gates: hero (Phase 2)', () => {
       await expect(page.locator('[data-hero-cta]'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
       // "From 375×812 up": every size except the two small phones and the phone held sideways.
       if (width < 375 || height < 500) continue;
-      // Round 15 video pass (11 Dec 2026): the price is in the sentence that peeks below the opening (".intro__price").
-      await expect(page.locator('.intro__price'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('[data-hero-call]'), `${width}x${height}`).toBeInViewport({ ratio: 1 });
     }
   });
 
@@ -281,9 +289,12 @@ test.describe('design gates: hero (Phase 2)', () => {
     for (const [width, height] of MATRIX.filter(([w]) => w >= 390)) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const lines = await page.locator('[data-hero-cta] .btn__label').evaluate((el) => {
-        const cs = getComputedStyle(el);
-        return Math.round(el.getBoundingClientRect().height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.15));
+      // "Cut": the button is one plain link (no inner label span), as tall as a tap target, so its box says nothing about
+      // its lines: count the distinct line tops of the label's own text instead.
+      const lines = await page.locator('[data-hero-cta]').evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
       });
       expect(lines, `${width}x${height}`).toBe(1);
     }
@@ -315,9 +326,11 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        return { inH1: Boolean(m.lcp && (m.lcp.closest('h1'))), cls: m.cls };
+        // "Cut": the portrait sits beside the H1 (not in it), and from 1440 × 900 the featured project's image starts on
+        // the first screen too (a brief requirement), so either may be the largest paint.
+        return { inH1: Boolean(m.lcp && m.lcp.closest('#hero, [data-kx-frame]')), what: m.lcp ? `${m.lcp.tagName}.${m.lcp.className}` : 'none', cls: m.cls };
       });
-      expect(r.inH1, `${width}px: LCP element`).toBe(true);
+      expect(r.inH1, `${width}px: LCP element ${r.what}`).toBe(true);
       expect(r.cls, `${width}px: CLS`).toBeLessThan(0.01);
       await ctx.close();
     }
@@ -415,25 +428,26 @@ test.describe('design gates: header and consent (Phase 2)', () => {
   // Round 15 "Day and night" (docs/35-day-and-night.md): the header has no button. D5's rule (never two main buttons
   // on one first screen) now holds by construction: each page's own main button is the only one. The header's switch
   // says which light you're on: Work (Home and the work pages, by day) or Story (About and Vision, at night).
-  test('U2 (round 15): the header has no button, and its Work | Story switch marks the light you are on', async ({ page }) => {
+  // "Cut" (21 Dec 2026, docs/44-cut.md): the Work | Story switch went with the day and night pages; every page now has
+  // an ink opening and paper below it. Same rule as round 15: the header bar has no button (the menu panel keeps its
+  // own, behind the menu button), so a page's own main button is the only one on its first screen. The header marks
+  // where you are in its nav; Home has no header logo (the opening's wordmark is the home link).
+  test('U2 (Cut): the header bar has no button, its nav marks the section you are in, and Home has no header logo', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const [path, on, current] of [
-      // 13 Dec 2026: Work opens /work/, so it no longer goes to the same place as the logo.
-      ['/', '/work/', false],
-      ['/work/', '/work/', true],
-      ['/services/', '/work/', false],
-      ['/work/nest-and-rest-cleaning/', '/work/', false],
-      ['/about/', '/about/', true],
-      ['/vision/', '/about/', false],
+    for (const [path, current] of [
+      ['/', null],
+      ['/work/', '/work/'],
+      ['/services/', '/services/'],
+      ['/work/nest-and-rest-cleaning/', '/work/'],
+      ['/about/', '/about/'],
+      ['/contact/', '/contact/'],
     ] as const) {
       await page.goto(path);
-      // The site's header bar (page headings in <main> keep their own buttons).
-      await expect(page.locator('[data-header] .hdr__bar .btn, [data-hdr-cta]'), path).toHaveCount(0);
-      await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveCount(1);
-      await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveAttribute('href', on);
-      if (current) await expect(page.locator('.dn .dn__opt.is-on'), path).toHaveAttribute('aria-current', 'page');
-      else await expect(page.locator('.dn [aria-current]'), path).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.dataset.theme), path).toBe(on === '/work/' ? 'day' : 'night');
+      await expect(page.locator('[data-header] .hdr__bar .btn:not([data-menu-panel] .btn), [data-hdr-cta]'), path).toHaveCount(0);
+      const marked = page.locator('.hdr__nav a[aria-current="page"]');
+      if (current) await expect(marked, path).toHaveAttribute('href', current);
+      else await expect(marked, path).toHaveCount(0);
+      await expect(page.locator('.hdr__home'), path).toHaveCount(path === '/' ? 0 : 1);
     }
   });
 
@@ -505,10 +519,13 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // Round 14 "Live": Samp's booking crop, which was in the cover, has its own section (#samp) right after it.
   // Round 15 "Day and night": the portfolio's order: the opening, the work, where I work, what I do (with prices), small
   // details from the real screens, then the questions. The close is the footer's.
-  test('S1: Home runs hero, work, (reviews), where, what, details, questions; at most three lime-tipped rules', async ({ page }) => {
+  // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's Home is three sections: the opening, the work (Krish first, then
+  // the other two), and the five services; the close is the footer's. Where I work, the details and the questions moved
+  // to /services/, /work/ and the service pages; their old anchors forward there (tests/e2e/site.spec.ts).
+  test('S1: Home runs hero, work, (reviews), what; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main > section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'work', 'where', 'what', 'details', 'faq'];
+    const expected = ['hero', 'work', 'what'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
     if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
@@ -541,9 +558,10 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
     test(`S3 at ${width}px: main buttons on Home lead to the free check or /contact/, one on screen at a time`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
+      // "Cut": the main button is lime (.btn, --signal), on ink and on paper alike.
       const PILL = await page.evaluate(() => {
         const probe = document.createElement('i');
-        probe.style.background = 'var(--pill-bg)';
+        probe.style.background = 'var(--signal)';
         document.body.append(probe);
         const c = getComputedStyle(probe).backgroundColor;
         probe.remove();
@@ -586,11 +604,12 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
 
   test('L1: from 1440 the questions’ head stays in view (sticky)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    // Round 12 "Plain" (10 Dec 2026): every section's question stays in view beside its answer from 64em; the questions'
-    // section is checked, as before. Round 15: "What I do" is a band of three services, not an index section.
-    for (const head of ['#faq .ix__q'])
-      expect(await page.locator(head).evaluate((e) => getComputedStyle(e).position), head).toBe('sticky');
+    // Round 12 "Plain" (10 Dec 2026): every section's question stays in view beside its answer from 64em. "Cut" (21 Dec
+    // 2026): Home is the brief's short copy with no question sections, so the pages built from them are checked.
+    for (const [path, head] of [['/about/', '#handover .ix__q'], ['/pricing/', '.ix .ix__q']] as const) {
+      await page.goto(path);
+      expect(await page.locator(head).first().evaluate((e) => getComputedStyle(e).position), `${path} ${head}`).toBe('sticky');
+    }
   });
 
   test('L3: at 1440 every section’s eyebrow and heading start at the container’s content edge', async ({ page }) => {
@@ -628,8 +647,9 @@ test.describe('design gates: navigation and buttons (Phase 3)', () => {
     await expect(page.locator('[data-hdr-cta]')).toHaveCount(0);
   });
 
-  // Round 15 "Day and night": the main button is the theme's pill (--pill-bg): lime at night, ink by day.
-  test('U4: every public page shows its main button (the theme’s pill) within its first two screens at 390×844', async ({ page }) => {
+  // Round 15 "Day and night": the main button is the theme's pill (--pill-bg): lime at night, ink by day. "Cut" (21 Dec
+  // 2026): the one filled action is lime with ink type on both surfaces (global.css .btn), so that is the colour looked for.
+  test('U4: every public page shows its main button (the filled lime action) within its first two screens at 390×844', async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 390, height: 844 });
     // Mann's choice (17 Nov 2026): the legal pages are exempt; the 404 page is not a destination.
@@ -645,7 +665,7 @@ test.describe('design gates: navigation and buttons (Phase 3)', () => {
 
         function pillColour() {
           const probe = document.createElement('i');
-          probe.style.background = 'var(--pill-bg)';
+          probe.style.background = 'var(--lime)';
           document.body.append(probe);
           const c = getComputedStyle(probe).backgroundColor;
           probe.remove();
@@ -766,11 +786,12 @@ test.describe('design gates: motion (Phase 4)', () => {
         expect(running, `${path} at ${width}px: running animations`).toBe(0);
         expect(await hiddenContent(page), `${path} at ${width}px`).toEqual([]);
       }
-      // Dec 2026: Mann's photo is the framed print after the opening (.meet__print), not a face in the H1.
+      // Dec 2026: Mann's photo is the framed print after the opening (.meet__print), not a face in the H1. "Cut" (21 Dec
+      // 2026): it is the portrait in the opening again (.hero__face), beside the headline (Study A).
       await page.goto('/');
-      await page.locator('.meet__print').scrollIntoViewIfNeeded();
-      await expect(page.locator('.meet__print img')).toBeVisible();
-      expect(await page.locator('.meet__print img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await page.locator('.hero__face').scrollIntoViewIfNeeded();
+      await expect(page.locator('.hero__face img')).toBeVisible();
+      expect(await page.locator('.hero__face img').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       await ctx.close();
     }
   });
@@ -1245,17 +1266,15 @@ test.describe('design gates: accessibility (Phase 8)', () => {
       const check = async (what: string) => {
         for (const v of await axeViolations(page)) problems.push(`${width}px, ${what}: ${v}`);
       };
-      // The phone menu (below 64em).
-      if (width < 1024) {
-        await page.goto('/');
-        await page.locator('[data-menu-open]').click();
-        await expect(page.locator('#site-menu')).toBeVisible();
-        await check('phone menu open');
-      }
-      // (The quick menu was removed in round 12 "Plain", 10 Dec 2026.)
-      // A question open in the Home FAQ.
+      // The menu ("Cut", 21 Dec 2026: a <details> disclosure at every width, with Contact kept in the bar).
       await page.goto('/');
-      const question = page.locator('#faq details').first();
+      await page.locator('[data-header] [data-menu] summary').click();
+      await expect(page.locator('[data-header] [data-menu-panel]')).toBeVisible();
+      await check('menu open');
+      // (The quick menu was removed in round 12 "Plain", 10 Dec 2026.)
+      // A question open ("Cut": Home has no questions; the pricing page's are the first).
+      await page.goto('/pricing/');
+      const question = page.locator('main details.acc').first();
       await question.locator('summary').click();
       await expect(question).toHaveAttribute('open', '');
       await check('a question open');
@@ -1328,7 +1347,7 @@ test.describe('design gates: accessibility (Phase 8)', () => {
       const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       const visible = (c: string) => !/rgba\(0, 0, 0, 0\)|transparent/.test(c) && c !== canvas;
       // The Menu button's word shows (round 12: a word in an outlined pill; it was drawn lines before).
-      const word = await page.locator('[data-menu-open]').evaluate((b) => getComputedStyle(b).color);
+      const word = await page.locator('[data-header] [data-menu] summary').evaluate((b) => getComputedStyle(b).color);
       expect.soft(visible(word), `${colorScheme}: Menu ${word} on ${canvas}`).toBe(true);
       // Display headings are set loosely enough that the mode's line backplates don't cut the line above.
       const tight = await page.evaluate(() =>
@@ -1431,10 +1450,14 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
     for (const [width, height] of MATRIX) {
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
-      for (const path of ['/', '/services/']) {
+      // "Cut" (21 Dec 2026): Home's bar has no logo (the opening's full-width name is the home link, as the brief asks),
+      // so the compact wordmark is checked where it is: every other page.
+      await page.goto('/');
+      expect(await page.locator('[data-header] .hdr__home, [data-header] svg[data-cut]').count(), `/ at ${width}×${height}: no header logo`).toBe(0);
+      for (const path of ['/services/', '/about/']) {
         await page.goto(path);
         const r = await page.evaluate(() => {
-          const svg = document.querySelector<SVGSVGElement>('[data-header] .wordmark__logo')!;
+          const svg = document.querySelector<SVGSVGElement>('[data-header] .hdr__home svg[data-cut]')!;
           const w = svg.getBoundingClientRect();
           const h = w.height;
           const hdr = document.querySelector('[data-header]')!.getBoundingClientRect();
@@ -1563,12 +1586,15 @@ test.describe('launch motion (22 Nov 2026), removed in round 12 "Plain" (10 Dec 
     page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // Round 15 "Day and night" (11 Dec 2026): Home's prices are under each service in "What I do" (the full list is on
-    // /pricing/), and they are still plain text.
+    // Round 15 "Day and night" (11 Dec 2026) put prices under each service on Home. "Cut" (21 Dec 2026): Home is the
+    // brief's short copy, with no prices (they are on /pricing/, still plain text there).
     await page.locator('#what').scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     await expect(page.locator('.ssp, [data-scene-tile], .pt-odo, [data-odometer]')).toHaveCount(0);
     expect(scripts.filter((u) => /odometer|service-phone/i.test(u))).toEqual([]);
-    expect(await page.locator('#what .svc__price').allInnerTexts()).toEqual(['$650 one-time setup', '$1,950 for up to five pages', '$3,350 with a new website']);
+    expect(await page.locator('#what').innerText()).not.toMatch(/\$\d/);
+    await page.goto('/pricing/');
+    await expect(page.locator('.pt-odo, [data-odometer]')).toHaveCount(0);
+    await expect(page.locator('#list')).toContainText('$1,950');
   });
 });

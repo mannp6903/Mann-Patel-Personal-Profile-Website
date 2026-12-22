@@ -31,7 +31,8 @@ const work = defineCollection({
     links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     description: z.string(),
     /** Summary shown on cards and at the top of the case study (round 7). */
-    relationship: z.enum(['My own business', 'Client website']),
+    // "Cut" (21 Dec 2026): 'Design preview' for a site shown before any launch or paid engagement (Samp Hair & Spa).
+    relationship: z.enum(['My own business', 'Client website', 'Design preview']),
     /** Website status, kept separate from whether the business itself is trading. */
     websiteStatus: z.string(),
     businessStatus: z.string().optional(),

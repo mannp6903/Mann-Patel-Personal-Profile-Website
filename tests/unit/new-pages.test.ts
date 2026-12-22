@@ -43,11 +43,16 @@ describe('industry pages', () => {
     for (const p of industryPages) readFileSync(`src/content/work/${p.caseStudy}.md`, 'utf8');
   });
 
-  it('frames Nest & Rest as Mann’s own business and Samp as a client website in progress', () => {
+  // "Cut" (21 Dec 2026): Samp is framed as what it is, a design preview that isn't a paid engagement (the brief's
+  // wording), no longer "a client website in progress".
+  it('frames Nest & Rest as Mann’s own business and Samp as a design preview, not a paid engagement', () => {
     const cleaning = JSON.stringify(industryPages[0]);
     expect(cleaning).toMatch(/my own (home-)?cleaning business/i);
     expect(cleaning).not.toMatch(/\b(client|customer)s? (results|reviews) (show|prove)/i);
-    expect(JSON.stringify(industryPages[1])).toMatch(/in progress/i);
+    const salon = JSON.stringify(industryPages[1]);
+    expect(salon).toMatch(/design preview/i);
+    expect(salon).toMatch(/not a paid engagement/i);
+    expect(salon).not.toMatch(/\band a client\b|client website/i);
   });
 
   it('quotes only published prices, and never promises what Google or a customer decides', () => {
@@ -176,11 +181,13 @@ describe('guides', () => {
     expect(bySlug('why-isnt-my-business-on-google-maps').body).toContain('/contact/?package=check-up#check');
   });
 
-  it('the cost guide opens with the fixed price, the published Website Launch price, and a sourced agency range', async () => {
+  // "Cut" (21 Dec 2026): the agency range and its third-party source are gone; the guide uses only my own prices.
+  it('the cost guide opens with the fixed price, the published Website price, and no outside price range', async () => {
     const { packageById, priceLabel } = await import('../../src/data/packages');
-    const first = bySlug('how-much-does-a-website-cost-in-toronto').body.trim().split('\n')[0];
-    expect(first.startsWith(`A five-page small business website costs ${priceLabel(packageById('website-launch')!).text} CAD with me, fixed scope; `)).toBe(true);
-    expect(first).toContain('Toronto agencies often quote [$3,000–$10,000](https://trttech.ca/?p=11988).');
+    const guide = bySlug('how-much-does-a-website-cost-in-toronto');
+    const first = guide.body.trim().split('\n')[0];
+    expect(first.startsWith(`A five-page small business website costs ${priceLabel(packageById('website-launch')!).text} CAD with me, fixed scope. `)).toBe(true);
+    expect(guide.src).not.toMatch(/\$3,000|\$10,000|trttech\.ca|agencies often quote/);
   });
 
   // 19 Nov 2026 (SEO report follow-up): the study publishes totals only, and its results table stays empty until the
@@ -220,7 +227,7 @@ describe('guides', () => {
   it('every dollar figure is a published price (or another business’s, linked to its source), and nothing is promised', () => {
     const published = new Set(packages.flatMap((p) => [p.price.amount, p.price.max]).filter((n) => typeof n === 'number'));
     for (const g of all) {
-      // Figures quoted from elsewhere must be the text of a link to their source (e.g. the cost guide's agency range).
+      // Figures quoted from elsewhere must be the text of a link to their source.
       const own = g.src.replace(/\[[^\]]*\]\(https:\/\/[^)]+\)/g, '');
       for (const m of own.matchAll(/\$([\d,]+)/g)) expect(published.has(Number(m[1].replace(/,/g, ''))), `${g.slug}: ${m[0]}`).toBe(true);
       expect(g.src, g.slug).not.toMatch(NO_PROMISES);

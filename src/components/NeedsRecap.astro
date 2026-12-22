@@ -1,0 +1,93 @@
+---
+/**
+ * "You asked about" ("Cut", 21 Dec 2026): on the pages after the fit check (/start/fit/, /start/resources/,
+ * /start/booked/), what the visitor chose and what it adds up to, worked out by the same function as the price list
+ * and the owner email (src/lib/estimate.ts). The needs come from this tab's sessionStorage (ids only, saved by
+ * FitCheck.astro), never from the address. Without JavaScript, or with nothing saved, it stays hidden.
+ */
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<div class:list={['recap', cls]} data-needs-recap hidden>
+  <p class="recap__k">You asked about</p>
+  <ul class="recap__list" role="list" data-recap-list></ul>
+  <p class="recap__est"><span class="recap__k">Estimate</span> <span class="num" data-recap-est></span></p>
+  <p class="recap__fine">Canadian dollars, plus tax. The written scope is the price. <a class="link" href="/pricing/">See every price</a></p>
+</div>
+
+<script>
+  import { estimate } from '../lib/estimate';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-needs-recap]')) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('mp-fit') ?? 'null') as { needs?: unknown } | null;
+      const ids = Array.isArray(saved?.needs) ? saved.needs.map(String) : [];
+      const e = estimate(ids);
+      if (!e.needs.length) continue;
+      const list = el.querySelector<HTMLElement>('[data-recap-list]')!;
+      for (const line of e.lines) {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = line.name;
+        li.append(name);
+        const note = line.note ?? line.text;
+        if (note) {
+          const v = document.createElement('span');
+          v.className = 'recap__v';
+          v.textContent = note;
+          li.append(v);
+        }
+        list.append(li);
+      }
+      el.querySelector<HTMLElement>('[data-recap-est]')!.textContent = e.summary;
+      el.hidden = false;
+    } catch {
+      /* storage blocked: the page reads fine without the recap */
+    }
+  }
+</script>
+
+<style>
+  .recap {
+    display: grid;
+    gap: var(--s-3);
+    width: min(100%, 34rem);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line-strong);
+  }
+  .recap__k {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+  .recap__list {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .recap__list :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+  }
+  .recap__list :global(.recap__v) {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .recap__est {
+    display: grid;
+    gap: var(--s-1);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    font-weight: var(--w-ui);
+  }
+  .recap__fine {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+</style>

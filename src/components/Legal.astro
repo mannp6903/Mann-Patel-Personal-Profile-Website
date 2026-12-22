@@ -15,7 +15,7 @@ const { title, lead, updated, see } = Astro.props;
 
 <header class="lg-head">
   <div class="container lg-head__inner">
-    <h1 class="lg-title" data-reveal="load">{title}</h1>
+    <h1 class="lg-title">{title}</h1>
     <p class="lead">{lead}</p>
     <p class="small subtle text-links">Last updated {updated}. See also the <a href={see.href}>{see.label}</a>.</p>
   </div>
