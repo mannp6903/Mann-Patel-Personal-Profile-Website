@@ -34,8 +34,11 @@ and back; let go and it settles on the nearest stop.
 
 ## What a visitor gets, by device
 
-1. **First, always:** the words, and a still picture of each stop (AVIF, 40 to 150 KB each, only the first one loaded with the
-   page). Complete without JavaScript.
+1. **First, always:** the words, and a still picture of each stop (AVIF: under 40 KB each on a phone, 40 to 150 KB on a
+   wide screen). Only the page's first one loads with the page; Home's other eight, its neon lettering and the script that
+   starts the live street wait until the page has loaded, or for the first scroll (`.walk-on` in `index.astro`, `Place.astro`).
+   That order is what keeps the main content under the 1.8 s budget on a slow phone (`lighthouserc.json`): with everything
+   asked for at once, GitHub's run on the launch measured 1.8 to 2.2 s. Complete without JavaScript.
 2. **Then, if the device suits it:** the live street, loaded after the page has finished, faded in over the same frame.
    About 2.2 MB, once, for the whole site; nothing is downloaded where it won't be used, the renderer's own code included.
 3. **Stills for good** when: reduced motion is asked for, data saver or a slow connection is on, WebGL 2 is missing, the

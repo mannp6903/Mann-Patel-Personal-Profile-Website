@@ -1,7 +1,7 @@
 /**
  * Renders the still pictures of every camera stop from the live engine itself (src/street), so a still is always the
  * frame the 3D street would show. Used for the first paint, reduced motion, older devices and no JavaScript.
- *   node tools/street/stills.mjs [shot,shot…]      needs Chromium (Playwright) and about a second a frame
+ *   node tools/street/stills.mjs [shot,shot…] [wide|tall|strip|crop]      needs Chromium (Playwright); a second a frame
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -31,13 +31,16 @@ const server = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => (e ? r.writeHead(404).end() : r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }).end(d)));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const only = process.argv[2]?.split(',');
+const only = process.argv[2]?.split(','), shape = process.argv[3];
 const out = `${root}src/assets/street/stills`;
 fs.mkdirSync(out, { recursive: true });
 /** Final sizes, encoded here once and committed, so a site build has nothing to encode (Still.astro picks one). */
-const sizes = { wide: [960, 1440, 1920], tall: [480, 640, 840], strip: [1280, 1920, 2560], crop: [560, 840] };
+const sizes = { wide: [960, 1440, 1920], tall: [480, 736, 840], strip: [1280, 1920, 2560], crop: [560, 840] };
+/** A phone's pictures come first on a slow connection, so they are packed tighter than the wide ones: about half the
+ *  weight, and the same to the eye enlarged three times (compared side by side, 22 Dec 2026). Mann's face gets more. */
+const pack = (n, kind) => (kind === 'tall' ? { quality: n === 'who' ? 50 : 40, effort: 6, chromaSubsampling: '4:2:0' } : { quality: 56, effort: 3 });
 const encode = async (png, n, kind) => {
-  for (const w of sizes[kind]) await sharp(png).resize({ width: w }).avif({ quality: 56, effort: 3 }).toFile(`${out}/${n}-${kind}-${w}.avif`);
+  for (const w of sizes[kind]) await sharp(png).resize({ width: w }).avif(pack(n, kind)).toFile(`${out}/${n}-${kind}-${w}.avif`);
   if (kind === 'wide' || kind === 'strip') await sharp(png).resize({ width: 1280 }).webp({ quality: 74 }).toFile(`${out}/${n}.webp`);
 };
 const jobs = [];
@@ -47,7 +50,7 @@ try {
   for (const [kind, w, h, dpr, tall] of [['wide', 1200, 750, 1.6, 0], ['tall', 420, 840, 2, 1], ['strip', 1280, 500, 2, 0], ['crop', 420, 460, 2, 1]]) {
     // "whole" is the footer's panorama and has its own shapes; every other shot has the two of a window
     const names = all.filter((n) => (n === 'whole') === (kind === 'strip' || kind === 'crop'));
-    if (!names.length) continue;
+    if (!names.length || (shape && shape !== kind)) continue;
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
     page.on('pageerror', (e) => console.error(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);

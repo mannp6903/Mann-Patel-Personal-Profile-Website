@@ -257,7 +257,21 @@ const windows = [
   </div>
 
   <script>
-    import '../street/home';
+    // As on the inner pages (Place.astro): the picture and words first, then what moves them, once the page has loaded or at
+    // the first scroll or tap. Run at once, it shared a slow phone's first big frame (gate M7).
+    let gone = false;
+    const go = () => {
+      if (gone) return;
+      gone = true;
+      void import('../street/home');
+    };
+    // Idle, so it doesn't land in the frame that puts the later stops' pictures in (.walk-on, below).
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 800 }) : setTimeout(go, 200));
+    const rested = () => requestAnimationFrame(() => setTimeout(idle, 0));
+    if (document.readyState === 'complete') rested();
+    else addEventListener('load', rested, { once: true });
+    addEventListener('scroll', go, { once: true, passive: true });
+    addEventListener('pointerdown', go, { once: true, passive: true });
   </script>
 
   <script is:inline define:vars={{ forward }}>
@@ -273,6 +287,17 @@ const windows = [
       };
       go();
       addEventListener('hashchange', go);
+      // The stops below wait for the opening: their pictures, and the neon lettering, load once it has, or at the first
+      // scroll (.walk-on, in the styles below). Without this a phone fetched three of them alongside the first picture.
+      var on = function () {
+        document.documentElement.classList.add('walk-on');
+      };
+      addEventListener('scroll', on, { once: true, passive: true });
+      addEventListener('load', function () {
+        requestAnimationFrame(function () {
+          setTimeout(on, 0);
+        });
+      });
     })();
   </script>
 </BaseLayout>
@@ -328,7 +353,8 @@ const windows = [
       top: 0;
     }
   }
-  :global(.street-live) .shop :global(.shop__still) {
+  :global(.street-live) .shop :global(.shop__still),
+  :global(.js:not(.walk-on)) .shop ~ .shop :global(.shop__still) {
     display: none;
   }
   .shop--dawn {
@@ -595,6 +621,9 @@ const windows = [
   }
   .shop__copy:has([value='pink']:checked) {
     --neon: var(--neon-pink);
+  }
+  :global(.js:not(.walk-on)) .flat {
+    font-family: var(--font-display);
   }
   :global(.has-name) .flat {
     color: color-mix(in srgb, var(--neon) 45%, white);

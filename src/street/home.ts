@@ -43,12 +43,17 @@ const windows = [...document.querySelectorAll<HTMLAnchorElement>('[data-window]'
 const row = document.querySelector<HTMLElement>('[data-walk]');
 const slider = document.querySelector<HTMLInputElement>('[data-walk-to]');
 let shown = '', at = -1;
+/** The words and their shade fade only over the live street; over the stills it was unseen work at every scroll. */
+let fades = false;
+host.addEventListener('street:live', () => ((fades = true), read()));
 function read(): void {
   target = place(scrollY);
   const y = scrollY;
   const weight: Record<string, number> = { left: 0, right: 0, sky: 0, none: 0 };
   let here = 0;
   stops.forEach((s, i) => {
+    if (y >= s.top - vh / 2) here = i;
+    if (!fades) return;
     const off = y < s.top ? s.top - y : y > s.end ? y - s.end : 0;
     const near = Math.round((1 - smooth(clamp((off / vh - 0.2) / 0.42))) * 50) / 50;
     if (near !== s.near) {
@@ -56,9 +61,8 @@ function read(): void {
       s.el.style.setProperty('--near', String(near));
     }
     weight[s.side] = Math.max(weight[s.side], near);
-    if (y >= s.top - vh / 2) here = i;
   });
-  for (const el of shades) el.style.opacity = String(weight[el.dataset.shade!] ?? 0);
+  if (fades) for (const el of shades) el.style.opacity = String(weight[el.dataset.shade!] ?? 0);
   if (here !== at) {
     at = here;
     windows.forEach((w, i) => {
@@ -206,18 +210,21 @@ pause?.addEventListener('click', () => {
   stage.pause(on);
 });
 
-measure();
-pos = target;
-addEventListener('scroll', read, { passive: true });
-new ResizeObserver(measure).observe(document.body);
-colour();
-void stage.start().then((ok) => {
-  if (!ok) return;
-  if (input?.value) put(clean(input.value));
-  stage.world?.sign(name);
-});
-// Coming back with the browser's Back button: the sign still has your name on it
+// The first measurement is the observer's own first call: it comes right after the browser's layout, before that frame is
+// painted. Measuring here instead made a slow phone lay the page out twice (gate M7, 22 Dec 2026).
+let placed = false;
+new ResizeObserver(() => {
+  measure();
+  if (placed) return;
+  placed = true;
+  pos = target;
+  addEventListener('scroll', read, { passive: true });
+}).observe(document.body);
+// A name typed before this script ran, or kept from before (the browser's Back button): the sign has it either way
 try {
-  const was = sessionStorage.getItem(KEY);
-  if (was && input && !input.value) (input.value = was), put(clean(was));
+  if (input && !input.value) input.value = sessionStorage.getItem(KEY) ?? '';
 } catch { /* nothing kept */ }
+if (input?.value) put(clean(input.value));
+void stage.start().then((ok) => {
+  if (ok) colour(); // the browser may have kept another colour ticked; this also puts the name up
+});

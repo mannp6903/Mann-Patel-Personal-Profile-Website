@@ -146,6 +146,38 @@ test.describe('The street: with still pictures', () => {
     await expect(page.locator('[data-street-pause]')).toBeHidden();
   });
 
+  // GitHub's Lighthouse run on the launch (22 Dec 2026) put the main content at 1.8 to 2.2 s on a slow phone, over the 1.8 s
+  // budget: three of Home's later pictures and the neon lettering were fetched alongside the opening.
+  test('a phone fetches the opening alone; the rest of the walk follows once the page has loaded, or at the first scroll', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    const seen: string[] = [];
+    page.on('request', (r) => seen.push(new URL(r.url()).pathname));
+    const opening = () => page.evaluate(() => {
+      const done = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+      return (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((e) => e.startTime < done.loadEventStart).map((e) => ({ url: new URL(e.name).pathname, bytes: e.encodedBodySize }));
+    });
+    await page.goto('/');
+    const first = await opening(), pictures = first.filter((e) => /\.(avif|webp|png|jpe?g)$/.test(e.url));
+    expect(pictures.map((e) => e.url.replace(/^.*\/|\.[\w-]+\.avif$/g, ''))).toEqual(['hero-tall-736']);
+    expect(pictures[0].bytes).toBeLessThan(30_000);
+    expect(first.filter((e) => /tilt-neon/.test(e.url))).toEqual([]);
+    await expect.poll(() => seen.filter((u) => /tilt-neon|\/down-tall/.test(u)).length).toBe(2);
+    // An inner page's opening is the same: its picture and words first, what moves it afterwards.
+    await page.goto('/contact/');
+    const inner = (await opening()).map((e) => e.url);
+    expect(inner.filter((u) => /-tall-/.test(u))).toHaveLength(1);
+    expect(inner.filter((u) => /\/(head|shots|world)\./.test(u))).toEqual([]);
+    await context.close();
+  });
+
+  test('landing part-way down Home shows that stop’s picture', async ({ page }) => {
+    await page.goto('/#shop-nest');
+    const still = page.locator('#shop-nest .shop__still img');
+    await expect(still).toBeVisible();
+    await expect.poll(() => still.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(400);
+  });
+
   test('without JavaScript: nine pictures, all the words and links, and no form that does nothing', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -190,6 +222,7 @@ test.describe('The street: with still pictures', () => {
     await page.goto('/?street=still');
     const slider = page.getByRole('slider', { name: 'Walk along the street' });
     await expect(slider).toBeVisible();
+    await expect(page.locator('[data-window][aria-current="step"]')).toHaveCount(1); // the walk's script has started
     await expect(page.locator('[data-window]').first()).toBeHidden();
     const row = (await page.locator('[data-walk]').boundingBox())!;
     expect(row.height).toBeGreaterThanOrEqual(44);
@@ -229,8 +262,23 @@ test.describe('The street: the empty shop', () => {
     expect(sent).toEqual([]);
   });
 
+  test('a name typed before the walk’s script arrives still goes on the sign', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(/\/_astro\/home\./, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/?street=still');
+    await page.getByLabel('Your business name').fill('Rosa’s Bakery');
+    await expect(page.locator('[data-yours-sign]')).toHaveText('Your name here');
+    release();
+    await expect(page.locator('[data-yours-sign]')).toHaveText('Rosa’s Bakery');
+  });
+
   test('an empty name asks for one instead of leaving the page; the sign colours work from the keyboard', async ({ page }) => {
     await page.goto('/?street=still');
+    await expect(page.locator('[data-window][aria-current="step"]')).toHaveCount(1); // the walk's script has started
     await page.getByRole('button', { name: 'Open it for real' }).click();
     await expect(page.locator('#y-name')).toBeFocused();
     expect(new URL(page.url()).pathname).toBe('/');

@@ -11,6 +11,8 @@ interface Props {
   class?: string;
 }
 const { shot, first = false, alt = '', class: cls } = Astro.props;
+// `sizes` is in vh, not svh: Chromium's look-ahead, which asks for pictures before layout, gets svh wrong, so a phone
+// fetched the 840px picture and then the 736px one it wanted (22 Dec 2026; tests/e2e/street.spec.ts).
 // Encoded once by the stills script and committed, so a build has nothing to encode.
 const all = import.meta.glob<string>('../../assets/street/stills/*.{avif,webp}', { eager: true, query: '?url', import: 'default' });
 const url = (name: string) => all[`../../assets/street/stills/${name}`];
@@ -18,8 +20,8 @@ const set = (kind: 'wide' | 'tall', widths: number[]) => widths.map((w) => `${ur
 ---
 
 <picture class:list={['still', cls]} aria-hidden={alt ? undefined : 'true'}>
-  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall', [480, 640, 840])} sizes="max(100vw, 50svh)" data-src-w="840" />
-  <source type="image/avif" srcset={set('wide', [960, 1440, 1920])} sizes="max(100vw, 160svh)" data-src-w="1920" />
+  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall', [480, 736, 840])} sizes="max(100vw, 50vh)" data-src-w="840" />
+  <source type="image/avif" srcset={set('wide', [960, 1440, 1920])} sizes="max(100vw, 160vh)" data-src-w="1920" />
   <img
     src={url(`${shot}.webp`)}
     width="1280"
