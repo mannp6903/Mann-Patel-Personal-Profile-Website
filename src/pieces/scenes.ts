@@ -148,7 +148,7 @@ const list = {
   tick: { shape: S.tick, tone: 'ink', ...beside(), move: turn(-0.35, 0.5) },
   city: {
     shape: S.city, tone: 'ink', fly: [0, 0.6, -1, 0],
-    wide: { eye: [-3.4, -13, 2.7], aim: [-0.2, 0, 2.05], fov: 34, sh: [0.2, 0.05] },
+    wide: { eye: [-3.4, -13, 2.7], aim: [-0.2, 0, 2.05], fov: 37, sh: [0.2, 0] },
     tall: { eye: [-2.6, -17.6, 3.4], aim: [0, 0, 2.6], fov: 34, sh: [0, 0.32] },
   },
   stairs: {
@@ -167,7 +167,7 @@ const list = {
   terms: { shape: S.sign('§', INK, { width: 3, height: 3.9, rows: 34 }), tone: 'cream', act: [1, 1, 1.2], ...beside(11, 2) },
   /* Prices: the sign here, and the numbers themselves by name ('$450', sceneBy) */
   price: price('$'),
-  work: { shape: S.sign('WORK', CREAM, { width: 5.8, height: 2.4, rows: 32 }), tone: 'ink', act: [1, 1, 1.2], ...beside(11.8, 1.4, [0.42, 0], 23) },
+  work: { shape: S.sign('WORK', CREAM, { width: 5.2, height: 2.4, rows: 32 }), tone: 'ink', act: [1, 1, 1.2], ...beside(11.8, 1.4, [0.42, 0], 23) },
   /* The name along the foot of every page: a picture only (Foot.astro) */
   foot: {
     shape: S.line, tone: 'ink',
