@@ -70,7 +70,7 @@ export const shots = {
     mood: ['late', 'early', 0.25], walk: 12.55, yaw: 0.45,
   },
   morning: {
-    wide: { eye: [4.4, -35, 8.4], aim: [5.4, 0, 8.2], fov: 45, shift: [0, 0.3] },
+    wide: { eye: [4.4, -45, 8.6], aim: [5.4, 0, 8.4], fov: 45, shift: [0, 0.26] },
     tall: { eye: [6.8, -42, 8.6], aim: [6.8, 0, 9.4], fov: 46, shift: [0, 0.24] },
     mood: 'dawn', walk: 16.6, yaw: 0.2, power: { yours: 1 }, tram: 62,
   },
