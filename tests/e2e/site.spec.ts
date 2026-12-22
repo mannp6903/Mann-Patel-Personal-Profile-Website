@@ -1253,7 +1253,7 @@ test.describe('services', () => {
     await page.goto('/pricing/#pkg-local-visibility');
     await expect(pkgs.nth(2)).toHaveAttribute('open', '');
     await page.goto('/pricing/');
-    await page.getByRole('link', { name: 'Ask for a quote: Website', exact: true }).click();
+    await page.getByRole('link', { name: /^Ask for a quote ?: Website$/ }).click();
     await expect(page.locator('#f-package')).toHaveValue('website-launch');
   });
 
