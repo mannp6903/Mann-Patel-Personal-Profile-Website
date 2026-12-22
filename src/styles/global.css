@@ -1290,11 +1290,14 @@ fieldset > legend + * {
   animation-duration: var(--dur-page-in);
 }
 ::view-transition-old(root) {
-  animation: none;
+  animation-name: none;
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  animation: vt-open var(--dur-page-in) var(--ease-in-out) both;
+  animation-name: vt-open;
+  animation-duration: var(--dur-page-in);
+  animation-timing-function: var(--ease-in-out);
+  animation-fill-mode: both;
   mix-blend-mode: normal;
 }
 ::view-transition-group(site-header) {

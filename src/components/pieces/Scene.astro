@@ -62,10 +62,10 @@ const room = roomClass[shown.tone];
     overflow: clip;
   }
   :global(.js-motion) .scene--hold {
-    min-height: 128svh;
+    min-height: 118svh;
   }
   :global(.js-motion) .scene--many {
-    min-height: calc(100svh + var(--n) * 38svh);
+    min-height: calc(100svh + var(--n) * 30svh);
   }
   @media (min-height: 30em) {
     :global(.js-motion) .scene--hold .scene__pin,
@@ -141,7 +141,7 @@ const room = roomClass[shown.tone];
   .scene__copy :is(h1, h2) {
     font-size: var(--fs-scene);
     line-height: 0.95;
-    letter-spacing: -0.045em;
+    letter-spacing: var(--track-display);
     text-wrap: balance;
   }
   .scene__copy p {

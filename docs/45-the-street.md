@@ -1,5 +1,8 @@
 # The street (22 Dec 2026)
 
+> Replaced the same day by "Pieces" (docs/46-pieces.md). Mann: "this website has too much of text … make it crazy 3D animated
+> with motion graphics and my website theme". Its code, art and Blender tools are in the history at 9060cb9.
+
 Mann asked for a new site from scratch: animated, 3D, premium, "a unique experience for my clients". This is it, on the
 same routes, forms, prices and search copy as before.
 

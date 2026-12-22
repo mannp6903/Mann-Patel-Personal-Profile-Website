@@ -11,7 +11,10 @@ const { id = 'check' } = Astro.props;
 
 <section class="lime fc" id={id} aria-labelledby={`${id}-h`}>
   <div class="container fc__in">
-    <h2 id={`${id}-h`}>Not sure where to start?</h2>
+    <div>
+      <h2 id={`${id}-h`}>Not sure where to start?</h2>
+      <p>Free, with no obligation.</p>
+    </div>
     <Button href={cta.checkHref}>{cta.check}</Button>
   </div>
 </section>
@@ -26,6 +29,9 @@ const { id = 'check' } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: var(--s-5) var(--s-7);
+  }
+  .fc p {
+    margin-block-start: var(--s-2);
   }
   .fc h2 {
     font-size: var(--fs-row);

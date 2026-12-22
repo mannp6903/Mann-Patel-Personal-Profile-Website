@@ -158,7 +158,6 @@ const room = roomFor(placeFor(path));
     inset: 0 0 auto;
     z-index: 30;
     background: none;
-    transition: color var(--dur-2) linear;
   }
   .hdr--home {
     position: fixed;
@@ -338,7 +337,7 @@ const room = roomFor(placeFor(path));
   .menu__big a:not(.btn) {
     font-size: var(--fs-row);
     font-weight: var(--w-head);
-    letter-spacing: -0.04em;
+    letter-spacing: var(--track-display);
     line-height: 1.05;
   }
   .menu__col a[aria-current='page'] {

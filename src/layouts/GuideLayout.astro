@@ -59,7 +59,7 @@ const crumbs = breadcrumbJsonLd([
       <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }, { label: g.title }]} />
       <h1>{g.title}</h1>
       <p class="gd-meta">
-        By <a href="/about/">{profile.name}</a>{g.published && <Fragment>, <time datetime={g.updated ?? g.published}>{fmt(g.updated ?? g.published)}</time></Fragment>}
+        By <a href="/about/">{profile.name}</a>{g.published && <Fragment>, <time datetime={g.published}>{fmt(g.published)}</time></Fragment>}{g.updated && <Fragment>, updated <time datetime={g.updated}>{fmt(g.updated)}</time></Fragment>}
       </p>
       {/* U4 (design upgrade Phase 3): a main button within the first two phone screens. */}
       <div class="go-row">

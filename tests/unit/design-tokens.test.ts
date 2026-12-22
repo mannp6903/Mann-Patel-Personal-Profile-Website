@@ -145,7 +145,8 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
       '--stagger': '40ms',
       '--dur-loop': '4200ms',
       '--dur-page-out': '160ms',
-      '--dur-page-in': '240ms',
+      // "Pieces" (22 Dec 2026): the next page opens as a circle from where you clicked (was a 240ms fade). M4's 450ms holds.
+      '--dur-page-in': '420ms',
     };
     for (const [name, value] of Object.entries(want)) expect(tokens, name).toContain(`${name}: ${value};`);
     // Every duration token, and only those, is in the set above.

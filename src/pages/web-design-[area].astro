@@ -19,7 +19,7 @@ import Ix from '../components/plain/Ix.astro';
 import PriceRows from '../components/plain/PriceRows.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import ReviewsStrip from '../components/ReviewsStrip.astro';
-import { cta, gbp, profile } from '../data/site';
+import { bookingUrl, cta, gbp, profile } from '../data/site';
 import { areaIsDraft, areaPath, type Area } from '../data/areas';
 import { servicePages } from '../data/service-pages';
 import { industryPages } from '../data/industry-pages';
@@ -73,7 +73,10 @@ const crumbs = breadcrumbJsonLd([
   <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: `Web design in ${area.name}` }]} title={area.h1} lead={says[path] ?? areaSay}>
     <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
-      <a class="lk" href="/contact/#brief">Ask for a quote</a>
+      {/* Mann's booking page (src/data/site.ts → bookingUrl). */}
+      {bookingUrl && (
+        <a class="lk" href={bookingUrl} target="_blank" rel="noopener" aria-label={`${cta.booking} (opens in a new tab)`} data-booking>{cta.booking}</a>
+      )}
     </div>
   </PageHead>
   {
@@ -189,7 +192,10 @@ const crumbs = breadcrumbJsonLd([
         )
       }
     </div>
-    <p class="ix__note">Based in {profile.location}, working across {profile.serviceArea}.</p>
+    <p class="ix__note" data-area-lead>{area.lead}</p>
+    <p>
+      <a class="go go--ne" href={gbp.url} rel="noopener">{profile.name} on Google Maps</a>
+    </p>
   </Ix>
 
   <Ix q="What does it cost?" id="ar-prices">
@@ -197,6 +203,7 @@ const crumbs = breadcrumbJsonLd([
     <PriceRows check anchorBase="/pricing/#pkg-" />
     {siteCovers && <p class="ix__note" data-site-covers>{siteCovers}</p>}
     <p class="ix__note">Canadian dollars, plus tax.</p>
+    <p><a class="link link--tap" href="/contact/#brief">Ask for a quote</a></p>
     <p><a class="link link--tap" href="/pricing/">All prices, and what each one leaves out</a></p>
     {costGuide && <p><a class="link link--tap" href={`/guides/${costGuide.id}/`}>What a website costs in Toronto, and why</a></p>}
   </Ix>

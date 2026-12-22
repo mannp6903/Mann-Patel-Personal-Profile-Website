@@ -105,7 +105,9 @@ test.describe('design gates: colour (Phase 1)', () => {
           // edge of Mann's portrait as a lime sliver (.cut-edge). It is the wordmark's mark, exempt as the wordmark is;
           // the free-check button is still the only lime surface on a screen. (The Krish wipe's edge is drawn only while
           // it moves, so at rest there is nothing to count.)
-          const EXEMPT = '.hdr, .abar, .wm, .fc, .status__dot, .sw__state--live, h1 .stop, h2 .stop, .proof, .df, .ftr__rule, .cut-edge';
+          // "Pieces" (22 Dec 2026, docs/46-pieces.md): a lime room is the ground of a whole scene, not a mark on it, and its
+          // main action is ink. The row of bricks takes the room's colours, and a colour swatch has to show its colour.
+          const EXEMPT = '.scene.lime, .hud, .pick, .hdr, .abar, .wm, .fc, .status__dot, .sw__state--live, h1 .stop, h2 .stop, .proof, .df, .ftr__rule, .cut-edge';
           const inView = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width * r.height > 4;
           const ownText = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
           const hits: Element[] = [];
@@ -208,7 +210,9 @@ function builtPages(): string[] {
 }
 
 test.describe('design gates: hero (Phase 2)', () => {
-  test('H1: the Home H1 is the largest text (1.4× the largest H2 from 1024px, 1.25× below); on every page the H1 ≥ every H2', async ({ page }) => {
+  // "Pieces" (22 Dec 2026): each scene is one screen with one heading on it, so scene headings share the H1's size (they are
+  // never on screen together at rest); the biggest letters on the page are the bricks. The H1 is still never outsized.
+  test('H1: no H2 is larger than the H1, on Home or on any page', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -217,7 +221,7 @@ test.describe('design gates: hero (Phase 2)', () => {
         const shown = [...document.querySelectorAll('main h2')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 1);
         return { h1: px(document.querySelector('h1')!), h2: Math.max(...shown.map(px)) };
       });
-      expect(h1 / h2, `${width}x${height}: H1 ${h1}px, largest H2 ${h2}px`).toBeGreaterThanOrEqual(width >= 1024 ? 1.4 : 1.25);
+      expect(h1 / h2, `${width}x${height}: H1 ${h1}px, largest H2 ${h2}px`).toBeGreaterThanOrEqual(1);
     }
     for (const width of [375, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -246,14 +250,14 @@ test.describe('design gates: hero (Phase 2)', () => {
   // with its note. By day the button is ink, so the hero has no lime surface at all: lime is only light there (the glow
   // is a gradient, not a fill).
   // "Cut" (21 Dec 2026, docs/44-cut.md): the opening's one lime surface is its action.
-  // "The street" (22 Dec 2026, docs/45-the-street.md): the picture, then three things to read: the H1, the line that says
-  // who, what and where, and the action with the phone number. Still one lime surface.
+  // "Pieces" (22 Dec 2026): his name in bricks, then three things to read: the H1 (three words), the line that says what
+  // and where, and the action with the phone number. Still one lime surface.
   test('H2 and H3: the opening holds the H1, the line that names Mann, and the action; one lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      const kids = await page.locator('#hero .shop__copy > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]));
-      expect(kids).toEqual(['sign', 'tell', 'go-row']);
+      const kids = await page.locator('#hero .hero__say > *, #hero .hero > .go-row').evaluateAll((els) => els.map((e) => e.className.split(' ')[0] || e.tagName));
+      expect(kids).toEqual(['H1', 'P', 'go-row']);
       await expect(page.locator('#hero .go-row [data-hero-cta]')).toHaveCount(1);
       const lime = await page.locator('#hero, #hero *').evaluateAll(
         (els, lime) => els.filter((e) => getComputedStyle(e).backgroundColor === lime).map((e) => e.getAttribute('data-hero-cta') !== null ? 'cta' : e.className),
@@ -326,7 +330,7 @@ test.describe('design gates: hero (Phase 2)', () => {
       await page.waitForTimeout(1200);
       const r = await page.evaluate(() => {
         const m = (window as unknown as { __h6: { lcp: Element | null; cls: number } }).__h6;
-        // "The street": the opening's still picture (preloaded, high priority) is the largest paint.
+        // "Pieces": the opening's still picture (preloaded, high priority) is the largest paint.
         return { inH1: Boolean(m.lcp && m.lcp.closest('#hero')), what: m.lcp ? `${m.lcp.tagName}.${m.lcp.className}` : 'none', cls: m.cls };
       });
       expect(r.inH1, `${width}px: LCP element ${r.what}`).toBe(true);
@@ -367,7 +371,7 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  // "The street": the opening stays put for a third of a screen before the walk starts, on tablets as on phones (1.1 before).
+  // "Pieces": the opening stays put for a fifth of a screen while the bricks land, on tablets as on phones (1.1 before).
   test('R3: the hero is at most 1.35 screens tall at 375×812 and 768×1024', async ({ page }) => {
     for (const [width, height, max] of [
       [375, 812, 1.35],
@@ -431,7 +435,7 @@ test.describe('design gates: header and consent (Phase 2)', () => {
   // "Cut" (21 Dec 2026, docs/44-cut.md): the Work | Story switch went with the day and night pages; every page now has
   // an ink opening and paper below it. Same rule as round 15: the header bar has no button (the menu panel keeps its
   // own, behind the menu button), so a page's own main button is the only one on its first screen. The header marks
-  // where you are in its nav. "The street" (22 Dec 2026): the header's wordmark is on every page, Home included.
+  // where you are in its nav. "Pieces" (22 Dec 2026): the header's wordmark is on every page, Home included.
   test('U2: the header bar has no button, its nav marks the section you are in, and its wordmark is on every page', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const [path, current] of [
@@ -522,32 +526,30 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's Home is three sections: the opening, the work (Krish first, then
   // the other two), and the five services; the close is the footer's. Where I work, the details and the questions moved
   // to /services/, /work/ and the service pages; their old anchors forward there (tests/e2e/site.spec.ts).
-  // "The street" (22 Dec 2026): the same order, walked: the opening, the work (a stop for each shop, Krish first), the
-  // services, then Mann, the visitor's own shop and the morning. A review strip would still follow the work.
-  test('S1: Home runs hero, work, (reviews), services, Mann, the visitor’s shop, contact; at most three lime-tipped rules', async ({ page }) => {
+  // "Pieces" (22 Dec 2026): the same order as a film: the opening, what a site has to be (three short scenes), the work
+  // (Krish first), the services, then Mann, the visitor's own name and the close. A review strip would still follow the work.
+  test('S1: Home runs hero, three promises, work, (reviews), services, Mann, the visitor’s name, contact; at most three lime-tipped rules', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'work', 'shop-krish', 'shop-nest', 'shop-samp', 'what', 'me', 'yours', 'morning'];
+    const expected = ['hero', 'designed', 'phones', 'booked', 'work', 'nest', 'samp', 'what', 'me', 'yours', 'talk'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
-    if (ids.includes('reviews')) expect(ids[ids.indexOf('shop-samp') + 1]).toBe('reviews');
+    if (ids.includes('reviews')) expect(ids[ids.indexOf('samp') + 1]).toBe('reviews');
     expect(await page.locator('.rule-signal').count()).toBeLessThanOrEqual(3);
   });
 
-  // Round 13 "Proof": the quiet index (#work) lists every project by design (the brief's close crop → wide composition →
-  // text index), so it is left out; no two other sections may share a project.
-  test('S2: no project is linked from two different Home sections above the questions, the work index aside', async ({ page }) => {
+  // "Pieces": #work is Krish's own scene now, not an index of all three, so it is counted like the others.
+  test('S2: no project is linked from two different Home sections above the questions', async ({ page }) => {
     await page.goto('/');
     const bySection = await page.evaluate(() => {
       const out: Record<string, string[]> = {};
       for (const s of document.querySelectorAll('main section[id]')) {
         if (s.id === 'faq') break;
-        if (s.id === 'work') continue;
         out[s.id] = [...new Set([...s.querySelectorAll('a[href^="/work/"]')].map((a) => a.getAttribute('href')!).filter((h) => h !== '/work/'))];
       }
       return out;
     });
-    // The gate must have something to look at: the three shops, one project each.
+    // The gate must have something to look at: the three project scenes, one project each.
     expect(Object.values(bySection).flat().sort()).toEqual(['/work/krish-consultancy/', '/work/nest-and-rest-cleaning/', '/work/samp-hair-spa/']);
     const seen = new Map<string, string>();
     for (const [section, hrefs] of Object.entries(bySection))
@@ -562,18 +564,20 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
     test(`S3 at ${width}px: main buttons on Home lead to the free check or /contact/, one on screen at a time`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      // "Cut": the main button is lime (.btn, --signal), on ink and on paper alike.
-      const PILL = await page.evaluate(() => {
-        const probe = document.createElement('i');
-        probe.style.background = 'var(--signal)';
-        document.body.append(probe);
-        const c = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-        return c;
+      // "Cut": the main button is lime (.btn, --signal), on ink and on paper alike. "Pieces": and ink in a lime room, so
+      // the colour is read where the button stands. The name form's own button ("Build it") is a control, not a way out.
+      await page.addScriptTag({
+        content: `window.isMain = (e) => {
+          const probe = document.createElement('i');
+          probe.style.background = 'var(--signal)';
+          e.parentElement.append(probe);
+          const same = getComputedStyle(probe).backgroundColor === getComputedStyle(e).backgroundColor;
+          probe.remove();
+          return same && !e.closest('[data-yours]');
+        }`,
       });
       const all = await page.locator('main a.btn, main button.btn, footer a.btn, footer button.btn').evaluateAll(
-        (els, pill) => els.filter((e) => getComputedStyle(e).backgroundColor === pill).map((e) => e.getAttribute('href')),
-        PILL,
+        (els) => els.filter((e) => (window as unknown as { isMain: (e: Element) => boolean }).isMain(e)).map((e) => e.getAttribute('href')),
       );
       expect(all.length).toBeGreaterThan(0);
       for (const href of all) expect(['/contact/?package=check-up#check', '/contact/']).toContain(href);
@@ -583,14 +587,13 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
         await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), i * height);
         // The header has no button since round 15 (gate U2).
         const shown = await page.locator('main a.btn, main button.btn, footer a.btn, footer button.btn').evaluateAll(
-          (els, pill) =>
+          (els) =>
             els
               .filter((e) => {
                 const r = e.getBoundingClientRect();
-                return getComputedStyle(e).backgroundColor === pill && r.bottom > 0 && r.top < innerHeight && r.width > 0;
+                return (window as unknown as { isMain: (e: Element) => boolean }).isMain(e) && r.bottom > 0 && r.top < innerHeight && r.width > 0;
               })
               .map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim()),
-          PILL,
         );
         if (shown.length > 1) report.push(`screen ${i + 1}: ${shown.join(' + ')}`);
       }
@@ -600,22 +603,32 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
 
   // 19 Nov 2026 (answer extractability, docs/28-answer-extractability.md): 11.75, was 11 (D9). 22 Nov 2026 (upgrade
   // report R1.1): the summary is gone and Home shows three questions (10.8 measured), so D9's 11 again.
-  // "The street" (22 Dec 2026): 12.75. Home is nine stops of one screen each, most of them held for a third of a screen while the
-  // camera settles (12.6 measured); it has about a third of the words it had when D9 was set.
-  test('S4: Home is at most 12.75 screens at 390×844 (D9)', async ({ page }) => {
+  // "Pieces" (22 Dec 2026): 14.5. Home is eleven scenes of a few words each, held for a fifth of a screen while the bricks
+  // land, and the services scene holds five shapes; it has about 110 words where D9's Home had about 900.
+  test('S4: Home is at most 14.5 screens at 390×844 (D9)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(12.75);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(14.5);
   });
 
-  test('L1: from 1440 the questions’ head stays in view (sticky)', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    // Round 12 "Plain" (10 Dec 2026): every section's question stays in view beside its answer from 64em. "Cut" (21 Dec
-    // 2026): Home is the brief's short copy with no question sections, so the pages built from them are checked.
-    for (const [path, head] of [['/about/', '#handover .ix__q'], ['/pricing/', '.ix .ix__q']] as const) {
+  // Round 12 "Plain" kept each question in view beside its long answer (sticky). "Pieces" (22 Dec 2026): the answers are
+  // folded, so what must stay in reach is the list itself: every question and its brick on one line of their own, on the
+  // container's edges, with nothing of a shut answer showing.
+  test('L1: folded questions are a clean list: each on the container’s edges, its answer out of sight until opened', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    for (const path of ['/about/', '/pricing/', '/services/web-design/']) {
       await page.goto(path);
-      expect(await page.locator(head).first().evaluate((e) => getComputedStyle(e).position), `${path} ${head}`).toBe('sticky');
+      const rows = await page.locator('details[data-fold]:not(details details)').evaluateAll((els) =>
+        els.map((d) => {
+          const cs = getComputedStyle(d), box = d.getBoundingClientRect(), s = d.querySelector('summary')!.getBoundingClientRect();
+          const off = (n: number) => Math.abs(Math.round(n));
+          return { left: off(s.left - box.left - parseFloat(cs.paddingLeft)), right: off(box.right - parseFloat(cs.paddingRight) - s.right), answer: Boolean(d.querySelector('.ix__a')!.checkVisibility()), extra: off(box.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - s.height) };
+        }),
+      );
+      expect(rows.length, path).toBeGreaterThan(2);
+      for (const r of rows) expect(r, path).toEqual({ left: 0, right: 0, answer: false, extra: 0 });
     }
+    await page.close();
   });
 
   test('L3: at 1440 every section’s eyebrow and heading start at the container’s content edge', async ({ page }) => {
@@ -623,14 +636,14 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
     await page.goto('/');
     const off = await page.evaluate(() => {
       const out: string[] = [];
-      // "The street" (22 Dec 2026): on Home some stops speak from the right of the picture, so their words end on the
-      // container's right edge; the rest start on its left edge.
+      // "Pieces" (22 Dec 2026): on Home a scene speaks from the side its shape leaves free. Those on the right end their
+      // column on the container's right edge; the rest start on its left edge.
       for (const s of document.querySelectorAll('main section[id], footer .ftr__cta')) {
         const c = s.querySelector('.container') ?? s;
         const cs = getComputedStyle(c), box = c.getBoundingClientRect();
-        const right = s.querySelector('.shop__copy') && s.matches('.shop--right');
+        const right = s.matches('.scene--right');
         if (right) {
-          const end = s.querySelector('.shop__copy')!.getBoundingClientRect().right, want = box.right - parseFloat(cs.paddingRight);
+          const end = s.querySelector('.scene__copy')!.getBoundingClientRect().right, want = box.right - parseFloat(cs.paddingRight);
           if (Math.abs(end - want) > 1) out.push(`${s.id} words end: ${Math.round(end)} vs ${Math.round(want)}`);
           continue;
         }
@@ -664,7 +677,7 @@ test.describe('design gates: navigation and buttons (Phase 3)', () => {
 
   // Round 15 "Day and night": the main button is the theme's pill (--pill-bg): lime at night, ink by day. "Cut" (21 Dec
   // 2026): the one filled action is lime with ink type on both surfaces (global.css .btn), so that is the colour looked for.
-  test('U4: every public page shows its main button (the filled lime action) within its first two screens at 390×844', async ({ page }) => {
+  test('U4: every public page shows its main button (the filled action) within its first two screens at 390×844', async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 390, height: 844 });
     // Mann's choice (17 Nov 2026): the legal pages are exempt; the 404 page is not a destination.
@@ -672,20 +685,19 @@ test.describe('design gates: navigation and buttons (Phase 3)', () => {
     for (const path of builtPages().filter((p) => !EXEMPT.includes(p))) {
       await page.goto(path);
       const top = await page.evaluate(() => {
-        const pill = pillColour();
-        const ys = [...document.querySelectorAll('main a.btn, main button.btn')]
-          .filter((e) => getComputedStyle(e).backgroundColor === pill && e.getClientRects().length && !e.closest('dialog'))
-          .map((e) => e.getBoundingClientRect().bottom + scrollY);
-        return ys.length ? Math.min(...ys) : Infinity;
-
-        function pillColour() {
+        // The main action's fill where the button stands: lime on ink and cream, ink in a lime room ("Pieces").
+        const main = (e: Element) => {
           const probe = document.createElement('i');
-          probe.style.background = 'var(--lime)';
-          document.body.append(probe);
+          probe.style.background = 'var(--signal)';
+          e.parentElement!.append(probe);
           const c = getComputedStyle(probe).backgroundColor;
           probe.remove();
-          return c;
-        }
+          return c === getComputedStyle(e).backgroundColor;
+        };
+        const ys = [...document.querySelectorAll('main a.btn, main button.btn')]
+          .filter((e) => main(e) && e.getClientRects().length && !e.closest('dialog'))
+          .map((e) => e.getBoundingClientRect().bottom + scrollY);
+        return ys.length ? Math.min(...ys) : Infinity;
       });
       expect(top, path).toBeLessThanOrEqual(2 * 844);
     }
@@ -803,9 +815,9 @@ test.describe('design gates: motion (Phase 4)', () => {
       }
       // Dec 2026: Mann's photo is the framed print after the opening (.meet__print), not a face in the H1. "Cut" (21 Dec
       // 2026): it is the portrait in the opening again (.hero__face), beside the headline (Study A).
-      // "The street" (22 Dec 2026): it hangs on the studio wall, in the picture at the stop about him.
+      // "Pieces" (22 Dec 2026): it is the picture of the scene about him, built in bricks.
       await page.goto('/');
-      const wall = page.locator('#me .shop__still img');
+      const wall = page.locator('#me .scene__still img');
       await wall.scrollIntoViewIfNeeded();
       await expect(wall).toBeVisible();
       expect(await wall.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
@@ -895,7 +907,7 @@ async function imagesOn(page: Page) {
     [...document.images].map((i) => {
       const pic = i.parentElement?.tagName === 'PICTURE' ? i.parentElement : null;
       const path = i.currentSrc ? new URL(i.currentSrc).pathname : '';
-      // "The street" (22 Dec 2026): a scene has a wide and a tall picture, so the source is the one in use, else the first.
+      // "Pieces" (22 Dec 2026): a scene has a wide and a tall picture, so the source is the one in use, else the first.
       const sources = [...(pic?.querySelectorAll<HTMLSourceElement>('source[type="image/avif"]') ?? [])];
       const avif = sources.find((s) => path && s.srcset.includes(path)) ?? sources[0] ?? null;
       const sets = [avif?.srcset ?? '', i.srcset ?? ''];
@@ -1470,7 +1482,7 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
     for (const [width, height] of MATRIX) {
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
-      // "The street" (22 Dec 2026): the same small wordmark on every page, Home included.
+      // "Pieces" (22 Dec 2026): the same small wordmark on every page, Home included.
       for (const path of ['/', '/services/', '/about/']) {
         await page.goto(path);
         const r = await page.evaluate(() => {

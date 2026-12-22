@@ -217,6 +217,11 @@ const bricks = [
     max-width: 6.5em;
     font-size: var(--fs-h1-scene);
   }
+  @media (max-height: 30em) and (orientation: landscape) {
+    :global(.project.project) h2 {
+      font-size: var(--fs-scene-land);
+    }
+  }
 
   /* ── The five services, each with a shape of its own ── */
   .things {
@@ -334,7 +339,7 @@ const bricks = [
     color: var(--lime);
     font-size: var(--fs-h1);
     font-weight: var(--w-head);
-    letter-spacing: -0.045em;
+    letter-spacing: var(--track-display);
     line-height: 1;
     text-transform: uppercase;
     overflow-wrap: anywhere;

@@ -1,4 +1,4 @@
-import { test, expect } from './open';
+import { test, expect, openFolds } from './open';
 
 // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): the cost calculator on /pricing/ and the booking-card
 // demonstration on Samp's case study. Both are extras on top of pages that already say the same thing without a script.
@@ -135,6 +135,7 @@ test.describe('Samp booking-card demonstration', () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto('/work/samp-hair-spa/');
+    await openFolds(page); // its own context, so the questions start shut
     const demo = page.locator('#samp-demo');
     await demo.scrollIntoViewIfNeeded();
     const tall = async (sel: string) => {

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from './open';
+import { test, expect, openFolds, type Page } from './open';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -116,8 +116,8 @@ test.describe('pages', () => {
     const res = await page.goto('/this-does-not-exist/');
     expect(res?.status()).toBe(404);
     // Round 12 "Plain" (10 Dec 2026): a plain sentence, then the pages that do exist.
-    // "The street" (22 Dec 2026, docs/45-the-street.md): the same, said on the street (the empty shop).
-    await expect(page.locator('h1')).toHaveText('There’s no shop at this address.');
+    // "Pieces" (22 Dec 2026, docs/46-pieces.md): 404 falls down in bricks beside it.
+    await expect(page.locator('h1')).toHaveText('This page doesn’t exist.');
     await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
   });
 
@@ -191,9 +191,9 @@ test.describe('pages', () => {
     // sentence under the H1 carry the service and the place (docs/33-proof-redesign.md, "Search").
     // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the H1 says who, what and where again.
     // "Cut" (21 Dec 2026): the brief's Home headline; the title and description keep the service and the place.
-    // "The street" (22 Dec 2026, docs/45-the-street.md): a new headline; the sentence under it says who, what and where,
-    // and still holds "I build websites that make booking easy". The title and the description are unchanged.
-    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'Your shop closes. Your website doesn’t.', 'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.'],
+    // "Pieces" (22 Dec 2026, docs/46-pieces.md): the brief's headline, cut to its first three words; the line under it says
+    // what and where. The title and the description are unchanged (the description keeps "make booking easy").
+    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'I build websites.', 'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.'],
     // "Cut": the five public services, in the brief's words.
     ['/services/', 'Website, Booking & Local SEO Services | Mann Patel', 'Website, booking and search services', 'Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses.'],
     // SEO audit, 20 Dec 2026: the price in the web design title, and answer-first descriptions with prices from the
@@ -201,10 +201,10 @@ test.describe('pages', () => {
     ['/services/web-design/', 'Toronto Small Business Web Design from $1,950 | Mann Patel', 'Web design for Toronto small businesses', 'Small business websites in Toronto from $1,950 CAD: up to five pages, built for phones, tested before launch, in your name. Get a free website check.'],
     ['/services/local-visibility/', 'Local SEO & Google Business Profile Toronto | Mann Patel', 'Local SEO and Google Business Profile setup in Toronto', 'Google Business Profile setup and local SEO in Toronto for $650 CAD: categories, service area, listings and a simple way to ask for honest reviews.'],
     ['/services/enquiry-follow-up/', 'Online Booking & Missed-Call Text-Back, Toronto | Mann Patel', 'Enquiry follow-up and online booking for Toronto businesses', 'Online booking, missed-call text-back and quick replies for Toronto small businesses. $3,350 CAD with a new website, or added to the site you have.'],
-    // "Cut": About opens with the brief's line.
-    ['/about/', 'About Mann Patel, Web Designer in Scarborough, Toronto', 'I’m Mann. I build websites in Scarborough, and I’m building a service business of my own.', 'Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here.'],
+    // "Cut": About opens with the brief's line. "Pieces" (22 Dec 2026): in two halves, the second under the headline.
+    ['/about/', 'About Mann Patel, Web Designer in Scarborough, Toronto', 'I’m Mann. I build websites in Scarborough.', 'Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here.'],
     ['/work/', 'Toronto Small Business Website Projects | Mann Patel', 'Website projects for Toronto service businesses', 'See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks.'],
-    ['/pricing/', 'Web Design & Local SEO Pricing in Toronto | Mann Patel', 'Toronto website prices, and what they cover.', 'Published prices in CAD: 5-page website $1,950, website + booking $3,350, fixes $450–$850, local SEO setup $650, care $149/month. Toronto and GTA.'],
+    ['/pricing/', 'Web Design & Local SEO Pricing in Toronto | Mann Patel', 'Toronto website prices', 'Published prices in CAD: 5-page website $1,950, website + booking $3,350, fixes $450–$850, local SEO setup $650, care $149/month. Toronto and GTA.'],
     ['/vision/', 'Vision | Mann Patel, Web Designer in Toronto', 'Local businesses do the work. Software should run the rest.', 'What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next.'],
     // 15 Dec 2026: the description fits 155 characters (it was 158).
     ['/privacy/', 'Privacy Policy | Mann Patel', 'Privacy Policy', 'Privacy Policy for mannpatel.me: what the project brief form collects, why, where it goes, how long it is kept, cookies, and your choices.'],
@@ -373,13 +373,14 @@ test.describe('layout', () => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       // Round 13 "Proof" (10 Dec 2026) moved the service and place words from the H1 to the sentence under it.
-      // "The street" (22 Dec 2026): so does this headline; Mann's name is in that sentence, and in the header's wordmark.
+      // "Pieces" (22 Dec 2026): the headline is the brief's H1 again, cut to three words. The service and the place are the
+      // line under it, and Mann's name is the picture (the bricks spell it) and the header's wordmark.
       const h1 = page.locator('h1');
-      expect((await h1.innerText()).replace(/\s+/g, ' ').trim()).toBe('Your shop closes. Your website doesn’t.');
+      expect((await h1.innerText()).replace(/\s+/g, ' ').trim()).toBe('I build websites.');
       await expect(h1).toBeInViewport();
       const hero = page.locator('#hero');
-      const intro = hero.locator('.tell');
-      await expect(intro).toHaveText('I’m Mann Patel, a web designer in Scarborough, Toronto. I build websites that make booking easy, day or night.');
+      const intro = hero.locator('p').first();
+      await expect(intro).toHaveText('Web designer in Scarborough, Toronto.');
       await expect(intro).toBeInViewport();
       await expect(page.locator('[data-header]').getByRole('link', { name: 'Mann Patel, home' })).toHaveAttribute('href', '/');
       const cta = hero.getByRole('link', { name: 'Get a free website check' });
@@ -410,25 +411,21 @@ test.describe('layout', () => {
   // proof crop and a project section before the work index.
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the work cards follow the hero
   // directly, and all three projects come before "What I do".
-  // "The street" (22 Dec 2026): the opening is the street the projects stand on, pinned for a moment so it can be looked at,
-  // so the work begins within two screens of scrolling instead of right under a compact hero.
   for (const [w, h, maxScreens] of [
-    [1440, 900, 2],
-    [390, 844, 2],
+    // "Pieces": three four-word scenes (a site, a phone, a full diary) say what the work is before the projects show it.
+    [1440, 900, 5],
+    [390, 844, 5],
   ]) {
     test(`the work starts within ${maxScreens} screens at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      // "The street" (22 Dec 2026): the work is the street itself. The next stop after the opening is the walk down to it,
-      // and the shops follow in the brief's order: Krish, then Nest & Rest and Samp, all before the services.
+      // The projects in the brief's order: Krish (#work), then Nest & Rest and Samp, all before the services.
       const pos = await page.evaluate(() => {
         const top = (id: string) => document.getElementById(id)!.getBoundingClientRect().top + scrollY;
-        return { next: document.querySelector('main section[id]:not(#hero)')!.id, work: top('work'), krish: top('shop-krish'), nest: top('shop-nest'), last: top('shop-samp'), what: top('what') };
+        return { work: top('work'), nest: top('nest'), last: top('samp'), what: top('what') };
       });
-      expect(pos.next).toBe('work');
       expect(pos.work / h, 'screens before the work').toBeLessThanOrEqual(maxScreens);
-      expect(pos.krish).toBeGreaterThan(pos.work);
-      expect(pos.nest).toBeGreaterThan(pos.krish);
+      expect(pos.nest).toBeGreaterThan(pos.work);
       expect(pos.last).toBeGreaterThan(pos.nest);
       expect(pos.last).toBeLessThan(pos.what);
     });
@@ -508,8 +505,7 @@ test.describe('navigation', () => {
       { width: 1440, height: 900 },
     ]) {
       await page.setViewportSize(viewport);
-      // "The street" (22 Dec 2026): the opening has no wordmark of its own any more (the rooftop sign is part of the
-      // picture), so Home has the header's, like every other page.
+      // "Pieces" (22 Dec 2026): the name in bricks is a picture, so Home has the header's wordmark like every other page.
       for (const path of ['/', '/services/', '/about/', '/work/krish-consultancy/']) {
         await page.goto(path);
         const shown = await page.evaluate(() => {
@@ -524,13 +520,15 @@ test.describe('navigation', () => {
         expect(shown, `${path} at ${viewport.width}px`).toBe('whole');
         await expect(page.locator('[data-header] .hdr__home')).toHaveAttribute('href', '/');
         await expect(page.locator('[data-header] .hdr__home')).toHaveAccessibleName('Mann Patel, home');
-        // The header lies over the night sky of the page's scene, so its words must be on something dark: the sky, or
-        // the shade drawn over it. Read from the picture itself, behind the wordmark and behind the links.
+        // The header lies over the page's scene, in that room's own colours, so its words must stand off what is behind
+        // them. Read from the picture itself, against the colour the links are set in.
         await page.waitForTimeout(150);
         const strip = await page.screenshot({ clip: { x: 0, y: 0, width: viewport.width, height: 64 } });
         const { data, info } = await sharp(strip).greyscale().raw().toBuffer({ resolveWithObject: true });
-        const sorted = [...data].sort((a, b) => a - b);
-        expect(sorted[Math.floor(sorted.length / 2)], `${path} behind the header at ${info.width}px (0 black, 255 white)`).toBeLessThan(110);
+        const behind = [...data].sort((a, b) => a - b)[Math.floor(data.length / 2)];
+        const ink = await page.locator('[data-header] .hdr__home').evaluate((e) => getComputedStyle(e.closest('[data-header]')!).color.match(/\d+/g)!.slice(0, 3).map(Number));
+        const words = 0.2126 * ink[0] + 0.7152 * ink[1] + 0.0722 * ink[2];
+        expect(Math.abs(words - behind), `${path}: header words ${Math.round(words)} on ${behind} at ${info.width}px`).toBeGreaterThan(120);
       }
     }
   });
@@ -538,6 +536,8 @@ test.describe('navigation', () => {
   // "Cut": the bar is not sticky, so nothing floats over the work (the brief: no floating strips covering the work). Index
   // questions may still stay beside their answers (sticky inside their own section, gate L1).
   // This replaces "the header stays on screen while scrolling" (docs/44-cut.md lists it for Mann to confirm).
+  // "Pieces": the 3D view is fixed too, but behind the page (it takes no clicks), never over it. On Home the header stays,
+  // with no ground of its own, because the whole page is one film; every other page's scrolls away.
   test('the header scrolls away with the page; nothing is fixed over the work', async ({ page }) => {
     await page.goto('/services/');
     await page.mouse.wheel(0, 3000);
@@ -547,7 +547,7 @@ test.describe('navigation', () => {
     const fixed = await page.evaluate(() =>
       [...document.querySelectorAll('body *')]
         // checkVisibility(): the closed menu's panel is fixed too, but not shown.
-        .filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility() && !e.closest('[data-consent], .skip-link'))
+        .filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility() && !e.closest('[data-consent], .skip-link, [data-film-view]'))
         .map((e) => e.className || e.tagName),
     );
     expect(fixed).toEqual([]);
@@ -590,16 +590,15 @@ test.describe('home interactions', () => {
   // the headline is text only, and a framed print of Mann follows the opening with a line saying who does the work.
   // "Cut" (21 Dec 2026): the brief's opening sets the portrait beside the name (a cut edge on its frame), so the
   // photo moved from the framed print after the opening into it. The headline itself is still text only.
-  test('Home: the headline is words only; Mann’s portrait hangs in the studio, at the stop about him', async ({ page }) => {
-    // "The street" (22 Dec 2026): the photograph is on the studio's wall, so it is part of that stop's picture (and of the
-    // live street); the opening shows the street. The page says who he is in words in both places.
+  test('Home: the headline is words only; Mann’s portrait is built in bricks at the scene about him', async ({ page }) => {
+    // "Pieces" (22 Dec 2026): the photograph is the picture of that scene (and the live bricks take their colours from it).
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/?street=still');
+      await page.goto('/?pieces=still');
       await expect(page.locator('#hero-title img')).toHaveCount(0);
       await expect(page.locator('#hero-title :is(a, button)')).toHaveCount(0);
-      await expect(page.locator('#hero')).toContainText('I’m Mann Patel');
-      const wall = page.locator('#me .shop__still img');
+      await expect(page.locator('#me h2')).toHaveText('Hi, I’m Mann.');
+      const wall = page.locator('#me .scene__still img');
       await wall.scrollIntoViewIfNeeded();
       await expect.poll(() => wall.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(400);
       await expect(page.locator('#me a[href="/about/"]')).toBeVisible();
@@ -619,6 +618,7 @@ test.describe('home interactions', () => {
         const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion });
         const page = await ctx.newPage();
         await page.goto(path);
+        await openFolds(page);
         const fig = page.locator('.proof').first();
         const full = fig.getByRole('button', { name: 'See the full screen' });
         const close = fig.getByRole('button', { name: 'Close up' });
@@ -657,21 +657,21 @@ test.describe('home interactions', () => {
     // demo of its own.
     const page = await browser.newPage();
     await page.goto('/');
-    await expect(page.locator('#shop-samp h2')).toHaveText('Samp Hair & Spa');
-    await expect(page.locator('#shop-samp a[href="/work/samp-hair-spa/"]')).toHaveCount(1);
+    await expect(page.locator('#samp h2')).toHaveText('Samp Hair & Spa');
+    await expect(page.locator('#samp a[href="/work/samp-hair-spa/"]')).toHaveCount(1);
     await expect(page.locator('main .proof')).toHaveCount(0);
     await page.close();
   });
 
-  test('reduced motion and no JavaScript: the opening and the shops show, still', async ({ browser }) => {
+  test('reduced motion and no JavaScript: the opening and the projects show, still', async ({ browser }) => {
     for (const opts of [{ reducedMotion: 'reduce' as const }, { javaScriptEnabled: false }]) {
       const ctx = await browser.newContext({ ...opts, viewport: { width: 390, height: 844 } });
       const page = await ctx.newPage();
       await page.goto('/');
-      // "The street" (22 Dec 2026): every stop has its own still picture, the first one with the page.
-      await expect(page.locator('#hero .shop__still img')).toBeVisible();
-      await expect(page.locator('main .shop__still img')).toHaveCount(9);
-      for (const sel of ['#hero-title', '#hero .shop__still', '#shop-krish .shop__copy'])
+      // "Pieces" (22 Dec 2026): every scene has its own still picture, the first one with the page.
+      await expect(page.locator('#hero .scene__still img')).toBeVisible();
+      await expect(page.locator('main .scene__still img')).toHaveCount(11);
+      for (const sel of ['#hero-title', '#hero .scene__still', '#work .scene__copy'])
         expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).animationName), `${sel} ${JSON.stringify(opts)}`).toBe('none');
       await ctx.close();
     }
@@ -687,17 +687,17 @@ test.describe('home interactions', () => {
   test('Home names the five services, links each to its page, and leaves the prices to /pricing/', async ({ page }) => {
     await page.goto('/');
     const what = page.locator('#what');
-    // "The street" (22 Dec 2026): the services are the five things on the studio's shelf.
-    await expect(what.getByRole('heading', { level: 2 })).toHaveText('What I make in here');
+    // "Pieces" (22 Dec 2026): five names, and the bricks build a shape for each.
+    await expect(what.getByRole('heading', { level: 2 })).toHaveText('Services');
     const links = what.locator('.things__a');
-    expect(await links.evaluateAll((els) => els.map((e) => [e.getAttribute('href'), (e.querySelector('.things__name')?.textContent ?? '').trim()]))).toEqual([
+    expect(await links.evaluateAll((els) => els.map((e) => [e.getAttribute('href'), (e.firstChild?.textContent ?? '').trim()]))).toEqual([
       ['/services/web-design/', 'Website Design & Redesign'],
       ['/services/enquiry-follow-up/', 'Websites That Book Appointments'],
       ['/services/ai-search-optimization/', 'AEO, GEO & SEO'],
       ['/services/local-visibility/', 'ChatGPT & Google Business Profiles'],
       ['/services/ai-receptionist/', 'AI Receptionist'],
     ]);
-    await expect(what.getByRole('link', { name: 'See prices', exact: true })).toHaveAttribute('href', '/pricing/');
+    await expect(what.getByRole('link', { name: 'Prices', exact: true })).toHaveAttribute('href', '/pricing/');
     // Case studies link to the service they are evidence for.
     await page.goto('/work/nest-and-rest-cleaning/');
     await expect(page.locator('main a[href="/services/web-design/"]').first()).toBeAttached();
@@ -778,7 +778,7 @@ test.describe('home interactions', () => {
         );
         return before.map((e) => e.className);
       });
-      // "The street" (22 Dec 2026): the headline is the first thing said; the role line follows it.
+      // "Pieces" (22 Dec 2026): the headline is the first thing said; the role line follows it.
       expect(first, `${w}px: nothing comes before the headline`).toEqual([]);
     }
   });
@@ -795,15 +795,15 @@ test.describe('home interactions', () => {
     }
   });
 
-  test('Home shows Mann once, on the studio wall; "Who will I work with?" is answered on Story', async ({ page }) => {
+  test('Home shows Mann once, in bricks; "Who will I work with?" is answered on Story', async ({ page }) => {
     // 22 Nov 2026 (Mann: the same photo showed twice on Home): one portrait per page.
-    // "The street" (22 Dec 2026): it is in the picture at #me, so there is no second, separate photo on Home. Who you work
+    // "Pieces" (22 Dec 2026): it is the picture at #me, so there is no second, separate photo on Home. Who you work
     // with, and how, stay on Story (About), and the old links forward there.
     for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       expect(await page.locator('main img[src*="mann-patel-"], main source[srcset*="mann-patel-"]').count(), `${w}px`).toBe(0);
-      await expect(page.locator('#me .shop__still img')).toHaveCount(1);
+      await expect(page.locator('#me .scene__still img')).toHaveCount(1);
       await expect(page.locator('#who, #how')).toHaveCount(0);
     }
     for (const [from, to] of [['who', '/about/'], ['how', '/about/#process']]) {
@@ -823,16 +823,17 @@ test.describe('home interactions', () => {
     await page.locator('[data-header] [data-menu] summary').click();
     await expect(page.locator('[data-menu-panel] a[href="/services/"]').first()).toBeVisible();
     await page.locator('[data-header] [data-menu] summary').click();
-    // "The street" (22 Dec 2026): every stop's picture and words show without a script; the name form, which needs one,
+    // "Pieces" (22 Dec 2026): every scene's picture and words show without a script; the name form, which needs one,
     // is not offered.
-    await expect(page.locator('#hero .shop__still img')).toBeVisible();
-    await page.locator('#shop-krish').scrollIntoViewIfNeeded();
-    await expect(page.locator('#shop-krish .shop__still img')).toBeVisible();
-    await expect(page.locator('#shop-krish a')).toBeVisible();
+    await expect(page.locator('#hero .scene__still img')).toBeVisible();
+    await page.locator('#work').scrollIntoViewIfNeeded();
+    await expect(page.locator('#work .scene__still img')).toBeVisible();
+    await expect(page.locator('#work a')).toBeVisible();
     await expect(page.locator('[data-yours]')).toBeHidden();
     // Without JavaScript the proof on Samp's case study shows its readable crop, and its two buttons (which need a
     // script) are not offered.
     await page.goto('/work/samp-hair-spa/');
+    await page.locator('#choice summary').click();
     await page.locator('.proof').first().scrollIntoViewIfNeeded();
     await expect(page.locator('.proof__window').first()).toBeVisible();
     await expect(page.locator('.proof__ctrl').first()).toBeHidden();
@@ -862,15 +863,18 @@ test.describe('phones: short pages', () => {
     // SEO audit, 20 Dec 2026: + the line under the H1, the line on who you'd work with, one dated fact under each project,
     // the links to the pages for a trade, and those two pages in the footer (9.61 measured; the call link beside the
     // free check sits inside the hero's first-screen height and adds nothing). Was 9.25.
-    // "The street" (22 Dec 2026): Home is a walk of nine stops, one screen each, pinned for a moment. 13.34 measured. Was 9.75.
-    '/': 13.5,
+    // "Pieces" (22 Dec 2026): Home is eleven scenes of a few words, a screen each. (On the other pages the answers are
+    // folded, so their limits below follow them down.)
+    '/': 14.5,
     // 14 Nov 2026 (SEO audit Phase 2): /services/ is a short overview now; each service's details moved
     // to its service page as closed "Service by service" accordions (plus the redesign section on web design).
-    '/services/': 9,
+    // "Pieces": each of the five services is a scene of its own; 91 words on the page. 9.44 measured. Was 9.
+    '/services/': 9.6,
     // plus industry, location and result under each project (SEO audit Phase 2).
     // Round 12 "Plain" (10 Dec 2026): each project shows its screens, the problem in one line and four plain facts, and
     // every footer starts with "How do we start?" (5.98 measured). Was 4.75.
-    '/work/': 6.25,
+    // "Pieces": each project is a scene of its own. 6.82 measured. Was 6.25.
+    '/work/': 7,
     // + "For your trade: Websites for cleaning companies / salons and spas" under "Offered as" (SEO audit Phase 3).
     // Round 12 "Plain" (10 Dec 2026): + "How do we start?" at the top of every footer (7.55 measured). Was 7.5.
     // Round 13 "Proof" (10 Dec 2026, the brief's case openers): every case opens with the customer's question, a
@@ -880,12 +884,12 @@ test.describe('phones: short pages', () => {
     // after). Was 8.25.
     // "Cut" (21 Dec 2026, docs/44-cut.md): + the hands-on price builder the brief asks for (#try, about 1.3 screens at
     // 390), while the footer is about 340px shorter (1195 against 1537). 9.30 measured. Was 8.5.
-    // "The street": the opening is the project's shop (a scene, not a text block), and the street closes the page. 10.24 measured. Was 9.5.
-    '/work/nest-and-rest-cleaning/': 10.5,
+    // "Pieces": the answers are folded. 3.80 measured. Was 10.5.
+    '/work/nest-and-rest-cleaning/': 4,
     // Round 16 (12 Dec 2026, docs/36-calculator-and-samp-demo.md): + the hands-on booking card, one phone-sized panel
     // (about a screen; 10.31 measured). Was 9.5. /pricing/ gains the calculator and measures 15.25, inside its 16.
-    // "The street": the same two scenes. 11.25 measured. Was 10.5.
-    '/work/samp-hair-spa/': 11.5,
+    // "Pieces": the answers are folded. 3.80 measured. Was 11.5.
+    '/work/samp-hair-spa/': 4,
     // 14 Nov 2026 (SEO audit): "Based in Scarborough…" stays visible in the phone footer (+1 line on every page).
     // + the five-step process with your part and mine, moved from the old /services/ (SEO audit Phase 2).
     // 16 Nov 2026 (competitor gap work): + "Find me elsewhere", the profiles that are set.
@@ -894,37 +898,44 @@ test.describe('phones: short pages', () => {
     // footer (9.88 measured). Was 9.75.
     // Round 15 "Day and night": the photo stack beside the introduction and the footer's close (availability, the email
     // in a box, the ways to start) measure 10.26. Was 10.25.
-    '/about/': 10.5,
+    // "Pieces": the answers are folded. 4.67 measured. Was 10.5.
+    '/about/': 4.9,
     // 2 Dec 2026 (SEO audit, Mann's call): 3.98 screens before this round (already over 3.75 in CI), 4.00 with the
     // "I work in English, Gujarati and Hindi." line in the "Prefer to talk?" card. Was 3.75.
     // Round 15 "Day and night": + "Currently taking new projects in Toronto and the GTA" under the heading (4.34
     // measured). Was 4.25.
     // "Cut" (21 Dec 2026): the page itself is the same height (2615 against 2626); the footer's index now appears here as
     // on every page (+62px). 4.53 measured. Was 4.5.
-    // "The street": a short scene above the forms (582px) and the street at the foot (428px). 5.23 measured. Was 4.6.
     '/contact/': 5.4,
-    '/services/web-design/': 15, // plus the Website Fix package, the redesign section and its services
+    // "Pieces": the answers are folded. 4.91 measured. Was 15.
+    '/services/web-design/': 5.1, // plus the Website Fix package, the redesign section and its services
     // 16 Nov 2026 (Website Playbook): footer links at least 44 × 44px make the phone footer about 70px taller.
     // SEO audit, 20 Dec 2026: + "Review management", its own section with an anchor the other pages link to (about 0.7
     // screens), and the two pages for a trade in every footer (0.07). 12.80 measured. Was 12.5.
-    '/services/local-visibility/': 13,
+    // "Pieces": the answers are folded. 4.88 measured. Was 13.
+    '/services/local-visibility/': 5.1,
     // 19 Nov 2026 (SEO report follow-up): + the missed-call calculator (about 1.35 screens at 390), the line on what
     // the extra over the Website package buys, and in previews the draft after-hours study's guide link. Was 14.
-    // "The street": the same two scenes. 15.92 measured. Was 15.5.
-    '/services/enquiry-follow-up/': 16.2,
+    // "Pieces": the answers are folded. 5.08 measured. Was 16.2.
+    '/services/enquiry-follow-up/': 5.3,
     // 14 Nov 2026 (SEO audit): the intro names Toronto and the GTA, one more line on a phone.
     // 16 Nov 2026 (competitor gap work): + "Which package fits?" (previews also list the draft area pages in the footer).
-    '/pricing/': 16,
+    // "Pieces": the answers are folded. 9.77 measured. Was 16.
+    '/pricing/': 10,
   };
-  for (const [path, max] of Object.entries(BUDGET)) {
-    test(`${path} stays under ${max} phone screens`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(path);
-      await revealAll(page);
-      const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-      expect(screens).toBeLessThanOrEqual(max);
-    });
-  }
+  // The questions as a visitor finds them: shut (tests/e2e/open.ts opens them for every other test).
+  test.describe('page length', () => {
+    test.use({ folds: 'shut' });
+    for (const [path, max] of Object.entries(BUDGET)) {
+      test(`${path} stays under ${max} phone screens`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(path);
+        await revealAll(page);
+        const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+        expect(screens).toBeLessThanOrEqual(max);
+      });
+    }
+  });
 
   for (const path of ['/', '/services/', '/about/', '/work/nest-and-rest-cleaning/']) {
     test(`${path} passes axe at phone width, and swipe rows can be reached by keyboard`, async ({ page }) => {
@@ -952,11 +963,11 @@ test.describe('phones: short pages', () => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');
       // Round 12 "Plain" (10 Dec 2026): the projects are rows, one under the other, each linking to its case study.
-      // "The street" (22 Dec 2026): three shops, one after the other, in the brief's order and in plain words: Krish (a
+      // "Pieces" (22 Dec 2026): three scenes, one after the other, in the brief's order and in plain words: Krish (a
       // client), Nest & Rest (Mann's own business) and Samp (a design preview, so never shown as a live client site).
-      const shops = page.locator('main [id^="shop-"]');
-      await expect(shops).toHaveCount(3);
-      const boxes = await shops.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, top: r.top })));
+      const scenes = page.locator('main .project');
+      await expect(scenes).toHaveCount(3);
+      const boxes = await scenes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, top: r.top })));
       for (const b of boxes) {
         expect(b.left).toBeGreaterThanOrEqual(0);
         expect(b.right).toBeLessThanOrEqual(width);
@@ -966,15 +977,15 @@ test.describe('phones: short pages', () => {
       await expect(page.locator('main [data-rail]')).toHaveCount(0);
       for (const [i, name, label, href] of [
         [0, 'Krish Consultancy', 'My client', '/work/krish-consultancy/'],
-        [1, 'Nest & Rest Cleaning', 'My own cleaning business', '/work/nest-and-rest-cleaning/'],
+        [1, 'Nest & Rest Cleaning', 'My own business', '/work/nest-and-rest-cleaning/'],
         [2, 'Samp Hair & Spa', 'A design preview', '/work/samp-hair-spa/'],
       ] as const) {
-        await expect(shops.nth(i).getByRole('heading', { level: 2 })).toHaveText(name);
-        await expect(shops.nth(i)).toContainText(label);
-        await expect(shops.nth(i).locator(`a[href="${href}"]`)).toHaveCount(1);
+        await expect(scenes.nth(i).getByRole('heading', { level: 2 })).toHaveText(name);
+        await expect(scenes.nth(i)).toContainText(label);
+        await expect(scenes.nth(i).locator(`a[href="${href}"]`)).toHaveCount(1);
       }
       // No project on Home claims more than it is: Samp is not called live or a client launch.
-      await expect(shops.nth(2)).not.toContainText(/\blive\b|launched/i);
+      await expect(scenes.nth(2)).not.toContainText(/\blive\b|launched/i);
       await noHorizontalOverflow(page);
     }
   });
@@ -1020,27 +1031,21 @@ test.describe('phones: short pages', () => {
     await expect(page.locator('main details.acc')).toHaveCount(0);
   });
 
-  test('a case study opens with its start, and "Read the full case study" shows the rest', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/work/nest-and-rest-cleaning/');
-    const prose = page.locator('#cs-story');
-    await expect(prose).toHaveClass(/is-folded/);
-    const btn = page.getByRole('button', { name: 'Read the full case study' });
-    await btn.click();
-    await expect(prose).not.toHaveClass(/is-folded/);
-    await expect(btn).toBeHidden();
-    await expect(prose.getByRole('heading', { name: 'Results' })).toBeVisible();
-    // Laptops never fold the text.
-    // The evidence previews its first check, and opens in one tap.
-    const tests = page.locator('#cs-tests');
-    await expect(tests).toHaveClass(/is-folded/);
-    await page.getByRole('button', { name: 'Show all checks and limitations' }).click();
-    await expect(tests).not.toHaveClass(/is-folded/);
-    await expect(tests.getByRole('heading', { name: 'Limitations' })).toBeVisible();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.reload();
-    await expect(page.locator('#cs-story')).not.toHaveClass(/is-folded/);
-    await expect(page.locator('#cs-tests')).not.toHaveClass(/is-folded/);
+  // "Pieces" (22 Dec 2026): the page is the project's screen and its name; the whole story, the decisions and the checks
+  // are each folded under a question, on every screen size (they used to be cut short on phones only).
+  test('a case study shows the work first; the story, the checks and their limits are one tap away', async ({ browser }) => {
+    for (const width of [390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      await page.goto('/work/nest-and-rest-cleaning/');
+      const prose = page.locator('#cs-story'), tests = page.locator('#cs-tests');
+      await expect(prose).toBeHidden();
+      await page.locator('#story > summary, #story > details > summary').first().click();
+      await expect(prose.getByRole('heading', { name: 'Results' })).toBeVisible();
+      await expect(tests).toBeHidden();
+      await page.locator('#tested > summary, #tested > details > summary').first().click();
+      await expect(tests.getByRole('heading', { name: 'Limitations' })).toBeVisible();
+      await page.close();
+    }
   });
 });
 
@@ -1063,8 +1068,8 @@ test.describe('new pages (SEO audit Phase 3)', () => {
   for (const [path, study, labels, pkgs] of INDUSTRY) {
     test(`${path} leads with its case study, honestly labelled, then the package that fits`, async ({ page }) => {
       await page.goto(path);
-      // The case study is the first section after the page head, with its honest labels and a link to it.
-      expect(await page.evaluate(() => Boolean(document.querySelector('main > header + section')?.querySelector('[data-case-study]')))).toBe(true);
+      // The case study is the first section after "Is this for me?", with its honest labels and a link to it.
+      expect(await page.evaluate(() => Boolean(document.querySelector('main #fit + section')?.querySelector('[data-case-study]')))).toBe(true);
       const caseStudy = page.locator('[data-case-study]');
       await expect(caseStudy.locator(`a[href="/work/${study}/"]`).first()).toBeAttached();
       for (const label of labels) await expect(caseStudy).toContainText(label);
@@ -1233,7 +1238,7 @@ test.describe('more service pages (SEO audit Phase 4)', () => {
     await page.goto('/services/ai-search-optimization/');
     await expect(page.locator('main')).toContainText('part of Google Listing Setup');
     // Website fixes are quoted separately, never part of the $650.
-    await expect(page.locator('.ph__lead')).not.toContainText('your website');
+    await expect(page.locator('.scene').first()).not.toContainText('your website');
     await expect(page.locator('main')).toContainText('No one can promise what an AI assistant says');
   });
 
@@ -1345,7 +1350,9 @@ test.describe('motion: transform and opacity only', () => {
     expect(onScroll).toBe(0);
     // "Cut" (21 Dec 2026): the footer's oversized name is gone (the close is "Let's talk." and the two ways to reach
     // Mann), so there is no name to light up; any wordmark left in the footer stays still under the pointer.
-    await expect(page.locator('footer .ftr__name')).toHaveCount(0);
+    // "Pieces" (22 Dec 2026): the name closes the page again, as one still picture of the bricks: no paths to light up.
+    await expect(page.locator('footer .ftr__name')).toHaveCount(1);
+    await expect(page.locator('footer .ftr__name path, footer .ftr__name [data-reveal]')).toHaveCount(0);
     const close = page.locator('footer .ftr__close');
     await close.scrollIntoViewIfNeeded();
     const box = (await close.boundingBox())!;
@@ -1403,9 +1410,10 @@ test.describe('services', () => {
     await page.goto('/services/');
     const main = page.locator('main');
     for (const price of PRICES) await expect(main).toContainText(price);
-    // "Cut" (21 Dec 2026): the link beside the free check is "Pricing" (the brief's word); the tax line follows the five.
-    await expect(main.locator('header').getByRole('link', { name: 'Pricing', exact: true })).toHaveAttribute('href', '/pricing/');
-    await expect(main.locator('.svcs__fine')).toHaveText('Canadian dollars, plus tax.');
+    // "Cut" (21 Dec 2026): the link beside the free check goes to the prices; the tax line follows the five. "Pieces"
+    // (22 Dec 2026): every price says CAD where it stands, and the tax line is in the first answer.
+    await expect(main.locator('header').getByRole('link', { name: 'Prices', exact: true })).toHaveAttribute('href', '/pricing/');
+    await expect(main.locator('#five')).toContainText('Prices are in Canadian dollars, plus tax.');
     await expect(main.locator('table, .pkg')).toHaveCount(0);
     // No popularity badges, discounts or scarcity.
     expect(await main.innerText()).not.toMatch(/most popular|best value|% off|limited time|only \d+ (spots|places)/i);
@@ -1451,9 +1459,8 @@ test.describe('services', () => {
     // Round 12 "Plain" (10 Dec 2026): the three paths were the first three sections, in the customer's order.
     // "Cut" (21 Dec 2026): the brief's five services are the first section, in its order, each row keeping an old anchor
     // (#web, #replies, #google) or a new one, and each linking to its own page.
-    const ids = await page.evaluate(() => [...document.querySelectorAll('main > section')][0].querySelectorAll(':scope li[id]').length);
-    expect(ids).toBe(5);
-    expect(await page.locator('main > section').first().locator('li[id]').evaluateAll((els) => els.map((e) => e.id))).toEqual(['web', 'replies', 'search', 'google', 'ai-receptionist']);
+    // "Pieces" (22 Dec 2026): each is a scene of its own, straight after the opening, in the same order.
+    expect(await page.locator('main .opening ~ .scene').evaluateAll((els) => els.map((e) => e.id))).toEqual(['web', 'replies', 'search', 'google', 'ai-receptionist']);
     for (const [id, slug, name] of [
       ['web', 'web-design', 'Website Design & Redesign'],
       ['replies', 'enquiry-follow-up', 'Websites That Book Appointments'],
@@ -1606,9 +1613,9 @@ test.describe('direct contact', () => {
     // Round 15 video pass (11 Dec 2026): the footer's close sets the email address on its own line (".ftr__mail"), with a
     // copy button, above the other ways to reach Mann.
     // "Cut" (21 Dec 2026): the close is "Let’s talk." with the email and the number, large (.ftr__reach).
-    // "The street" (22 Dec 2026): on Home the last stop, the morning, is that close; the footer keeps it everywhere else.
+    // "Pieces" (22 Dec 2026): on Home the last scene, #talk, is that close; the footer keeps it everywhere else.
     await page.goto('/');
-    await expect(page.locator('#morning a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me\?subject=/);
+    await expect(page.locator('#talk a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me\?subject=/);
     await page.goto('/services/');
     await expect(page.locator('footer .ftr__reach a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me\?subject=/);
     await page.goto('/contact/');
@@ -1628,9 +1635,9 @@ test.describe('direct contact', () => {
   // WhatsApp is on /contact/ with the other ways to reach Mann (the brief's footer has no WhatsApp line).
   test('call closes every page, LinkedIn in the inner pages’ footer, WhatsApp on /contact/; LinkedIn is also on About', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    // "The street" (22 Dec 2026): Home closes on its last stop, the morning; its footer is the small print.
+    // "Pieces" (22 Dec 2026): Home closes on its last scene; its footer is the small print.
     await page.goto('/');
-    await expect(page.locator('#morning a[data-contact="phone"]')).toHaveAttribute('href', /^tel:\+1\d{10}$/);
+    await expect(page.locator('#talk a[data-contact="phone"]')).toHaveAttribute('href', /^tel:\+1\d{10}$/);
     await page.goto('/services/');
     const footer = page.locator('footer');
     await expect(footer.locator('a[data-contact="phone"]').first()).toHaveAttribute('href', /^tel:\+1\d{10}$/);
@@ -1671,9 +1678,9 @@ test.describe('direct contact', () => {
     await expect(reach.getByRole('button', { name: 'Show number' })).toHaveCount(0);
     await expect(reach).toContainText('Based in Scarborough, working across Toronto and the GTA.');
     await page.goto('/');
-    await expect(page.locator('#morning a[data-contact="phone"]')).toHaveText(shown);
-    await expect(page.locator('#morning a[data-contact="phone"]')).toHaveAttribute('href', `tel:+${digits}`);
-    // "The street" (22 Dec 2026): Home closes on its last stop; the footer keeps the number on every other page.
+    await expect(page.locator('#talk a[data-contact="phone"]')).toHaveText(shown);
+    await expect(page.locator('#talk a[data-contact="phone"]')).toHaveAttribute('href', `tel:+${digits}`);
+    // "Pieces" (22 Dec 2026): Home closes on its last scene; the footer keeps the number on every other page.
     await page.goto('/services/');
     const footerCall = page.locator('footer .ftr__reach a[data-contact="phone"]');
     await expect(footerCall).toContainText(shown);
@@ -2027,8 +2034,8 @@ test.describe('motion (restrained in round 7)', () => {
     await page.mouse.move(400, 400);
     await page.waitForTimeout(1200);
     await expect(page.locator('canvas')).toHaveCount(0);
-    // "The street" (22 Dec 2026): the still picture stands in for the live street.
-    await expect(page.locator('#hero .shop__still img')).toBeVisible();
+    // "Pieces" (22 Dec 2026): the still picture stands in for the live bricks.
+    await expect(page.locator('#hero .scene__still img')).toBeVisible();
     await expect(page.locator('[data-scramble] [aria-hidden="true"]')).toHaveCount(0);
     await ctx.close();
   });
@@ -2063,13 +2070,12 @@ test.describe('motion (restrained in round 7)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.locator('#hero [data-scramble]')).toHaveCount(0);
-    // "The street" (22 Dec 2026): two sentences in Tilt Warp, the second kept together on its own line; no word is set
-    // apart in another face or colour, and there are no hidden copies of the text.
-    expect(await page.locator('#hero-title').evaluate((e) => [...e.children].map((c) => c.className.split(' ')[0]))).toEqual(['line']);
-    const faces = await page.locator('#hero-title').evaluate((e) => [e, ...e.children].map((n) => [getComputedStyle(n).fontFamily, getComputedStyle(n).color].join()));
+    // "Pieces" (22 Dec 2026): three words in one face and one colour. The live page may wrap each word to raise it into
+    // place, never hiding it and never repeating it.
+    const faces = await page.locator('#hero-title').evaluate((e) => [e, ...e.querySelectorAll('*')].map((n) => [getComputedStyle(n).fontFamily, getComputedStyle(n).color].join()));
     expect(new Set(faces).size).toBe(1);
-    expect(faces[0]).toMatch(/^"?Tilt Warp/);
-    expect(await page.locator('#hero .tell').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Geist/);
+    expect(faces[0]).toMatch(/^"?Geist/);
+    expect((await page.locator('#hero-title').innerText()).replace(/\s+/g, ' ').trim()).toBe('I build websites.');
     await expect(page.locator('#hero-title .visually-hidden, #hero-title .hl')).toHaveCount(0);
   });
 
@@ -2098,10 +2104,10 @@ test.describe('motion (restrained in round 7)', () => {
     const title = page.locator('h1');
     expect(await title.evaluate((e) => getComputedStyle(e).transform)).toMatch(/none|matrix\(1, 0, 0, 1, 0, 0\)/);
     expect(await title.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-    expect(await page.locator('.cs-hero').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(await page.locator('.cs-head .scene__still').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
     await page.goto('/services/');
     await page.waitForTimeout(1600);
-    expect(await page.locator('.ph__lead').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(await page.locator('main h1').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
     await ctx.close();
   });
 
@@ -2127,7 +2133,7 @@ test.describe('case studies (round 7)', () => {
     test(`${path} leads with a summary and shows dated, real test evidence`, async ({ page, request }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
-      const glance = page.locator('.glance');
+      const glance = page.locator('#glance');
       await expect(glance).toContainText(website);
       if (extra) await expect(glance).toContainText(extra);
       await expect(glance).toContainText('My role');
@@ -2147,17 +2153,17 @@ test.describe('case studies (round 7)', () => {
   // that Mann built the website only. The other case studies set no scope note.
   test('Krish Consultancy says Mann built the website only; Samp says it is a preview; Nest & Rest has no scope note', async ({ page }) => {
     await page.goto('/work/krish-consultancy/');
-    // "The street" (22 Dec 2026): the opening is the project's shop with its name and summary; the note is the first thing
-    // on the page under it (.cs-open), before any screen of the work.
-    const note = page.locator('.cs-open .cs-scope');
+    // "Pieces" (22 Dec 2026): the opening is the project's screen, its name and its status; the note is in the first
+    // question under it ("What is it?"), before any other part of the story.
+    const note = page.locator('#glance .cs-scope');
     await expect(note).toHaveCount(1);
     // "Cut" (21 Dec 2026): + the custom scope, and what a quote request is (the brief: say what the example shows, and
     // that nothing is booked or paid on the website).
     await expect(note).toHaveText(
       "I designed and built this website to a custom scope. I'm not part of Krish Consultancy and don't provide, arrange or vouch for its travel, visa or OCI services. A quote request isn't a booked trip: the form writes a WhatsApp message, the owner replies with a price, and nothing is booked or paid on the website.",
     );
-    // Near the top: straight after the opening, first in its band, before the first screen of the work.
-    expect(await page.locator('.cs-head + .cs-open .cs-open__text > .cs-scope:first-child').count()).toBe(1);
+    // Near the top: the first question after the opening.
+    await expect(page.locator('article .ix').first()).toHaveAttribute('id', 'glance');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
       // 18 Dec 2026: the site launched on 17 Dec, so the description says so.
@@ -2166,7 +2172,7 @@ test.describe('case studies (round 7)', () => {
     // "Cut" (22 Dec 2026): Samp now has a note too, because the brief says its case study must not imply a paid
     // engagement and must tell a request from a confirmed appointment. Nest & Rest, Mann's own business, still has none.
     await page.goto('/work/samp-hair-spa/');
-    await expect(page.locator('.cs-head + .cs-open .cs-scope')).toHaveText(
+    await expect(page.locator('#glance .cs-scope')).toHaveText(
       'A preview I’m building, not a paid engagement or an endorsement. Its appointment form asks for a request; a request isn’t an appointment until the salon confirms it.',
     );
     await page.goto('/work/nest-and-rest-cleaning/');
@@ -2292,7 +2298,7 @@ test.describe('audit of 11 Nov 2026', () => {
     await page.goto('/pricing/');
     await expect(page.locator('#pkg-check-up-q')).toHaveText('Free website check');
     await page.goto('/services/');
-    await expect(page.locator('#check')).toContainText('Get a free website check. I’ll tell you what to fix first.');
+    await expect(page.locator('#check').getByRole('link')).toHaveText('Get a free website check');
   });
 
   test('published prices agree everywhere, and the check stays optional', async ({ page }) => {
@@ -2302,7 +2308,7 @@ test.describe('audit of 11 Nov 2026', () => {
     await page.goto('/');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /from \$1,950 CAD/);
     await page.goto('/services/');
-    expect(await page.locator('.svcs__row [data-price]').allInnerTexts()).toEqual(['$1,950 CAD', '$3,350 CAD', 'Quoted by scope', '$650 CAD', 'Pilot, quoted by scope']);
+    expect(await page.locator('.opening ~ .scene [data-price]').allInnerTexts()).toEqual(['$1,950 CAD', '$3,350 CAD', 'Quoted by scope', '$650 CAD', 'Pilot, quoted by scope']);
     await expect(page.locator('#check')).toContainText('Free, with no obligation.');
     await page.goto('/pricing/');
     await expect(page.locator('main')).toContainText('$975 at the start and $975 when those checks pass');
@@ -2347,10 +2353,11 @@ test.describe('audit of 11 Nov 2026', () => {
   // the H1 carry the service and place words, and the title still names the service and the place.
   test('the headline is one sentence; the opening around it keeps the service and place words', async ({ page }) => {
     await page.goto('/');
-    // "The street" (22 Dec 2026): two short sentences now, and the line under them says who, what and where.
-    await expect(page.locator('#hero-title')).toHaveText('Your shop closes. Your website doesn’t.');
-    const intro = page.locator('#hero .tell');
-    for (const words of ['Mann Patel', 'web designer', 'Scarborough, Toronto', 'websites that make booking easy']) await expect(intro).toContainText(words);
+    // "Pieces" (22 Dec 2026): three words, with the service and the place in the line under them. His name is the header's
+    // home link, and the bricks spell it.
+    await expect(page.locator('#hero-title')).toHaveText('I build websites.');
+    for (const words of ['Web designer', 'Scarborough, Toronto']) await expect(page.locator('#hero p').first()).toContainText(words);
+    await expect(page.locator('header a.hdr__home')).toHaveAccessibleName('Mann Patel, home');
     await expect(page).toHaveTitle(/Web Design.*Scarborough, Toronto/);
     await expect(page.locator('#hero .cover__say, #hero-title .cover__line')).toHaveCount(0);
   });
@@ -2363,19 +2370,12 @@ test.describe('audit of 11 Nov 2026', () => {
   // work by name, then the five services by name (Home's longer answers moved to the pages that hold them).
   test('Home is easy to quote: who and what first, then the work and the services by name', async ({ page }) => {
     await page.goto('/');
-    const said = (await page.locator('#hero :is(.sign, .tell), #me .sign').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
-    expect(said).toEqual([
-      'Your shop closes. Your website doesn’t.',
-      'I’m Mann Patel, a web designer in Scarborough, Toronto. I build websites that make booking easy, day or night.',
-      'You work directly with me. You own the site.',
-    ]);
+    // "Pieces" (22 Dec 2026): the same facts in a tenth of the words.
+    const said = (await page.locator('#hero h1, #hero p, #me h2, #me p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+    expect(said).toEqual(['I build websites.', 'Web designer in Scarborough, Toronto.', 'Hi, I’m Mann.', 'You work with me. You own the site.']);
     await expect(page.locator('#summary, #where, #details, #faq')).toHaveCount(0);
-    for (const [id, label] of [
-      ['work', 'This street is my work. Walk it.'],
-      ['what', 'What I make in here'],
-    ] as const)
-      await expect(page.locator(`#${id} h2`)).toHaveText(label);
-    // Each shop is named after its business.
+    await expect(page.locator('#what h2')).toHaveText('Services');
+    // Each project's scene is named after its business.
     for (const name of ['Krish Consultancy', 'Samp Hair & Spa', 'Nest & Rest Cleaning']) await expect(page.locator('main').getByRole('heading', { level: 2, name, exact: true })).toHaveCount(1);
   });
 
@@ -2383,12 +2383,11 @@ test.describe('audit of 11 Nov 2026', () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
     const page = await context.newPage();
     await page.goto('/');
-    // "The street" (22 Dec 2026): the opening is a painted-looking night scene behind the words, cut from the portrait
-    // render (840px wide at most). At 3x that is about two thirds of the screen's own pixels: soft light and snow, no fine
-    // detail, and under 150 KB. It must be the portrait cut, never the wide one scaled up.
-    const photo = page.locator('#hero .shop__still img');
+    // "Pieces" (22 Dec 2026): the opening is a render of the bricks, in a portrait cut 840px wide at most. At 3x that is
+    // about two thirds of the screen's own pixels, and under 150 KB. It must be the portrait cut, never the wide one.
+    const photo = page.locator('#hero .scene__still img');
     await expect(photo).toBeVisible();
-    await page.waitForFunction(() => (document.querySelector('#hero .shop__still img') as HTMLImageElement).complete);
+    await page.waitForFunction(() => (document.querySelector('#hero .scene__still img') as HTMLImageElement).complete);
     const got = await photo.evaluate(async (img: HTMLImageElement) => {
       const file = await createImageBitmap(await (await fetch(img.currentSrc)).blob());
       return { url: img.currentSrc, w: file.width, h: file.height, drawn: img.getBoundingClientRect().width * devicePixelRatio, bytes: performance.getEntriesByName(img.currentSrc).map((e) => (e as PerformanceResourceTiming).encodedBodySize)[0] };
@@ -2396,7 +2395,7 @@ test.describe('audit of 11 Nov 2026', () => {
     expect(got.h, got.url).toBeGreaterThan(got.w);
     expect(got.w, got.url).toBeGreaterThanOrEqual(Math.min(got.drawn, 840) - 1);
     expect(got.bytes, got.url).toBeLessThan(150_000);
-    // It is a background: a tap in the middle of the shop reaches nothing.
+    // It is a background: a tap in the middle of the bricks reaches nothing.
     expect(await page.evaluate(() => document.elementFromPoint(195, 260)?.closest('a, button') ?? null)).toBeNull();
     await context.close();
   });
@@ -2405,11 +2404,11 @@ test.describe('audit of 11 Nov 2026', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/about/');
     // 23 Nov 2026: About uses the same square portrait as the hero. Round 15 put it in a stack of three prints.
-    // "The street" (22 Dec 2026): the page opens inside the studio, where the portrait hangs on the wall, so the scene is
-    // the portrait (and says so in its text); the two project details still follow the story, as the proof for it.
-    await expect(page.locator('main header.ph [data-place="who"] img')).toHaveAttribute('alt', /^Mann Patel /);
+    // "Pieces" (22 Dec 2026): the page opens on his portrait built in bricks (and says so in its text); the two project
+    // details still follow the story, as the proof for it.
+    await expect(page.locator('main header.opening .scene__still img')).toHaveAttribute('alt', /^Mann Patel /);
     await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('main header.ph [data-head-cta]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('main header.opening [data-head-cta]')).toBeInViewport({ ratio: 1 });
     const pos = await page.evaluate(() => {
       const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top + scrollY;
       return { story: top('#story'), proof: top('.ab__proof'), handover: top('#handover') };
@@ -2421,8 +2420,8 @@ test.describe('audit of 11 Nov 2026', () => {
     // Desktop: the picture fills the opening, with the words in one column of it.
     await page.setViewportSize({ width: 1440, height: 900 });
     const side = await page.evaluate(() => {
-      const view = document.querySelector('main header.ph [data-place]')!.getBoundingClientRect();
-      const words = document.querySelector('main header.ph .ph__text')!.getBoundingClientRect();
+      const view = document.querySelector('main header.opening .scene__pin')!.getBoundingClientRect();
+      const words = document.querySelector('main header.opening h1')!.getBoundingClientRect();
       return { full: view.width >= innerWidth, column: words.width <= innerWidth * 0.55 };
     });
     expect(side).toEqual({ full: true, column: true });
@@ -2433,41 +2432,46 @@ test.describe('desktop layout (14 Nov 2026)', () => {
   // Round 12 "Plain" (10 Dec 2026): one surface, with no section in a band of its own colour.
   // "Cut" (21 Dec 2026): the brief's three surfaces: an ink opening, warm paper for the work, a quiet ink close. So
   // each page opens on ink, its sections are paper (or the page's own paper), and the footer is ink; nothing else.
-  test('three surfaces: a night opening, snow for the page, a night close', async ({ page }) => {
-    // "The street" (22 Dec 2026): night navy and snow took over from the ink and warm paper of "Cut".
-    const INK = 'rgb(11, 16, 38)';
-    const PAPER = 'rgb(238, 242, 248)';
+  // "Pieces" (22 Dec 2026): the brand's three colours are the rooms: ink, cream and lime. Every scene, every section and
+  // the footer stand in one of them, and nothing else is a ground. The questions and the close are on ink; guides are on
+  // cream, because they are for reading.
+  test('three rooms: every scene is ink, cream or lime; the questions and the close are on ink, a guide on cream', async ({ page }) => {
+    const INK = 'rgb(11, 11, 10)', CREAM = 'rgb(242, 241, 236)', LIME = 'rgb(212, 248, 74)', NONE = 'rgba(0, 0, 0, 0)';
     await page.setViewportSize({ width: 1440, height: 900 });
-    // Home is one night with no bands: it opens on the night and closes on the morning.
-    await page.goto('/');
-    expect(await page.locator('.night').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(INK);
-    expect(await page.locator('footer').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(PAPER);
-    for (const path of ['/services/', '/pricing/', '/work/', '/about/', '/contact/']) {
-      await page.goto(path);
-      const bands = await page.$$eval('body, main > section, main > header, footer', (els) =>
-        els.map((e) => [e.tagName.toLowerCase(), getComputedStyle(e).backgroundColor] as const),
+    for (const path of ['/', '/services/', '/pricing/', '/work/', '/about/', '/contact/']) {
+      await page.goto(`${path}?pieces=still`);
+      const rooms = await page.$$eval('.scene', (els) => els.map((e) => getComputedStyle(e).backgroundColor));
+      expect(rooms.length, path).toBeGreaterThan(0);
+      for (const bg of rooms) expect([INK, CREAM, LIME], `${path} scene`).toContain(bg);
+      if (path === '/') expect(new Set(rooms).size, 'Home moves through all three').toBe(3);
+      const answers = await page.$$eval('main [data-fold]', (els) =>
+        els.map((e) => {
+          let n: Element | null = e;
+          while (n && getComputedStyle(n).backgroundColor === 'rgba(0, 0, 0, 0)') n = n.parentElement;
+          return n ? getComputedStyle(n).backgroundColor : 'none';
+        }),
       );
-      expect(bands[0], `${path} page`).toEqual(['body', PAPER]);
-      expect(bands[1][1], `${path} opening`).toBe(INK);
-      expect(bands.at(-1), `${path} close`).toEqual(['footer', INK]);
-      for (const [tag, bg] of bands.slice(2, -1)) expect([PAPER, 'rgba(0, 0, 0, 0)'], `${path} ${tag}`).toContain(bg);
+      for (const bg of answers) expect(bg, `${path} answers`).toBe(INK);
+      expect([INK, NONE], `${path} close`).toContain(await page.locator('footer').evaluate((e) => getComputedStyle(e).backgroundColor));
     }
+    await page.goto('/guides/how-to-get-more-google-reviews/');
+    expect(await page.locator('main .paper').first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(CREAM);
   });
 
   // Round 15 "Day and night": "What I do" set three services side by side, with icons, names and prices.
   // "Cut" (21 Dec 2026): Home names the five services as one list of full-width rows, each a link at least 44px tall.
+  // "Pieces" (22 Dec 2026): five names on one left edge, over their shapes; each link is as wide as its name.
   test('the home services are one list of five rows, aligned and easy to tap', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/?pieces=still');
     const rows = await page.$$eval('#what .things__a', (els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();
-        return { left: Math.round(r.left), width: Math.round(r.width), tall: r.height >= 43.5 };
+        return { left: Math.round(r.left), tall: r.height >= 43.5 };
       }),
     );
     expect(rows).toHaveLength(5);
     expect(new Set(rows.map((r) => r.left)).size).toBe(1);
-    expect(new Set(rows.map((r) => r.width)).size).toBe(1);
     expect(rows.every((r) => r.tall)).toBe(true);
     await expect(page.locator('#what .svc__icon, #what .svc__price')).toHaveCount(0);
   });
@@ -2591,13 +2595,16 @@ test.describe('competitor gap work (16 Nov 2026)', () => {
     // Round 12 "Plain" (10 Dec 2026): each heading is the owner's own question, in the order they would ask it.
     // Round 15 "Day and night": a short label per section, in the portfolio's order; the questions keep their section.
     // "Cut" (21 Dec 2026): two sections after the opening, each with a short label (the brief's words).
-    // "The street" (22 Dec 2026): one heading at each stop, and the old anchors still land on the same subjects.
+    // "Pieces" (22 Dec 2026): one short heading to a scene, and the old anchors still land on the same subjects.
     const sections: [string, string][] = [
-      ['#work', 'This street is my work. Walk it.'],
-      ['#what', 'What I make in here'],
-      ['#me', 'You work directly with me. You own the site.'],
-      ['#yours', 'This one’s empty. Put your name on it.'],
-      ['#morning', 'Good morning. Let’s open yours.'],
+      ['#designed', 'Designed for you.'],
+      ['#phones', 'Made for phones.'],
+      ['#booked', 'Easy to book.'],
+      ['#work', 'Krish Consultancy'],
+      ['#what', 'Services'],
+      ['#me', 'Hi, I’m Mann.'],
+      ['#yours', 'Now your name.'],
+      ['#talk', 'One message starts it.'],
     ];
     for (const [id, h2] of sections) {
       const section = page.locator(id);
@@ -2884,8 +2891,8 @@ test.describe('Website Playbook, conversion tracking (16 Nov 2026)', () => {
     };
 
     await page.goto('/?ga_debug=1');
-    // "The street" (22 Dec 2026): Home's email and phone are at its last stop, the morning.
-    await clickWithoutLeaving('#morning a[data-contact="email"]');
+    // "Pieces" (22 Dec 2026): Home's email and phone are in its last scene.
+    await clickWithoutLeaving('#talk a[data-contact="email"]');
     // D4 (design upgrade, 17 Nov 2026): the contact icons left the hero, and the hero's free-check button carries the
     // "hero" placement. "Cut" (21 Dec 2026): Home's footer is the brief's short close (email and phone), so WhatsApp is
     // clicked where it is offered, on /contact/.
@@ -2898,7 +2905,7 @@ test.describe('Website Playbook, conversion tracking (16 Nov 2026)', () => {
 
     const named = events.filter(([n]) => n.endsWith('_click') && n !== 'contact_click' && n !== 'cta_click');
     expect(named).toEqual([
-      ['email_click', { location: 'morning' }],
+      ['email_click', { location: 'talk' }],
       ['whatsapp_click', { location: 'contact' }],
       ['phone_click', { location: 'contact' }],
     ]);
@@ -2956,7 +2963,7 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
   });
 
   test('the wordmark is an image named "Mann Patel"; names, titles and H1s use Latin letters; lang is en-CA', async ({ page }) => {
-    // "The street" (22 Dec 2026): the header's, on every page.
+    // "Pieces" (22 Dec 2026): the header's, on every page.
     for (const [path, sel] of [['/', 'header a[data-home-name]'], ['/about/', 'header a.hdr__home']]) {
       await page.goto(path);
       const home = page.locator(sel);
@@ -2988,27 +2995,28 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
     };
     // "Cut" (21 Dec 2026): ink opening and close (lime ring), warm paper for the work (ink ring), on every page.
     const LIME = 'rgb(212, 248, 74)';
-    // "The street" (22 Dec 2026): night openings (lime ring) and snow below them (navy ring).
-    const INK = 'rgb(11, 16, 38)';
+    // "Pieces" (22 Dec 2026): the ring follows the room: lime on ink, ink on cream and on lime.
+    const INK = 'rgb(11, 11, 10)';
     // Buttons sit their ring 4px off; text links 2px.
     for (const [path, sel, colour, offset] of [
       ['/', '#hero a.btn', LIME, '4px'],
-      ['/', '#shop-krish a', LIME, '2px'],
-      ['/', '#morning a.btn', INK, '4px'],
+      ['/', '#phones ~ .scene.ink a.lk', LIME, '2px'],
+      ['/', '.scene.lime a.btn, .scene.paper a.btn', INK, '4px'],
       ['/services/', 'footer nav[aria-label="Footer"] a', LIME, '2px'],
-      ['/services/', 'main section.paper a:not(.btn)', INK, '2px'],
-      ['/about/', 'main header.ph a.btn', LIME, '4px'],
+      ['/services/', '#faq summary', LIME, '2px'],
+      ['/guides/how-to-get-more-google-reviews/', 'main .paper a:not(.btn)', INK, '2px'],
+      ['/about/', 'main header.opening.ink a.btn', LIME, '4px'],
     ] as const) {
       await page.goto(path);
       await page.keyboard.press('Tab'); // keyboard mode, so focus() below shows :focus-visible
       expect(await ring(sel), `${path} ${sel}`).toEqual(['solid', '2px', colour, offset]);
     }
-    // The light-surface tokens: the night navy and the darker lime that reads on snow (5.8:1).
+    // The light-surface tokens: the ink and the darker lime that reads on cream (5.8:1).
     const tokens = await page.evaluate(() => {
       const s = getComputedStyle(document.documentElement);
       return [s.getPropertyValue('--accent-on-light').trim(), s.getPropertyValue('--focus-on-light').trim()];
     });
-    expect(tokens).toEqual(['#526505', '#0b1026']);
+    expect(tokens).toEqual(['#526505', '#0b0b0a']);
   });
 
   // Round 12 "Plain" (10 Dec 2026): links carry no arrows and About's process track no longer fills with the scroll, so
@@ -3160,6 +3168,8 @@ test.describe('enquiry page: calculator, demo line and videos (19 Nov 2026)', ()
     const page = await ctx.newPage();
     await page.goto(PATH);
     const section = page.locator('#calculator');
+    // "Pieces" (22 Dec 2026): the question opens without JavaScript too; it is a plain <details>.
+    await section.locator('summary').first().click();
     await expect(section.locator('[data-calc-nojs]')).toBeVisible();
     await expect(section.locator('[data-calc-nojs]')).toContainText('52 weeks ÷ 12 months');
     await expect(section.locator('form')).toBeHidden();
@@ -3190,15 +3200,20 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   // the sentence opens with Mann's photo, so its row (photo and sentence) starts there.
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the hero is the H1 and, under
   // it, the button with its note; both start on the H1's left edge.
-  test('R6.1: at desktop the hero’s line and button start on the H1’s left edge', async ({ page }) => {
+  // "Pieces" (22 Dec 2026): the line still starts there; the button and the number stand across from it, on the
+  // container's right edge and on the line's own level, so his name in bricks has the whole middle.
+  test('R6.1: at desktop the hero’s line starts on the H1’s left edge, and the actions stand under it or on the container’s right edge', async ({ page }) => {
     for (const width of [1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
       const h1 = (await page.locator('#hero-title').boundingBox())!;
-      for (const sel of ['#hero .tell', '#hero .go-row', '#hero [data-hero-cta]']) {
-        const box = (await page.locator(sel).boundingBox())!;
-        expect(Math.abs(box.x - h1.x), `${sel} at ${width}px`).toBeLessThanOrEqual(1);
-      }
+      const line = (await page.locator('#hero .hero__say p').boundingBox())!;
+      const go = (await page.locator('#hero .go-row').boundingBox())!;
+      const box = (await page.locator('#hero .hero').boundingBox())!;
+      expect(Math.abs(line.x - h1.x), `line at ${width}px`).toBeLessThanOrEqual(1);
+      // Where they don't fit side by side, the actions stand under the line, on the same left edge.
+      if (go.y >= line.y + line.height) expect(Math.abs(go.x - h1.x), `actions under the line at ${width}px`).toBeLessThanOrEqual(1);
+      else expect(Math.abs(go.x + go.width - (box.x + box.width)), `actions at ${width}px`).toBeLessThanOrEqual(1);
     }
   });
 
@@ -3207,13 +3222,12 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   // Round 15 "Day and night" (11 Dec 2026, docs/35-day-and-night.md): the small round face in the
   // headline again; the hero's soft light (.hero__glow) sits behind the whole hero, not the photo. Still one per page;
   // the photo itself has no lime surface, ring or border.
-  test('R3.1: one portrait on Home, on the studio wall, with no lime surface or ring around it', async ({ page }) => {
-    // "The street" (22 Dec 2026): the portrait is part of the studio's picture at #me (and of the live street), so there is no
-    // separate photo in the page to frame, ring or repeat.
+  test('R3.1: one portrait on Home, built in bricks, with no lime surface or ring around it', async ({ page }) => {
+    // "Pieces" (22 Dec 2026): the portrait is the bricks at #me, so there is no separate photo to frame, ring or repeat.
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/?street=still');
+    await page.goto('/?pieces=still');
     await expect(page.locator('main img[src*="mann-patel-"], main img[srcset*="mann-patel-"]')).toHaveCount(0);
-    await expect(page.locator('#me .shop__still img')).toHaveCount(1);
+    await expect(page.locator('#me .scene__still img')).toHaveCount(1);
     const around = await page.locator('#me').evaluate((e) => {
       const out: string[] = [];
       for (const el of [e, ...e.querySelectorAll('*')]) {
@@ -3232,12 +3246,12 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
   test('R6.2: the sentence that names him is plain; the opening holds nothing else but the headline and the actions', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // "The street" (22 Dec 2026): a picture, and over it the headline, the sentence that names him, the free check and the
-    // number. The ownership line moved to the stop about him.
-    expect(await page.locator('#hero .shop__copy > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]))).toEqual(['sign', 'tell', 'go-row']);
-    await expect(page.locator('#hero .tell')).toHaveText('I’m Mann Patel, a web designer in Scarborough, Toronto. I build websites that make booking easy, day or night.');
-    await expect(page.locator('#hero .tell > *')).toHaveCount(0);
-    await expect(page.locator('#me h2')).toHaveText('You work directly with me. You own the site.');
+    // "Pieces" (22 Dec 2026): his name is the picture (in bricks). Under it: the headline, one line, the free check and the
+    // number. The scene about him names him in words.
+    expect(await page.locator('#hero .hero > *').evaluateAll((els) => els.map((e) => e.className.split(' ')[0]))).toEqual(['hero__say', 'go-row']);
+    await expect(page.locator('#hero .hero__say > *')).toHaveCount(2);
+    await expect(page.locator('#hero .hero__say p > *')).toHaveCount(0);
+    await expect(page.locator('#me h2')).toHaveText('Hi, I’m Mann.');
     await expect(page.locator('#hero-title img')).toHaveCount(0);
     await expect(page.locator('#hero .stage, #hero .moment, #hero figcaption')).toHaveCount(0);
   });
@@ -3250,11 +3264,11 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
         expect(labels, `${path}: ${retired}`).not.toContain(retired);
     }
     // "Cut" (21 Dec 2026): a quiet close: "Let's talk." and the two direct ways to reach him. The 15-minute call is on
-    // /contact/, /pricing/ and the area pages. "The street" (22 Dec 2026): every page but Home keeps that footer; Home closes
-    // on the morning, with the free check and the same two ways.
+    // /contact/, /pricing/ and the area pages. "Pieces" (22 Dec 2026): every page but Home keeps that footer; Home closes
+    // on its last scene, with the free check and the same two ways.
     for (const [path, sel, title, all] of [
       ['/services/', 'footer .ftr__close', 'Let’s talk.', ['email', 'phone']],
-      ['/', '#morning', 'Good morning. Let’s open yours.', ['phone', 'email']],
+      ['/', '#talk', 'One message starts it.', ['phone', 'email']],
     ] as const) {
       await page.goto(path);
       const close = page.locator(sel);
@@ -3263,7 +3277,7 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
       await expect(close.locator('a[data-contact="email"]')).toHaveAttribute('href', /^mailto:info@mannpatel\.me/);
       await expect(close.locator('a[data-contact="phone"]')).toHaveAttribute('href', 'tel:+16479786903');
     }
-    await expect(page.locator('#morning a.btn')).toHaveText('Get a free website check');
+    await expect(page.locator('#talk a.btn')).toHaveText('Get a free website check');
     await expect(page.locator('#hero a.btn')).toHaveText('Get a free website check');
   });
 
@@ -3289,7 +3303,7 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     // 6 Dec 2026: Krish Consultancy, the newest client project, comes first. "Cut" (22 Dec 2026): after it, the order the
     // brief gives Home (02 Nest & Rest, 03 Samp), so a project has the same number on Home and on /work/.
     await page.goto('/');
-    expect(await page.locator('main [id^="shop-"] h2').allInnerTexts()).toEqual(['Krish Consultancy', 'Nest & Rest Cleaning', 'Samp Hair & Spa']);
+    expect(await page.locator('main .project h2').allInnerTexts()).toEqual(['Krish Consultancy', 'Nest & Rest Cleaning', 'Samp Hair & Spa']);
     await page.goto('/work/');
     await expect(page.locator('main a[href="/work/krish-consultancy/"]').first()).toBeVisible();
     const order = await page.locator('main a[href^="/work/"][href$="/"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')))]);

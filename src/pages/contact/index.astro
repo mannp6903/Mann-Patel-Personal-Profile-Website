@@ -30,6 +30,8 @@ const description = contact.phone
   footerCta={false}
 >
   <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} title="Tell me about your business." lead="I read every message myself.">
+    <a class="btn" href="#brief">Write to me</a>
+    {contact.phone && <a class="lk num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
   </PageHead>
 
   <section class="section band contact" aria-label="Project brief, free check and direct contact">
@@ -89,8 +91,8 @@ const description = contact.phone
           </p>
         </div>
 
-        <details class="aside__card">
-          <summary><h2 class="aside__title">What happens next?</h2></summary>
+        <details class="aside__card ix__d">
+          <summary class="ix__s"><h2 class="aside__title">What happens next?</h2><span class="ix__brick" aria-hidden="true"></span></summary>
           <ol class="aside__steps" role="list">
             <li><span class="num">1</span><span>I read your message and reply by email, often with a few questions.</span></li>
             <li><span class="num">2</span><span>If I can help, you get a fixed price in writing. If not, I’ll tell you.</span></li>
@@ -98,8 +100,8 @@ const description = contact.phone
           </ol>
         </details>
 
-        <details class="aside__card">
-          <summary><h2 class="aside__title">How do you take payment?</h2></summary>
+        <details class="aside__card ix__d">
+          <summary class="ix__s"><h2 class="aside__title">How do you take payment?</h2><span class="ix__brick" aria-hidden="true"></span></summary>
           <p class="muted">
             Invoices only come from <a href={mail} data-contact="email">{profile.contact.email}</a>. I never ask for gift
             cards, crypto or payment to another name, and you never pay through this website. If something looks wrong,

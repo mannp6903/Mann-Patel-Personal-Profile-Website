@@ -24,4 +24,14 @@ const { scene = placeFor(Astro.url.pathname), alt, class: cls } = Astro.props;
     max-width: 8.2em;
     font-size: var(--fs-h1-scene);
   }
+  /* The scenes after it are parts of the same page: never louder than its title. */
+  .opening ~ .scene h2 {
+    font-size: var(--fs-h1-scene);
+  }
+  @media (max-height: 30em) and (orientation: landscape) {
+    .opening h1,
+    .opening ~ .scene h2 {
+      font-size: var(--fs-scene-land);
+    }
+  }
 </style>

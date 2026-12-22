@@ -432,7 +432,7 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 | `--cream` | `#f2f1ec` | The brand cream, fixed: text on ink |
 | `--ink` | `#0b0b0a` | The brand ink, fixed: the dark room, text on cream and on lime |
 | `--paper` | `#f2f1ec` | The brand cream as a ground, fixed |
-| `--on-signal` | `#0b0b0a` | Text and icons on the main action’s fill |
+| `--on-signal` | `#0b0b0a`; `#f2f1ec` in the lime room | Text and icons on the main action’s fill |
 | `--frame-screen` | `#ffffff` | Inside a capture frame and the Krish frame |
 | `--frame-bar` | `#e9e9ec` | Phone chrome in older frames |
 | `--frame-bezel` | `#1c1c20` | A phone capture’s bezel |
@@ -500,7 +500,6 @@ keeps the value it stands in.
 | `--media-bg-1` | `#1a1a17` | `#e4e3dc` | Backdrop behind a capture | — | — |
 | `--media-bg-2` | `#222220` | `#d9d8d0` | A second backdrop | — | — |
 | `--action-line` | `#d4f84a` | `#0b0b0a` | The main action’s 1px edge: lime on ink, an ink hairline on cream and lime | `#0b0b0a` | — |
-| `--on-signal` | — | — | Text and icons on the main action’s fill | `#f2f1ec` | — |
 
 ### Tones (gate C7)
 

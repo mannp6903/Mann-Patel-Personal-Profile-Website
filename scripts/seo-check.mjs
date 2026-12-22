@@ -38,8 +38,9 @@ const EXACT = {
     // The title (and its keyword) is unchanged.
     description:
       'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.',
-    // "The street" (22 Dec 2026, docs/45-the-street.md): a new headline; the sentence under it says who, what and where.
-    h1: 'Your shop closes. Your website doesn’t.',
+    // "Pieces" (22 Dec 2026, docs/46-pieces.md): the brief's headline, cut to three words; the line under it says what
+    // and where.
+    h1: 'I build websites.',
   },
   '/pricing/': {
     title: 'Web Design & Local SEO Pricing in Toronto | Mann Patel',

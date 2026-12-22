@@ -25,8 +25,11 @@ export function wantsLive(): boolean {
   const n = navigator as Conn;
   return !(n.connection?.saveData || /(^|-)2g|3g/.test(n.connection?.effectiveType ?? '') || (n.deviceMemory ?? 8) < 2);
 }
-/** What draws this machine's 3D ('' for nothing). Asked once the page has settled: it takes a moment on a slow phone. */
-function renderer(): string {
+/** What draws this machine's 3D ('' for nothing). Asked once the page has settled, and only once: it takes a moment on a
+ *  slow phone (gate M7). */
+let drawnBy: string | null = null;
+const renderer = (): string => (drawnBy ??= ask());
+function ask(): string {
   const gl = document.createElement('canvas').getContext('webgl2');
   if (!gl) return '';
   const x = gl.getExtension('WEBGL_debug_renderer_info');
@@ -44,6 +47,8 @@ function startTier(gpu: string): number {
 /** The page has loaded and gone quiet. */
 export const settled = async (): Promise<void> => {
   await new Promise<void>((r) => (document.readyState === 'complete' ? r() : addEventListener('load', () => r(), { once: true })));
+  // A frame of its own: the page's first script and its first measurement have just been
+  await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r)));
   await new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 900 }) : setTimeout(r, 250)));
 };
 

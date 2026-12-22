@@ -3,7 +3,7 @@ import { test, expect, type Page } from './open';
 // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's own checks that outlive its look: the five services carry one order
 // and one set of names; more than one need travels from /start/ to the recap; nothing here is ever really sent (every
 // POST is intercepted). "The street" (22 Dec 2026, docs/45-the-street.md) replaced its Home, so the checks of that Home
-// (its H1, its word count, the Krish switch) are now street.spec.ts's, for the Home that is there.
+// (its H1, its word count, the Krish switch) are now pieces.spec.ts's, for the Home that is there ("Pieces", docs/46-pieces.md, replaced both).
 
 /** Every POST to the enquiry endpoint answered here, so no test can send a real enquiry. */
 async function interceptEnquiries(page: Page) {

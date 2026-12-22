@@ -275,7 +275,7 @@ const workLd = {
           d.verification.length > 0 && (
             <div class="table-wrap">
               {/* Explicit roles keep it a table for screen readers when phones stack the rows. */}
-              <table class="tests" role="table" aria-label="What was tested">
+              <table class="tests" role="table" aria-label={`Tested on ${where}, ${checked}`}>
                 <thead role="rowgroup">
                   <tr role="row">
                     <th scope="col" role="columnheader">Behaviour</th>
@@ -348,30 +348,6 @@ const workLd = {
     flex-direction: column;
     align-items: flex-start;
   }
-  /* "The street": the opening is at the project's own shop; the capture and the rest are in the snow. */
-  .cs-open {
-    padding-block: var(--section-tight);
-  }
-  .cs-open__in {
-    display: grid;
-    gap: var(--s-7);
-    align-items: center;
-  }
-  .cs-open__text {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-    min-width: 0;
-  }
-  .cs-hero {
-    margin-top: var(--s-7);
-  }
-  .cs-head__text {
-    display: grid;
-    gap: var(--s-5);
-    justify-items: start;
-    min-width: 0;
-  }
   .cs-head__fig {
     min-width: 0;
   }
@@ -384,18 +360,7 @@ const workLd = {
     font-size: var(--fs-lead);
     line-height: 1.45;
   }
-  .cs-choice__k {
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-  }
   @media (min-width: 64em) {
-    .cs-open__in {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--s-6);
-    }
-    .cs-open__text {
-      grid-column: 1 / span 6;
-    }
     .cs-head__fig {
       grid-column: 8 / -1;
     }
@@ -449,17 +414,8 @@ const workLd = {
   .crumbs a {
     color: var(--text-2);
   }
-  .cs-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    align-items: center;
-  }
   .cs-head .lead {
     max-width: 50ch;
-  }
-  .cs-hero {
-    max-width: 82rem;
   }
 
   .cs-body {
@@ -534,46 +490,8 @@ const workLd = {
   .glance {
     margin-top: clamp(var(--s-6), 4vw, var(--s-8));
   }
-  .glance__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-4) var(--s-5);
-    padding-block: var(--s-5);
-    border-block: 1px solid var(--line);
-  }
-  .glance__grid dt {
-    font-size: var(--fs-label);
-    color: var(--text-3);
-    margin-bottom: 0.2rem;
-  }
-  .glance__grid dd {
-    font-weight: var(--w-ui);
-  }
-  .glance__wide {
-    grid-column: 1 / -1;
-  }
-  .glance__wide dd {
-    font-weight: var(--w-body);
-    color: var(--text-2);
-    max-width: 60ch;
-  }
   /* Wide screens: one row where it fits; short facts take their width, role and problem share the
      rest (and drop to a second row when a longer status leaves them too little room). */
-  @media (min-width: 64em) {
-    .glance__grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--s-5) var(--s-7);
-    }
-    .glance__grid > div {
-      flex: 0 0 auto;
-      max-width: 14rem;
-    }
-    .glance__grid > .glance__wide {
-      flex: 1 1 16rem;
-      max-width: none;
-    }
-  }
 
   /* ── Evidence ── */
   .tested__note {
@@ -622,8 +540,8 @@ const workLd = {
       clip-path: inset(50%);
     }
     .tests tr,
-    .tests th,
-    .tests td {
+  .tests th,
+  .tests td {
       display: block;
     }
     .tests tbody tr {
@@ -634,7 +552,7 @@ const workLd = {
       border-bottom: 0;
     }
     .tests tbody th,
-    .tests td {
+  .tests td {
       width: auto;
       padding: 0;
       border: 0;
@@ -689,10 +607,6 @@ const workLd = {
       grid-template-columns: 1fr 1fr;
       gap: var(--s-8);
     }
-  }
-
-  .cap-title {
-    font-size: var(--fs-h2);
   }
   .gallery {
     display: grid;
@@ -779,40 +693,8 @@ const workLd = {
       padding-block: var(--s-7);
     }
   }
-
-  .fold-btn {
-    display: none;
-  }
   @media (max-width: 47.99em) {
-    [data-fold]:global(.is-folded) {
-      max-height: 34rem;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(black 62%, transparent);
-      mask-image: linear-gradient(black 62%, transparent);
-    }
     /* The evidence previews its first check; the button shows the rest. */
-    .tested__body:global(.is-folded) {
-      max-height: 17rem;
-    }
-    .fold-btn:not([hidden]) {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--s-2);
-      min-height: 3rem;
-      margin-top: var(--s-2);
-      padding: 0 var(--s-5);
-      border: 1px solid var(--control);
-      border-radius: var(--r-pill);
-      background: none;
-      color: var(--text);
-      font: inherit;
-      font-weight: var(--w-ui);
-      cursor: pointer;
-    }
-    .fold-btn :global(.fold-btn__icon) {
-      transform: rotate(90deg);
-      color: var(--text-3);
-    }
     /* Keep each close-up's own shape (wide crops would lose their sides in a fixed box); cap tall ones. */
     .closer :global(.closer__img img) {
       width: 100%;
