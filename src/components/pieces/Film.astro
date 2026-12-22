@@ -38,6 +38,19 @@ const { class: cls } = Astro.props;
     isolation: isolate;
     overflow: clip;
   }
+  /* It begins under the header, so a letter that turns or hops near the top isn't cut off along the header's edge. The first
+     room's colour goes up with it. (The header lets go of its own colour there while the bricks are live: Header.astro.) */
+  :global(:is(main, main > article:first-child)) > .film:first-child {
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: var(--header-h);
+  }
+  :global(:is(main, main > article:first-child)) > .film:first-child > .film__view + :global(.room)::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--header-h)) 0 auto;
+    height: var(--header-h);
+    background: var(--bg);
+  }
   /* As tall as the largest the window gets, so a phone's address bar coming and going never resizes it. */
   .film__view {
     position: absolute;

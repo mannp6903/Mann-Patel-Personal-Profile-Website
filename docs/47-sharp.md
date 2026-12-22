@@ -41,6 +41,8 @@ prices, search titles and legal text.
   one canvas for the page; it draws only the spots on screen, and stops when nothing moves.
 - `?pieces=live` and `?pieces=still` choose by hand. Reduced motion, saved data and slow devices keep the pictures and get a
   play button.
+- The canvas begins under the header, so a letter that turns near the top isn't cut off along its edge. At the very top of a page
+  the header lets go of its own colour while the bricks are live; as soon as you scroll it has it back.
 - **Chrome fault worked around:** a see-through WebGL canvas under solid sections was cut in the wrong places, upside down.
   In Chromium browsers the bricks are drawn off screen and handed over as a bitmap (`gl.ts`). `pieces.spec.ts` checks for the
   holes.
