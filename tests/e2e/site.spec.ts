@@ -2891,7 +2891,9 @@ test.describe('enquiry page: calculator, demo line and videos (19 Nov 2026)', ()
   test('the calculator says what to fix, from the keyboard, and clears it once fixed', async ({ page }) => {
     await page.goto(PATH);
     const section = page.locator('#calculator');
-    // Every box is reached with Tab, in order, and has a hint tied to it.
+    // Every box is reached with Tab, in order, and has a hint tied to it. The section it is in opens over a moment, and
+    // focus() doesn't wait for that (seen on a slow machine).
+    await expect(box(page, /Calls to your business/)).toBeVisible();
     await box(page, /Calls to your business/).focus();
     for (const label of [/Share of those calls you miss/, /average job/, /would have booked/]) {
       await page.keyboard.press('Tab');

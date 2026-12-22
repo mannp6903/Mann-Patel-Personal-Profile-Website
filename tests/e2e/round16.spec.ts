@@ -49,6 +49,8 @@ test.describe('cost calculator on /pricing/', () => {
 
   test('works from the keyboard, and each choice is at least 44px tall', async ({ page }) => {
     await page.goto('/pricing/');
+    // The section it is in opens over a moment, and focus() doesn't wait for that (seen on a slow machine).
+    await expect(page.locator('.calc__opt input[value="booking"]')).toBeVisible();
     await page.locator('.calc__opt input[value="booking"]').focus();
     await page.keyboard.press('Space');
     await expect(page.locator('[data-calc-total]')).toHaveText('$3,350 once');

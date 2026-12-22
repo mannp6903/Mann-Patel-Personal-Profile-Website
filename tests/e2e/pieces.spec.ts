@@ -347,13 +347,22 @@ test.describe('Bricks: live', () => {
   // name had a rectangular bite in it and the last 72px of the page’s bricks were missing. The canvas takes finished
   // pictures instead (src/pieces/stage.ts). The room is one colour, so a hole shows as a straight run of it through letters.
   test('nothing in front of the bricks cuts a hole in them', async ({ page }) => {
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 1000, height: 700 });
     await live(page);
     await page.waitForTimeout(1500);
     await page.getByRole('button', { name: 'Pause the animation' }).click();
-    await page.waitForTimeout(500);
     const spot = page.locator('#hero .spot');
-    const before = await spot.screenshot();
+    // On a slow machine the last moving frame still arrives after the pause: compare only once two pictures are the same.
+    let before = await spot.screenshot();
+    await expect
+      .poll(async () => {
+        const last = before;
+        await page.waitForTimeout(400);
+        before = await spot.screenshot();
+        return before.equals(last);
+      }, { timeout: 20_000 })
+      .toBe(true);
     // An opaque block at the bottom of the window (over plain lime), which the fault mirrored onto the name at the top.
     await page.evaluate(() => {
       const e = document.createElement('div');
