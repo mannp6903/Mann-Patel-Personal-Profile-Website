@@ -890,7 +890,7 @@ async function imagesOn(page: Page) {
   });
   // Hidden images (the phone avatar on desktop) and those off to the side in a swipe rail never load lazily, so the
   // wait is bounded; an image that hasn't loaded is still checked for its markup, just not for the file it chose.
-  await page.waitForFunction(() => [...document.images].filter((i) => i.getClientRects().length).every((i) => i.complete), null, { timeout: 4000 }).catch(() => {});
+  await page.waitForFunction(() => [...document.images].filter((i) => i.getClientRects().length && i.checkVisibility()).every((i) => i.complete), null, { timeout: 4000 }).catch(() => {});
   return page.evaluate(() =>
     [...document.images].map((i) => {
       const pic = i.parentElement?.tagName === 'PICTURE' ? i.parentElement : null;
@@ -919,7 +919,8 @@ async function imagesOn(page: Page) {
         fallback: path ? (i.src.match(/\.(\w+)$/)?.[1] ?? '') : '',
         // Drawn width: the proof crops (round 13) are magnified with a transform, which offsetWidth leaves out.
         shown: Math.max(i.offsetWidth, i.getBoundingClientRect().width),
-        drawn: i.getClientRects().length > 0,
+        // A closed <details> still gives its contents boxes, so the closed menu's picture is told apart by checkVisibility.
+        drawn: i.getClientRects().length > 0 && i.checkVisibility(),
         chosen: own.find((c) => c.path === path)?.w ?? null,
         widths: [...new Set(own.map((c) => c.w))].sort((a, b) => a - b),
         source: Number(avif?.dataset.srcW ?? i.dataset.srcW) || null,

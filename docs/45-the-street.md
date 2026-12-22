@@ -28,12 +28,16 @@ door. The point it makes, without saying it: when the shops are shut, the websit
 
 The clock is part of the story, not a claim about anything.
 
+The row of windows beside the clock lights one by one. With a mouse or a keyboard each window is a link to its stop. On a touch
+screen the row is one control (nine 44px targets don't fit across a phone): tap it, or drag along it to run the night forwards
+and back; let go and it settles on the nearest stop.
+
 ## What a visitor gets, by device
 
 1. **First, always:** the words, and a still picture of each stop (AVIF, 40 to 150 KB each, only the first one loaded with the
    page). Complete without JavaScript.
 2. **Then, if the device suits it:** the live street, loaded after the page has finished, faded in over the same frame.
-   About 2.2 MB, once, for the whole site; nothing is downloaded where it won't be used.
+   About 2.2 MB, once, for the whole site; nothing is downloaded where it won't be used, the renderer's own code included.
 3. **Stills for good** when: reduced motion is asked for, data saver or a slow connection is on, WebGL 2 is missing, the
    graphics are software-only, or the device reports under 3 GB of memory or under 4 cores.
 
@@ -49,11 +53,14 @@ a pause button on every page that has the live street (WCAG 2.2.2).
   the sign, morning…), so the page can turn each light up and down without computing any of them. See its README.
 - `src/street/world.ts` draws it: a small WebGL 2 renderer written for this, no 3D library. Baked light, wet-road
   reflections, snow, glow and a little depth of field.
+- `src/street/look.ts` holds the moods of the night (light, sky, snow) and everything that can change from one frame to the next.
+  It is all a page's script carries until the renderer is wanted.
 - `src/street/shots.ts` is the one list of camera positions. The live camera, every page's opening and the still pictures
   all read it, so a still is exactly the frame the live street shows.
 - `src/street/home.ts` maps the scroll to the walk; `head.ts` runs an inner page's opening; `stage.ts` decides live or
   still and keeps the pace.
-- `src/components/street/Still.astro` and `Place.astro` put it on a page.
+- `src/components/street/Still.astro` and `Place.astro` put it on a page; `Whole.astro` is the panorama at the foot of every page
+  and of the open menu.
 
 ### Changing something
 

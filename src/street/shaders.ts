@@ -241,6 +241,7 @@ void main(){
   float s=(.014+.026*r.z)*uPx/max(q.w,.1);
   gl_PointSize=clamp(s,1.,uPx*.03);
   vA=min(1.,s)*smoothstep(.5,2.2,q.w)*(1.-smoothstep(13.,20.,q.w))*step(-.02,p.z);vS=s;
+  if(p.y>.1&&p.z<4.)vA=0.; // behind the shopfronts and under their ceilings: indoors
 }`;
 export const snowFS = `in float vA;in float vS;uniform vec3 uC;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(vS<2.5?1.:1.-smoothstep(.35,1.,r))*vA*.85;o=vec4(uC*a,a);}`;
 
