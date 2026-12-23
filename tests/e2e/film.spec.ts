@@ -70,6 +70,13 @@ const colours = async (png: Buffer) => {
   return seen.size;
 };
 const still = (page: Page, sel: string) => page.locator(`${sel} .still img`).first();
+/** The words of a world are up: only then can a visitor see its link, let alone click it. Without a graphics chip a scene can
+ *  hold the page for seconds while it loads (GitHub's runners, 23 Dec 2026), so what follows a change gets SLOW, not 5 s. */
+const SLOW = { timeout: 40_000 };
+const wordsUp = async (page: Page, sel: string) => {
+  await expect(page.locator(sel), sel).toHaveAttribute('data-said', '', SLOW);
+  await expect.poll(() => page.locator(`${sel} [data-say]`).evaluate((e) => +getComputedStyle(e).opacity), { ...SLOW, message: sel }).toBe(1);
+};
 
 test.describe('Film: Home’s words', () => {
   test('one H1; the opening says who, what and where; every world has its own heading', async ({ page }) => {
@@ -419,7 +426,7 @@ test.describe('Film: live', () => {
 
   // The same day: flicking past the 3D on About left the header without a ground, and the page's words ran through the menu.
   test('the header is see-through only over the 3D: never with words passing under it', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     await page.setViewportSize({ width: 390, height: 664 });
     const ground = () => page.locator('[data-header]').evaluate((e) => getComputedStyle(e).backgroundColor);
     await live(page, '/about/');
@@ -430,7 +437,8 @@ test.describe('Film: live', () => {
     await live(page);
     await expect(page.locator('#me')).toHaveClass(/is-ready/, { timeout: 60_000 });
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    await expect.poll(ground).toBe('rgb(212, 248, 74)');
+    await wordsUp(page, '#me');
+    await expect.poll(ground, SLOW).toBe('rgb(212, 248, 74)');
   });
 
   // 23 Dec 2026: on a tablet or a phone on its side, and in a squarer window, the longest words ran into what stands beside them
@@ -467,12 +475,12 @@ test.describe('Film: live', () => {
   });
 
   test('if the 3D stops part-way, the pictures come back and the page stays where it was', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 480, height: 300 });
     await live(page);
     await goTo(page, '#prices');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(page.locator('html')).not.toHaveClass(/film-live/);
+    await expect(page.locator('html')).not.toHaveClass(/film-live/, SLOW);
     await expect(page.locator('.reel__canvas')).toHaveCount(0);
     await expect(page.locator('#prices h2')).toBeInViewport();
     await expect(still(page, '#prices')).toBeVisible();
@@ -554,11 +562,12 @@ test.describe('Film: live', () => {
   });
 
   test('the links and the fields over the 3D still work, and Back returns to the same place', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 700, height: 460 });
     await live(page);
     await goTo(page, '#nest');
     await expect(page.locator('#nest')).toHaveClass(/is-ready/, { timeout: 45_000 });
+    await wordsUp(page, '#nest');
     await page.locator('#nest').getByRole('link', { name: /See the project/ }).click();
     await expect(page).toHaveURL(/\/work\/nest-and-rest-cleaning\//);
     await page.goBack();
