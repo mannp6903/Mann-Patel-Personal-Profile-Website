@@ -19,10 +19,12 @@ interface Props {
   /** How wide its box is on the page, for choosing a file: on wide windows and on tall ones. */
   wide?: string;
   tall?: string;
+  /** How tall it is there, when that is what limits it. */
+  high?: [wide: string, tall: string];
   class?: string;
   [key: string]: unknown;
 }
-const { say, tone = 'paper', asks, wide = '44vw', tall = '90vw', class: cls, ...rest } = Astro.props;
+const { say, tone = 'paper', asks, wide = '44vw', tall = '90vw', high, class: cls, ...rest } = Astro.props;
 const word = typeof say === 'string';
 const all = import.meta.glob<ImageMetadata>('../../assets/film/box/*.{avif,webp}', { eager: true, import: 'default' });
 const shown = (word ? [{ text: say, unit: '' }] : say).map((q) => ({ ...q, file: boxFile(q.text, tone) }));
@@ -31,8 +33,14 @@ const cut = (f: string) => {
   if (!c) throw new Error(`No picture for ${f}: add it to tools/film/stills.json and run tools/film/stills.mjs`);
   return c;
 };
+/** The picture has room round it for a shadow: 14% on each side. */
+const sizes = (f: string, k: 'wide' | 'tall') => {
+  const most = k === 'wide' ? wide : tall;
+  return high ? `min(${most}, calc(${high[k === 'wide' ? 0 : 1]} * ${(cut(f)[k] * 1.28).toFixed(2)}))` : most;
+};
 const get = (f: string) => all[`../../assets/film/box/${f}`];
-const set = (f: string, k: 'wide' | 'tall') => [480, 900, 1500].map((w) => `${get(`${f}-${k}-${w}.avif`).src} ${w}w`).join(', ');
+const widths = [480, 900, 1500];
+const set = (f: string, k: 'wide' | 'tall') => widths.map((w) => `${get(`${f}-${k}-${w}.avif`).src} ${w}w`).join(', ');
 ---
 
 <div
@@ -49,9 +57,9 @@ const set = (f: string, k: 'wide' | 'tall') => [480, 900, 1500].map((w) => `${ge
   {
     shown.map((q, i) => (
       <picture class="box__p" data-still-for={word ? undefined : q.text} hidden={i > 0} aria-hidden="true">
-        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set(q.file, 'tall')} sizes={tall} />
+        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set(q.file, 'tall')} sizes={sizes(q.file, 'tall')} data-src-w={widths.at(-1)} />
         <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={get(`${q.file}-tall.webp`).src} />
-        <source type="image/avif" srcset={set(q.file, 'wide')} sizes={wide} />
+        <source type="image/avif" srcset={set(q.file, 'wide')} sizes={sizes(q.file, 'wide')} data-src-w={widths.at(-1)} />
         <img src={get(`${q.file}-wide.webp`).src} width={get(`${q.file}-wide.webp`).width} height={get(`${q.file}-wide.webp`).height} alt="" decoding="async" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} />
       </picture>
     ))

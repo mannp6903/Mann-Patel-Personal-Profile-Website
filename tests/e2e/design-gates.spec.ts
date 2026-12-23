@@ -211,7 +211,7 @@ function builtPages(): string[] {
 
 test.describe('design gates: hero (Phase 2)', () => {
   // "Pieces" (22 Dec 2026): each scene is one screen with one heading on it, so scene headings share the H1's size (they are
-  // never on screen together at rest); the biggest letters on the page are the bricks. The H1 is still never outsized.
+  // never on screen together at rest); the biggest letters on the page are the 3D ones. The H1 is still never outsized.
   test('H1: no H2 is larger than the H1, on Home or on any page', async ({ page }) => {
     for (const [width, height] of MATRIX) {
       await page.setViewportSize({ width, height });
@@ -250,16 +250,17 @@ test.describe('design gates: hero (Phase 2)', () => {
   // with its note. By day the button is ink, so the hero has no lime surface at all: lime is only light there (the glow
   // is a gradient, not a fill).
   // "Cut" (21 Dec 2026, docs/44-cut.md): the opening's one lime surface is its action.
-  // "Sharp" (22 Dec 2026): his name in bricks, the H1 (three words), the line that says what and where, the field that
-  // changes the bricks and the action. The room itself is lime, so its action is ink and nothing in it is lime on lime.
-  test('H2 and H3: the opening holds the H1, the line under it, one field and the action; the action is its only ink surface', async ({ page }) => {
+  // "Sharp" (22 Dec 2026): his name in 3D, the H1 (three words), the line that says what and where, the field that
+  // changes the name and the action. "Film" (23 Dec 2026): on ink, so the action is lime again and the only lime there.
+  test('H2 and H3: the opening holds the H1, the line under it, one field and the action; the action is its only lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const kids = await page.locator('#hero .hero__say > *, #hero .ask > *').evaluateAll((els) => els.map((e) => e.tagName));
       expect(kids).toEqual(['H1', 'P', 'LABEL', 'INPUT', 'A']);
       await expect(page.locator('#hero [data-hero-cta]')).toHaveCount(1);
-      expect(await page.locator('#hero').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(LIME);
+      expect(await page.locator('#hero').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(11, 11, 10)');
+      expect(await page.locator('#hero [data-hero-cta]').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(LIME);
       const fills = await page.locator('#hero *').evaluateAll((els) =>
         els.filter((e) => e.checkVisibility() && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)).map((e) => (e.getAttribute('data-hero-cta') !== null ? 'cta' : e.tagName)),
       );
@@ -383,7 +384,6 @@ test.describe('design gates: hero (Phase 2)', () => {
     }
   });
 
-  // "Pieces": the opening stays put for a fifth of a screen while the bricks land, on tablets as on phones (1.1 before).
   test('R3: the hero is at most 1.35 screens tall at 375×812 and 768×1024', async ({ page }) => {
     for (const [width, height, max] of [
       [375, 812, 1.35],
@@ -550,13 +550,14 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // "Pieces" (22 Dec 2026): the same order as a film: the opening, what a site has to be (three short scenes), the work
   // (Krish first), the services, then Mann, the visitor's own name and the close. A review strip would still follow the work.
   // "Sharp" (22 Dec 2026; Mann: "too much text … many useless things"): the opening, the work, the prices, Mann.
+  // "Film" (23 Dec 2026): the same, with a world of its own for each project (the first of them is #work).
   test('S1: Home runs hero, work, (reviews), prices, Mann', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main section[id]').evaluateAll((els) => els.map((e) => e.id));
-    const expected = ['hero', 'work', 'prices', 'me'];
+    const expected = ['hero', 'work', 'nest', 'samp', 'prices', 'me'];
     // Real reviews only (src/data/reviews.ts): the strip sits right after the work once there are some.
     expect(ids.filter((id) => id !== 'reviews')).toEqual(expected);
-    if (ids.includes('reviews')) expect(ids[ids.indexOf('work') + 1]).toBe('reviews');
+    if (ids.includes('reviews')) expect(ids[ids.indexOf('samp') + 1]).toBe('reviews');
   });
 
   test('S2: no project is linked from two different Home sections above the questions', async ({ page }) => {
@@ -624,14 +625,18 @@ test.describe('design gates: structure and layout (Phase 3)', () => {
   // 19 Nov 2026 (answer extractability, docs/28-answer-extractability.md): 11.75, was 11 (D9). 22 Nov 2026 (upgrade
   // report R1.1): the summary is gone and Home shows three questions (10.8 measured), so D9's 11 again.
   // "Sharp" (22 Dec 2026): 5.4 (it had grown to 14.5).
-  test('S4: Home is at most 5.4 screens at 390×844', async ({ page }) => {
+  // "Film" (23 Dec 2026): six worlds of one window each and the footer. Where the 3D plays, the camera's travel through the
+  // three projects adds 1.4 windows to each: more to see, not a word more to read (film.spec.ts counts those).
+  test('S4: Home is at most 6.5 screens at 390×844, and 10.6 with the camera’s travel', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThanOrEqual(5.4);
+    for (const [how, max] of [['still', 6.5], ['live', 10.6]] as const) {
+      await page.goto(`/?film=${how}`);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight), how).toBeLessThanOrEqual(max);
+    }
   });
 
   // Round 12 "Plain" kept each question in view beside its long answer (sticky). "Pieces" (22 Dec 2026): the answers are
-  // folded, so what must stay in reach is the list itself: every question and its brick on one line of their own, on the
+  // folded, so what must stay in reach is the list itself: every question on one line of their own, on the
   // container's edges, with nothing of a shut answer showing.
   test('L1: folded questions are a clean list: each on the container’s edges, its answer out of sight until opened', async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -695,7 +700,7 @@ test.describe('design gates: navigation and buttons (Phase 3)', () => {
     // Mann's choice (17 Nov 2026): the legal pages are exempt; the 404 page is not a destination.
     const EXEMPT = ['/privacy/', '/terms/'];
     // "Sharp" (22 Dec 2026): on these pages choosing one of the things listed is the main action, so the list is looked for.
-    const LISTS: Record<string, string> = { '/services/': '.sv__row', '/work/': '.job__a', '/guides/': '.gl__a', '/start/': '[data-fit] label.chip' };
+    const LISTS: Record<string, string> = { '/services/': '.sv__row', '/work/': '.wk a.btn', '/guides/': '.gl__a', '/start/': '[data-fit] label.chip' };
     for (const path of builtPages().filter((p) => !EXEMPT.includes(p))) {
       await page.goto(path);
       const top = await page.evaluate((list) => {
@@ -823,9 +828,9 @@ test.describe('design gates: motion (Phase 4)', () => {
       }
       // Dec 2026: Mann's photo is the framed print after the opening (.meet__print), not a face in the H1. "Cut" (21 Dec
       // 2026): it is the portrait in the opening again (.hero__face), beside the headline (Study A).
-      // "Pieces" (22 Dec 2026): it is the picture of the scene about him, built in bricks.
+      // "Film" (23 Dec 2026): it is the picture of the world about him.
       await page.goto('/');
-      const wall = page.locator('#me .spot__p img');
+      const wall = page.locator('#me .still img');
       await wall.scrollIntoViewIfNeeded();
       await expect(wall).toBeVisible();
       expect(await wall.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
@@ -1560,7 +1565,7 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
           if (!side.length) continue;
           let sticky = false;
           for (let e: Element | null = hd; e && e !== col.parentElement; e = e.parentElement) if (getComputedStyle(e).position === 'sticky') sticky = true;
-          // Or what stands under it in the same column stays in view (the price in bricks, "Sharp").
+          // Or what stands under it in the same column stays in view (the price in 3D).
           for (const k of col.parentElement?.children ?? []) if (k !== col && getComputedStyle(k).position === 'sticky' && Math.abs(k.getBoundingClientRect().left - col.getBoundingClientRect().left) < 2) sticky = true;
           if (sticky) continue;
           const top = col.getBoundingClientRect().top;
@@ -1595,7 +1600,7 @@ test.describe('launch motion (22 Nov 2026), removed in round 12 "Plain" (10 Dec 
     page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    // "Sharp" (22 Dec 2026): Home has the price list again, in plain text; the bricks beside it build the price of the row
+    // "Sharp" (22 Dec 2026): Home has the price list again, in plain text; the 3D price beside it is that of the row
     // you open, and the text never moves.
     await page.locator('#prices').scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);

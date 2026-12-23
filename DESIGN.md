@@ -1,5 +1,13 @@
-# DESIGN.md · "Sharp" (22 Dec 2026) over "Pieces" (22 Dec 2026), "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
+# DESIGN.md · "Film" (23 Dec 2026) over "Sharp" (22 Dec 2026), "Pieces" (22 Dec 2026), "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
 
+> **"Film" (23 Dec 2026; `docs/48-film.md`). Overrides every round below where they differ.** Home is six worlds the page
+> scrolls through, each with its own sky and a few words over it: Mann's logo in black glass, a client's airliner over the
+> clouds, Mann's cleaning business in a soap bubble, a salon's river of hair, the prices, and Mann. Work, the three
+> projects, the trades and About open in one of the same worlds; every other page keeps its room (ink, cream or lime) and
+> carries one thing in 3D: a few glossy black letters, or its price on a lime disc. The bricks are gone. What did not change:
+> the logo, the three brand colours, the two typefaces, the type scale, the spacing, the forms, and how few words there are.
+> A world's words are cream on the dark worlds and black on the light ones; lime stays the main action.
+>
 > **"Sharp" (22 Dec 2026; `docs/47-sharp.md`). Overrides every round below where they differ.**
 > - **One idea**: words built out of real-looking bricks. One brick picture per page, and it always says something: the name,
 >   the price of the row you opened, HI, FIX, 404. Bricks never decorate, float about, sparkle or glow.
@@ -432,10 +440,10 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 > logo: **ink** (`:root`, `.ink`: `#0B0B0A` with cream type), **cream** (`:root[data-theme='day']`, `.paper`: `#F2F1EC` with ink
 > type, for everything long enough to read) and **lime** (`.lime`: `#D4F84A` with ink type, for a scene or a band, never for long
 > text). Every token below has the same name in all three, so a component written once reads right in each. The 3D scenes
-> (`src/pieces`) use the same three colours, so a picture’s edge never shows against the page. In the ink and cream rooms lime
+> (`src/film`) stand on the same colours, so a picture’s edge never shows against the page. In the ink and cream rooms lime
 > is the main action, the focus ring and the Λs; in the lime room the main action is ink. Lime is never text on cream.
 > Gate C6 checks that every colour token is listed here with its value; gate C2 that no hex lives outside `tokens.css`
-> (the 3D engine’s own copies in `src/pieces` are numbers, checked against the tokens by `tests/unit/pieces.test.ts`);
+> (the 3D engine’s own copies in `src/film/kit.ts` are checked against the tokens by `tests/unit/film.test.ts`);
 > gate G5 where lime may appear.
 >
 > **"Sharp" (`docs/47-sharp.md`)** keeps the three rooms and their values, and drops the tokens nothing used any more (tones,
@@ -453,6 +461,18 @@ kinetic name, the lime signal colour). Clearly different from the earlier "Front
 | `--frame-bezel` | `#1c1c20` | A phone capture’s bezel |
 | `--frame-phone-bezel` | `#1c1c20` | The same, for the phone frame |
 | `--focus-on-light` | `#0b0b0a` | The focus ring where lime would vanish (cream) |
+
+### Worlds ("Film", `docs/48-film.md`)
+
+The flat colour behind a world until its picture or its 3D is there, and what its section is painted with. Never a ground
+for a page's own text, and never used outside `World.astro`.
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--dusk` | `#34568a` | The sky over the clouds (Krish Consultancy; travel) |
+| `--ice` | `#a9def2` | The air round the soap bubble (Nest & Rest; cleaning) |
+| `--blush` | `#f8d2d2` | The salon (Samp; salons and spas) |
+| `--daylight` | `#f4f3ee` | The table the prices stand on |
 
 ### Rooms
 

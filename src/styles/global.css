@@ -558,6 +558,18 @@ a.row:focus-visible {
   place-items: center;
   flex: none;
 }
+/* Filled, but not the page's one main action, which alone is lime: a project's own link. */
+.btn--plain {
+  --btn-bg: var(--text);
+  --btn-fg: var(--bg);
+  --btn-line: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn--plain:hover {
+    --btn-bg: transparent;
+    --btn-fg: var(--text);
+  }
+}
 .btn--ghost {
   --btn-bg: transparent;
   --btn-fg: var(--text);

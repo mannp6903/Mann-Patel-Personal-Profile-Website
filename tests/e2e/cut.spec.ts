@@ -3,7 +3,7 @@ import { test, expect, type Page } from './open';
 // "Cut" (21 Dec 2026, docs/44-cut.md): the brief's own checks that outlive its look: the five services carry one order
 // and one set of names; more than one need travels from /start/ to the recap; nothing here is ever really sent (every
 // POST is intercepted). "The street" (22 Dec 2026, docs/45-the-street.md) replaced its Home, so the checks of that Home
-// (its H1, its word count, the Krish switch) are now pieces.spec.ts's, for the Home that is there ("Pieces", docs/46-pieces.md, replaced both).
+// (its H1, its word count, the Krish switch) are now film.spec.ts's, for the Home that is there (docs/48-film.md).
 
 /** Every POST to the enquiry endpoint answered here, so no test can send a real enquiry. */
 async function interceptEnquiries(page: Page) {
@@ -116,11 +116,11 @@ test.describe('Cut: the offer and the brief', () => {
 });
 
 test.describe('Cut: pricing layout', () => {
-  // "Sharp" (22 Dec 2026): five prices in one list, beside the price in bricks when there is room.
-  test('the five prices are one list, beside the bricks wide and under them on a phone', async ({ page }) => {
+  // "Sharp" (22 Dec 2026): five prices in one list, beside the price in 3D when there is room.
+  test('the five prices are one list, beside the 3D price wide and under it on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/pricing/');
-    const a = (await page.locator('.prices__spot').boundingBox())!;
+    const a = (await page.locator('main [data-box]').boundingBox())!;
     const b = (await page.locator('#list').boundingBox())!;
     expect(b.x).toBeGreaterThan(a.x + a.width - 1);
     await expect(page.locator('#pkg-care > summary')).toBeInViewport();

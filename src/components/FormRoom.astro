@@ -22,7 +22,7 @@ const { title, sign, asks = 'sent', label } = Astro.props;
   <div class="container room__in fr__in">
     <div class="fr__say" data-sticks>
       <h1>{title}</h1>
-      <Box say={sign} tone="lime" asks={asks} class="fr__box" wide="44vw" tall="82vw" />
+      <Box say={sign} tone="lime" asks={asks} class="fr__box" wide="44vw" tall="110vw" high={['min(22rem, 38svh)', 'min(34vw, 22svh)']} />
       <slot name="say" />
     </div>
     <div class="paper fr__form" role="group" aria-label={label}>

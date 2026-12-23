@@ -9,10 +9,10 @@ const nameOf = (s: string) => s.replace(' + ', ' and ');
 <div class="list" id="list">
   {
     listedPrices.map((p, i) => (
-      <details class="pr" name="prices" data-package={p.id} data-price={p.big.text} data-unit={p.big.unit} open={i === 0}>
+      <details class="pr" name="prices" data-package={p.id} data-shape={p.big.text} data-unit={p.big.unit} open={i === 0}>
         <summary>
           <h3>{nameOf(p.name)}</h3>
-          <span class="num" data-price-text>
+          <span class="num" data-price>
             {priceLabel(p).text}
           </span>
         </summary>

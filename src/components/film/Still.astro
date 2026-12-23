@@ -25,9 +25,9 @@ const plain = get(`${file}-wide.webp`);
 ---
 
 <picture class:list={['still', `still--${file}`, !first && 'still--later']} data-still-for={shows} hidden={hidden} aria-hidden={alt ? undefined : 'true'}>
-  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={sizes} />
+  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={sizes} data-src-w={widths.tall.at(-1)} />
   <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={get(`${file}-tall.webp`).src} />
-  <source type="image/avif" srcset={set('wide')} sizes={sizes} />
+  <source type="image/avif" srcset={set('wide')} sizes={sizes} data-src-w={widths.wide.at(-1)} />
   <img src={plain.src} width={plain.width} height={plain.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} />
 </picture>
 

@@ -1,0 +1,64 @@
+# 48 · "Film" (23 Dec 2026)
+
+**Why.** Mann, 23 Dec 2026, about another portfolio whose pages fly through 3D worlds: "he is crazy, I want you to build me
+something like this … go beyond your potential". And, while it was being built: "Remember my actual logo". What was taken
+from that site is the feeling only (you scroll, and travel). Nothing of its wording, layout, code or artwork is here.
+
+**What it is.** Home is six worlds, one after another. Each has its own sky, one thing to look at and a few words.
+
+| World | What you see | How it hands over to the next |
+| --- | --- | --- |
+| Name (`src/film/name.ts`) | Mann's real logo in black glass, lime Λs. Type a business name and it becomes that name | The camera flies through the logo, into the sky behind it |
+| Krish (`sky.ts`) | An airliner over the clouds pulls the client's website in as a banner | The camera dives into the clouds |
+| Nest & Rest (`bubble.ts`, `suds.ts`) | A house inside a soap bubble; the bubble bursts and the website is there | Seen from inside, the bubble's skin tears open on the next world |
+| Samp (`hair.ts`) | A river of hair, a hair dryer, the website blown in like silk | A curtain of hair is blown across |
+| Prices (`prices.ts`) | The price of the row you point at, in black letters on a lime disc | The lime floods the window |
+| Mann (`hi.ts`) | HI, and Mann in front of it. The photograph is his own, cut out and otherwise unaltered | — |
+
+`/work/`, the three case studies, the two trade pages and About open in one of the same worlds (`Opening.astro`). Every other
+page keeps its room (ink, cream, lime) and carries one thing in 3D in an ordinary box (`Box.astro`): a few letters
+(`sign.ts`) or its own price. On the contact page the letters say HI and then the name being typed.
+
+**The rule underneath.** The page is ordinary HTML: headings, words, links and forms in order, native scrolling, and a still
+picture in every world. The 3D is drawn on one canvas behind the same words. If it can't or shouldn't run, nothing is missing.
+
+## How it runs
+
+- `Reel.astro` decides before the first paint whether the longer sections (where the camera travels) are wanted, so nothing
+  changes height later. `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
+- `play.ts` is the player: may this device (`able.ts`: reduced motion, data saver, 2G/3G, under 2 GB, software renderer → still
+  pictures), start and stop, the clock (half the frames when nobody has moved for 9 s, none when out of sight), the play and
+  pause button, and the frame rate: it lowers the sharpness when frames run long, and at the lowest step gives the page back
+  its pictures.
+- `film.ts` plays a page of worlds; `box.ts` one thing among the words. `reel.ts` draws: the world you are in, and while you
+  leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first.
+- `?film=live` insists (also on a software renderer), `?film=still` refuses. The tests use both.
+- A name typed on Home stays in this browser tab (`sessionStorage`, `film:name`) and fills the contact form. It is never put
+  in an address and never sent.
+
+## Pictures and models
+
+| What | Made by | Run |
+| --- | --- | --- |
+| Letters, logo, airliner, house, dryer | `tools/film/*.py` (Blender) | in a Blender Python environment; output in `src/assets/film` |
+| Stills of the worlds and of every sign and price | `tools/film/stills.json`, `stills.mjs` | with the site running: `CHROMIUM=… node tools/film/stills.mjs [names]` |
+| Sharing cards | `scripts/og-images.mjs`, from the same stills | part of the build |
+
+**A new sign or price** (say, a price changes in `packages.ts`): add it to `tools/film/stills.json` and run `stills.mjs` with
+its name. The build stops with the name of the missing picture until that is done, so a page can never show an old price in 3D.
+
+The website pictures on the banners are captures of the three real sites (`src/assets/film/sites`).
+
+## What went
+
+The brick engine of "Pieces" and "Sharp" (`src/pieces`, its components, pictures and tools). It is in git history at 233762e.
+What stayed from "Sharp": the words, the menu, the footer, the folds, the forms, the prices, the type and the three rooms.
+
+## Checked by
+
+`tests/e2e/film.spec.ts` (words, still pictures, live worlds, the pause button, the typed name, prices in 3D equal to prices
+in words, every picture present), `tests/unit/film.test.ts` (colours and picture names), and the design gates, which count what
+a phone downloads.
+
+**Not something a test here can check:** how it feels on a real phone's graphics chip. This machine has none, so the live
+worlds were checked on a software renderer, frame by frame.

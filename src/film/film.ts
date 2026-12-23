@@ -59,23 +59,26 @@ function dress(): void {
 function holding(change: () => void): void {
   const y = scrollY, q = parts.find((o) => o.el.getBoundingClientRect().bottom > 1), top = q?.el.getBoundingClientRect().top ?? 0;
   change();
-  if (y > 2 && q) scrollTo({ top: q.el.getBoundingClientRect().top + scrollY - Math.max(top, -(q.el.offsetHeight - innerHeight)), behavior: 'instant' });
+  if (y <= 2 || !q) return;
+  // Only if something above moved it: setting the place would cut short a scroll that is on its way
+  const to = q.el.getBoundingClientRect().top + scrollY - Math.max(top, -(q.el.offsetHeight - innerHeight));
+  if (Math.abs(to - scrollY) > 1) scrollTo({ top: to, behavior: 'instant' });
 }
 
 /* ── What the visitor makes: their own name, and the price they point at ── */
 const input = film.querySelector<HTMLInputElement>('[data-yours]');
-const priced = [...film.querySelectorAll<HTMLElement>('details[data-price]')];
+const priced = [...film.querySelectorAll<HTMLElement>('details[data-shape]')];
 let mine = '', held: HTMLElement | null = priced[0] ?? null;
 function tellWorlds(r: Reel): void {
   const b = parts.find((q) => q.id === 'name')?.box;
   void r.world('name')?.say(mine, b ? (b.w * vw) / (b.h * ch) : 2);
-  if (held) r.world('prices')?.show(held.dataset.price!, held.dataset.unit ?? '');
+  if (held) r.world('prices')?.show(held.dataset.shape!, held.dataset.unit ?? '');
   play.due = true;
 }
 function tell(): void {
   const flat = film.querySelector<HTMLElement>('[data-yours-flat]');
   if (flat) (flat.textContent = mine), flat.closest('[data-world]')!.classList.toggle('is-yours', !!mine);
-  film.querySelectorAll<HTMLElement>('[data-still-for]').forEach((p) => (p.hidden = p.dataset.stillFor !== held?.dataset.price));
+  film.querySelectorAll<HTMLElement>('[data-still-for]').forEach((p) => (p.hidden = p.dataset.stillFor !== held?.dataset.shape));
   if (play.reel) tellWorlds(play.reel);
 }
 function put(next: string): void {
