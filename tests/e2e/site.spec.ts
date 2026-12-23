@@ -2283,7 +2283,9 @@ test.describe('desktop layout (14 Nov 2026)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const path of ['/', '/services/', '/pricing/', '/work/', '/about/', '/contact/', '/services/web-design/', '/work/krish-consultancy/', '/guides/how-to-get-more-google-reviews/', '/privacy/']) {
       await page.goto(`${path}?film=still`);
-      const rooms = await page.$$eval('main [data-room]', (els) => els.map((e) => [(e as HTMLElement).dataset.world ?? '', getComputedStyle(e).backgroundColor]));
+      // A world after the first carries its colour on what it holds: its section reaches up, unseen, behind the one before
+      const rooms = await page.$$eval('main [data-room]', (els) =>
+        els.map((e) => [(e as HTMLElement).dataset.world ?? '', getComputedStyle(e.matches('[data-world] + [data-world]') ? e.querySelector('[data-in]')! : e).backgroundColor]));
       expect(rooms.length, path).toBeGreaterThan(0);
       for (const [world, bg] of rooms) expect(world ? [SKY[world]] : [INK, CREAM, LIME], `${path} ${world || 'room'}`).toContain(bg);
       if (path === '/') expect(new Set(rooms.map((r) => r[1])).size, 'Home moves through six').toBe(6);
