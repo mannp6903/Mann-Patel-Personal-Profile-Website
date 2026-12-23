@@ -38,11 +38,12 @@ function locate(): void {
   }
 }
 let on = -1, dim = false;
-/** The words of a world fade as the camera leaves it; the header takes the colour of the one in front. */
+/** The words of a world fade as the camera leaves it (the opening's at once: they would slide up over the letters); the
+ *  header takes the colour of the one in front. */
 function dress(): void {
   const reel = play.reel!, at = play.at, front = reel.front(at, true);
   parts.forEach((q, i) => {
-    const o = !reel.ready[i] ? 1 : i === at.i ? (at.s && reel.ready[i + 1] ? 1 - ramp(0.02, 0.24, at.s) : 1) : i === at.i + 1 ? ramp(0.64, 0.95, at.s) : 1;
+    const o = !reel.ready[i] ? 1 : i === at.i ? (at.s && reel.ready[i + 1] ? 1 - (q.id === 'name' ? ramp(0.01, 0.1, at.s) : ramp(0.02, 0.24, at.s)) : 1) : i === at.i + 1 ? ramp(0.64, 0.95, at.s) : 1;
     if (Math.abs(o - q.shown) < 0.004 && (o === q.shown || (o > 0 && o < 1))) return;
     q.shown = o;
     q.say.style.opacity = o === 1 ? '' : o.toFixed(3);
