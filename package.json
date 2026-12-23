@@ -29,7 +29,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/node": "^11.1.15",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.4.14",
     "three": "^0.188.0"
   },
