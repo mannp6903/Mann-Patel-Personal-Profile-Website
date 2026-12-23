@@ -120,12 +120,12 @@ const { world, id, tone, first = false, alt = '', stills, own = false, class: cl
     display: none;
   }
   /* A tablet on its side: the longest name keeps clear of what is beside it. */
-  @media (max-width: 79.99em) and (min-aspect-ratio: 1/1) {
+  @media (max-width: 79.99em) and (min-aspect-ratio: 1001/1000) {
     .world :global(.beside > :is(h1, h2)) {
       font-size: var(--fs-h1);
     }
   }
-  @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  @media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 3/2) {
     .world :global(.beside > :is(h1, h2)) {
       font-size: var(--fs-h2);
     }
@@ -134,7 +134,7 @@ const { world, id, tone, first = false, alt = '', stills, own = false, class: cl
     }
   }
   /* A phone on its side */
-  @media (max-height: 30em) and (min-aspect-ratio: 1/1) {
+  @media (max-height: 30em) and (min-aspect-ratio: 1001/1000) {
     .world :global(.beside) {
       gap: var(--s-3);
       padding-block: var(--s-2) var(--s-4);
