@@ -1,0 +1,78 @@
+---
+/**
+ * One world of the film (docs/48-film.md): a section with a few words over a picture of its world. src/film/film.ts puts the
+ * live world behind the same words. `long` sections keep their words in place while the camera moves through them.
+ */
+import Still from './Still.astro';
+
+interface Props {
+  world: 'name' | 'sky' | 'bubble' | 'hair' | 'prices' | 'hi';
+  id: string;
+  /** The words' colours: cream on the dark worlds (ink), black on the light ones (paper) and on lime. */
+  tone: 'ink' | 'paper' | 'lime';
+  /** How long its own stretch of the page is, in windows. */
+  long?: number;
+  /** On the first screen: its picture is fetched at once. */
+  first?: boolean;
+  /** Says what the picture shows, only where the words don't. */
+  alt?: string;
+  /** More than one picture, for a world the visitor changes: the value it stands for, and the file's name. */
+  stills?: { for: string; file: string }[];
+  /** The page puts the picture somewhere itself. */
+  own?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { world, id, tone, long, first = false, alt = '', stills, own = false, class: cls, ...rest } = Astro.props;
+---
+
+<section class:list={['world', `world--${world}`, tone, cls]} id={id} data-world={world} data-room style={long ? `--long:${long}` : undefined} {...rest}>
+  <div class="world__in">
+    {stills ? stills.map((q, i) => <Still file={q.file} shows={q.for} hidden={i > 0} first={first} />) : !own && <Still file={world} first={first} alt={alt} />}
+    <div class="container world__say" data-say><slot /></div>
+  </div>
+</section>
+
+<style>
+  .world {
+    position: relative;
+    z-index: 1;
+  }
+  .world--sky {
+    --bg: var(--dusk);
+    --text-2: var(--cream);
+  }
+  .world--bubble {
+    --bg: var(--ice);
+    --text-2: var(--ink);
+  }
+  .world--hair {
+    --bg: var(--blush);
+    --text-2: var(--ink);
+  }
+  .world--prices {
+    --bg: var(--daylight);
+  }
+  .world__in {
+    position: sticky;
+    top: 0;
+    display: grid;
+    min-height: 100svh;
+    padding-top: var(--header-h);
+    overflow: clip;
+  }
+  /* Longer only where the camera travels: Reel.astro decides that before the first paint. */
+  :global(.film-on) .world[style*='--long'] {
+    height: calc(var(--long) * 100svh);
+  }
+  .world__say {
+    display: grid;
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+  }
+  /* The live world is behind: the flat colour steps aside, as the picture does. */
+  :global(.film-live) .world:global(.is-ready) {
+    background: none;
+  }
+</style>

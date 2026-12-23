@@ -103,12 +103,15 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     due = false;
     bar.toggleAttribute('data-top', scrollY < 2);
     const y = bar.offsetHeight / 2;
-    const under = rooms.find((r) => {
+    // Where the film runs live, the world in front of the camera decides, and the bar has no ground of its own
+    const world = rooms.find((r) => r.hasAttribute('data-on'));
+    bar.toggleAttribute('data-clear', !!world && (world.style.getPropertyValue('--long') !== '' || world.offsetHeight <= innerHeight + 2));
+    const under = world ?? rooms.find((r) => {
       const b = r.getBoundingClientRect();
       return b.top <= y && b.bottom > y;
     });
     // The first room starts below the bar; above it, and between rooms, the page's own colour
-    const next = (under && kindOf(under)) ?? (scrollY < y ? own : kindOf(document.body) ?? (document.documentElement.dataset.theme === 'day' ? 'paper' : 'ink'));
+    const next = (world?.hasAttribute('data-dark') ? 'ink' : under && kindOf(under)) ?? (scrollY < y ? own : kindOf(document.body) ?? (document.documentElement.dataset.theme === 'day' ? 'paper' : 'ink'));
     if (next === now) return;
     bar.classList.replace(now, next);
     meta?.setAttribute('content', barColour[next]);
@@ -120,6 +123,7 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     };
     addEventListener('scroll', ask, { passive: true });
     addEventListener('pageshow', ask);
+    document.addEventListener('film:on', ask);
   }
 </script>
 
@@ -130,7 +134,8 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     z-index: 30;
   }
   /* At the top of a page the live bricks may reach up behind it; there is nothing else there to hide. */
-  :global(.pieces-live) .hdr[data-top]:not(:has(.menu[open])) {
+  :global(.pieces-live) .hdr[data-top]:not(:has(.menu[open])),
+  :global(.film-live) .hdr[data-clear]:not(:has(.menu[open])) {
     background: none;
   }
   /* The open menu is an ink room, whatever the page behind it. */

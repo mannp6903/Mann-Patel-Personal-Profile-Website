@@ -1,0 +1,86 @@
+---
+/** Home's prices (docs/48-film.md): one line each. Point at a row, tap it or tab to it and its price turns up in 3D beside
+ *  the list. Every number comes from src/data/packages.ts; what is in each is on /pricing/. */
+import { homePrices, priceLabel } from '../../data/packages';
+
+const nameOf = (s: string) => s.replace(' + ', ' and ');
+---
+
+<div class="list" id="list">
+  {
+    homePrices.map((p, i) => (
+      <details class="pr" name="prices" data-package={p.id} data-price={p.big.text} data-unit={p.big.unit} open={i === 0}>
+        <summary>
+          <h3>{nameOf(p.name)}</h3>
+          <span class="num" data-price-text>
+            {priceLabel(p).text}
+          </span>
+        </summary>
+        <p>
+          {p.short}{' '}
+          <a class="link" href={`/pricing/#pkg-${p.id}`}>
+            What’s included<span class="visually-hidden"> in {p.name}</span>
+          </a>
+        </p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .list {
+    border-bottom: 2px solid var(--text);
+  }
+  .pr {
+    border-top: 2px solid var(--text);
+  }
+  .pr summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+    min-height: var(--tap);
+    padding-block: var(--s-3);
+    list-style: none;
+    cursor: pointer;
+  }
+  .pr summary::-webkit-details-marker {
+    display: none;
+  }
+  .pr h3 {
+    font-size: var(--fs-h3);
+    line-height: 1.1;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-1) var(--ease-out);
+  }
+  .pr summary:hover h3,
+  .pr summary:focus-visible h3 {
+    text-decoration-color: currentColor;
+  }
+  .pr .num {
+    font-size: var(--fs-base);
+    font-weight: var(--w-ui);
+  }
+  .pr > p {
+    max-width: 46ch;
+    padding-bottom: var(--s-4);
+  }
+  .pr::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--dur-3) var(--ease-out), content-visibility var(--dur-3) allow-discrete;
+  }
+  .pr[open]::details-content {
+    block-size: auto;
+  }
+  @media (max-width: 47.99em), (max-height: 44em) {
+    .pr summary {
+      padding-block: var(--s-1);
+    }
+    .pr > p {
+      padding-bottom: var(--s-3);
+    }
+  }
+</style>

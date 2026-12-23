@@ -48,6 +48,11 @@
   --lime: #d4f84a;
   --cream: #f2f1ec;
   --ink: #0b0b0a;
+  /* The film's other skies (src/film, docs/48-film.md): a client's world, until its picture is there. */
+  --dusk: #34568a;
+  --ice: #a9def2;
+  --blush: #f8d2d2;
+  --daylight: #f4f3ee;
 
   /* ── Type ── */
   --font-sans: 'Archivo', 'Archivo Fallback', ui-sans-serif, system-ui, sans-serif;
@@ -56,7 +61,7 @@
   --font-display: 'Anybody', 'Anybody Fallback', 'Archivo', system-ui, sans-serif;
 
   /* Fluid sizes, 375 → 1440px. The Home H1: 44px on a phone, 76px at 1440, 96px at 1920. */
-  --fs-display: clamp(2.5rem, 1.6rem + 3.5vw, 6rem);
+  --fs-display: min(11.4vw, clamp(2.5rem, 1.6rem + 3.5vw, 6rem));
   /* Page titles. */
   --fs-h1: min(10vw, clamp(2.25rem, 1.5rem + 2.8vw, 5rem));
   --fs-h2: clamp(1.75rem, 1.3rem + 1.7vw, 3.25rem);

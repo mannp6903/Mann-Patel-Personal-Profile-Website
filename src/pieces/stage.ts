@@ -4,6 +4,7 @@ import type { Look, Pics, World } from './world';
 import { clamp } from './gl';
 import { isTall } from './scenes';
 import { LETTERS } from './shapes';
+import { able, asked, handed, possible, startTier } from '../film/able';
 import krishWide from '../assets/pieces/pics/krish-wide.webp?url';
 import nestWide from '../assets/pieces/pics/nest-wide.webp?url';
 import sampWide from '../assets/pieces/pics/samp-wide.webp?url';
@@ -13,45 +14,7 @@ import sampTall from '../assets/pieces/pics/samp-tall.webp?url';
 import face from '../assets/pieces/pics/face.webp?url';
 
 const pics: Pics = { wide: [krishWide, nestWide, sampWide], tall: [krishTall, nestTall, sampTall], face };
-type Conn = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
-
-const asked = () => new URLSearchParams(location.search).get('pieces');
-/** `?pieces=live` and `?pieces=still` choose by hand. */
-const possible = () => 'WebGL2RenderingContext' in window && asked() !== 'still';
-/** Would this visitor want it moving without being asked? These answers cost nothing. */
-export function wantsLive(): boolean {
-  if (!possible()) return false;
-  if (asked() === 'live') return true;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const n = navigator as Conn;
-  return !(n.connection?.saveData || /(^|-)2g|3g/.test(n.connection?.effectiveType ?? '') || (n.deviceMemory ?? 8) < 2);
-}
-/** What draws this machine's 3D ('' for nothing). Asked once the page has settled, and only once: it takes a moment on a
- *  slow phone (gate M7). */
-let drawnBy: string | null = null;
-const renderer = (): string => (drawnBy ??= ask());
-function ask(): string {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  if (!gl) return '';
-  const x = gl.getExtension('WEBGL_debug_renderer_info');
-  const name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'unknown');
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return name;
-}
-const SOFTWARE = /swiftshader|llvmpipe|software|basic render|paravirtual/i;
-function startTier(gpu: string): number {
-  const n = navigator as Conn;
-  if ((n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency || 8) < 4) return 1;
-  if (Math.min(screen.width, screen.height) < 700) return 2;
-  return /intel.*(hd|uhd)/i.test(gpu) ? 1 : 3;
-}
-/** The page has loaded and gone quiet. */
-export const settled = async (): Promise<void> => {
-  await new Promise<void>((r) => (document.readyState === 'complete' ? r() : addEventListener('load', () => r(), { once: true })));
-  // A frame of its own: the page's first script and its first measurement have just been
-  await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r)));
-  await new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 900 }) : setTimeout(r, 250)));
-};
+export { settled, wantsLive } from '../film/able';
 
 export interface Actor {
   /** Sets the look before each frame. `y`: how far down its page the canvas is; `dt`: the last step. True while anything is
@@ -95,15 +58,12 @@ export class Stage {
   }
   /** Could it run here if someone asked? */
   async can(): Promise<boolean> {
-    if (!possible()) return false;
-    const gpu = renderer();
-    return !!gpu && (!SOFTWARE.test(gpu) || asked() === 'live');
+    return possible() && able();
   }
   /** Loads the bricks; `pieces-live` on <html> says they are running. */
   async start(): Promise<boolean> {
     if (this.state !== 'still') return this.state === 'live';
-    const gpu = renderer();
-    if (!gpu || (SOFTWARE.test(gpu) && asked() !== 'live')) return false;
+    if (!able()) return false;
     this.set('loading');
     const canvas = document.createElement('canvas');
     canvas.className = 'film__canvas';
@@ -111,11 +71,8 @@ export class Stage {
     this.tall = isTall(innerWidth, innerHeight);
     try {
       const { World } = await import('./world');
-      // Chrome cuts whatever stands in front of a 3D canvas out of it, but upside down: the header left a strip of nothing at
-      // the bottom, the name field a hole in the name (Chrome 158, 22 Dec 2026). A canvas that is only handed finished
-      // pictures is not cut. Only Chrome and its relatives have `userAgentData`.
-      const onto = 'userAgentData' in navigator && 'OffscreenCanvas' in window ? canvas.getContext('bitmaprenderer') : null;
-      const w = new World(onto ? new OffscreenCanvas(2, 2) : canvas, pics, startTier(gpu), this.tall, onto);
+      const onto = handed(canvas);
+      const w = new World(onto ? new OffscreenCanvas(2, 2) : canvas, pics, startTier(), this.tall, onto);
       w.lost = () => this.world === w && this.end();
       await Promise.all([w.ready(), w.pictures(), document.fonts.load(LETTERS)]);
       this.world = w;

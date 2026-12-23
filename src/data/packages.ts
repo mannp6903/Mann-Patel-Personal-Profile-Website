@@ -259,6 +259,12 @@ export function priceLabel(p: Package): { text: string; approved: boolean } {
 /** The price as the bricks spell it ("$1,950"): a scene of its own (src/pieces/scenes.ts, sceneBy). */
 export const priceBricks = (p: Package): string | null => (p.price.amount === null ? null : `$${p.price.amount.toLocaleString('en-CA')}`);
 
+/** Home's list, best known first, with each price as the film's 3D numbers say it (src/film/prices.ts). */
+export const homePrices = (['website-launch', 'website-enquiry', 'local-visibility', 'website-fix', 'care'] as const)
+  .map((id) => packageById(id)!)
+  .filter((p) => p.price.amount !== null)
+  .map((p) => ({ ...p, big: { text: priceBricks(p)!, unit: p.price.unit === 'month' ? 'A MONTH' : p.price.max ? `TO $${p.price.max.toLocaleString('en-CA')}` : '', still: `price-${p.price.amount}` } }));
+
 /**
  * "The extra $1,400 over the Website package buys one booking integration plus one workflow." (SEO report follow-up,
  * 19 Nov 2026). Worked out from the two prices; null unless both are single, approved prices.

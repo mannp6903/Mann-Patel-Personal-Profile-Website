@@ -1,21 +1,20 @@
 ---
 /**
- * Home ("Sharp", 22 Dec 2026, docs/47-sharp.md): four rooms. A few thousand bricks spell Mann's name (or the visitor's, as
- * they type it), fly down and lay the three projects' real screens, build each price as its row is pointed at, and end as
- * Mann's own face beside the ways to reach him.
+ * Home ("Film", 23 Dec 2026, docs/48-film.md): six worlds, one after another. Mann's logo; a client's airliner over the
+ * clouds; Mann's own cleaning business in a soap bubble; a salon's river of hair; the prices; and Mann.
  *
- * The page is ordinary: headings, words and links in order, native scrolling, a picture in every spot. Where the device
- * can, src/pieces/film.ts puts the live bricks in the very same places.
+ * The page is ordinary: headings, words and links in order, native scrolling, a picture in every section. Where the device
+ * can, src/film draws the same worlds live behind the same words, and scrolling flies from each into the next.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Film from '../components/pieces/Film.astro';
-import Spot from '../components/pieces/Spot.astro';
-import Jobs from '../components/work/Jobs.astro';
-import Prices from '../components/plain/Prices.astro';
+import Reel from '../components/film/Reel.astro';
+import World from '../components/film/World.astro';
+import Still from '../components/film/Still.astro';
+import PriceList from '../components/film/PriceList.astro';
 import { cta } from '../data/site';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
-import { packageById, priceLabel, pricesPublished } from '../data/packages';
+import { homePrices, packageById, priceLabel, pricesPublished } from '../data/packages';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import { contact, emailHref } from '../lib/contact';
 
@@ -50,6 +49,11 @@ for (const g of groups) {
 }
 
 const mail = emailHref();
+const jobs = [
+  { world: 'sky', id: 'work', tone: 'ink', name: 'Krish Consultancy', line: 'My client. Live now.', href: '/work/krish-consultancy/' },
+  { world: 'bubble', id: 'nest', tone: 'paper', name: 'Nest & Rest Cleaning', line: 'My own business. Opens summer 2027.', href: '/work/nest-and-rest-cleaning/' },
+  { world: 'hair', id: 'samp', tone: 'paper', name: 'Samp Hair & Spa', line: 'A design preview.', href: '/work/samp-hair-spa/' },
+] as const;
 ---
 
 <BaseLayout
@@ -60,10 +64,13 @@ const mail = emailHref();
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: false }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
-  <Film>
-    <section class="room lime hero" id="hero" data-room aria-labelledby="hero-title">
-      <div class="container room__in hero__in">
-        <Spot scene="name" tone="lime" asks="name" first class="hero__spot" wide="88vw" tall="96vw" high="66vh" />
+  <Reel>
+    <World world="name" id="hero" tone="ink" own aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero__seat" data-seat>
+          <Still file="name" first sizes="88vw" />
+          <span class="hero__yours" data-yours-flat aria-hidden="true"></span>
+        </div>
         <div class="hero__say">
           <h1 id="hero-title">I build websites.</h1>
           <p>Web designer in Scarborough, Toronto.</p>
@@ -74,30 +81,51 @@ const mail = emailHref();
           <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
         </form>
       </div>
-    </section>
+    </World>
 
-    <section class="room ink" id="work" data-room aria-labelledby="work-h">
-      <h2 class="visually-hidden" id="work-h">Work</h2>
-      <Jobs />
-    </section>
+    {
+      jobs.map((j) => (
+        <World world={j.world} id={j.id} tone={j.tone} long={2.4} aria-labelledby={`${j.id}-h`}>
+          <article class="job">
+            <h2 id={`${j.id}-h`}>{j.name}</h2>
+            <p>{j.line}</p>
+            <a class="btn" href={j.href}>
+              See the project<span class="visually-hidden">: {j.name}</span>
+            </a>
+            <div class="job__seat" data-seat />
+          </article>
+        </World>
+      ))
+    }
 
-    {pricesPublished && <Prices />}
-
-    <section class="room lime" id="me" data-room aria-labelledby="me-h">
-      <div class="container room__in me">
-        <div class="me__say">
-          <h2 id="me-h">Hi, I’m Mann.</h2>
-          <p>You deal with me directly, and the site is yours. <a class="link" href="/about/">About me</a></p>
-          <div class="me__reach">
-            {contact.phone && <a class="me__big num" href={contact.phone.tel} data-contact="phone" data-hero-call>{contact.phone.display}</a>}
-            {mail && <a class="me__big" href={mail} data-contact="email">{contact.email}</a>}
+    {
+      pricesPublished && (
+        <World world="prices" id="prices" tone="paper" stills={homePrices.map((p) => ({ for: p.big.text, file: p.big.still }))} aria-labelledby="prices-h">
+          <div class="prices">
+            <div class="prices__say">
+              <h2 id="prices-h">Prices</h2>
+              <p>Canadian dollars, plus tax.</p>
+            </div>
+            <div class="prices__seat" data-seat />
+            <PriceList />
           </div>
-          <a class="btn" href={cta.checkHref}>{cta.check}</a>
+        </World>
+      )
+    }
+
+    <World world="hi" id="me" tone="lime" alt="Mann Patel, smiling" aria-labelledby="me-h">
+      <div class="me">
+        <h2 id="me-h">I’m Mann.</h2>
+        <p>You deal with me directly, and the site is yours. <a class="link" href="/about/">About me</a></p>
+        <div class="me__reach">
+          {contact.phone && <a class="me__big num" href={contact.phone.tel} data-contact="phone" data-hero-call>{contact.phone.display}</a>}
+          {mail && <a class="me__big" href={mail} data-contact="email">{contact.email}</a>}
         </div>
-        <Spot scene="face" tone="lime" class="me__spot" wide="44vw" tall="84vw" alt="Mann Patel, smiling" />
+        <a class="btn" href={cta.checkHref}>{cta.check}</a>
+        <div class="me__seat" data-seat></div>
       </div>
-    </section>
-  </Film>
+    </World>
+  </Reel>
 
   <script is:inline define:vars={{ forward }}>
     (function () {
@@ -117,20 +145,19 @@ const mail = emailHref();
 </BaseLayout>
 
 <style>
-  /* ── The name, the first words, and the field that changes the name ── */
-  .hero__in {
+  /* ── The logo, the first words, and the field that changes the logo ── */
+  .hero {
     display: grid;
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 26rem);
     align-items: end;
     gap: var(--s-5) var(--s-7);
-    min-height: calc(100svh - var(--header-h));
     padding-block: var(--s-4) clamp(var(--s-5), 5svh, var(--s-8));
   }
-  .hero__spot {
+  .hero__seat {
+    position: relative;
     grid-column: 1 / -1;
     align-self: stretch;
     min-height: 13rem;
-    max-height: 62vw;
   }
   .hero h1 {
     font-size: var(--fs-display);
@@ -141,6 +168,27 @@ const mail = emailHref();
     margin-top: var(--s-3);
     font-size: var(--fs-lead);
     line-height: 1.3;
+  }
+  /* Without the live letters, the visitor's name is set in type. */
+  .hero__yours {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    container-type: size;
+    font-family: var(--font-display);
+    font-size: var(--fs-fit);
+    line-height: 0.9;
+    letter-spacing: var(--track-display);
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  :global(html:not(.film-live) .is-yours) .hero__yours {
+    display: grid;
+  }
+  :global(html:not(.film-live) .is-yours .still) {
+    visibility: hidden;
   }
   .ask {
     display: grid;
@@ -154,7 +202,7 @@ const mail = emailHref();
     width: 100%;
     min-height: 3.5rem;
     padding: 0 var(--s-4);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--cream);
     border-radius: 0;
     background: var(--cream);
     color: var(--ink);
@@ -162,38 +210,35 @@ const mail = emailHref();
     font-weight: var(--w-ui);
   }
   .ask__i:focus {
-    outline: 3px solid var(--ink);
+    outline: 3px solid var(--lime);
     outline-offset: 2px;
   }
   .ask .btn {
     min-height: 3.5rem;
   }
-  /* The field changes the bricks, so without a script it would do nothing. */
+  /* The field changes the letters, so without a script it would do nothing. */
   :global(html:not(.js)) :is(.ask__l, .ask__i) {
     display: none;
   }
   /* Until the visit-counting question has an answer, the button ends above its bar (at most 4.5rem high). */
-  :global(.asking) .hero__in {
+  :global(.asking) .hero {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
   @media (max-width: 55.99em) {
-    .hero__in {
+    .hero {
       grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
     }
-    .hero__spot {
-      max-height: none;
-    }
-    :global(.asking) .hero__spot {
+    :global(.asking) .hero__seat {
       min-height: 11.5rem;
     }
   }
   /* The smallest phones: the button is on the first screen too. */
   @media (max-width: 55.99em) and (max-height: 41em) {
-    .hero__in {
+    .hero {
       gap: var(--s-4);
       padding-block: var(--s-2) var(--s-4);
     }
-    .hero .hero__spot {
+    .hero .hero__seat {
       min-height: 7rem;
     }
     .hero__say p {
@@ -207,15 +252,15 @@ const mail = emailHref();
       min-height: 3rem;
     }
   }
-  /* A phone on its side: the name on the left, the words beside it. */
+  /* A phone on its side: the logo on the left, the words beside it. */
   @media (max-height: 30em) and (min-width: 36em) {
-    .hero__in {
+    .hero {
       grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
       align-items: start;
       gap: var(--s-2) var(--s-6);
       padding-block: 0 var(--s-4);
     }
-    .hero__spot {
+    .hero__seat {
       grid-area: 1 / 1 / 3 / 2;
     }
     .hero__say p {
@@ -230,31 +275,61 @@ const mail = emailHref();
     }
   }
 
-  /* ── Mann, and how to reach him ── */
+  /* ── A project: its name, one line, one way in. Beside its world on a wide window, above it on a tall one ── */
+  .job,
   .me {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--s-6) clamp(var(--s-6), 6vw, var(--s-10));
-    min-height: calc(100svh - var(--header-h));
-    padding-block: var(--section);
-  }
-  .me__spot {
-    height: min(38rem, 72svh);
-  }
-  .me__say {
-    display: grid;
+    align-content: center;
     justify-items: start;
     gap: var(--s-5);
+    width: min(39%, 36rem);
+    padding-bottom: 8svh;
   }
+  .job {
+    align-content: start;
+    padding-top: min(17svh, 10rem);
+  }
+  .job h2,
   .me h2 {
     font-size: var(--fs-display);
     line-height: 0.95;
+    letter-spacing: var(--track-display);
+    text-wrap: balance;
   }
+  /* On a tall window the room under the words is the subject's. */
+  .job__seat,
+  .me__seat {
+    display: none;
+  }
+  .job p,
   .me p {
-    max-width: 30ch;
     font-size: var(--fs-lead);
     line-height: 1.4;
+  }
+
+  /* ── Prices: the list, and room beside it for the number ── */
+  .prices {
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr) minmax(0, 1.12fr);
+    align-content: center;
+    gap: var(--s-6) clamp(var(--s-6), 5vw, var(--s-9));
+    padding-block: var(--s-5) var(--s-7);
+  }
+  .prices h2 {
+    font-size: var(--fs-display);
+    line-height: 0.95;
+  }
+  .prices__say p {
+    margin-top: var(--s-3);
+    font-size: var(--fs-lead);
+  }
+  .prices__seat {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  /* ── Mann ── */
+  .me p {
+    max-width: 30ch;
   }
   .me__reach {
     display: grid;
@@ -275,13 +350,53 @@ const mail = emailHref();
   .me__big:focus-visible {
     text-decoration-color: currentColor;
   }
-  @media (max-width: 55.99em) {
+
+  /* A phone on its side */
+  @media (max-height: 30em) and (min-aspect-ratio: 1/1) {
+    .job,
     .me {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
+      gap: var(--s-3);
+      padding-block: var(--s-2) var(--s-4);
     }
-    .me__spot {
-      height: min(84vw, 50svh);
+    .job h2,
+    .me h2 {
+      font-size: var(--fs-h2);
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .job,
+    .me {
+      align-content: stretch;
+      gap: var(--s-4);
+      width: 100%;
+      padding-block: clamp(var(--s-4), 4svh, var(--s-7)) 0;
+    }
+    .me {
+      gap: var(--s-3);
+    }
+    .job {
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+    }
+    .me {
+      grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
+    }
+    .job__seat,
+    .me__seat {
+      display: block;
+      width: 100%;
+    }
+    .prices {
+      grid-template: auto minmax(8rem, 1fr) auto / minmax(0, 1fr);
+      align-content: stretch;
+      gap: var(--s-3);
+      padding-block: clamp(var(--s-3), 3svh, var(--s-6)) var(--s-5);
+    }
+    .prices__seat {
+      grid-area: auto;
+    }
+    .prices__say p {
+      margin-top: var(--s-1);
+      font-size: var(--fs-ui);
     }
   }
 </style>
