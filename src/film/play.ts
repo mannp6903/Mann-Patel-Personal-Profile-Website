@@ -1,7 +1,7 @@
 /** What is the same wherever the film plays (docs/48-film.md): deciding if this device should, starting and ending it, the
  *  clock, where the pointer is, keeping the frame rate up, and the play button. film.ts plays a page of worlds behind the
  *  words; box.ts plays one thing in a box among them. */
-import { able, asked, handed, possible, settled, startTier, wantsLive } from './able';
+import { able, asked, handed, meet, possible, settled, startTier, wantsLive } from './able';
 import type { At, Id, Reel } from './reel';
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -53,7 +53,7 @@ export class Player {
       if (this.state === 'live') (this.paused = !this.paused), (this.due = true), this.label();
       else void this.start();
     });
-    void settled().then(async () => {
+    void settled().then(meet).then(async () => {
       if (wantsLive() && (await this.start())) return;
       if (this.state === 'still') show.ends();
       if (possible() && able()) root.classList.add('can-play');

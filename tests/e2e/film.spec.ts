@@ -498,6 +498,14 @@ test.describe('Film: every page opens on something', () => {
     }
   });
 
+  test('on /pricing/ the 3D price stays in view beside a long list', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/pricing/?film=still');
+    await page.locator('#list .fine > summary').first().click();
+    await page.locator('#list > details').nth(2).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' }));
+    await expect(page.locator('.prices__box')).toBeInViewport({ ratio: 0.95 });
+  });
+
   test('About describes Mann’s portrait in words; the other pictures are decoration', async ({ page }) => {
     await page.goto('/about/');
     await expect(page.locator('#top .still img')).toHaveAttribute('alt', /Mann Patel/);

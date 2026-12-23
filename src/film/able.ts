@@ -15,9 +15,17 @@ export function wantsLive(): boolean {
 /** What draws this machine's 3D ('' for nothing). Asked once the page has settled, and only once: it takes a moment on a
  *  slow phone (gate M7). */
 let drawnBy: string | null = null;
+let asking: WebGL2RenderingContext | null = null;
 export const gpu = (): string => (drawnBy ??= ask());
+/** Starting a 3D context and asking it things are the two slow halves: this is the first, a few frames ahead of the second. */
+export async function meet(): Promise<void> {
+  if (drawnBy !== null || !possible()) return;
+  asking = document.createElement('canvas').getContext('webgl2');
+  await new Promise((r) => setTimeout(r, 90));
+}
 function ask(): string {
-  const gl = document.createElement('canvas').getContext('webgl2');
+  const gl = asking ?? document.createElement('canvas').getContext('webgl2');
+  asking = null;
   if (!gl) return '';
   const x = gl.getExtension('WEBGL_debug_renderer_info');
   const name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'unknown');

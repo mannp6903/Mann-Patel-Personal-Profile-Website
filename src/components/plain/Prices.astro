@@ -121,7 +121,8 @@ const nameOf = (p: Package) => p.name.replace(' + ', ' and ');
     margin-top: var(--s-3);
     font-size: var(--fs-lead);
   }
-  .prices__box {
+  /* (Said twice over, or the box's own `position` wins.) */
+  .prices .prices__box {
     grid-area: 2 / 1;
     position: sticky;
     top: calc(var(--header-h) + var(--s-5));
@@ -209,11 +210,11 @@ const nameOf = (p: Package) => p.name.replace(' + ', ' and ');
       grid-template: none / minmax(0, 1fr);
       gap: var(--s-4);
     }
-    .prices__box,
+    .prices .prices__box,
     .prices__list {
       grid-area: auto;
     }
-    .prices__box {
+    .prices .prices__box {
       position: relative;
       top: auto;
       height: min(58vw, 36svh);

@@ -1571,6 +1571,11 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
           const top = col.getBoundingClientRect().top;
           let bottom = top;
           for (const c of col.querySelectorAll('*')) if (c.getClientRects().length) bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
+          // "Film" (23 Dec 2026): a list or picture placed under it in the same column of the grid fills that column as well.
+          for (const k of col.parentElement!.children) {
+            const r = k.getBoundingClientRect(), me = col.getBoundingClientRect();
+            if (k !== col && !side.includes(k) && getComputedStyle(k).position !== 'absolute' && r.height && r.top >= me.bottom - 2 && Math.abs(r.left - me.left) < 2) bottom = Math.max(bottom, r.bottom);
+          }
           const beside = Math.max(...side.map((k) => k.getBoundingClientRect().height));
           const empty = beside - (bottom - top);
           if (empty > innerHeight * 0.35) out.push(`"${hd.textContent!.replace(/\s+/g, ' ').trim().slice(0, 40)}" leaves ${Math.round(empty)}px empty`);
