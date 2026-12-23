@@ -54,7 +54,8 @@ async function text(words, { color, font, fontfile, width, tight = 0 }) {
  *  or paper. */
 export async function renderOgCard({ title, world = '', box = '', room = 'lime' }) {
   const c = ROOMS[room] ?? ROOMS.lime, home = world === 'name';
-  const site = await text('mannpatel.me', { color: c.text, font: 'Archivo Medium 26', fontfile: TEXT, width: 400 });
+  // (The clouds at the foot of the sky are light: ink there.)
+  const site = await text('mannpatel.me', { color: world === 'sky' ? ROOMS.paper.text : c.text, font: 'Archivo Medium 26', fontfile: TEXT, width: 400 });
   // Over a world the words keep to the left, where every world leaves room for them
   const width = world && !home ? 520 : W - PAD * 2, most = box ? 200 : H - PAD * 3 - site.height;
   let t;

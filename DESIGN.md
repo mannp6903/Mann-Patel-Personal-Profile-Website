@@ -1,7 +1,7 @@
 # DESIGN.md · "Film" (23 Dec 2026) over "Sharp" (22 Dec 2026), "Pieces" (22 Dec 2026), "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
 
 > **"Film" (23 Dec 2026; `docs/48-film.md`). Overrides every round below where they differ.** Home is six worlds the page
-> scrolls through, each with its own sky and a few words over it: Mann's logo in black glass, a client's airliner over the
+> scrolls through, each with its own sky and a few words over it: Mann's logo in cream and lime, a client's airliner over the
 > clouds, Mann's cleaning business in a soap bubble, a salon's river of hair, the prices, and Mann. Work, the three
 > projects, the trades and About open in one of the same worlds; every other page keeps its room (ink, cream or lime) and
 > carries one thing in 3D: a few glossy black letters, or its price on a lime disc. The bricks are gone. What did not change:

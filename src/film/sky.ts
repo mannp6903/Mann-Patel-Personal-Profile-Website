@@ -167,9 +167,12 @@ export class SkyWorld extends World {
     const out = ramp(0.4, 0.82, p), H = tall ? 3.5 * this.slim(n) : 4.7, W = H * this.site.ratio;
     const home = new Vector3(tall ? 0 : 3.75 * wide, (tall ? -0.85 : 0.15) - sink, tall ? -3.4 : -1.4), from = new Vector3(P.x - 16, P.y - 1.2, P.z - 3);
     this.site.position.lerpVectors(from, home, out);
+    // On a wide window the words stand on the left: it passes over them, small and high, and comes down beside them
+    const down = tall ? out : ramp(0.5, 1, out), size = tall ? 1 : mix(0.42, 1, down);
+    if (!tall) this.site.position.set(mix(from.x + 5, home.x, 1 - (1 - out) ** 2), mix(4, home.y, down), mix(from.z, home.z, out));
     this.site.position.y += Math.sin(t * 0.8) * 0.06;
     this.site.rotation.set(0.02 + n.y * 0.05, mix(0.7, tall ? 0.05 : -0.14, out) + n.x * 0.12, mix(0.1, tall ? 0.02 : 0.035, out));
-    this.site.scale.setScalar(H);
+    this.site.scale.setScalar(H * size);
     this.site.visible = p > 0.38;
     const V = this.site.material.uniforms;
     V.t.value = t;

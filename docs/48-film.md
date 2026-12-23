@@ -8,7 +8,7 @@ from that site is the feeling only (you scroll, and travel). Nothing of its word
 
 | World | What you see | How it hands over to the next |
 | --- | --- | --- |
-| Name (`src/film/name.ts`) | Mann's real logo in black glass, lime Λs. Type a business name and it becomes that name | The camera flies through the logo, into the sky behind it |
+| Name (`src/film/name.ts`) | Mann's real logo, in cream with its two lime Λs. Type a business name and it becomes that name | The camera flies through the logo, into the sky behind it |
 | Krish (`sky.ts`) | An airliner over the clouds pulls the client's website in as a banner | The camera dives into the clouds |
 | Nest & Rest (`bubble.ts`, `suds.ts`) | A house inside a soap bubble; the bubble bursts and the website is there | Seen from inside, the bubble's skin tears open on the next world |
 | Samp (`hair.ts`) | A river of hair, a hair dryer, the website blown in like silk | A curtain of hair is blown across |
