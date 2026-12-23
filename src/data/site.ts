@@ -55,11 +55,12 @@ export const profile = {
   serviceArea: 'Toronto and the GTA',
   /**
    * Real portrait only. Since 23 Nov 2026 this is the square portrait Mann supplied (dark background, green
-   * glow), used in the home hero and on About, and as public/brand/mann-patel-portrait.jpg for structured data.
+   * glow), used as public/brand/mann-patel-portrait.jpg for structured data. Home and About show Mann cut out of it on a
+   * plain colour, so the description names no background.
    */
   portrait: {
     src: portraitImage,
-    alt: 'Mann Patel smiling, in a dark green sweatshirt, against a dark background with a soft green glow.',
+    alt: 'Mann Patel smiling, in a dark green sweatshirt.',
   } as null | { src: ImageMetadata; alt: string },
   contact: {
     /** Public business email (Cloudflare Email Routing forwards it to Mann's inbox). */
