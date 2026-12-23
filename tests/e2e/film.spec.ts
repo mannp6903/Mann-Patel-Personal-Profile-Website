@@ -228,6 +228,45 @@ test.describe('Film: with still pictures', () => {
     await context.close();
   });
 
+  // 23 Dec 2026: everyone sees the pictures first, and some computers nothing else. On ordinary laptops the logo's picture was
+  // painted over "I build websites.", and on phones the projects' stood behind the buttons or lost their sides.
+  test('no picture is ever over or behind the words, and none is cut off, whatever the window', async ({ page }) => {
+    test.setTimeout(120_000);
+    const said: string[] = [];
+    for (const [width, height] of [[960, 540], [900, 500], [1024, 490], [1024, 768], [1280, 600], [1366, 650], [1440, 800], [1536, 730], [1920, 950], [2560, 1300], [344, 882], [360, 640], [390, 664], [412, 915], [768, 1024], [800, 820]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/?film=still');
+      said.push(...(await page.evaluate(([w, h]) => {
+        const out: string[] = [], at = `${w}×${h}`, box = (e: Element | null) => e!.getBoundingClientRect();
+        // The first screen: the logo ends above the first words, and the last of them is inside the window
+        const logo = document.querySelector('#hero .still img') as HTMLImageElement, l = box(logo), hero = document.querySelector('#hero')!;
+        const drawn = Math.min(l.height, l.width / (logo.naturalWidth / logo.naturalHeight)), foot = l.top + (l.height + drawn) / 2;
+        const first = Math.min(...[...hero.querySelectorAll('h1, .hero__me')].map((e) => box(e).top).filter((_, i) => w > h ? !i : true));
+        // It once had no size at all in a short window (23 Dec 2026)
+        if (drawn < 60) out.push(`${at}: the logo is ${Math.round(drawn)} px high`);
+        if (w > h && foot > first + 2) out.push(`${at}: the logo ends at ${Math.round(foot)}, the headline starts at ${Math.round(first)}`);
+        for (const e of hero.querySelectorAll('h1, p, input, a, button')) if (box(e).height && box(e).bottom > h - 4) out.push(`${at}: “${e.textContent!.trim().slice(0, 30)}” ends at ${Math.round(box(e).bottom)}`);
+        for (const id of ['work', 'nest', 'samp', 'me']) {
+          const room = document.getElementById(id)!, pic = room.querySelector<HTMLElement>('.still')!, p = box(pic), say = room.querySelector('[data-say]')!, top = box(room.querySelector('[data-in]') ?? room).top;
+          const words = Math.max(...[...say.querySelectorAll('h1, h2, p, a')].map((e) => box(e).bottom));
+          if (w > h) {
+            // Mann's hair is a fifth of the way down his picture: below the menu, not behind it
+            const hair = p.top + p.height * 0.2 - top, bar = box(document.querySelector('[data-header]')).height;
+            if (id === 'me' && hair < bar) out.push(`${at}: Mann’s hair is at ${Math.round(hair)}, the header ends at ${Math.round(bar)}`);
+            continue;
+          }
+          // Where the subject stands in its picture (seat.json)
+          const [sw, sh, sy] = ['--w', '--h', '--y'].map((v) => parseFloat(pic.style.getPropertyValue(v)));
+          const a = p.top + p.height * (sy - sh / 2), z = p.top + p.height * (sy + sh / 2), left = p.left + p.width * (0.5 - sw / 2), right = left + p.width * sw;
+          if (a < words - 1) out.push(`${at} #${id}: starts at ${Math.round(a - top)}, the words end at ${Math.round(words - top)}`);
+          if (z - top > h + 1 || left < -1 || right > w + 1) out.push(`${at} #${id}: ${[left, right, z - top].map(Math.round)} is not all in the window`);
+        }
+        return out;
+      }, [width, height])));
+    }
+    expect(said).toEqual([]);
+  });
+
   test('a browser that can’t read AVIF gets a WebP of every picture', async ({ page }) => {
     await page.goto('/');
     const files = await page.locator('main .still').evaluateAll((els) =>
@@ -327,20 +366,23 @@ test.describe('Film: the visitor’s own name', () => {
   });
 
   test('a long name, an accent and an emoji are shown whole and never push the page sideways', async ({ page }) => {
-    // 896 px is the narrowest window that has the field
-    for (const [w, h] of [[896, 600], [1440, 900]]) {
+    // 896 px is the narrowest window that has the field. At 1366×650 “Rosa’s Bakery” stood on four lines, broken inside its
+    // words, over the headline and the field (23 Dec 2026)
+    for (const [w, h] of [[896, 600], [1280, 600], [1366, 650], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/?film=still');
-      for (const name of ['Scarborough Home Cleaning', 'Café Zoë', 'Rosa 🌹', 'WWWWWWWWWWWWWWWWWWWWWWWW']) {
+      for (const name of ['Rosa’s Bakery', 'Scarborough Home Cleaning', 'Café Zoë', 'Rosa 🌹', 'WWWWWWWWWWWWWWWWWWWWWWWW']) {
         await page.locator('[data-yours]').fill(name);
         const flat = page.locator('#hero [data-yours-flat]');
-        await expect(flat).toHaveText(new RegExp(`^${name.slice(0, 24).trim()}$`, 'i'));
+        await expect(flat).toHaveText(new RegExp(`^${name.slice(0, 24).trim().replace(/ /g, '\\s')}$`, 'i'));
         const over = await page.evaluate(() => {
           const e = document.querySelector('#hero [data-yours-flat]')!, r = document.createRange();
           r.selectNodeContents(e);
-          return { right: r.getBoundingClientRect().right - innerWidth, page: document.documentElement.scrollWidth - innerWidth };
+          const b = r.getBoundingClientRect();
+          return { down: b.bottom - document.querySelector('#hero h1')!.getBoundingClientRect().top, left: -b.left, lines: new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size - e.textContent!.split('\n').length, right: b.right - innerWidth, page: document.documentElement.scrollWidth - innerWidth };
         });
-        expect(over.right, `${name} at ${w}`).toBeLessThanOrEqual(0);
+        expect(over.lines, `${name} at ${w}: broken inside a word`).toBe(0);
+        for (const side of [over.right, over.left, over.down]) expect(side, `${name} at ${w}: ${JSON.stringify(over)}`).toBeLessThanOrEqual(1);
         expect(over.page, `${name} at ${w}`).toBeLessThanOrEqual(0);
       }
     }
@@ -425,20 +467,97 @@ test.describe('Film: live', () => {
   });
 
   // The same day: flicking past the 3D on About left the header without a ground, and the page's words ran through the menu.
-  test('the header is see-through only over the 3D: never with words passing under it', async ({ page }) => {
+  test('the header is see-through only over a world: never with words passing under it', async ({ page }) => {
     test.setTimeout(150_000);
     await page.setViewportSize({ width: 390, height: 664 });
     const ground = () => page.locator('[data-header]').evaluate((e) => getComputedStyle(e).backgroundColor);
-    await live(page, '/about/');
-    await expect.poll(ground).toBe('rgba(0, 0, 0, 0)');
-    await page.evaluate(() => scrollTo({ top: 1400, behavior: 'instant' }));
-    await expect.poll(ground).toBe('rgb(242, 241, 236)');
+    // A solid band above the still picture looked like a mistake (23 Dec 2026): the same over both
+    for (const how of ['still', 'live']) {
+      if (how === 'live') await live(page, '/about/');
+      else await page.goto('/about/?film=still');
+      await expect.poll(ground, how).toBe('rgba(0, 0, 0, 0)');
+      // The first words are half under it, then the page's own
+      if (how === 'still') {
+        await page.locator('#top h1').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top - 20, behavior: 'instant' }));
+        await expect.poll(ground).toBe('rgb(212, 248, 74)');
+      }
+      await page.evaluate(() => scrollTo({ top: 1400, behavior: 'instant' }));
+      await expect.poll(ground, how).toBe('rgb(242, 241, 236)');
+    }
     // And at the end of Home, where the last words scroll away
     await live(page);
     await expect(page.locator('#me')).toHaveClass(/is-ready/, { timeout: 60_000 });
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await wordsUp(page, '#me');
     await expect.poll(ground, SLOW).toBe('rgb(212, 248, 74)');
+  });
+
+  // The plane's wing, the hair dryer and the black letters HI slid up behind the menu, and made it unreadable (23 Dec 2026)
+  test('on a wide window no picture slides up behind the menu', async ({ page }) => {
+    test.setTimeout(90_000);
+    const clear = () => page.locator('[data-header]').evaluate((e) => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)');
+    const end = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await page.setViewportSize({ width: 1366, height: 712 });
+    await page.goto('/?film=still');
+    for (const id of ['work', 'nest', 'samp', 'me']) {
+      await goTo(page, `#${id}`);
+      await expect.poll(clear, `${id}, in its place`).toBe(true);
+      await page.evaluate(() => scrollBy({ top: 60, behavior: 'instant' }));
+      await expect.poll(clear, `${id}, on its way up`).toBe(false);
+    }
+    await end();
+    await expect.poll(clear, 'the end of the page').toBe(false);
+    // The letters start 24% of the way down Mann's picture (hi.ts): whole below the header there too, not cut off by it
+    const [letters, bar] = await page.evaluate(() => [document.querySelector('#me .still')!.getBoundingClientRect(), document.querySelector('[data-header]')!.getBoundingClientRect()].map((r, i) => (i ? r.bottom : r.top + r.height * 0.24)));
+    expect(letters).toBeGreaterThanOrEqual(bar);
+    // The live one is in the same place at the end
+    await page.setViewportSize({ width: 960, height: 540 });
+    await live(page);
+    await end();
+    await expect.poll(clear, SLOW).toBe(false);
+    await page.evaluate(() => scrollBy({ top: -60, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    expect(await clear()).toBe(false);
+  });
+
+  // 23 Dec 2026: at one flick a second the words were up for half of each second at most, between full screens of fog and hair
+  test('one flick a second: every world is reached with its words up, and never long without any', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 400, height: 260 });
+    // A clock that moves a thirtieth of a second at a time, however long a frame takes to draw here
+    await page.addInitScript(() => {
+      let now = 1000, waiting: FrameRequestCallback[] = [];
+      performance.now = () => now;
+      window.requestAnimationFrame = (f) => waiting.push(f);
+      const w = window as unknown as { tick: (ms: number) => void };
+      w.tick = (ms) => {
+        now += ms;
+        const run = waiting;
+        waiting = [];
+        for (const f of run) f(now);
+      };
+      const id = setInterval(() => (document.documentElement?.classList.contains('film-live') ? clearInterval(id) : w.tick(16)), 16);
+    });
+    // (Playwright waits by the page's own frames unless told otherwise, and those are ours now)
+    await page.goto('/?film=live');
+    await page.waitForFunction(() => document.documentElement.classList.contains('film-live'), null, { timeout: 45_000, polling: 100 });
+    await page.waitForFunction(() => ((window as unknown as { tick: (ms: number) => void }).tick(1), document.querySelectorAll('.world.is-ready').length === 6), null, { timeout: 90_000, polling: 200 });
+    const seen = await page.evaluate(async () => {
+      const w = window as unknown as { tick: (ms: number) => void }, out: string[] = [], h = innerHeight, n = Math.ceil((document.documentElement.scrollHeight - h) / (0.7 * h)) + 1, flicks = Array.from({ length: n }, (_, i) => 0.4 + i);
+      for (let f = 0; f < 30 * (n + 1); f++) {
+        const s = f / 30, y = flicks.reduce((a, t) => a + (s <= t ? 0 : 0.7 * h * (1 - Math.exp(-(s - t) * 5.5))), 0);
+        scrollTo({ top: y, behavior: 'instant' });
+        dispatchEvent(new Event('scroll'));
+        w.tick(1000 / 30);
+        out.push(document.querySelector('[data-said]')?.id ?? '');
+        if (!(f % 10)) await new Promise((r) => setTimeout(r));
+      }
+      return out;
+    });
+    const longest = Math.max(...seen.map((id) => id || '·').join(' ').split(/ ?\w+ ?/).map((q) => q.split('·').length - 1));
+    expect([...new Set(seen.filter(Boolean))]).toEqual(ROOMS);
+    expect(longest / 30, 'seconds without words').toBeLessThan(0.75);
+    for (const id of ROOMS) expect(seen.filter((q) => q === id).length / 30, `#${id}`).toBeGreaterThan(0.45);
   });
 
   // 23 Dec 2026: on a tablet or a phone on its side, and in a squarer window, the longest words ran into what stands beside them

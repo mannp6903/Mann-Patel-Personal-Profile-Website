@@ -2,7 +2,7 @@
 import {
   BackSide, BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace,
-  Texture, Vector2, Vector3, type IUniform, type MeshPhysicalMaterialParameters, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer,
+  Texture, Vector2, Vector3, Vector4, type IUniform, type MeshPhysicalMaterialParameters, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer,
 } from 'three';
 
 export const INK = '#0b0b0a', CREAM = '#f2f1ec', LIME = '#d4f84a';
@@ -139,7 +139,10 @@ export const darkroom = (r: WebGLRenderer, k = 1): Texture => studio(r, {
 });
 
 /* ── The painted backdrop: a full-window picture made by a few lines of arithmetic, in exact screen colours ── */
-export const FULL = 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }';
+export const FULL = 'uniform vec4 part; varying vec2 vUv; void main(){ vUv = part.xy + (position.xy * 0.5 + 0.5) * part.zw; gl_Position = vec4(position.xy, 1.0, 1.0); }';
+/** The part of the window that is drawn, from its lower left corner. All of it, but for a still picture with some to spare
+ *  on every side (tools/film/stills.mjs). */
+export const part = new Vector4(0, 0, 1, 1);
 export const hex = (c: string) => new Color().setStyle(c, '').convertLinearToSRGB();
 /** A colour as the screen shows it, for shaders that write the screen directly. */
 export function flat(c: string): Vector3 {
@@ -148,7 +151,7 @@ export function flat(c: string): Vector3 {
 }
 export function backdrop(body: string, uniforms: Record<string, IUniform>): Mesh<PlaneGeometry, ShaderMaterial> {
   const m = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-    uniforms: { t: { value: 0 }, asp: { value: 1 }, ...uniforms }, vertexShader: FULL, depthTest: false, depthWrite: false, toneMapped: false,
+    uniforms: { t: { value: 0 }, asp: { value: 1 }, part: { value: part }, ...uniforms }, vertexShader: FULL, depthTest: false, depthWrite: false, toneMapped: false,
     fragmentShader: `uniform float t, asp; ${Object.entries(uniforms).map(([k, v]) => `uniform ${v.value instanceof Vector3 ? 'vec3' : v.value instanceof Vector2 ? 'vec2' : v.value instanceof Texture ? 'sampler2D' : 'float'} ${k};`).join(' ')} varying vec2 vUv;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){ vec2 p = vUv; vec3 c; ${body} c += (hash(gl_FragCoord.xy) - 0.5) / 255.0 * 1.6; gl_FragColor = vec4(c, 1.0); }`,
@@ -159,6 +162,10 @@ export function backdrop(body: string, uniforms: Record<string, IUniform>): Mesh
 }
 
 /* ── A world ── */
+export interface Seat { x: number; y: number; w: number; h: number }
+/** How much of the room under the words the subject may fill from top to bottom, and how much of what is left is above it
+ *  (Still.astro and tools/film/stills.mjs do the same sum). */
+export const FILL = 0.96, REST = 0.4;
 export interface Now {
   /** Progress through its own stretch of the page, 0 to 1. */ p: number;
   /** Arriving, 0 to 1, and leaving, 0 to 1. */ come: number; go: number;
@@ -167,7 +174,7 @@ export interface Now {
   w: number; h: number; tall: boolean;
   /** Real pixels to a page pixel. */ dpr: number;
   /** The box the page's layout keeps free for the subject ([data-seat]): its middle and size, as parts of the window. */
-  seat: { x: number; y: number; w: number; h: number } | null;
+  seat: Seat | null;
   /** How far the words beside it have been scrolled up, in windows. */ lift?: number;
 }
 export abstract class World {
@@ -181,13 +188,19 @@ export abstract class World {
   tap(_x: number, _y: number): boolean {
     return false;
   }
-  /** How much smaller things stand on the narrowest phones, so their sides stay in the window. */
-  protected slim(n: Now): number {
-    return n.tall ? Math.min(1, n.w / n.h / 0.51) : 1;
-  }
-  /** On a tall window the words are above the subject: how much further down than usual they end, in windows. */
-  protected low(n: Now): number {
-    return n.tall && n.seat ? clamp(n.seat.y - 0.655, -0.05, 0.12) * (1 - n.go) : 0;
+  /** On a tall window, the room it has been given and where in it the subject stands, as parts of the window
+   *  (tools/film/stills.mjs and tests/e2e/film.spec.ts read it). */
+  held: Seat | null = null;
+  /** On a tall window the words are above the subject. `fov` is a view, and `box` where it would show the subject: its
+   *  middle from the top, its width and height, all in window heights. This is the view and the middle for `frame` that put
+   *  the subject in the room under the words instead: as wide as they are, unless that is too tall for it. */
+  protected beneath(n: Now, fov: number, box: { y: number; w: number; h: number }): [fov: number, y: number] {
+    if (!n.tall || !n.seat) return [this.open(n, fov), 0.5];
+    const { seat: s } = n, asp = n.w / n.h, size = clamp(Math.min((s.w * asp) / box.w, (s.h * FILL) / box.h), 0.3, 1.4), h = box.h * size, top = s.y - s.h / 2 + (s.h - h) * REST;
+    this.held = { x: 0.5, y: top + h / 2, w: (box.w * size) / asp, h };
+    // Leaving, it goes to the middle of the window again
+    const k = 1 - clamp(n.go / 0.5) ** 2, z = mix(1, size, k);
+    return [(Math.atan(Math.tan((fov * Math.PI) / 360) / z) * 360) / Math.PI, mix(0.5, top + h / 2 - (box.y - 0.5) * size, k)];
   }
   /** Beside the words, how far to the right things stand, 0 to 1. A squarer window than 8:5 keeps that one's composition. */
   protected wide(n: Now): number {
@@ -202,7 +215,7 @@ export abstract class World {
     const c = this.cam;
     c.fov = fov;
     c.aspect = n.w / n.h;
-    c.setViewOffset(n.w, n.h, (0.5 - x) * n.w, (0.5 - y + (n.lift ?? 0)) * n.h, n.w, n.h);
+    c.setViewOffset(n.w, n.h, (0.5 - x + part.x) * n.w, (0.5 - y + (n.lift ?? 0) + 1 - part.y - part.w) * n.h, part.z * n.w, part.w * n.h);
   }
 }
 export function each(o: Object3D, f: (m: Mesh) => void): void {

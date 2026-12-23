@@ -1,7 +1,7 @@
 /** The third world, for Nest & Rest Cleaning: a house kept spotless inside a soap bubble, over a bank of foam. A second
  *  bubble floats the business's real website in, and pops. */
 import { BackSide, DirectionalLight, Group, HemisphereLight, InstancedMesh, Matrix4, MeshPhysicalMaterial, MeshStandardMaterial, SphereGeometry, Vector3, type Mesh, type ShaderMaterial, type WebGLRenderer } from 'three';
-import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outCubic, picture, ramp, shaded, studio, type Now } from './kit';
+import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outCubic, part, picture, ramp, shaded, studio, type Now } from './kit';
 import { Screen } from './screen';
 import { Bubbles, bubble, foam } from './suds';
 import houseUrl from '../assets/film/house.bin?url';
@@ -42,8 +42,9 @@ export class BubbleWorld extends World {
     this.home.add(this.house, ...this.skin);
     this.small = new Bubbles(56, { x: 9.5, y0: -7, y1: 7.5, z0: -7, z1: 5 });
     this.small.renderOrder = 6;
-    // Rows of foam, the front ones lower
-    this.suds = foam(430, (i, q) => {
+    // Rows of foam, the front ones lower; and more under them for the tallest windows
+    this.suds = foam(620, (i, q) => {
+      if (i >= 430) return [(q() - 0.5) * 22, -7.4 - q() * 4.6, 6.4 + q() * 1.4, 0.45 + q() ** 1.6 * 0.95];
       const row = (i % 5) / 4, x = (q() - 0.5) * 34, z = mix(-5, 6, row) + q() * 1.6, heap = Math.sin(x * 0.55 + row * 4) * 0.4 + Math.sin(x * 1.3 + row * 9) * 0.22;
       return [x, -5.9 - row * 0.62 + heap + q() * 0.75, z, 0.32 + q() ** 1.6 * 0.95];
     });
@@ -78,10 +79,11 @@ export class BubbleWorld extends World {
     const { t, p, tall } = n, wide = this.wide(n), come = n.come, go = n.go, U = this.bg.material.uniforms;
     U.t.value = t;
     U.asp.value = n.w / n.h;
-    this.frame(n, this.open(n, 34), 0.5, 0.5 + this.low(n));
+    const [fov, mid] = this.beneath(n, 34, { y: 0.606, w: 0.31 * this.site.ratio, h: 0.31 });
+    this.frame(n, fov, 0.5, mid);
     const near = ramp(0, 0.42, go), b = ramp(0.4, 0.78, p);
     // The house on the right; then it drifts up and back, and the site takes its place
-    const X = tall ? 0 : 3.35 * wide, Y = tall ? -1.0 : 0.35, slim = this.slim(n), S = tall ? 0.62 * slim : 0.94;
+    const X = tall ? 0 : 3.35 * wide, Y = tall ? -1.0 : 0.35, S = tall ? 0.62 : 0.94;
     const at = new Vector3(mix(X, tall ? 1.1 : 5.9, b), mix(Y, tall ? -6.4 : 2.0, b) + Math.sin(t * 0.8) * 0.12, mix(0, tall ? -5 : -6, b));
     // Leaving: the camera goes into the big bubble
     at.lerp(new Vector3(0, 0, 0), near);
@@ -101,10 +103,12 @@ export class BubbleWorld extends World {
     this.suds.position.y = mix(13, tall ? 1.0 : 0.7, outCubic(come)) - near * 1.5 - (tall ? 0.4 : 0);
     ((this.suds.material as ShaderMaterial).uniforms.t.value = t);
     this.dir.set(n.x, n.y, 0.5).unproject(this.cam).sub(this.cam.position).normalize();
-    this.small.material.uniforms.top.value.set(...((tall ? [-0.02, 0.12] : [0.6, 0.78]) as [number, number]));
+    // Gone before they reach the words
+    const clear = tall && n.seat ? 1 - n.seat.y + n.seat.h / 2 : 0.9, up = (y: number) => ((y - part.y) / part.w) * 2 - 1;
+    this.small.material.uniforms.top.value.set(up(clear - 0.09), up(clear - 0.02));
     this.small.step(t, n.dt, this.cam.position, this.dir, n.on);
 
-    const out = ramp(0.36, 0.74, p), H = tall ? 3.2 * slim : 5.0, home = new Vector3(tall ? 0 : 3.35 * wide, tall ? -0.95 : -0.05, 0.6), r = (Math.hypot(H, H * this.site.ratio) / 2) * 1.03;
+    const out = ramp(0.36, 0.74, p), H = tall ? 3.2 : 5.0, home = new Vector3(tall ? 0 : 3.35 * wide, tall ? -0.95 : -0.05, 0.6), r = (Math.hypot(H, H * this.site.ratio) / 2) * 1.03;
     this.site.visible = p > 0.34;
     this.site.position.lerpVectors(new Vector3(home.x + (tall ? 0.5 : 2.5), -12.5, 1.5), home, out);
     this.site.position.y += Math.sin(t * 0.9) * 0.08;

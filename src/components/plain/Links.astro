@@ -43,9 +43,10 @@ const { label, items, id } = Astro.props;
     gap: 0 var(--s-5);
     padding: 0;
   }
-  /* A link on two lines keeps clear of the next one. */
+  /* A link on two lines keeps as clear of the next one as a short one does. */
   .lks a {
-    padding-block: 0.125rem;
+    padding-block: 0.4375rem;
+    line-height: 1.25;
   }
   @media (min-width: 48em) {
     .lks {

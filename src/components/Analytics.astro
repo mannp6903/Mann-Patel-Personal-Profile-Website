@@ -41,11 +41,11 @@ import { PUBLIC_GA4_ID } from 'astro:env/client';
     if (choice === 'granted') loadGa();
     if (box) {
       const root = document.documentElement;
-      // While the prompt is open: focus and in-page jumps stop above it (scroll padding), and the page gets the same
-      // room at the bottom, so the last footer links can still scroll clear of it.
+      // While the prompt is open: focus and in-page jumps stop above it (scroll padding), and the footer gets the
+      // same room at its foot, so the last footer links can still scroll clear of it.
       const reserve = () => {
         root.style.scrollPaddingBottom = box.hidden ? '' : `${box.offsetHeight + 16}px`;
-        document.body.style.paddingBottom = box.hidden ? '' : `${box.offsetHeight}px`;
+        document.querySelector<HTMLElement>('.ftr')!.style.paddingBottom = box.hidden ? '' : `${box.offsetHeight}px`;
       };
       addEventListener('resize', reserve, { passive: true });
       let opener: HTMLElement | null = null;
@@ -165,6 +165,9 @@ import { PUBLIC_GA4_ID } from 'astro:env/client';
       gap: var(--s-5);
       font-size: var(--fs-sm);
       line-height: 1.45;
+    }
+    .consent__text {
+      max-width: none;
     }
     .consent__btn {
       font-size: var(--fs-sm);

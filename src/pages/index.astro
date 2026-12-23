@@ -6,10 +6,12 @@
  * The page is ordinary: headings, words and links in order, native scrolling, a picture in every section. Where the device
  * can, src/film draws the same worlds live behind the same words, and scrolling flies from each into the next.
  */
+import { keep } from '../lib/keep';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Reel from '../components/film/Reel.astro';
 import World from '../components/film/World.astro';
+import Seat from '../components/film/Seat.astro';
 import Still from '../components/film/Still.astro';
 import PriceList from '../components/film/PriceList.astro';
 import mann from '../assets/film/mann.webp';
@@ -63,11 +65,13 @@ const mail = emailHref();
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: false }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
   <Reel>
-    <World world="name" id="hero" tone="ink" own aria-labelledby="hero-title">
+    <World world="name" id="hero" tone="ink" aria-labelledby="hero-title">
       <div class="hero">
-        <div class="hero__seat" data-seat>
-          <Still file="name" first high={false} sizes="(min-width: 56em) 60vw, 92vw" />
-          <span class="hero__yours" data-yours-flat aria-hidden="true"></span>
+        <div class="hero__logo">
+          <div class="hero__seat" data-seat>
+            <Still file="name" first high={false} sizes="(min-width: 56em) 60vw, 92vw" />
+            <span class="hero__yours" data-yours-flat aria-hidden="true"></span>
+          </div>
         </div>
         <div class="hero__say">
           <h1 id="hero-title">I build websites.</h1>
@@ -88,12 +92,12 @@ const mail = emailHref();
       jobs.map((j, i) => (
         <World world={j.world} id={i ? j.id : 'work'} tone={j.tone} aria-labelledby={`${j.id}-h`}>
           <article class="beside job">
-            <h2 id={`${j.id}-h`}>{j.name}</h2>
+            <h2 id={`${j.id}-h`}>{keep(j.name)}</h2>
             <p>{j.line}</p>
             <a class="btn btn--plain" href={j.href}>
               See the project<span class="visually-hidden">: {j.name}</span>
             </a>
-            <div data-seat />
+            <Seat file={j.world} />
           </article>
         </World>
       ))
@@ -101,20 +105,20 @@ const mail = emailHref();
 
     {
       pricesPublished && (
-        <World world="prices" id="prices" tone="paper" stills={listedPrices.map((p) => ({ for: p.big.text, file: p.big.still }))} aria-labelledby="prices-h">
+        <World world="prices" id="prices" tone="paper" aria-labelledby="prices-h">
           <div class="prices">
             <div class="prices__say">
               <h2 id="prices-h">Prices</h2>
               <p>Canadian dollars, plus tax.</p>
             </div>
-            <div class="prices__seat" data-seat />
+            <Seat class="prices__seat" file={listedPrices.map((p) => ({ for: p.big.text, file: p.big.still }))} />
             <PriceList />
           </div>
         </World>
       )
     }
 
-    <World world="hi" id="me" tone="lime" alt="Mann Patel, smiling" aria-labelledby="me-h">
+    <World world="hi" id="me" tone="lime" aria-labelledby="me-h">
       <div class="beside me">
         <h2 id="me-h">I’m Mann.</h2>
         <p>You deal with me directly, and the site is yours. <a class="link" href="/about/">About me</a></p>
@@ -123,7 +127,7 @@ const mail = emailHref();
           {mail && <a class="me__big" href={mail} data-contact="email">{contact.email}</a>}
         </div>
         <a class="btn" href={cta.checkHref}>{cta.check}</a>
-        <div data-seat></div>
+        <Seat file="hi" alt="Mann Patel, smiling" />
       </div>
     </World>
   </Reel>
@@ -149,28 +153,50 @@ const mail = emailHref();
   /* ── The logo, the first words, the field that changes the logo; and Mann ── */
   .hero {
     display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(18rem, 35%, 34rem);
+    /* The least height the logo gets is the row's: as a min-height of the box, a short window measured the logo from none. */
+    grid-template: minmax(8rem, 1fr) auto / minmax(0, 1fr) clamp(18rem, 35%, 34rem);
     gap: var(--s-5) clamp(var(--s-5), 4vw, var(--s-8));
     padding-top: var(--s-4);
   }
-  .hero__seat {
+  .hero__logo {
     position: relative;
-    min-height: 11rem;
+    container-type: size;
+  }
+  /* As large as its room allows, standing over the words. */
+  .hero__seat {
+    --h: min(100cqh, 100cqw / 1.86);
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--h) * 0.93);
+    width: calc(var(--h) * 1.86);
+    height: var(--h);
   }
   /* The still has the reflection in it, which the live letters let fall out of their box: the same size and place in both. */
   .hero__seat :global(.still) {
     bottom: -17%;
   }
-  /* The logo starts where the words do, and leaves room for its reflection. */
+  /* The logo starts where the words do, and its reflection ends above them. */
   @media (min-width: 56em), (max-height: 30em) and (min-width: 36em) {
     .hero__seat {
-      justify-self: start;
-      max-width: 100%;
-      margin-bottom: var(--s-5);
-      aspect-ratio: 1.86;
+      --h: min(100cqh / 1.17, 100cqw / 1.86);
+      bottom: calc(var(--h) * 0.17);
+      left: 0;
     }
     .hero__seat :global(.still img) {
       object-position: 0 50%;
+    }
+  }
+  /* On a small laptop the first words keep to one line. */
+  @media (min-width: 78em) and (max-width: 86em) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 31%;
+    }
+  }
+  /* A short window: the button stays inside it. */
+  @media (min-width: 56em) and (max-height: 34em) {
+    .hero {
+      grid-template-rows: minmax(5.5rem, 1fr) auto;
+      padding-top: 0;
     }
   }
   .hero__say {
@@ -206,21 +232,22 @@ const mail = emailHref();
   }
   /* Without the live letters, the visitor's name is set in type. */
   .hero__yours {
+    /* Its lines and its size: src/film/flat.ts */
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 50%;
     display: none;
-    place-items: center;
-    container-type: size;
+    translate: -50% -50%;
     font-family: var(--font-display);
-    font-size: var(--fs-fit);
+    font-size: var(--fs-row);
     line-height: 0.9;
     letter-spacing: var(--track-display);
     text-align: center;
     text-transform: uppercase;
-    overflow-wrap: anywhere;
+    white-space: pre;
   }
   :global(html:not(.film-live) .is-yours) .hero__yours {
-    display: grid;
+    display: block;
   }
   :global(html:not(.film-live) .is-yours .still) {
     visibility: hidden;
@@ -269,9 +296,6 @@ const mail = emailHref();
       gap: var(--s-4);
       padding-top: var(--s-2);
     }
-    .hero__seat {
-      min-height: 0;
-    }
     .hero__me {
       grid-area: auto;
       order: 1;
@@ -313,10 +337,6 @@ const mail = emailHref();
       grid-template: minmax(4rem, 1fr) auto / minmax(0, 1fr) 34%;
       gap: var(--s-2) var(--s-6);
       padding-top: 0;
-    }
-    .hero__seat {
-      min-height: 0;
-      margin-bottom: 0;
     }
     .hero__me {
       grid-area: 1 / 2 / 3 / 3;
@@ -363,7 +383,7 @@ const mail = emailHref();
     margin-top: var(--s-3);
     font-size: var(--fs-lead);
   }
-  .prices__seat {
+  .prices > :global(.prices__seat) {
     grid-area: 1 / 2 / 3 / 3;
   }
 
@@ -409,7 +429,7 @@ const mail = emailHref();
       gap: var(--s-3);
       padding-block: clamp(var(--s-3), 3svh, var(--s-6)) var(--s-5);
     }
-    .prices__seat {
+    .prices > :global(.prices__seat) {
       grid-area: auto;
     }
     .prices__say p {

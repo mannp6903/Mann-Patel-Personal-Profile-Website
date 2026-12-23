@@ -2,6 +2,7 @@
 /** A world's still picture (tools/film/stills.mjs): the first paint, and all there is where the 3D can't or shouldn't run.
  *  It fills the box it is put in. */
 import type { ImageMetadata } from 'astro';
+import seats from '../../assets/film/seat.json';
 
 interface Props {
   file: string;
@@ -13,23 +14,33 @@ interface Props {
   shows?: string;
   hidden?: boolean;
   sizes?: string;
+  /** It is a whole world's, in Seat.astro: on a tall window it goes where the live one would stand. */
+  seat?: boolean;
 }
-const { file, first = false, high = first, alt = '', shows, hidden = false, sizes = '100vw' } = Astro.props;
+const { file, first = false, high = first, alt = '', shows, hidden = false, sizes = '100vw', seat = false } = Astro.props;
+const at = seat ? (seats as Record<string, { r: number; w: number; h: number; y: number }>)[file] : null;
+if (seat && !at) throw new Error(`${file} is not in seat.json: run tools/film/stills.mjs`);
 const all = import.meta.glob<ImageMetadata>('../../assets/film/stills/*.{avif,webp}', { eager: true, import: 'default' });
 const get = (f: string) => {
   const m = all[`../../assets/film/stills/${f}`];
   if (!m) throw new Error(`No still ${f}: run tools/film/stills.mjs`);
   return m;
 };
-const widths = { wide: [960, 1600, 2400], tall: [480, 900] } as const;
+// Mann's has more to spare at the sides, for his shoulders
+const me = file === 'hi';
+const widths = { wide: [960, 1600, 2400], tall: !seat ? [480, 900] : me ? [600, 1200, 1600] : [600, 1200] };
 const set = (k: 'wide' | 'tall') => widths[k].map((w) => `${get(`${file}-${k}-${w}.avif`).src} ${w}w`).join(', ');
 const plain = get(`${file}-wide.webp`);
 ---
 
-<picture class:list={['still', `still--${file}`, !first && 'still--later']} data-still-for={shows} hidden={hidden} aria-hidden={alt ? undefined : 'true'}>
-  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={sizes} data-src-w={widths.tall.at(-1)} />
+<picture
+  class:list={['still', `still--${file}`, !first && 'still--later']}
+  style={at ? `--r:${at.r};--w:${at.w};--h:${at.h};--y:${at.y}` : undefined}
+  data-still-for={shows} hidden={hidden} aria-hidden={alt ? undefined : 'true'}
+>
+  <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={me ? '160vw' : seat ? '124vw' : sizes} data-src-w={widths.tall.at(-1)} />
   <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={get(`${file}-tall.webp`).src} />
-  <source type="image/avif" srcset={set('wide')} sizes={sizes} data-src-w={widths.wide.at(-1)} />
+  <source type="image/avif" srcset={set('wide')} sizes={me ? '130vw' : sizes} data-src-w={widths.wide.at(-1)} />
   <img src={plain.src} width={plain.width} height={plain.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={high ? 'high' : 'auto'} />
 </picture>
 
@@ -53,13 +64,20 @@ const plain = get(`${file}-wide.webp`);
     object-fit: contain;
     object-position: 50% 50%;
   }
-  .still--hi img {
-    object-position: 72% 100%;
-  }
-  /* A phone on its side: clear of the words. */
-  @media (min-aspect-ratio: 1001/1000) and (max-height: 30em) {
+  /* Mann keeps his size to the window's height, or to its width where that is less, with his middle at 73.8% of it: the same
+     sum as src/film/hi.ts. The picture has 15% to spare on each side of a 16:9 window (tools/film/stills.json). */
+  @media (min-aspect-ratio: 1001/1000) {
     .still--hi {
-      left: 6%;
+      --size: min(100svh, 56.25vw);
+      --at-top: auto;
+      --at-right: auto;
+      --at-left: calc(50% + 23.8vw - 1.578 * var(--size));
+      width: calc(2.311 * var(--size));
+      height: var(--size);
+    }
+    .still--hi img {
+      mask: linear-gradient(transparent, black 16%), linear-gradient(to right, transparent, black 9%, black 97%, transparent);
+      mask-composite: intersect;
     }
   }
   /* An almost square window: a little is lost on the right, and nothing reaches the words. */
@@ -68,9 +86,35 @@ const plain = get(`${file}-wide.webp`);
       object-position: 60% 50%;
     }
   }
+  /* In the room under the words (Seat.astro): --r is the picture's shape, and --w, --h and --y the size and the middle of its
+     subject, as parts of it. The subject is as wide as the words or as tall as the room, whichever is less; two fifths of
+     what is left over is above it (src/film/kit.ts, FILL and REST). There is picture to spare on every side, and its edges
+     fade into the world's own colour. */
   @media (max-aspect-ratio: 1/1) {
-    .still--hi img {
-      object-position: 50% 100%;
+    .still[style] {
+      --x: min(var(--side, 100cqw) / var(--w), 100cqh * var(--fill, 0.96) * var(--r) / var(--h));
+      --sides: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+      --top: calc((100cqh - var(--x) * var(--h) / var(--r)) * var(--rest, 0.4) - var(--x) * (var(--y) - var(--h) / 2) / var(--r));
+      width: var(--x);
+      aspect-ratio: var(--r);
+    }
+    .still[style] img {
+      object-position: 50% 50%;
+      mask: linear-gradient(transparent, black 16%, black 96%, transparent), var(--sides);
+      mask-composite: intersect;
+    }
+    /* Mann stands on the foot of the window. */
+    .still--hi[style] {
+      --side: 100vw;
+      --fill: 0.98;
+      --rest: 1;
+    }
+    .still--hi[style] img {
+      mask-image: linear-gradient(transparent, black 16%), var(--sides);
+    }
+    .still[data-still-for] {
+      --fill: 1;
+      --rest: 0.5;
     }
   }
   /* A slow phone fetches the first picture alone (the class goes once the page has loaded: BaseLayout.astro). */

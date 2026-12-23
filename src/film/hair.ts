@@ -93,7 +93,8 @@ export class HairWorld extends World {
     const { t, p, tall } = n, wide = this.wide(n), come = outCubic(n.come), go = n.go, U = this.bg.material.uniforms;
     U.t.value = t;
     U.asp.value = n.w / n.h;
-    this.frame(n, this.open(n, 34), 0.5, 0.5 + this.low(n));
+    const [fov, mid] = this.beneath(n, 34, { y: 0.607, w: 0.315 * this.site.ratio, h: 0.315 });
+    this.frame(n, fov, 0.5, mid);
     this.cam.position.set(n.x * 0.4, n.y * 0.3, 17.5 - ramp(0, 0.6, go) * 5);
     this.cam.rotation.set(n.y * 0.01, -n.x * 0.02, 0);
     this.cam.updateProjectionMatrix();
@@ -119,7 +120,7 @@ export class HairWorld extends World {
     this.wind.material.uniforms.t.value = t;
     this.wind.material.uniforms.a.value = come * (1 - ramp(0, 0.3, go));
 
-    const out = ramp(0.44, 0.88, p), H = tall ? 3.2 * this.slim(n) : 5.0, home = new Vector3(tall ? 0 : 3.35 * wide, tall ? -1.0 : -0.45, 2.2), from = new Vector3(this.rig.position.x - 2.6, this.rig.position.y + 0.4, 0.5);
+    const out = ramp(0.44, 0.88, p), H = tall ? 3.2 : 5.0, home = new Vector3(tall ? 0 : 3.35 * wide, tall ? -1.0 : -0.45, 2.2), from = new Vector3(this.rig.position.x - 2.6, this.rig.position.y + 0.4, 0.5);
     this.site.visible = p > 0.44;
     this.site.position.lerpVectors(from, home, outCubic(out));
     this.site.position.y += Math.sin(out * Math.PI) * 0.9;

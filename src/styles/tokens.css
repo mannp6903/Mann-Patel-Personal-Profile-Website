@@ -74,9 +74,8 @@
   --fs-ui: 1rem;
   --fs-sm: 0.9375rem;
   --fs-label: 0.8125rem;
-  /* The phone menu's four links, by the window's height; and a word that fills the 3D's box (Box.astro). */
+  /* The phone menu's four links, by the window's height. */
   --fs-menu: min(3.5rem, 13svh);
-  --fs-fit: min(17cqw, 60cqh);
 
   --lh-display: 0.94;
   --lh-snug: 1.15;

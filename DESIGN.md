@@ -12,6 +12,10 @@
 > to build trust). It stands again at the end, between the letters HI, and nowhere between. Scrolling chooses a world; the
 > change to it is then played to its end. No stop may show half a world, or one without its words.
 >
+> Nothing in a picture is ever over or behind a word, still or live, at any window: the subject takes the room the words leave.
+> The header is clear over a world until words go under it, or on a wide window the picture. Someone who scrolls a screen a second still sees every project's
+> name and its website.
+>
 > **"Sharp" (22 Dec 2026; `docs/47-sharp.md`). Overrides every round below where they differ.**
 > - **One idea**: words built out of real-looking bricks. One brick picture per page, and it always says something: the name,
 >   the price of the row you opened, HI, FIX, 404. Bricks never decorate, float about, sparkle or glow.

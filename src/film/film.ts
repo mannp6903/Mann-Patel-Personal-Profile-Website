@@ -5,6 +5,7 @@
  *  stops there is one finished picture with its words, never half of two. Native scrolling throughout: every world is held
  *  in the window for a stretch of the page (World.astro), at the very place it has on the plain page, so nothing jumps when
  *  the 3D starts or stops. */
+import { fill } from './flat';
 import { Player, clamp, clean, keep, kept, rows } from './play';
 import type { At, Id, Reel } from './reel';
 
@@ -16,9 +17,9 @@ const parts: Part[] = [...film.querySelectorAll<HTMLElement>('[data-world]')].ma
   el, id: el.dataset.world as Id, inn: el.querySelector<HTMLElement>('[data-in]')!, seat: el.querySelector<HTMLElement>('[data-seat]'), top: 0, box: null, here: 0,
 }));
 /** Seconds to leave each world for the next. */
-const TURN: Partial<Record<Id, number>> = { name: 1.5, sky: 1.35, bubble: 1.3, hair: 1.25, prices: 1.05 };
+const TURN: Partial<Record<Id, number>> = { name: 1.1, sky: 0.95, bubble: 0.95, hair: 0.9, prices: 0.8 };
 /** Where the website a world shows starts from, and where it has arrived; and the seconds that takes. */
-const REST: Partial<Record<Id, number>> = { sky: 0.94, bubble: 0.98, hair: 0.98 }, FROM = 0.33, ARRIVE = 1.7;
+const REST: Partial<Record<Id, number>> = { sky: 0.94, bubble: 0.98, hair: 0.98 }, FROM = 0.36, ARRIVE = 1;
 let vw = 1, vh = 1, ch = 1;
 
 /* ── Where things are ── */
@@ -58,7 +59,7 @@ function locate(): void {
     shown = Math.abs(far) <= v * dt ? go : shown + Math.sign(far) * v * dt;
   }
   const i = Math.floor(shown), f = shown - i;
-  parts.forEach((q, k) => ((k === i && !f) || (k === i + 1 && f > 0.6)) && (q.here = Math.min(1, q.here + dt / ARRIVE)));
+  parts.forEach((q, k) => ((k === i && !f) || (k === i + 1 && f > 0.35)) && (q.here = Math.min(1, q.here + dt / ARRIVE)));
   const p = (q?: Part) => (q && REST[q.id] ? FROM + (REST[q.id]! - FROM) * q.here : 0);
   // Words taller than the window carry what stands beside them along
   const v = host.getBoundingClientRect().top, lift = (q?: Part) => (q ? Math.max(0, (v - q.inn.getBoundingClientRect().top) / ch) : 0);
@@ -71,7 +72,7 @@ let was = '';
 /** The words of a world are there when it is, and gone before it goes; the header takes the colour of the one in front. */
 function dress(): void {
   const reel = play.reel!, at = play.at, go = goal(), front = reel.ready[go] ? reel.front(at, true) : go;
-  const says = !reel.ready[go] || Math.abs(shown - go) < 0.3 ? go : -1;
+  const says = !reel.ready[go] || Math.abs(shown - go) < 0.4 ? go : -1;
   // Behind the sweep of hair, whatever is in front is dark
   const dark = parts[at.i].id === 'hair' && at.s > 0.2 && at.s < 0.8;
   const now = `${front} ${dark} ${says} ${go}`;
@@ -91,9 +92,9 @@ function tellWorlds(r: Reel): void {
   if (held) r.world('prices')?.show(held.dataset.shape!, held.dataset.unit ?? '');
   play.due = true;
 }
+const flat = film.querySelector<HTMLElement>('[data-yours-flat]');
 function tell(): void {
-  const flat = film.querySelector<HTMLElement>('[data-yours-flat]');
-  if (flat) (flat.textContent = mine), flat.closest('[data-world]')!.classList.toggle('is-yours', !!mine);
+  if (flat) flat.closest('[data-world]')!.classList.toggle('is-yours', !!mine), fill(flat, mine, flat.parentElement!);
   film.querySelectorAll<HTMLElement>('[data-still-for]').forEach((p) => (p.hidden = p.dataset.stillFor !== held?.dataset.shape));
   if (play.reel) tellWorlds(play.reel);
 }
@@ -115,9 +116,13 @@ const play = new Player({
     parts.forEach((q) => (q.el.classList.remove('is-ready'), ['data-on', 'data-dark', 'data-said', 'data-gone', 'data-met'].forEach((a) => q.el.removeAttribute(a))));
     (was = ''), (shown = -1);
     document.dispatchEvent(new Event('film:on'));
+    tell();
+    // It stays as pictures: the first scroll fetches all of them, so nobody flicks to an empty world
+    if (!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+      addEventListener('scroll', () => film.querySelectorAll<HTMLImageElement>('.still img').forEach((i) => (i.loading = 'eager')), { once: true, passive: true });
   },
 });
-new ResizeObserver(() => play.reel && (measure(), (play.due = true))).observe(film);
+new ResizeObserver(() => (play.reel ? (measure(), (play.due = true)) : tell())).observe(film);
 // Tabbing to something in another world goes to that world
 film.addEventListener('focusin', (e) => {
   const el = e.target as HTMLElement, q = parts.find((o) => o.el.contains(el));

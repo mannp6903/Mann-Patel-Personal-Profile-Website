@@ -4,7 +4,7 @@ import {
   AdditiveBlending, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedBufferAttribute, InstancedBufferGeometry, Line, LineBasicMaterial, BufferGeometry, BufferAttribute, Mesh,
   MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector3, Vector4, type WebGLRenderer,
 } from 'three';
-import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outCubic, picture, ramp, shaded, studio, type Now } from './kit';
+import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outCubic, part, picture, ramp, shaded, studio, type Now } from './kit';
 import { Screen } from './screen';
 import planeUrl from '../assets/film/plane.bin?url';
 import cloudUrl from '../assets/film/clouds.webp?url';
@@ -143,23 +143,27 @@ export class SkyWorld extends World {
     U.t.value = t;
     U.asp.value = n.w / n.h;
     const dive = ramp(0, 0.5, go), pan = n.x * 0.05;
-    this.frame(n, this.open(n, 38));
+    // On a tall window the airliner and the site behind it are one thing, from the tip of its tail to the foot of the site
+    const [fov, mid] = this.beneath(n, 38, { y: 0.66, w: 0.29 * this.site.ratio, h: 0.49 }), zoom = Math.tan((38 * Math.PI) / 360) / Math.tan((fov * Math.PI) / 360);
+    this.frame(n, fov, 0.5, mid);
     this.cam.position.set(n.x * 0.5, 0.4 + n.y * 0.25 - dive * 8.5, 14 - dive * 3);
     this.cam.rotation.set((tall ? 0.105 : 0.085) + n.y * 0.012 - dive * 0.22, -pan, 0);
     this.cam.near = 0.2;
     this.cam.updateProjectionMatrix();
-    U.lift.value = n.y * 0.012 - dive * 0.3 + (tall ? 0.03 : 0);
+    // The backdrop's own horizon stays with the clouds'
+    U.lift.value = n.y * 0.012 - dive * 0.3 + (tall ? 0.03 + mid + 0.2 * zoom - 0.7 : 0);
     const s = SUN.clone().multiplyScalar(100).add(this.cam.position);
     this.cam.updateMatrixWorld();
     s.project(this.cam);
-    U.sun.value.set(mix(tall ? 0.86 : 0.93, s.x * 0.5 + 0.5, 0.25), s.y * 0.5 + 0.44, 0);
-    if (tall) this.clouds.material.uniforms.words.value.set(1.2, 1.3, 0.6 + dive, 0.72 + dive);
+    U.sun.value.set(mix(tall ? 0.86 : 0.93, part.x + (s.x * 0.5 + 0.5) * part.z, 0.25), part.y + (s.y * 0.5 + 0.5) * part.w - 0.06, 0);
+    const clear = n.seat ? 1 - n.seat.y + n.seat.h / 2 : 0.66;
+    if (tall) this.clouds.material.uniforms.words.value.set(1.2, 1.3, (clear - 0.06 - part.y) / part.w + dive, (clear + 0.04 - part.y) / part.w + dive);
     else this.clouds.material.uniforms.words.value.set(0.42, 0.56, 0.26 + dive, 0.36 + dive);
     this.clouds.material.uniforms.move.value = t * 3.4 + p * 34 + n.come * 26 + dive * 20;
 
     // 1. It comes in over the camera from behind; 2. stands on the right, banking; 3. moves ahead with the site behind it
-    const a = come, b = ramp(0.36, 0.72, p), X = tall ? 0 : 4.5 * wide + 0.3, Y = tall ? 0.5 : 1.65, sink = this.low(n) * 8;
-    const P = new Vector3(mix(mix(-7, X, a), tall ? 1.6 : 6.4, b), mix(mix(6.5, Y, a), tall ? 2.55 : 3.95, b) - sink + Math.sin(t * 0.9) * 0.1, mix(mix(20, tall ? -7.5 : -2.2, a), tall ? -11 : -7.5, b));
+    const a = come, b = ramp(0.36, 0.72, p), X = tall ? 0 : 4.5 * wide + 0.3, Y = tall ? 0.5 : 1.65;
+    const P = new Vector3(mix(mix(-7, X, a), tall ? 1.6 : 6.4, b), mix(mix(6.5, Y, a), tall ? 2.55 : 3.95, b) + Math.sin(t * 0.9) * 0.1, mix(mix(20, tall ? -7.5 : -2.2, a), tall ? -11 : -7.5, b));
     this.rig.position.copy(P);
     this.rig.rotation.order = 'YXZ';
     this.rig.rotation.set(mix(-0.55, mix(-0.34, -0.12, b), a) + Math.sin(t * 0.7) * 0.03 + n.y * 0.06, mix(1.35, mix(0.62, 0.16, b), a) + n.x * 0.1, mix(-0.12, mix(0.14, 0.05, b), a) + Math.sin(t * 0.55) * 0.02);
@@ -168,8 +172,8 @@ export class SkyWorld extends World {
     ((this.lamp.material as ShaderMaterial).uniforms.a.value = Math.pow(Math.max(0, Math.sin(t * 3.1)), 24) * 1.6);
 
     // The site, towed: it unrolls behind the tail and settles facing you
-    const out = ramp(0.4, 0.82, p), H = tall ? 3.5 * this.slim(n) : 4.7, W = H * this.site.ratio;
-    const home = new Vector3(tall ? 0 : 3.75 * wide, (tall ? -0.85 : 0.15) - sink, tall ? -3.4 : -1.4), from = new Vector3(P.x - 16, P.y - 1.2, P.z - 3);
+    const out = ramp(0.4, 0.82, p), H = tall ? 3.5 : 4.7, W = H * this.site.ratio;
+    const home = new Vector3(tall ? 0 : 3.75 * wide, tall ? -0.85 : 0.15, tall ? -3.4 : -1.4), from = new Vector3(P.x - 16, P.y - 1.2, P.z - 3);
     this.site.position.lerpVectors(from, home, out);
     // On a wide window the words stand on the left: it passes over them, small and high, and comes down beside them
     const down = tall ? out : ramp(0.5, 1, out), size = tall ? 1 : mix(0.42, 1, down);

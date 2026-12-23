@@ -3,9 +3,11 @@
  * Work (docs/48-film.md): the three projects, each in its own world, one window tall. Each says what it is (a client's
  * site, my own business, a design preview) and links to its case study.
  */
+import { keep } from '../../lib/keep';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Reel from '../../components/film/Reel.astro';
 import World from '../../components/film/World.astro';
+import Seat from '../../components/film/Seat.astro';
 import { jobs } from '../../data/jobs';
 import { breadcrumbJsonLd } from '../../lib/seo';
 
@@ -23,15 +25,15 @@ const crumbs = breadcrumbJsonLd([
   <Reel>
     {
       jobs.map((j, i) => (
-        <World world={j.world} id={j.id} tone={j.tone} first={!i} aria-labelledby={i ? `${j.id}-h` : undefined}>
+        <World world={j.world} id={j.id} tone={j.tone} aria-labelledby={i ? `${j.id}-h` : undefined}>
           <article class="beside wk">
             {!i && <h1>Websites I’ve built</h1>}
-            <h2 id={`${j.id}-h`}>{j.name}</h2>
+            <h2 id={`${j.id}-h`}>{keep(j.name)}</h2>
             <p>{j.line}</p>
             <a class="btn btn--plain" href={j.href}>
               See the project<span class="visually-hidden">: {j.name}</span>
             </a>
-            <div data-seat />
+            <Seat file={j.world} first={!i} />
           </article>
         </World>
       ))

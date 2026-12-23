@@ -6,6 +6,7 @@
  * "Film" (23 Dec 2026, docs/48-film.md): the page opens in the world of the project this trade can see; then that project with its
  * honest labels from src/content/work/; then what such a site must answer, the price and the questions. Prices come from src/data/packages.ts.
  */
+import { keep } from '../lib/keep';
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Opening from './film/Opening.astro';
@@ -86,10 +87,10 @@ const crumbs = breadcrumbJsonLd([
 
   <section class="side" id="case" aria-labelledby="case-h">
     <div class="container">
-      <h2 id="case-h">{w.title}</h2>
+      <h2 id="case-h">{keep(w.title)}</h2>
       <div class="side__a" data-case-study>
         <p class="ix__say">
-          {w.relationship}. {site.websiteStatus}.{w.businessStatus && ` ${w.businessStatus}.`}
+          {!site.websiteStatus.startsWith(w.relationship) && `${w.relationship}. `}{site.websiteStatus}.{w.businessStatus && ` ${w.businessStatus}.`}
         </p>
         <p class="ix__note">{page.caseIntro}</p>
         <p><a class="link link--tap" href={`/work/${work.id}/`}>Read the case study</a></p>

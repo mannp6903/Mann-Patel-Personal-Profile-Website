@@ -1,0 +1,45 @@
+---
+/** The room a world's subject has among the words (World.astro, `data-seat`), and the still picture of that world. On a tall
+ *  window the picture stands in this room, as large as the live world stands there (src/film/kit.ts, `beneath`), so it is
+ *  never behind the words whatever their length. On a wide one it fills the world behind the words. */
+import Still from './Still.astro';
+
+interface Props {
+  /** The picture; or one for each thing a visitor can choose, the first to begin with. */
+  file: string | { for: string; file: string }[];
+  /** On the first screen: fetched at once. */
+  first?: boolean;
+  /** Says what the picture shows, only where the words don't. */
+  alt?: string;
+  class?: string;
+}
+const { file, first = false, alt = '', class: cls } = Astro.props;
+const all = typeof file === 'string' ? [{ for: undefined, file }] : file;
+---
+
+<div class:list={['seat', cls]} data-seat>
+  {all.map((q, i) => <Still file={q.file} shows={q.for} hidden={i > 0} first={first} alt={alt} seat />)}
+</div>
+
+<style>
+  .seat > :global(.still) {
+    top: var(--at-top, calc(-1 * var(--header-h)));
+    left: var(--at-left, calc(50% - 50vw));
+    right: var(--at-right, calc(50% - 50vw));
+    z-index: -1;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .seat {
+      position: relative;
+      z-index: -1;
+      container-type: size;
+    }
+    /* Still.astro says where */
+    .seat > :global(.still) {
+      top: var(--top);
+      right: auto;
+      bottom: auto;
+      left: calc(50% - var(--x) / 2);
+    }
+  }
+</style>

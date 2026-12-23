@@ -74,7 +74,8 @@ export class SignWorld extends World {
     return !!l;
   }
   update(n: Now): void {
-    const W = this.words, fov = 26, tan = Math.tan((fov * Math.PI) / 360), q = n.seat ?? { x: 0.5, y: 0.5, w: 0.86, h: 0.8 };
+    // From further off for a long name: up close its first and last letters are pulled out of shape
+    const W = this.words, tan = Math.min(0.231, (0.42 * n.h) / n.w), fov = (Math.atan(tan) * 360) / Math.PI, q = n.seat ?? { x: 0.5, y: 0.5, w: 0.86, h: 0.8 };
     if (this.born === -2) this.born = n.t;
     const far = Math.max((W.w + 0.25) / (2 * tan * (n.w / n.h) * q.w), (W.h + 0.3) / (2 * tan * q.h)) + 0.3, mid = W.h / 2, turn = Math.min(1, 2.6 / this.fit), yaw = (-0.2 + n.x * 0.16) * turn + Math.sin(n.t * 0.5) * 0.025, up = 0.08 - n.y * 0.06;
     this.frame(n, fov, q.x, q.y);

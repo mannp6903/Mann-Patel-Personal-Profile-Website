@@ -39,13 +39,27 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
   reaches half a window up behind the one before, so its words can already stand where they belong).
 - Beside the words, a scene never takes more of a squarer window's width than of an 8:5 one (`wide()` and `open()` in `kit.ts`),
   and headings step down on tablets and phones on their side, so words never run into what stands beside them.
+- **On a tall window the subject stands in the room under the words**, whatever their length: as wide as the words, or as tall
+  as the room, whichever is less (`beneath()` in `kit.ts`). The still pictures do the same sum in CSS: a tall one is drawn with
+  some to spare on every side, `src/assets/film/seat.json` says where in it the subject is, and `Seat.astro` / `Still.astro`
+  put that in the room and fade the edges. So nothing is behind a button, nothing is cut off, and nothing jumps when the 3D
+  takes over. HI does it on a wide window too: Mann keeps his size to the window's height, and his hair clear of the menu.
+- **Look at the still version first.** Everyone sees it before the 3D, and a computer without graphics acceleration sees
+  nothing else (23 Dec 2026: at 1440×800 the logo's picture covered the headline, and no test had looked).
+- The header has no ground of its own over a world, live or still, until words go under it, or on a wide window the picture
+  itself: the plane's wing and the letters HI made the menu unreadable there (`Header.astro`).
+- A typed name without the live letters is set in type by `flat.ts`: broken only between words, as large as the room allows.
+- The logo's room is a size container, so its least height is the grid row's, never a `min-height` of its own: that way a short
+  window measured the logo from nothing, and there was none.
 - `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
 - `play.ts` is the player: may this device (`able.ts`: reduced motion, data saver, 2G/3G, under 2 GB, software renderer → still
   pictures), start and stop, the clock (half the frames when nobody has moved for 9 s, none when out of sight), the play and
   pause button, and the frame rate: it lowers the sharpness when frames run long, and at the lowest step gives the page back
   its pictures.
 - `film.ts` plays a page of worlds: `goal()` is the world scrolled to, `shown` runs after it at that change's own pace
-  (`TURN`), in real seconds, so a slow device drops frames instead of being late. While paused it cuts; `box.ts` one thing among the words. `reel.ts` draws: the world you are in, and while you
+  (`TURN`), in real seconds, so a slow device drops frames instead of being late. While paused it cuts. The changes take about a second, the next
+  words come up a little before each ends, and the client's website is on its way in by then, so someone who scrolls a screen a
+  second still sees both. `box.ts` plays one thing among the words. `reel.ts` draws: the world you are in, and while you
   leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first.
 - `?film=live` insists (also on a software renderer), `?film=still` refuses. The tests use both.
 - A name typed on Home stays in this browser tab (`sessionStorage`, `film:name`) and fills the contact form. It is never put
@@ -71,7 +85,8 @@ What stayed from "Sharp": the words, the menu, the footer, the folds, the forms,
 
 ## Checked by
 
-`tests/e2e/film.spec.ts` (words, still pictures, live worlds, one finished world with its words wherever you stop, the pause button, the typed name, prices in 3D equal to prices
+`tests/e2e/film.spec.ts` (words, still pictures and that none covers a word or is cut off at 16 windows, live worlds, one finished world with its words
+wherever you stop, one flick a second, the pause button, the typed name, prices in 3D equal to prices
 in words, every picture present), `tests/unit/film.test.ts` (colours and picture names), and the design gates, which count what
 a phone downloads.
 

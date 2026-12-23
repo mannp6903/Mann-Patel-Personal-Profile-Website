@@ -5,32 +5,22 @@
  * visitor stops at is one whole picture. Every world has the same place on the page either way.
  *
  * Words inside a `.beside` stand on the left of a wide window and above the subject on a tall one; an empty `data-seat`
- * element last among them keeps the room it needs there.
+ * element last among them keeps the room it needs there, and has the still picture in it (Seat.astro).
  */
-import Still from './Still.astro';
 
 interface Props {
   world: 'name' | 'sky' | 'bubble' | 'hair' | 'prices' | 'hi';
   id: string;
   /** The words' colours: cream on the dark worlds (ink), black on the light ones (paper) and on lime. */
   tone: 'ink' | 'paper' | 'lime';
-  /** On the first screen: its picture is fetched at once. */
-  first?: boolean;
-  /** Says what the picture shows, only where the words don't. */
-  alt?: string;
-  /** More than one picture, for a world the visitor changes: the value it stands for, and the file's name. */
-  stills?: { for: string; file: string }[];
-  /** The page puts the picture somewhere itself. */
-  own?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { world, id, tone, first = false, alt = '', stills, own = false, class: cls, ...rest } = Astro.props;
+const { world, id, tone, class: cls, ...rest } = Astro.props;
 ---
 
 <section class:list={['world', `world--${world}`, tone, cls]} id={id} data-world={world} data-room {...rest}>
   <div class="world__in" data-in>
-    {stills ? stills.map((q, i) => <Still file={q.file} shows={q.for} hidden={i > 0} first={first} />) : !own && <Still file={world} first={first} alt={alt} />}
     <div class="container world__say" data-say><slot /></div>
   </div>
 </section>
@@ -116,8 +106,9 @@ const { world, id, tone, first = false, alt = '', stills, own = false, class: cl
     font-size: var(--fs-lead);
     line-height: 1.4;
   }
+  /* On a wide window there is no such room, only the picture. */
   .world :global(.beside > [data-seat]) {
-    display: none;
+    display: contents;
   }
   /* A tablet on its side: the longest name keeps clear of what is beside it. */
   @media (max-width: 79.99em) and (min-aspect-ratio: 1001/1000) {

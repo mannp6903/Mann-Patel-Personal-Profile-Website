@@ -118,20 +118,29 @@ const set = (f: string, k: 'wide' | 'tall') => widths.map((w) => `${get(`${f}-${
     height: calc(100% + 2 * var(--by));
     max-width: none;
   }
+  /* A long shadow fades before the edge of the picture. */
+  .box__view,
+  .box__p img {
+    mask: linear-gradient(black 88%, transparent 99%);
+  }
   .is-ready > .box__p,
   :global(html:not(.film-live)) .is-yours > .box__p {
     visibility: hidden;
   }
   /* Without the live letters, what changes is set in type. */
   .box__flat {
-    grid-area: 1 / 1;
+    /* Its lines and its size: src/film/flat.ts */
+    position: absolute;
+    top: 50%;
+    left: 50%;
     display: none;
+    translate: -50% -50%;
     font-family: var(--font-display);
-    font-size: var(--fs-fit);
+    font-size: var(--fs-row);
     line-height: 0.9;
     letter-spacing: var(--track-display);
     text-align: center;
-    overflow-wrap: anywhere;
+    white-space: pre;
   }
   :global(html:not(.film-live)) .is-yours > .box__flat {
     display: block;

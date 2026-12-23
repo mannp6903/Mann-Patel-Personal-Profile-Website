@@ -2,6 +2,8 @@
  * Takes the still picture of every world from the live engine itself (src/film), so a still is always what the 3D shows.
  * They are the first paint, and the whole picture for reduced motion, older devices and no JavaScript.
  * `shots` are whole worlds (World.astro); `boxes` are the letters and prices that stand among the words (Box.astro).
+ * A tall one has some to spare on every side of the window (`part`), and src/assets/film/seat.json says where in it the
+ * subject stands: Still.astro puts it in the room under the words by that, exactly as the live world does (kit.ts, `beneath`).
  *   node tools/film/stills.mjs [name sky 404 …]      needs Chromium (Playwright's, or CHROMIUM=path); a few seconds each
  */
 import http from 'node:http';
@@ -16,23 +18,26 @@ import { boxFile } from '../../src/film/files.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const { shots, boxes } = JSON.parse(fs.readFileSync(`${root}tools/film/stills.json`, 'utf8'));
-const only = process.argv.slice(2), out = `${root}src/assets/film/stills`, boxed = `${root}src/assets/film/box`, cuts = `${root}src/assets/film/box.json`;
+const only = process.argv.slice(2), out = `${root}src/assets/film/stills`, boxed = `${root}src/assets/film/box`, cuts = `${root}src/assets/film/box.json`, seats = `${root}src/assets/film/seat.json`;
 const esbuild = createRequire(createRequire(root + 'x.js').resolve('vite'))('esbuild');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'film-'));
 fs.mkdirSync(out, { recursive: true });
 fs.mkdirSync(boxed, { recursive: true });
 fs.writeFileSync(path.join(tmp, 'b.ts'), `
   import { Reel } from '${root}src/film/reel';
+  import { part } from '${root}src/film/kit';
+  // \`q.part\`: how much of the window, and more, is drawn. Gives the picture, and where the subject stands in it
   (window as any).shoot = async (q: any, w: number, h: number) => {
+    const g = q.part ?? [0, 0, 1, 1]; part.fromArray(g);
     const c = document.createElement('canvas'); document.body.replaceChildren(c);
-    const R = new Reel(c, [q.world], 3, null); R.resize(w, h, 1);
+    const R = new Reel(c, [q.world], 3, null); R.resize(Math.round(w * g[2]), Math.round(h * g[3]), 1);
     const seat = q.seat ?? null, price = R.world('prices'); if (price && q.price) price.first = { text: q.price, sub: q.sub ?? '' };
     if (q.plain) R.world('name')!.plain();
-    if (q.top) R.world('hi')!.top = q.top;
     await R.load(0, seat);
     for (let i = 0; i < 40; i++) { R.worlds[0].update({ p: q.p ?? 0, come: 1, go: 0, t: (q.t ?? 9) - (40 - i) / 30, dt: 1 / 30, x: 0, y: 0, on: 0, w, h, dpr: 1, tall: w <= h, seat }); }
-    R.draw({ i: 0, p: q.p ?? 0, q: 0, s: 0, t: q.t ?? 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat], lift: 0, next: 0, drift: 0 });
-    return c.toDataURL('image/png');
+    R.r.render(R.worlds[0].scene, R.worlds[0].cam);
+    const s = R.worlds[0].held, r = (v: number) => Math.round(v * 1e4) / 1e4;
+    return [c.toDataURL('image/png'), s && { r: r((w * g[2]) / (h * g[3])), w: r(s.w / g[2]), h: r(s.h / g[3]), y: r((s.y - (1 - g[1] - g[3])) / g[3]) }];
   };
   // A box: \`by\` is the room it is given (wide to tall), \`BX\` and \`BY\` what Box.astro adds on each side for shadows and turning
   (window as any).box = async (q: any, by: number, BX: number, BY: number) => {
@@ -58,7 +63,8 @@ const server = http.createServer((q, r) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const widths = { wide: [960, 1600, 2400], tall: [480, 900] }, plain = { wide: 1600, tall: 900 };
+const widths = { wide: [960, 1600, 2400], tall: [600, 1200] }, plain = { wide: 1600, tall: 1000 };
+const stands = {};
 const todo = shots.filter((q) => !only.length || only.includes(q.world) || only.includes(q.file)).flatMap((q) => ['wide', 'tall'].map((k) => [q, k]));
 let bytes = 0;
 const one = async () => {
@@ -67,13 +73,14 @@ const one = async () => {
     p.on('pageerror', (e) => console.log(f, k, e.message));
     await p.goto(`http://127.0.0.1:${server.address().port}/`);
     await p.waitForFunction('window.shoot');
-    const [w, h] = q.plain ? [2400, 1500] : k === 'wide' ? [2400, 1350] : [900, 1700];
-    let png = Buffer.from((await p.evaluate(([q, w, h]) => window.shoot(q, w, h), [{ ...q, ...q[k] }, w, h])).split(',')[1], 'base64');
+    const [w, h] = q.plain ? [2400, 1500] : k === 'wide' ? [2400, 1350] : [1000, 2164], [url, at0] = await p.evaluate(([q, w, h]) => window.shoot(q, w, h), [{ ...q, ...q[k] }, w, h]);
+    let png = Buffer.from(url.split(',')[1], 'base64');
+    if (k === 'tall' && at0) stands[f] = at0;
     await p.close();
     // The name alone, cut close: it stands in a box of its own
     if (q.plain) png = await sharp(png).trim({ background: '#0b0b0a', threshold: 6 }).png().toBuffer();
     const at = (s) => sharp(png).resize({ width: s, withoutEnlargement: false });
-    const files = [...widths[k].map((s) => at(s).avif({ quality: k === 'tall' ? 46 : 50, effort: 5 }).toFile(`${out}/${f}-${k}-${s}.avif`)), at(plain[k]).webp({ quality: 74 }).toFile(`${out}/${f}-${k}.webp`)];
+    const files = [...[...widths[k], ...(k === 'tall' && f === 'hi' ? [1600] : [])].map((s) => at(s).avif({ quality: k === 'tall' ? 46 : 50, effort: 5 }).toFile(`${out}/${f}-${k}-${s}.avif`)), at(plain[k]).webp({ quality: 74 }).toFile(`${out}/${f}-${k}.webp`)];
     const sizes = (await Promise.all(files)).map((i) => i.size);
     if (sizes.at(-1) < 6000) throw new Error(`${f} ${k} came out empty (${sizes.at(-1)} bytes)`);
     bytes += sizes.reduce((a, c) => a + c);
@@ -100,9 +107,10 @@ const two = async () => {
 };
 await Promise.all([one().then(two), one().then(two), one().then(two)]);
 // Read again just before writing: another run may have added its own
-const had = fs.existsSync(cuts) ? JSON.parse(fs.readFileSync(cuts, 'utf8')) : {};
-Object.assign(sizes, { ...had, ...sizes });
-fs.writeFileSync(cuts, `${JSON.stringify(Object.fromEntries(Object.keys(sizes).sort().map((k) => [k, sizes[k]])), null, 2)}\n`);
+for (const [to, now] of [[cuts, sizes], [seats, stands]]) {
+  const all = { ...(fs.existsSync(to) ? JSON.parse(fs.readFileSync(to, 'utf8')) : {}), ...now };
+  fs.writeFileSync(to, `${JSON.stringify(Object.fromEntries(Object.keys(all).sort().map((k) => [k, all[k]])), null, 2)}\n`);
+}
 await b.close();
 server.close();
 fs.rmSync(tmp, { recursive: true });

@@ -3070,7 +3070,7 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     // 6 Dec 2026: Krish Consultancy, the newest client project, comes first. "Cut" (22 Dec 2026): after it, the order the
     // brief gives Home (02 Nest & Rest, 03 Samp), so a project has the same number on Home and on /work/.
     await page.goto('/');
-    expect(await page.locator('main .job h2').allInnerTexts()).toEqual(['Krish Consultancy', 'Nest & Rest Cleaning', 'Samp Hair & Spa']);
+    expect((await page.locator('main .job h2').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '))).toEqual(['Krish Consultancy', 'Nest & Rest Cleaning', 'Samp Hair & Spa']);
     await page.goto('/work/');
     await expect(page.locator('main a[href="/work/krish-consultancy/"]').first()).toBeVisible();
     const order = await page.locator('main a[href^="/work/"][href$="/"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')))]);

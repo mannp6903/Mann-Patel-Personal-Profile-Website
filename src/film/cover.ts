@@ -10,7 +10,7 @@ const HEAD = `precision highp float; uniform float s, t, asp; uniform vec2 heart
   float fbm(vec2 p){ float a = 0.5, r = 0.0; for (int i = 0; i < 5; i++){ r += a * n1(p); p = p * 2.03 + 17.1; a *= 0.5; } return r / 0.97; }`;
 const BODY: Record<Kind, string> = {
   // The camera has dived into the sea of cloud: it closes from below, and rises away over what is next
-  clouds: `void main(){ vec2 q = vec2(vUv.x * asp, vUv.y - s * 1.5) * 3.4; float f = fbm(q), g = fbm(q * 1.7 + 9.0); float up = ramp(0.06, 0.5, s) * 2.0 - vUv.y * 0.6 - (1.0 - f) * 0.9, off = (1.0 - ramp(0.5, 0.96, s)) * 2.0 - vUv.y * 0.0 - (1.0 - vUv.y) * 0.6 - (1.0 - f) * 0.9;
+  clouds: `void main(){ vec2 q = vec2(vUv.x * asp, vUv.y - s * 1.5) * 3.4; float f = fbm(q), g = fbm(q * 1.7 + 9.0); float up = ramp(0.12, 0.5, s) * 2.0 - vUv.y * 0.6 - (1.0 - f) * 0.9, off = (1.0 - ramp(0.48, 0.88, s)) * 2.0 - vUv.y * 0.0 - (1.0 - vUv.y) * 0.6 - (1.0 - f) * 0.9;
     float a = min(smoothstep(0.0, 0.34, up), smoothstep(0.0, 0.34, off)); vec3 c = mix(vec3(1.0, 0.93, 0.87), vec3(0.93, 0.98, 1.0), ramp(0.36, 0.62, s)); c -= (1.0 - g) * vec3(0.10, 0.07, 0.03); o = vec4(c, a); }`,
   // Seen from inside, the skin tears open where it is thinnest, and what is next is behind it
   pop: `${SOAP} void main(){ vec2 q = (vUv - heart) * vec2(asp, 1.0); float an = atan(q.y, q.x), d = length(q), k = ramp(0.40, 0.80, s); float j = fbm(vec2(an * 2.2 + 40.0, k * 2.0)) * 0.20 + sin(an * 9.0 + 2.0) * 0.018 + sin(an * 23.0) * 0.008;

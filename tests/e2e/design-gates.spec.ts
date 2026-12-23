@@ -502,6 +502,22 @@ test.describe('design gates: header and consent (Phase 2)', () => {
     await expect(page.locator('.skip-link')).toBeFocused();
   });
 
+  test('the room kept for the consent prompt belongs to the footer: no strip of another colour under it (23 Dec 2026)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto(`${CONSENT}/`);
+    await page.evaluate(() => localStorage.removeItem('mp-analytics'));
+    await page.goto(`${CONSENT}/`);
+    await openConsent(page);
+    const at = await page.evaluate(() => {
+      const f = document.querySelector('.ftr')!, bar = document.querySelector<HTMLElement>('[data-consent]')!;
+      return { foot: Math.round(f.getBoundingClientRect().bottom + scrollY), page: document.documentElement.scrollHeight, kept: parseFloat(getComputedStyle(f).paddingBottom), bar: bar.offsetHeight };
+    });
+    expect(at.foot).toBe(at.page);
+    expect(at.kept).toBeGreaterThanOrEqual(at.bar);
+    await page.getByRole('button', { name: 'No thanks' }).click();
+    expect(await page.locator('.ftr').evaluate((e) => (e as HTMLElement).style.paddingBottom)).toBe('');
+  });
+
   test('A3: tabbing through Home, no focused element is hidden under the sticky header or the consent prompt', async ({ page }) => {
     test.setTimeout(120_000);
     for (const [width, height] of [MATRIX[3], MATRIX[7]]) {
@@ -912,6 +928,8 @@ test.describe('design gates: motion (Phase 4)', () => {
 /** Every image on the page once scrolled through (so lazy images have loaded), with what was chosen from its srcset. */
 async function imagesOn(page: Page) {
   await page.evaluate(async () => {
+    // As the page is delivered: the first scroll sets a page of still worlds to fetch them all (src/film/film.ts)
+    for (const i of document.images) i.dataset.loading = i.getAttribute('loading') ?? '';
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
       scrollTo(0, y);
       await new Promise((r) => setTimeout(r, 60));
@@ -942,7 +960,7 @@ async function imagesOn(page: Page) {
         alt: i.getAttribute('alt'),
         width: i.getAttribute('width'),
         height: i.getAttribute('height'),
-        loading: i.getAttribute('loading'),
+        loading: i.dataset.loading,
         decorative: Boolean(i.closest('[aria-hidden="true"]')) || i.getAttribute('role') === 'presentation',
         raster: /\.(webp|avif|png|jpe?g)$/.test(path),
         avif: Boolean(avif),

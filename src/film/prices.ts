@@ -118,6 +118,7 @@ export class PricesWorld extends World {
     const q = n.seat ?? { x: tall ? 0.5 : mix(0.5, 0.71, wide), y: tall ? 0.34 : 0.52, w: tall ? 1 : 0.5, h: 0.6 };
     this.frame(n, 30, mix(q.x, 0.5, dive), mix(q.y, 0.5, dive));
     const { mid } = this, far = Math.max(7.5 / (0.536 * (n.w / n.h) * q.w), (7.5 / this.fit / (0.536 * q.h)) * (tall && !this.boxed ? 1.3 : 1)), up = mix(0.24 - n.y * 0.05, 1.35, dive), z = mix(far, 0.8, d);
+    if (tall) this.held = { x: q.x, y: q.y, w: 7.5 / (0.536 * (n.w / n.h) * far), h: ((7.5 / this.fit) * 1.3) / (0.536 * far) };
     this.cam.position.set(0, mix(mid, 0.0, d) + Math.sin(up) * z, Math.cos(up) * z + d * 1.7);
     this.cam.lookAt(0, mix(mid, 0, d), d * 1.7);
     this.cam.updateProjectionMatrix();

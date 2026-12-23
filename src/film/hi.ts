@@ -53,8 +53,6 @@ export class HiWorld extends World {
     if (l) l.turn -= Math.PI * 2;
     return !!l;
   }
-  /** How high the letters reach beside Mann, from the middle to the top of the window (a still is cropped at the top). */
-  top = 0.75;
   update(n: Now): void {
     const { t, dt, tall } = n, come = clamp((n.come - 0.4) / 0.6);
     this.bg.material.uniforms.asp.value = n.w / n.h;
@@ -66,8 +64,11 @@ export class HiWorld extends World {
     // The window at z = 0, in the scene's own measure
     const half = Math.tan((28 * Math.PI) / 360) * 16, W = half * 2 * (n.w / n.h), room = tall ? W : W * 0.49;
     const free = tall && n.seat ? n.seat.h * 2 * half : half * 1.12, h = Math.min(tall ? free * 0.94 : half * 1.62, (room * 1.02) / this.ratio), up = outCubic(come), foot = tall && n.seat ? half - (n.seat.y + n.seat.h / 2) * 2 * half : -half;
-    // The letters stand either side of the head, drawn apart to make room
-    const [a, b] = this.hi.letters, gap = h * this.ratio * 0.19, s = Math.min(h * (tall ? 0.72 : 0.62), (room * 0.95 - gap * 2) / (a.w + b.w)), y = Math.min(foot - half * 0.03 + h * 0.98 - s * 0.6, tall ? foot + free - s * 1.06 : half * this.top - s), mid = ((a.w - b.w) * s) / 2;
+    // The letters stand either side of the head, drawn apart to make room. Beside the words they start a quarter of the way
+    // down, so the menu is clear of them at the very end of Home too, where the footer has pushed all this up
+    const [a, b] = this.hi.letters, gap = h * this.ratio * 0.19, s = Math.min(h * (tall ? 0.72 : 0.62), (room * 0.95 - gap * 2) / (a.w + b.w)), y = Math.min(foot - half * 0.03 + h * 0.98 - s * 0.6, tall ? foot + free - s * 1.06 : half * 0.52 - s), mid = ((a.w - b.w) * s) / 2;
+    // From the top of the letters to the foot of the photo
+    if (tall && n.seat) this.held = { x: 0.5, y: n.seat.y + n.seat.h / 2 - (y + s * 1.03 - foot) / half / 4, w: 1, h: (y + s * 1.03 - foot) / half / 2 };
     this.mann.scale.setScalar(h);
     this.mann.position.set(mid + n.x * -0.12, foot - half * 0.03 - (1 - up) * h * 1.15, 1.4);
     this.hi.group.scale.setScalar(s);

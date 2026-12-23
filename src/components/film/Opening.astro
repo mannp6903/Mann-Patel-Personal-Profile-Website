@@ -3,8 +3,10 @@
  * The opening of a page that has a world of its own (docs/48-film.md): a project, a trade it belongs to, or Mann. Its H1, at
  * most one short line and the action, over that world. PageHead.astro opens the other pages.
  */
+import { keep } from '../../lib/keep';
 import Reel from './Reel.astro';
 import World from './World.astro';
+import Seat from './Seat.astro';
 
 interface Props {
   world: 'sky' | 'bubble' | 'hair' | 'hi';
@@ -22,13 +24,13 @@ const tone = ({ sky: 'ink', bubble: 'paper', hair: 'paper', hi: 'lime' } as cons
 ---
 
 <Reel>
-  <World world={world} id="top" tone={tone} first alt={alt}>
+  <World world={world} id="top" tone={tone}>
     <div class:list={['beside', 'op', big && 'op--big']}>
       {up && <nav aria-label="Breadcrumb"><a class="link link--tap" href={up.href}>{up.label}</a></nav>}
-      <h1>{title}</h1>
+      <h1>{keep(title)}</h1>
       {lead && <p>{lead}</p>}
       <div class="op__more"><slot /></div>
-      <div data-seat></div>
+      <Seat file={world} first alt={alt} />
     </div>
   </World>
 </Reel>

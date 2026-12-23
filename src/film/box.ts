@@ -1,5 +1,6 @@
 /** One thing in 3D in a box among a page's words (docs/48-film.md, src/components/film/Box.astro): a few letters, or a price
  *  on its disc. Its picture stands in the box from the first paint; the live one takes its place on the same background. */
+import { fill } from './flat';
 import { Player, clean, kept, rows } from './play';
 import type { Reel } from './reel';
 import type { Room } from '../lib/rooms';
@@ -22,7 +23,7 @@ function tellWorld(r: Reel): void {
 /** The same in type or in its own picture, for where nothing is live. */
 function tell(): void {
   if (isPrice) box.querySelectorAll<HTMLElement>('[data-still-for]').forEach((p) => (p.hidden = p.dataset.stillFor !== held.text));
-  else if (flat) (flat.textContent = now() === first ? '' : now()), box.classList.toggle('is-yours', now() !== first);
+  else if (flat) box.classList.toggle('is-yours', now() !== first), fill(flat, now() === first ? '' : now(), box);
   if (play.reel) tellWorld(play.reel);
 }
 
@@ -44,11 +45,11 @@ const play = new Player({
     tellWorld(r);
   },
   ready: () => box.classList.add('is-ready'),
-  ends: () => box.classList.remove('is-ready'),
+  ends: () => (box.classList.remove('is-ready'), tell()),
 });
 new IntersectionObserver((e) => ((seen = e.at(-1)!.isIntersecting), play.wake())).observe(host);
 // A box that changes shape may break its words into other lines
-new ResizeObserver(() => play.reel && tellWorld(play.reel)).observe(box);
+new ResizeObserver(() => tell()).observe(box);
 
 if (asks === 'rows') rows([...document.querySelectorAll<HTMLElement>('[data-shape]')], (r) => ((held = { text: r.dataset.shape!, unit: r.dataset.unit ?? '' }), tell()));
 if (asks === 'hello') document.querySelectorAll<HTMLInputElement>('[data-hello]').forEach((el) => el.addEventListener('input', () => ((hello = clean(el.value).split(' ')[0].slice(0, 12)), tell())));
