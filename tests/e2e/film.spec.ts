@@ -396,6 +396,25 @@ test.describe('Film: live', () => {
     await expect.poll(ground).toBe('rgb(212, 248, 74)');
   });
 
+  // 23 Dec 2026: on a tablet or a phone on its side, and in a squarer window, the longest words ran into what stands beside them
+  test('beside the words, nothing they run into: headings, lines and buttons keep to their side at every shape of window', async ({ page }) => {
+    test.setTimeout(90_000);
+    // Where the subject begins, as a part of the window's width: from 8:5 on, a squarer window keeps that one's composition
+    for (const [width, height, side] of [[700, 390, 0.475], [844, 390, 0.475], [960, 840, 0.44], [1024, 768, 0.44], [1100, 662, 0.48], [1180, 740, 0.48], [1366, 650, 0.48], [1920, 950, 0.48]]) {
+      await page.setViewportSize({ width, height });
+      for (const path of ['/', '/work/', '/work/krish-consultancy/', '/about/', '/websites-for-salons-and-spas/']) {
+        await page.goto(`${path}?film=still`);
+        const over = await page.locator('.world .beside').evaluateAll((els, limit) =>
+          els.flatMap((b) => [...b.querySelectorAll('h1, h2, p, a')].filter((e) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            return [...r.getClientRects()].some((q) => q.width > 1 && q.right > limit);
+          }).map((e) => e.textContent!.trim().slice(0, 40))), width * side);
+        expect(over, `${path} at ${width}×${height}`).toEqual([]);
+      }
+    }
+  });
+
   test('a world that has not loaded yet shows its picture: never a hole', async ({ page }) => {
     test.setTimeout(90_000);
     // Everything of the soap bubble's is held back

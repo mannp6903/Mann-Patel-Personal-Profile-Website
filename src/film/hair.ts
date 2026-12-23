@@ -90,10 +90,10 @@ export class HairWorld extends World {
     return m;
   }
   update(n: Now): void {
-    const { t, p, tall } = n, wide = clamp((n.w / n.h - 0.6) / 1.1), come = outCubic(n.come), go = n.go, U = this.bg.material.uniforms;
+    const { t, p, tall } = n, wide = this.wide(n), come = outCubic(n.come), go = n.go, U = this.bg.material.uniforms;
     U.t.value = t;
     U.asp.value = n.w / n.h;
-    this.frame(n, 34, 0.5, 0.5 + this.low(n));
+    this.frame(n, this.open(n, 34), 0.5, 0.5 + this.low(n));
     this.cam.position.set(n.x * 0.4, n.y * 0.3, 17.5 - ramp(0, 0.6, go) * 5);
     this.cam.rotation.set(n.y * 0.01, -n.x * 0.02, 0);
     this.cam.updateProjectionMatrix();

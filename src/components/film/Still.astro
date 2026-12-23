@@ -56,6 +56,18 @@ const plain = get(`${file}-wide.webp`);
   .still--hi img {
     object-position: 72% 100%;
   }
+  /* A phone on its side: clear of the words. */
+  @media (min-aspect-ratio: 1/1) and (max-height: 30em) {
+    .still--hi {
+      left: 6%;
+    }
+  }
+  /* An almost square window: a little is lost on the right, and nothing reaches the words. */
+  @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 5/4) {
+    .still:not(.still--name, .still--hi) img {
+      object-position: 60% 50%;
+    }
+  }
   @media (max-aspect-ratio: 1/1) {
     .still--hi img {
       object-position: 50% 100%;

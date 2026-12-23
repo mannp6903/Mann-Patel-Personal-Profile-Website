@@ -139,11 +139,11 @@ export class SkyWorld extends World {
 
   update(n: Now): void {
     const { p, t, tall } = n, come = outCubic(n.come), go = n.go, U = this.bg.material.uniforms;
-    const wide = clamp((n.w / n.h - 0.6) / 1.1);
+    const wide = this.wide(n);
     U.t.value = t;
     U.asp.value = n.w / n.h;
     const dive = ramp(0, 0.5, go), pan = n.x * 0.05;
-    this.frame(n, 38);
+    this.frame(n, this.open(n, 38));
     this.cam.position.set(n.x * 0.5, 0.4 + n.y * 0.25 - dive * 8.5, 14 - dive * 3);
     this.cam.rotation.set((tall ? 0.105 : 0.085) + n.y * 0.012 - dive * 0.22, -pan, 0);
     this.cam.near = 0.2;

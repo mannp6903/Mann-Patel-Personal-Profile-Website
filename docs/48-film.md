@@ -37,6 +37,8 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
 - Every world has the same place on the page with and without the 3D, so nothing moves when it starts or stops. Live, a world
   is held in the window until the next one takes over, half a window before that one's own place (`World.astro`: each section
   reaches half a window up behind the one before, so its words can already stand where they belong).
+- Beside the words, a scene never takes more of a squarer window's width than of an 8:5 one (`wide()` and `open()` in `kit.ts`),
+  and headings step down on tablets and phones on their side, so words never run into what stands beside them.
 - `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
 - `play.ts` is the player: may this device (`able.ts`: reduced motion, data saver, 2G/3G, under 2 GB, software renderer → still
   pictures), start and stop, the clock (half the frames when nobody has moved for 9 s, none when out of sight), the play and

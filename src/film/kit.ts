@@ -181,7 +181,6 @@ export abstract class World {
   tap(_x: number, _y: number): boolean {
     return false;
   }
-  /** Puts what stands at the middle of the scene elsewhere on the window: `x` and `y` are where, as parts of it. */
   /** How much smaller things stand on the narrowest phones, so their sides stay in the window. */
   protected slim(n: Now): number {
     return n.tall ? Math.min(1, n.w / n.h / 0.51) : 1;
@@ -190,6 +189,15 @@ export abstract class World {
   protected low(n: Now): number {
     return n.tall && n.seat ? clamp(n.seat.y - 0.655, -0.05, 0.12) * (1 - n.go) : 0;
   }
+  /** Beside the words, how far to the right things stand, 0 to 1. A squarer window than 8:5 keeps that one's composition. */
+  protected wide(n: Now): number {
+    return clamp((Math.max(n.w / n.h, 1.6) - 0.6) / 1.1);
+  }
+  /** The view for that: it opens as the window gets squarer, so a scene never takes more of its width from the words. */
+  protected open(n: Now, fov: number): number {
+    return n.tall ? fov : (Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, (1.6 * n.h) / n.w)) * 360) / Math.PI;
+  }
+  /** Puts what stands at the middle of the scene elsewhere on the window: `x` and `y` are where, as parts of it. */
   protected frame(n: Now, fov: number, x = 0.5, y = 0.5): void {
     const c = this.cam;
     c.fov = fov;

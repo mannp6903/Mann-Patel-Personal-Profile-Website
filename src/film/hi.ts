@@ -1,6 +1,6 @@
 /** The last world: Mann, from Mann's own photo, standing between the letters of a very large HI. */
 import { DirectionalLight, HemisphereLight, LinearFilter, Mesh, PCFShadowMap, PlaneGeometry, Raycaster, ShaderMaterial, ShadowMaterial, Vector2, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
-import { INK, LIME, World, backdrop, clamp, darkroom, flat, gloss, mix, model, outCubic, picture, ramp, studio, type Now } from './kit';
+import { INK, LIME, World, backdrop, clamp, darkroom, flat, gloss, model, outCubic, picture, ramp, studio, type Now } from './kit';
 import { Words } from './letters';
 import typeUrl from '../assets/film/type.bin?url';
 import mannUrl from '../assets/film/mann.webp?url';
@@ -56,15 +56,15 @@ export class HiWorld extends World {
   /** How high the letters reach beside Mann, from the middle to the top of the window (a still is cropped at the top). */
   top = 0.75;
   update(n: Now): void {
-    const { t, dt, tall } = n, come = clamp((n.come - 0.4) / 0.6), wide = clamp((n.w / n.h - 0.6) / 1.1);
+    const { t, dt, tall } = n, come = clamp((n.come - 0.4) / 0.6);
     this.bg.material.uniforms.asp.value = n.w / n.h;
-    this.frame(n, 28, tall ? 0.5 : mix(0.5, 0.738, wide), 0.5);
+    this.frame(n, 28, tall ? 0.5 : 0.738, 0.5);
     this.cam.position.set(n.x * 0.9, n.y * 0.4, 16);
     this.cam.lookAt(0, 0, 0);
     this.cam.updateProjectionMatrix();
     this.cam.updateMatrixWorld();
     // The window at z = 0, in the scene's own measure
-    const half = Math.tan((28 * Math.PI) / 360) * 16, W = half * 2 * (n.w / n.h), room = tall ? W : W * mix(1, 0.53, wide);
+    const half = Math.tan((28 * Math.PI) / 360) * 16, W = half * 2 * (n.w / n.h), room = tall ? W : W * 0.49;
     const free = tall && n.seat ? n.seat.h * 2 * half : half * 1.12, h = Math.min(tall ? free * 0.94 : half * 1.62, (room * 1.02) / this.ratio), up = outCubic(come), foot = tall && n.seat ? half - (n.seat.y + n.seat.h / 2) * 2 * half : -half;
     // The letters stand either side of the head, drawn apart to make room
     const [a, b] = this.hi.letters, gap = h * this.ratio * 0.19, s = Math.min(h * (tall ? 0.72 : 0.62), (room * 0.95 - gap * 2) / (a.w + b.w)), y = Math.min(foot - half * 0.03 + h * 0.98 - s * 0.6, tall ? foot + free - s * 1.06 : half * this.top - s), mid = ((a.w - b.w) * s) / 2;

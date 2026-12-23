@@ -75,10 +75,10 @@ export class BubbleWorld extends World {
     return [v.x * 0.5 + 0.5, v.y * 0.5 + 0.5];
   }
   update(n: Now): void {
-    const { t, p, tall } = n, wide = clamp((n.w / n.h - 0.6) / 1.1), come = n.come, go = n.go, U = this.bg.material.uniforms;
+    const { t, p, tall } = n, wide = this.wide(n), come = n.come, go = n.go, U = this.bg.material.uniforms;
     U.t.value = t;
     U.asp.value = n.w / n.h;
-    this.frame(n, 34, 0.5, 0.5 + this.low(n));
+    this.frame(n, this.open(n, 34), 0.5, 0.5 + this.low(n));
     const near = ramp(0, 0.42, go), b = ramp(0.4, 0.78, p);
     // The house on the right; then it drifts up and back, and the site takes its place
     const X = tall ? 0 : 3.35 * wide, Y = tall ? -1.0 : 0.35, slim = this.slim(n), S = tall ? 0.62 * slim : 0.94;
