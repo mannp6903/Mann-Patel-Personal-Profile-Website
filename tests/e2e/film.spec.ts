@@ -56,7 +56,11 @@ async function live(page: Page, path = '/') {
 }
 /** Puts a section's own stretch in the window: `at` 0 is its start, 1 its end. */
 const goTo = (page: Page, sel: string, at = 0) =>
-  page.locator(sel).evaluate((e, at) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + Math.max(0, (e as HTMLElement).offsetHeight - innerHeight) * at, behavior: 'instant' }), at);
+  page.locator(sel).evaluate((e, at) => {
+    // A world's section reaches up behind the one before it: its own place starts under that (World.astro)
+    const pad = -parseFloat(getComputedStyle(e).marginTop);
+    scrollTo({ top: e.getBoundingClientRect().top + pad + scrollY + Math.max(0, (e as HTMLElement).offsetHeight - pad - innerHeight) * at, behavior: 'instant' });
+  }, at);
 /** How many different colours a picture holds (4 bits a channel, at 48 × 48). Read from a screenshot, because a canvas that
  *  has stopped drawing reads back empty. A blank or single-colour one gives 1. */
 const colours = async (png: Buffer) => {
@@ -145,14 +149,20 @@ test.describe('Film: Home’s words', () => {
     [844, 390],
     [1440, 900],
   ] as const)
-    test(`the name, the headline and the free check are on the first screen at ${w} × ${h}`, async ({ page }) => {
+    test(`the logo, Mann’s photo, the headline and the free check are on the first screen at ${w} × ${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
-      for (const sel of ['#hero .hero__seat', 'h1', '[data-hero-cta]']) {
+      const bar = (await page.locator('[data-header]').boundingBox())!;
+      for (const sel of ['#hero .hero__seat', '.hero__me img', 'h1', '[data-hero-cta]']) {
         const box = (await page.locator(sel).boundingBox())!;
-        expect(box.y, sel).toBeGreaterThanOrEqual(0);
-        expect(box.y + box.height, sel).toBeLessThanOrEqual(h);
+        expect(box.y, sel).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+        expect(box.y + box.height, sel).toBeLessThanOrEqual(h + 1);
       }
+      // Mann is there, large enough to know again, and described in words
+      const mann = page.locator('.hero__me img');
+      await expect(mann).toHaveAttribute('alt', /Mann Patel/);
+      expect(await mann.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(150);
+      expect((await mann.boundingBox())!.height).toBeGreaterThan(h * 0.2);
     });
 });
 
@@ -171,18 +181,18 @@ test.describe('Film: with still pictures', () => {
 
   // GitHub's Lighthouse run on 22 Dec 2026 put the main content at 1.8 to 2.2 s on a slow phone, over the 1.8 s budget:
   // later pictures were fetched alongside the opening.
-  test('a phone fetches the opening’s picture first and alone; the 3D script comes after the page has loaded', async ({ browser }) => {
+  test('a phone fetches the opening’s pictures first and alone (on Home Mann, then the logo); the 3D script comes after the page has loaded', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     const opening = () => page.evaluate(() => {
       const done = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
       return (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((e) => e.startTime < done.domContentLoadedEventEnd).map((e) => ({ url: new URL(e.name).pathname, bytes: e.encodedBodySize }));
     });
-    for (const [path, picture] of [['/', /^name-tall-\d+$/], ['/contact/', /^hi-lime-tall-\d+$/], ['/work/krish-consultancy/', /^sky-tall-\d+$/]] as const) {
+    for (const [path, picture] of [['/', [/^mann$/, /^name-tall-\d+$/]], ['/contact/', [/^hi-lime-tall-\d+$/]], ['/work/krish-consultancy/', [/^sky-tall-\d+$/]]] as const) {
       await page.goto(path);
       const first = await opening(), pictures = first.filter((e) => /\.(avif|webp|png|jpe?g)$/.test(e.url));
-      expect(pictures.map((e) => e.url.replace(/^.*\/|\.[\w-]+\.avif$/g, '')), path).toEqual([expect.stringMatching(picture)]);
-      expect(pictures[0].bytes, path).toBeLessThan(40_000);
+      expect(pictures.map((e) => e.url.replace(/^.*\/|\.[\w-]+\.avif$/g, '')).sort(), path).toEqual(picture.map((q) => expect.stringMatching(q)));
+      for (const q of pictures) expect(q.bytes, q.url).toBeLessThan(40_000);
       expect(first.filter((e) => /\/(reel|film|box|play)\./.test(e.url)), path).toEqual([]);
     }
     await context.close();
@@ -228,7 +238,7 @@ test.describe('Film: with still pictures', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/?film=still');
     for (const [id, room, bar] of [['hero', 'ink', '#0b0b0a'], ['nest', 'paper', '#f2f1ec'], ['prices', 'paper', '#f2f1ec'], ['me', 'lime', '#d4f84a']] as const) {
-      await page.locator(`#${id}`).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + 40, behavior: 'instant' }));
+      await page.locator(`#${id}`).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top - parseFloat(getComputedStyle(e).marginTop) + scrollY + 40, behavior: 'instant' }));
       await expect(page.locator('[data-header]'), id).toHaveClass(new RegExp(`\\b${room}\\b`));
       await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', new RegExp(bar, 'i'));
     }
@@ -290,7 +300,8 @@ test.describe('Film: the visitor’s own name', () => {
   });
 
   test('a long name, an accent and an emoji are shown whole and never push the page sideways', async ({ page }) => {
-    for (const [w, h] of [[320, 568], [1440, 900]]) {
+    // 896 px is the narrowest window that has the field
+    for (const [w, h] of [[896, 600], [1440, 900]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/?film=still');
       for (const name of ['Scarborough Home Cleaning', 'Café Zoë', 'Rosa 🌹', 'WWWWWWWWWWWWWWWWWWWWWWWW']) {
@@ -314,12 +325,12 @@ test.describe('Film: live', () => {
     test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width: 480, height: 300 });
+    await page.setViewportSize({ width: 640, height: 360 });
     await live(page);
     await expect(page.locator('.reel__canvas')).toHaveCount(1);
     await expect(page.locator('[data-reel-view]')).toHaveAttribute('aria-hidden', 'true');
     for (const id of ROOMS) {
-      await goTo(page, `#${id}`, id === 'hero' || id === 'prices' || id === 'me' ? 0 : 0.8);
+      await goTo(page, `#${id}`);
       await expect(page.locator(`#${id}`), id).toHaveClass(/is-ready/, { timeout: 45_000 });
       await expect(page.locator(`#${id}`), id).toHaveAttribute('data-on', '');
       // Its picture has stepped aside, so what is seen is drawn
@@ -329,6 +340,60 @@ test.describe('Film: live', () => {
       await expect.poll(() => page.locator(`#${id} [data-say]`).evaluate((e) => +getComputedStyle(e).opacity), { message: id }).toBe(1);
     }
     expect(errors).toEqual([]);
+  });
+
+  // 23 Dec 2026, from Mann: "it has a lots and lots of errors". The change from one world to the next followed the scroll, so
+  // wherever a visitor stopped in between there was half a picture: blank cloud, words half faded, two things on top of
+  // each other. The change is played to its end now, and every place to stop is one world with its words.
+  test('wherever a visitor stops there is one finished world with all its words, never half of two', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 640, height: 360 });
+    await live(page);
+    for (const id of ROOMS) await expect(page.locator(`#${id}`), id).toHaveClass(/is-ready/, { timeout: 60_000 });
+    const end = await page.evaluate(() => { const e = document.querySelector<HTMLElement>('#me')!; return e.getBoundingClientRect().top - parseFloat(getComputedStyle(e).marginTop) + scrollY; });
+    // A window is 360 px: these land at the start, in the middle and near the end of the worlds, in turn
+    for (let y = 0, k = 0; y < end + 230; y += 230, k++) {
+      const top = Math.min(y, end);
+      await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
+      await expect
+        .poll(() => page.evaluate(() => {
+          const shown = [...document.querySelectorAll<HTMLElement>('[data-world]')].filter((e) => {
+            const say = e.querySelector('[data-say]')!, b = say.getBoundingClientRect();
+            return +getComputedStyle(say).opacity > 0 && b.bottom > 1 && b.top < innerHeight - 1;
+          });
+          return shown.map((e) => `${+getComputedStyle(e.querySelector('[data-say]')!).opacity === 1 ? 'all of' : 'part of'} #${e.id}${e.hasAttribute('data-on') ? '' : ', over another picture'}${e.querySelector('[data-in]')!.getBoundingClientRect().top > 8 ? ', not in their place' : ''}`);
+        }), { timeout: 15_000, message: `stopped at ${top}` })
+        .toEqual([expect.stringMatching(/^all of #\w+$/)]);
+    }
+  });
+
+  test('tabbing to a link in another world brings that world to the front', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 900, height: 560 });
+    await live(page);
+    await expect(page.locator('#samp')).toHaveClass(/is-ready/, { timeout: 60_000 });
+    const link = page.locator('#samp').getByRole('link', { name: /See the project/ });
+    await link.focus();
+    await expect(page.locator('#samp')).toHaveAttribute('data-said', '', { timeout: 20_000 });
+    await expect.poll(() => page.locator('#samp [data-say]').evaluate((e) => +getComputedStyle(e).opacity)).toBe(1);
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(link).toBeFocused();
+  });
+
+  // The same day: flicking past the 3D on About left the header without a ground, and the page's words ran through the menu.
+  test('the header is see-through only over the 3D: never with words passing under it', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 390, height: 664 });
+    const ground = () => page.locator('[data-header]').evaluate((e) => getComputedStyle(e).backgroundColor);
+    await live(page, '/about/');
+    await expect.poll(ground).toBe('rgba(0, 0, 0, 0)');
+    await page.evaluate(() => scrollTo({ top: 1400, behavior: 'instant' }));
+    await expect.poll(ground).toBe('rgb(242, 241, 236)');
+    // And at the end of Home, where the last words scroll away
+    await live(page);
+    await expect(page.locator('#me')).toHaveClass(/is-ready/, { timeout: 60_000 });
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(ground).toBe('rgb(212, 248, 74)');
   });
 
   test('a world that has not loaded yet shows its picture: never a hole', async ({ page }) => {
@@ -393,7 +458,7 @@ test.describe('Film: live', () => {
 
   test('the logo turns into the visitor’s name as it is typed', async ({ page }) => {
     test.setTimeout(60_000);
-    await page.setViewportSize({ width: 700, height: 460 });
+    await page.setViewportSize({ width: 900, height: 500 });
     await live(page);
     await page.waitForTimeout(1500);
     const seat = page.locator('#hero .hero__seat');
@@ -436,11 +501,13 @@ test.describe('Film: live', () => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 700, height: 460 });
     await live(page);
-    await goTo(page, '#nest', 0.8);
+    await goTo(page, '#nest');
+    await expect(page.locator('#nest')).toHaveClass(/is-ready/, { timeout: 45_000 });
     await page.locator('#nest').getByRole('link', { name: /See the project/ }).click();
     await expect(page).toHaveURL(/\/work\/nest-and-rest-cleaning\//);
     await page.goBack();
     await expect(page.locator('#nest h2')).toBeInViewport();
+    await expect.poll(() => page.locator('#nest [data-in]').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThan(8);
   });
 
   test('an inner page opens live on its own thing, with its own pause button', async ({ page }) => {
@@ -474,6 +541,15 @@ test.describe('Film: every page opens on something', () => {
       expect(own).toBeGreaterThan(Math.min(shown, innerWidthOf(page)) * 0.95);
       await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
     });
+
+  test('on a short laptop the whole left column shows: the words, the letters and what is under them', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    for (const [path, side] of [['/services/', '.sv__say'], ['/contact/', '.fr__say'], ['/start/', '.fr__say'], ['/free-check/', '.fr__say'], ['/pricing/', '.prices__box']]) {
+      await page.goto(path);
+      const low = await page.locator(side).evaluate((e) => Math.max(...[e, ...e.children].map((q) => q.getBoundingClientRect().bottom)));
+      expect(low, path).toBeLessThanOrEqual(650);
+    }
+  });
 
   test('a price in 3D is always the price said in words beside it', async ({ page }) => {
     for (const path of ['/services/web-design/', '/services/local-visibility/', '/services/enquiry-follow-up/', '/services/website-care/']) {

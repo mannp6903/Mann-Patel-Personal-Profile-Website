@@ -339,7 +339,9 @@ test.describe('pages', () => {
       if (path === '/' || path === '/services/') expect(blocks.join(' ')).toContain('"OfferCatalog"');
       if (path.startsWith('/services/') && path !== '/services/') expect(blocks.join(' ')).toContain('"Service"');
       // No price in structured data unless the page shows one.
-      const shown = await page.locator('[data-price]').allInnerTexts();
+      // (Text content, not inner text: that is empty until a fold just opened has been laid out, which failed on a slow
+      // machine, GitHub's, on 23 Dec 2026.)
+      const shown = await page.locator('[data-price]').allTextContents();
       if (shown.every((t) => !/\$\s?\d/.test(t))) expect(blocks.join(' ')).not.toMatch(/"price"/);
     }
   });
@@ -1089,9 +1091,9 @@ test.describe('more service pages (SEO audit Phase 4)', () => {
       // The "Service by service" details belong to the three main service pages only.
       await expect(page.locator('#details')).toHaveCount(0);
       // Every sample is labelled as fictional.
-      const badges = await page.locator('.sp__badge').allInnerTexts();
+      const badges = await page.locator('.sp__badge').all();
       expect(badges.length).toBeGreaterThan(0);
-      for (const badge of badges) expect(badge).toMatch(/Sample, fictional/);
+      for (const badge of badges) await expect(badge).toHaveText(/Sample, fictional/, { useInnerText: true });
       const svc = (await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => JSON.parse(x.textContent || '{}')))).find(
         (b) => b['@type'] === 'Service',
       );
@@ -3007,23 +3009,26 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     }
   });
 
-  test('R3.1: one portrait on Home; there is no separate photo to repeat it', async ({ page }) => {
+  // 23 Dec 2026 (Mann: "I want my profile picture there to build trust"): Mann opens Home, and closes it between the letters HI.
+  test('R3.1: Mann opens Home and closes it, and no other photo of them is between', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/?film=still');
     await expect(page.locator('main img[src*="mann-patel-"], main img[srcset*="mann-patel-"]')).toHaveCount(0);
-    await expect(page.locator('main img[alt*="Mann Patel"]')).toHaveCount(1);
+    await expect(page.locator('main img[alt*="Mann Patel"]')).toHaveCount(2);
+    await expect(page.locator('#hero img[alt*="Mann Patel"]')).toHaveCount(1);
     await expect(page.locator('#me img[alt*="Mann Patel"]')).toHaveCount(1);
   });
 
-  test('R6.2: the opening holds the name, the headline with one line, and the field with its button; nothing else', async ({ page }) => {
+  test('R6.2: the opening holds the name, Mann’s photo, the headline with one line, and the field with its button; nothing else', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.locator('#hero .hero__say > *')).toHaveCount(2);
+    await expect(page.locator('#hero .hero__say > *')).toHaveCount(3);
     await expect(page.locator('#hero .hero__say p > *')).toHaveCount(0);
     await expect(page.locator('#hero a')).toHaveCount(1);
     await expect(page.locator('#hero input')).toHaveCount(1);
     await expect(page.locator('#hero .still')).toHaveCount(1);
-    await expect(page.locator('#hero img')).toHaveCount(1);
+    await expect(page.locator('#hero .hero__me')).toHaveCount(1);
+    await expect(page.locator('#hero img')).toHaveCount(2);
   });
 
   test('R7.2: one wording for the actions: "Get a free website check" and, once set, "Book a 15-minute call"', async ({ page }) => {

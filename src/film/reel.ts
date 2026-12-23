@@ -18,7 +18,8 @@ const LEAVE: Partial<Record<Id, Kind>> = { sky: 'clouds', bubble: 'pop', hair: '
 const PIXELS = [0.8e6, 1.5e6, 2.6e6, 4.4e6], SHARP = [1, 1.35, 2, 2];
 
 export type At = Pick<Now, 't' | 'dt' | 'x' | 'y' | 'on'> & {
-  /** Which world, how far through it, how far into the next, and how far through that one is on arrival. */ i: number; p: number; s: number; q: number; seats: Now['seat'][] };
+  /** Which world, how far through it, how far into the next, and how far through that one is on arrival. */ i: number; p: number; s: number; q: number; seats: Now['seat'][];
+  /** How far its words, and the next one's, have been scrolled up, in windows; and the camera's answer to the scroll, −½ to ½. */ lift: number; next: number; drift: number };
 
 export class Reel {
   readonly r: WebGLRenderer;
@@ -49,7 +50,7 @@ export class Reel {
     if (this.ready[i]) return;
     w.fine = this.tier > 0;
     await w.load(this.r);
-    w.update(this.now({ i, p: 0.9, q: 0, s: 0, t: 0, dt: 0, x: 0, y: 0, on: 0, seats: [] }, 0.9, 1, 0, seat));
+    w.update(this.now({ i, p: 0.9, q: 0, s: 0, t: 0, dt: 0, x: 0, y: 0, on: 0, seats: [], lift: 0, next: 0, drift: 0 }, 0.9, 1, 0, seat));
     await this.r.compileAsync(w.scene, w.cam);
     const k = this.kind(i);
     if (k) this.cover.ready(this.r, k);
@@ -79,8 +80,8 @@ export class Reel {
     this.back = null;
     this.worlds.forEach((q) => (q.fine = this.tier > 0));
   }
-  private now(a: At, p: number, come: number, go: number, seat: Now['seat']): Now {
-    return { p, come, go, t: a.t, dt: a.dt, x: a.x, y: a.y, on: a.on, w: this.w, h: this.h, dpr: this.canvas.width / this.w, tall: this.w <= this.h, seat };
+  private now(a: At, p: number, come: number, go: number, seat: Now['seat'], lift = come < 1 ? a.next : a.lift): Now {
+    return { p, come, go, lift, t: a.t, dt: a.dt, x: a.x, y: a.y - a.drift, on: a.on, w: this.w, h: this.h, dpr: this.canvas.width / this.w, tall: this.w <= this.h, seat };
   }
   /** Which world is in front at this moment, and which one the header's colours should suit: the clouds are light long
    *  before what is behind them is there. */

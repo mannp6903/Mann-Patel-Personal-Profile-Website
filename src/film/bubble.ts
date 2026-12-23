@@ -82,7 +82,7 @@ export class BubbleWorld extends World {
     const near = ramp(0, 0.42, go), b = ramp(0.4, 0.78, p);
     // The house on the right; then it drifts up and back, and the site takes its place
     const X = tall ? 0 : 3.35 * wide, Y = tall ? -1.0 : 0.35, slim = this.slim(n), S = tall ? 0.62 * slim : 0.94;
-    const at = new Vector3(mix(X, tall ? 1.1 : 5.9, b), mix(Y, tall ? -6.4 : 3.3, b) + Math.sin(t * 0.8) * 0.12, mix(0, tall ? -5 : -6, b));
+    const at = new Vector3(mix(X, tall ? 1.1 : 5.9, b), mix(Y, tall ? -6.4 : 2.0, b) + Math.sin(t * 0.8) * 0.12, mix(0, tall ? -5 : -6, b));
     // Leaving: the camera goes into the big bubble
     at.lerp(new Vector3(0, 0, 0), near);
     this.home.position.copy(at);
@@ -101,6 +101,7 @@ export class BubbleWorld extends World {
     this.suds.position.y = mix(13, tall ? 1.0 : 0.7, outCubic(come)) - near * 1.5 - (tall ? 0.4 : 0);
     ((this.suds.material as ShaderMaterial).uniforms.t.value = t);
     this.dir.set(n.x, n.y, 0.5).unproject(this.cam).sub(this.cam.position).normalize();
+    this.small.material.uniforms.top.value.set(...((tall ? [-0.02, 0.12] : [0.6, 0.78]) as [number, number]));
     this.small.step(t, n.dt, this.cam.position, this.dir, n.on);
 
     const out = ramp(0.36, 0.74, p), H = tall ? 3.2 * slim : 5.0, home = new Vector3(tall ? 0 : 3.35 * wide, tall ? -0.95 : -0.05, 0.6), r = (Math.hypot(H, H * this.site.ratio) / 2) * 1.03;

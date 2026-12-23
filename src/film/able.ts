@@ -40,7 +40,9 @@ export function startTier(): number {
   const n = navigator as Conn;
   if ((n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency || 8) < 4) return 1;
   if (Math.min(screen.width, screen.height) < 700) return 2;
-  return /intel.*(hd|uhd)/i.test(gpu()) ? 1 : 3;
+  // The sharpest only where it is certain to run smoothly; an ordinary laptop starts in the middle
+  if (/intel.*(hd|uhd)/i.test(gpu())) return 1;
+  return /nvidia|geforce|radeon (rx|pro)|apple/i.test(gpu()) ? 3 : 2;
 }
 /** The page has loaded and gone quiet. */
 export const settled = async (): Promise<void> => {

@@ -33,12 +33,18 @@ export interface Show {
 export class Player {
   state: 'still' | 'loading' | 'live' = 'still';
   reel: Reel | null = null;
-  readonly at: At = { i: 0, p: 0, q: 0, s: 0, t: 0, dt: 0, x: 0, y: 0, on: 0, seats: [] };
+  readonly at: At = { i: 0, p: 0, q: 0, s: 0, t: 0, dt: 0, x: 0, y: 0, on: 0, seats: [], lift: 0, next: 0, drift: 0 };
   /** Draw at least once more, even while paused. */
   due = true;
   private canvas: HTMLCanvasElement | null = null;
   private aim = { x: 0, y: 0, on: 0 };
+  /** Seconds since the last frame, as they were (`at.dt` is kept short, for what swings). */
+  gone = 0;
   private paused = false;
+  /** Paused by the visitor: changes happen at once. */
+  get calm(): boolean {
+    return this.paused;
+  }
   private raf = 0;
   private last = 0;
   private time = 0;
@@ -162,6 +168,7 @@ export class Player {
     const lean = Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) + Math.abs(aim.on - at.on);
     if (this.paused && still && lean < 0.002 && !this.due) return;
     this.due = false;
+    this.gone = Math.min(ms, 400) / 1000;
     if (!this.paused) this.time += dt;
     Object.assign(at, { t: this.time, dt, x: at.x + (aim.x - at.x) * e, y: at.y + (aim.y - at.y) * e, on: at.on + (aim.on - at.on) * (1 - Math.exp(-dt * (aim.on ? 8 : 2.5))) });
     this.show.locate();

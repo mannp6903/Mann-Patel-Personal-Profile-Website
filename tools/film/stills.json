@@ -4,12 +4,12 @@
     {"world": "sky", "wide": {"p": 0.94}, "tall": {"p": 0.94}, "t": 15},
     {"world": "bubble", "wide": {"p": 0.98}, "tall": {"p": 0.98}, "t": 15},
     {"world": "hair", "wide": {"p": 0.98}, "tall": {"p": 0.98}, "t": 15},
-    {"world": "prices", "file": "price-1950", "price": "$1,950", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}},
-    {"world": "prices", "file": "price-3350", "price": "$3,350", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}},
-    {"world": "prices", "file": "price-650", "price": "$650", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}},
-    {"world": "prices", "file": "price-450", "price": "$450", "sub": "TO $850", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}},
-    {"world": "prices", "file": "price-149", "price": "$149", "sub": "A MONTH", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}},
-    {"world": "hi"}
+    {"world": "prices", "file": "price-1950", "price": "$1,950", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}, "tall": {"seat": {"x": 0.5, "y": 0.335, "w": 0.9, "h": 0.5}}},
+    {"world": "prices", "file": "price-3350", "price": "$3,350", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}, "tall": {"seat": {"x": 0.5, "y": 0.335, "w": 0.9, "h": 0.5}}},
+    {"world": "prices", "file": "price-650", "price": "$650", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}, "tall": {"seat": {"x": 0.5, "y": 0.335, "w": 0.9, "h": 0.5}}},
+    {"world": "prices", "file": "price-450", "price": "$450", "sub": "TO $850", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}, "tall": {"seat": {"x": 0.5, "y": 0.335, "w": 0.9, "h": 0.5}}},
+    {"world": "prices", "file": "price-149", "price": "$149", "sub": "A MONTH", "wide": {"seat": {"x": 0.72, "y": 0.53, "w": 0.4, "h": 0.6}}, "tall": {"seat": {"x": 0.5, "y": 0.335, "w": 0.9, "h": 0.5}}},
+    {"world": "hi", "wide": {"top": 0.5}, "tall": {"seat": {"x": 0.5, "y": 0.8, "w": 0.9, "h": 0.4}}}
   ],
   "boxes": [
     {"say": "404", "tone": "ink"},

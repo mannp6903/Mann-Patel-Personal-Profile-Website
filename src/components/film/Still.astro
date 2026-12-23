@@ -6,13 +6,15 @@ import type { ImageMetadata } from 'astro';
 interface Props {
   file: string;
   first?: boolean;
+  /** Is it the one picture to fetch before all others? The first one is, unless something larger stands beside it. */
+  high?: boolean;
   alt?: string;
   /** For a world the visitor changes: what this picture shows. */
   shows?: string;
   hidden?: boolean;
   sizes?: string;
 }
-const { file, first = false, alt = '', shows, hidden = false, sizes = '100vw' } = Astro.props;
+const { file, first = false, high = first, alt = '', shows, hidden = false, sizes = '100vw' } = Astro.props;
 const all = import.meta.glob<ImageMetadata>('../../assets/film/stills/*.{avif,webp}', { eager: true, import: 'default' });
 const get = (f: string) => {
   const m = all[`../../assets/film/stills/${f}`];
@@ -28,7 +30,7 @@ const plain = get(`${file}-wide.webp`);
   <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={sizes} data-src-w={widths.tall.at(-1)} />
   <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={get(`${file}-tall.webp`).src} />
   <source type="image/avif" srcset={set('wide')} sizes={sizes} data-src-w={widths.wide.at(-1)} />
-  <img src={plain.src} width={plain.width} height={plain.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} />
+  <img src={plain.src} width={plain.width} height={plain.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={high ? 'high' : 'auto'} />
 </picture>
 
 <style>
@@ -53,6 +55,11 @@ const plain = get(`${file}-wide.webp`);
   }
   .still--hi img {
     object-position: 72% 100%;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .still--hi img {
+      object-position: 50% 100%;
+    }
   }
   /* A slow phone fetches the first picture alone (the class goes once the page has loaded: BaseLayout.astro). */
   :global(.early) .still--later {

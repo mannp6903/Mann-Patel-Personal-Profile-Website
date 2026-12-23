@@ -6,9 +6,19 @@ from that site is the feeling only (you scroll, and travel). Nothing of its word
 
 **What it is.** Home is six worlds, one after another. Each has its own sky, one thing to look at and a few words.
 
+**Second round, the same day.** Mann: "it has lots and lots of errors, even for homepage I want my profile picture there to
+build trust". Two things came of it:
+
+- **Mann opens Home.** The first screen is Mann's own photo (cut out, otherwise as it was taken) beside the 3D logo, the
+  headline and the button, at every size. It stands on cream, so the button is still the only lime surface there. On a phone
+  the business-name field gives its room to the photo.
+- **No half-finished screens.** Before, the scroll position drove the camera, so whoever stopped between two worlds was left
+  with half of each, and often no words at all. Now scrolling only chooses the world, and the change is played to its end in
+  about a second. Wherever you stop there is one finished picture, with all its words in their place.
+
 | World | What you see | How it hands over to the next |
 | --- | --- | --- |
-| Name (`src/film/name.ts`) | Mann's real logo, in cream with its two lime Λs. Type a business name and it becomes that name | The camera flies through the logo, into the sky behind it |
+| Name (`src/film/name.ts`) | Mann's photo, and the real logo in cream with its two lime Λs. Type a business name and it becomes that name | The camera flies through the logo, into the sky behind it |
 | Krish (`sky.ts`) | An airliner over the clouds pulls the client's website in as a banner | The camera dives into the clouds |
 | Nest & Rest (`bubble.ts`, `suds.ts`) | A house inside a soap bubble; the bubble bursts and the website is there | Seen from inside, the bubble's skin tears open on the next world |
 | Samp (`hair.ts`) | A river of hair, a hair dryer, the website blown in like silk | A curtain of hair is blown across |
@@ -24,13 +34,16 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
 
 ## How it runs
 
-- `Reel.astro` decides before the first paint whether the longer sections (where the camera travels) are wanted, so nothing
-  changes height later. `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
+- Every world has the same place on the page with and without the 3D, so nothing moves when it starts or stops. Live, a world
+  is held in the window until the next one takes over, half a window before that one's own place (`World.astro`: each section
+  reaches half a window up behind the one before, so its words can already stand where they belong).
+- `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
 - `play.ts` is the player: may this device (`able.ts`: reduced motion, data saver, 2G/3G, under 2 GB, software renderer → still
   pictures), start and stop, the clock (half the frames when nobody has moved for 9 s, none when out of sight), the play and
   pause button, and the frame rate: it lowers the sharpness when frames run long, and at the lowest step gives the page back
   its pictures.
-- `film.ts` plays a page of worlds; `box.ts` one thing among the words. `reel.ts` draws: the world you are in, and while you
+- `film.ts` plays a page of worlds: `goal()` is the world scrolled to, `shown` runs after it at that change's own pace
+  (`TURN`), in real seconds, so a slow device drops frames instead of being late. While paused it cuts; `box.ts` one thing among the words. `reel.ts` draws: the world you are in, and while you
   leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first.
 - `?film=live` insists (also on a software renderer), `?film=still` refuses. The tests use both.
 - A name typed on Home stays in this browser tab (`sessionStorage`, `film:name`) and fills the contact form. It is never put
@@ -56,7 +69,7 @@ What stayed from "Sharp": the words, the menu, the footer, the folds, the forms,
 
 ## Checked by
 
-`tests/e2e/film.spec.ts` (words, still pictures, live worlds, the pause button, the typed name, prices in 3D equal to prices
+`tests/e2e/film.spec.ts` (words, still pictures, live worlds, one finished world with its words wherever you stop, the pause button, the typed name, prices in 3D equal to prices
 in words, every picture present), `tests/unit/film.test.ts` (colours and picture names), and the design gates, which count what
 a phone downloads.
 

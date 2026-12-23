@@ -102,13 +102,15 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
   const dress = () => {
     due = false;
     const y = bar.offsetHeight / 2;
-    // Where the film runs live, the world in front of the camera decides, and the bar has no ground of its own
-    const world = rooms.find((r) => r.hasAttribute('data-on'));
-    bar.toggleAttribute('data-clear', !!world && (world.style.getPropertyValue('--long') !== '' || world.offsetHeight <= innerHeight + 2));
-    const under = world ?? rooms.find((r) => {
-      const b = r.getBoundingClientRect();
+    // Where the film runs live, the world in front of the camera decides, for as long as the film is under the bar. The bar
+    // has no ground of its own there until words go under it
+    const world = rooms.find((r) => r.hasAttribute('data-on') && r.parentElement!.getBoundingClientRect().bottom > y);
+    bar.toggleAttribute('data-clear', !!world && !(world.hasAttribute('data-said') && world.firstElementChild!.getBoundingClientRect().top < -2));
+    // Held sections lie over the ones before them: the last one there is the one in front
+    const under = world ?? rooms.filter((r) => {
+      const b = (r.querySelector('[data-in]') ?? r).getBoundingClientRect();
       return b.top <= y && b.bottom > y;
-    });
+    }).at(-1);
     // The first room starts below the bar; above it, and between rooms, the page's own colour
     const next = (world?.hasAttribute('data-dark') ? 'ink' : under && kindOf(under)) ?? (scrollY < y ? own : kindOf(document.body) ?? (document.documentElement.dataset.theme === 'day' ? 'paper' : 'ink'));
     if (next === now) return;

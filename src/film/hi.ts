@@ -53,6 +53,8 @@ export class HiWorld extends World {
     if (l) l.turn -= Math.PI * 2;
     return !!l;
   }
+  /** How high the letters reach beside Mann, from the middle to the top of the window (a still is cropped at the top). */
+  top = 0.75;
   update(n: Now): void {
     const { t, dt, tall } = n, come = clamp((n.come - 0.4) / 0.6), wide = clamp((n.w / n.h - 0.6) / 1.1);
     this.bg.material.uniforms.asp.value = n.w / n.h;
@@ -63,11 +65,11 @@ export class HiWorld extends World {
     this.cam.updateMatrixWorld();
     // The window at z = 0, in the scene's own measure
     const half = Math.tan((28 * Math.PI) / 360) * 16, W = half * 2 * (n.w / n.h), room = tall ? W : W * mix(1, 0.53, wide);
-    const free = tall && n.seat ? n.seat.h * 2 * half : half * 1.12, h = Math.min(tall ? free * 0.94 : half * 1.62, (room * 1.02) / this.ratio), up = outCubic(come);
+    const free = tall && n.seat ? n.seat.h * 2 * half : half * 1.12, h = Math.min(tall ? free * 0.94 : half * 1.62, (room * 1.02) / this.ratio), up = outCubic(come), foot = tall && n.seat ? half - (n.seat.y + n.seat.h / 2) * 2 * half : -half;
     // The letters stand either side of the head, drawn apart to make room
-    const [a, b] = this.hi.letters, gap = h * this.ratio * 0.19, s = Math.min(h * (tall ? 0.72 : 0.62), (room * 0.95 - gap * 2) / (a.w + b.w)), y = Math.min(-half * 1.03 + h * 0.98 - s * 0.6, tall ? -half + free - s * 1.06 : half * 0.8 - s), mid = ((a.w - b.w) * s) / 2;
+    const [a, b] = this.hi.letters, gap = h * this.ratio * 0.19, s = Math.min(h * (tall ? 0.72 : 0.62), (room * 0.95 - gap * 2) / (a.w + b.w)), y = Math.min(foot - half * 0.03 + h * 0.98 - s * 0.6, tall ? foot + free - s * 1.06 : half * this.top - s), mid = ((a.w - b.w) * s) / 2;
     this.mann.scale.setScalar(h);
-    this.mann.position.set(mid + n.x * -0.12, -half * 1.03 - (1 - up) * h * 1.15, 1.4);
+    this.mann.position.set(mid + n.x * -0.12, foot - half * 0.03 - (1 - up) * h * 1.15, 1.4);
     this.hi.group.scale.setScalar(s);
     this.hi.group.position.set(mid, y, 0);
     if (come > 0.55 && !this.said) (this.said = true), (a.turn -= Math.PI * 2), (b.turn += Math.PI * 2);

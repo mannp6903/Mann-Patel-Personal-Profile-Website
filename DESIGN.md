@@ -8,6 +8,10 @@
 > the logo, the three brand colours, the two typefaces, the type scale, the spacing, the forms, and how few words there are.
 > A world's words are cream on the dark worlds and black on the light ones; lime stays the main action.
 >
+> Mann opens Home: Mann's own photo is on the first screen at every size, on cream, beside the logo and the button (it is there
+> to build trust). It stands again at the end, between the letters HI, and nowhere between. Scrolling chooses a world; the
+> change to it is then played to its end. No stop may show half a world, or one without its words.
+>
 > **"Sharp" (22 Dec 2026; `docs/47-sharp.md`). Overrides every round below where they differ.**
 > - **One idea**: words built out of real-looking bricks. One brick picture per page, and it always says something: the name,
 >   the price of the row you opened, HI, FIX, 404. Bricks never decorate, float about, sparkle or glow.

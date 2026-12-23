@@ -68,13 +68,23 @@ const { title, sign, asks = 'sent', label } = Astro.props;
       gap: clamp(var(--s-7), 6vw, var(--s-10));
       padding-block: clamp(var(--s-6), 6svh, var(--s-9)) var(--section-tight);
     }
+    /* All of it shows in one window: on a short one the letters are what gives way. */
     .fr__say {
       position: sticky;
       top: calc(var(--header-h) + var(--s-5));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       align-self: start;
+      max-height: calc(100svh - var(--header-h) - clamp(var(--s-6), 6svh, var(--s-9)) - var(--s-4));
     }
-    .fr__box {
-      height: min(22rem, 38svh);
+    .fr__say > :global(*) {
+      flex: none;
+    }
+    .fr__say > .fr__box {
+      flex: 0 1 min(22rem, 38svh);
+      min-height: 6rem;
+      height: auto;
     }
     .fr__form {
       margin-inline: 0;

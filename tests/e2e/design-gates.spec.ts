@@ -252,19 +252,22 @@ test.describe('design gates: hero (Phase 2)', () => {
   // "Cut" (21 Dec 2026, docs/44-cut.md): the opening's one lime surface is its action.
   // "Sharp" (22 Dec 2026): his name in 3D, the H1 (three words), the line that says what and where, the field that
   // changes the name and the action. "Film" (23 Dec 2026): on ink, so the action is lime again and the only lime there.
-  test('H2 and H3: the opening holds the H1, the line under it, one field and the action; the action is its only lime surface', async ({ page }) => {
+  // 23 Dec 2026 (Mann: "I want my profile picture there to build trust"): and Mann's photo, on cream. A phone has no field.
+  test('H2 and H3: the opening holds the H1, the line under it, one field, the action and Mann’s photo; the action is its only lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const kids = await page.locator('#hero .hero__say > *, #hero .ask > *').evaluateAll((els) => els.map((e) => e.tagName));
-      expect(kids).toEqual(['H1', 'P', 'LABEL', 'INPUT', 'A']);
+      expect(kids).toEqual(['H1', 'P', 'FORM', 'LABEL', 'INPUT', 'A']);
+      await expect(page.locator('#hero .hero__me img')).toBeVisible();
       await expect(page.locator('#hero [data-hero-cta]')).toHaveCount(1);
       expect(await page.locator('#hero').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(11, 11, 10)');
       expect(await page.locator('#hero [data-hero-cta]').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(LIME);
       const fills = await page.locator('#hero *').evaluateAll((els) =>
         els.filter((e) => e.checkVisibility() && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)).map((e) => (e.getAttribute('data-hero-cta') !== null ? 'cta' : e.tagName)),
       );
-      expect(fills, `${width}px`).toEqual(['INPUT', 'cta']);
+      expect(fills, `${width}px`).toEqual(width < 896 ? ['cta', 'FIGURE'] : ['INPUT', 'cta', 'FIGURE']);
+      expect(await page.locator('#hero .hero__me').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(242, 241, 236)');
     }
   });
 
@@ -356,7 +359,7 @@ test.describe('design gates: hero (Phase 2)', () => {
             const bar = document.querySelector('[data-consent]')!.getBoundingClientRect().top;
             return ['[data-hero-cta]', '[data-yours]'].filter((s) => {
               const r = document.querySelector(s)!.getBoundingClientRect();
-              return r.top < innerHeight && r.bottom > bar;
+              return r.height > 0 && r.top < innerHeight && r.bottom > bar;
             });
           });
           expect(under, `partly under the prompt at ${width}x${height}`).toEqual([]);
@@ -366,7 +369,9 @@ test.describe('design gates: hero (Phase 2)', () => {
         // one button; the work follows straight after it.
         // SEO audit, 20 Dec 2026: + the quieter call link beside it.
         // "Sharp": the second way to act is the field.
-        for (const target of ['[data-hero-cta]', '[data-yours]']) {
+        // 23 Dec 2026: from 896 px; on a phone the button is the one way, and Mann's photo has the field's room.
+        await expect(page.locator('[data-yours]')).toBeVisible({ visible: width >= 896 });
+        for (const target of width >= 896 ? ['[data-hero-cta]', '[data-yours]'] : ['[data-hero-cta]']) {
           const hit = await page.locator(target).evaluate((el) => {
             const inView = () => {
               const r = el.getBoundingClientRect();
@@ -1568,13 +1573,17 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
           // Or what stands under it in the same column stays in view (the price in 3D).
           for (const k of col.parentElement?.children ?? []) if (k !== col && getComputedStyle(k).position === 'sticky' && Math.abs(k.getBoundingClientRect().left - col.getBoundingClientRect().left) < 2) sticky = true;
           if (sticky) continue;
-          const top = col.getBoundingClientRect().top;
+          let top = col.getBoundingClientRect().top;
           let bottom = top;
           for (const c of col.querySelectorAll('*')) if (c.getClientRects().length) bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
           // "Film" (23 Dec 2026): a list or picture placed under it in the same column of the grid fills that column as well.
+          // So does one placed over it (Home's 3D logo, above the H1 and beside Mann's photo).
           for (const k of col.parentElement!.children) {
             const r = k.getBoundingClientRect(), me = col.getBoundingClientRect();
-            if (k !== col && !side.includes(k) && getComputedStyle(k).position !== 'absolute' && r.height && r.top >= me.bottom - 2 && Math.abs(r.left - me.left) < 2) bottom = Math.max(bottom, r.bottom);
+            if (k !== col && !side.includes(k) && getComputedStyle(k).position !== 'absolute' && r.height && Math.abs(r.left - me.left) < 2) {
+              if (r.top >= me.bottom - 2) bottom = Math.max(bottom, r.bottom);
+              else if (r.bottom <= me.top + 2) top = Math.min(top, r.top);
+            }
           }
           const beside = Math.max(...side.map((k) => k.getBoundingClientRect().height));
           const empty = beside - (bottom - top);

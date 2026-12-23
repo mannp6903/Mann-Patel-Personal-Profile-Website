@@ -1,7 +1,8 @@
 ---
 /**
  * One world of the film (docs/48-film.md): a section with a few words over a picture of its world. src/film/film.ts puts the
- * live world behind the same words. `long` sections keep their words in place while the camera moves through them.
+ * live world behind the same words. There each world is held in the window until the next one has come up over it: whatever a
+ * visitor stops at is one whole picture. Every world has the same place on the page either way.
  *
  * Words inside a `.beside` stand on the left of a wide window and above the subject on a tall one; an empty `data-seat`
  * element last among them keeps the room it needs there.
@@ -13,8 +14,6 @@ interface Props {
   id: string;
   /** The words' colours: cream on the dark worlds (ink), black on the light ones (paper) and on lime. */
   tone: 'ink' | 'paper' | 'lime';
-  /** How long its own stretch of the page is, in windows. */
-  long?: number;
   /** On the first screen: its picture is fetched at once. */
   first?: boolean;
   /** Says what the picture shows, only where the words don't. */
@@ -26,11 +25,11 @@ interface Props {
   class?: string;
   [key: string]: unknown;
 }
-const { world, id, tone, long, first = false, alt = '', stills, own = false, class: cls, ...rest } = Astro.props;
+const { world, id, tone, first = false, alt = '', stills, own = false, class: cls, ...rest } = Astro.props;
 ---
 
-<section class:list={['world', `world--${world}`, tone, cls]} id={id} data-world={world} data-room data-long={long ? '' : undefined} style={long ? `--long:${long}` : undefined} {...rest}>
-  <div class="world__in">
+<section class:list={['world', `world--${world}`, tone, cls]} id={id} data-world={world} data-room {...rest}>
+  <div class="world__in" data-in>
     {stills ? stills.map((q, i) => <Still file={q.file} shows={q.for} hidden={i > 0} first={first} />) : !own && <Still file={world} first={first} alt={alt} />}
     <div class="container world__say" data-say><slot /></div>
   </div>
@@ -40,6 +39,21 @@ const { world, id, tone, long, first = false, alt = '', stills, own = false, cla
   .world {
     position: relative;
     z-index: 1;
+    /* Its words start below the header already. */
+    scroll-margin-top: calc(-1 * (var(--header-h) + 0.5rem));
+  }
+  /* Reaches half a window up over the one before, unseen, so that its words can be in their place as soon as its world is in
+     front (below). What it holds is where it would be anyway. */
+  .world + :global(.world) {
+    margin-top: -50lvh;
+    scroll-margin-top: calc(-50lvh - var(--header-h) - 0.5rem);
+    background: none;
+    pointer-events: none;
+  }
+  .world + :global(.world)::before {
+    content: '';
+    display: block;
+    height: 50lvh;
   }
   .world--sky {
     --bg: var(--dusk);
@@ -58,15 +72,25 @@ const { world, id, tone, long, first = false, alt = '', stills, own = false, cla
   }
   .world__in {
     position: sticky;
-    top: 0;
+    /* Taller than the window: held once its foot is in view (film.ts says how tall). */
+    top: min(0px, calc(100svh - var(--tall, 0px)));
     display: grid;
     min-height: 100svh;
     padding-top: var(--header-h);
     overflow: clip;
+    pointer-events: auto;
   }
-  /* Longer only where the camera travels: Reel.astro decides that before the first paint. */
-  :global(.film-on) .world[style*='--long'] {
-    height: calc(var(--long) * 100svh);
+  .world + :global(.world) > :global(.world__in) {
+    background: var(--bg);
+  }
+  /* Held for one window more, while the next section comes up over it: with the margin, no place on the page changes. */
+  :global(.film-on) .world:not(:last-child) {
+    margin-bottom: calc(-100svh - 50lvh);
+  }
+  :global(.film-on) .world:not(:last-child)::after {
+    content: '';
+    display: block;
+    height: 100svh;
   }
   .world__say {
     display: grid;
@@ -121,8 +145,37 @@ const { world, id, tone, long, first = false, alt = '', stills, own = false, cla
       align-self: stretch;
     }
   }
-  /* The live world is behind: the flat colour steps aside, as the picture does. */
-  :global(.film-live) .world:global(.is-ready) {
+  /* The live world is behind: the flat colour steps aside, as the picture does. Only the words of the world in front are
+     there; the rest can still be tabbed to and read aloud. */
+  :global(.film-live) .world:global(.is-ready),
+  :global(.film-live) .world:global(.is-ready) > .world__in {
     background: none;
+  }
+  :global(.film-live) .world:global(.is-ready):not([data-said]) > .world__in {
+    pointer-events: none;
+  }
+  /* From the first time it is in front, its words are held in place on the way in as well as on the way out. */
+  :global(.film-live) .world[data-met] > .world__in {
+    bottom: calc(100dvh - var(--tall, 100svh));
+  }
+  /* One still held as a picture, once the live one after it is in front. */
+  :global(.film-live) .world[data-gone],
+  :global(.film-live) .world[data-gone] > .world__in {
+    background: none;
+  }
+  :global(.film-live) .world[data-gone] :global(.still) {
+    visibility: hidden;
+  }
+  :global(.film-live) .world[data-gone] .world__say {
+    opacity: 0;
+  }
+  :global(.film-live) .world:global(.is-ready) .world__say {
+    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  }
+  :global(.film-live) .world:global(.is-ready):not([data-said]) .world__say {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition-duration: var(--dur-1), 0s;
+    transition-delay: 0s, var(--dur-1);
   }
 </style>

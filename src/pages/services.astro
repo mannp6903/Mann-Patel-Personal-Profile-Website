@@ -173,6 +173,7 @@ for (const g of groups) {
     height: min(38vw, 28svh);
   }
   .sv__list {
+    align-self: start;
     padding: 0;
     border-bottom: 2px solid var(--text);
   }
@@ -221,11 +222,20 @@ for (const g of groups) {
     .sv {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
+    /* Both show in one window: on a short one the letters are what gives way. */
     .sv__say {
-      align-content: space-between;
+      display: flex;
+      flex-direction: column;
+      align-self: start;
+      max-height: calc(100svh - var(--header-h) - clamp(var(--s-6), 6svh, var(--s-9)) - var(--s-6));
     }
-    .sv__box {
-      height: min(24rem, 46svh);
+    .sv__say > :global(*) {
+      flex: none;
+    }
+    .sv__say > .sv__box {
+      flex: 0 1 min(24rem, 46svh);
+      min-height: 6rem;
+      height: auto;
     }
   }
 </style>

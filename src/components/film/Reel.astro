@@ -5,16 +5,6 @@
 
 <div class="reel" data-reel>
   <div class="reel__view" data-reel-view aria-hidden="true"></div>
-  <script is:inline>
-    // Sections are longer where the camera travels. Decided before the first paint, by the same questions as
-    // src/film/able.ts, so nothing changes height later and Back returns to the same place.
-    (function () {
-      var n = navigator, c = n.connection || {}, q = new URLSearchParams(location.search), a = q.get('film');
-      if (!('WebGL2RenderingContext' in window) || a === 'still') return;
-      if (a !== 'live' && (matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '') || (n.deviceMemory || 8) < 2)) return;
-      document.documentElement.classList.add('film-on');
-    })();
-  </script>
   <slot />
 </div>
 
@@ -29,12 +19,14 @@
     isolation: isolate;
     margin-top: calc(-1 * var(--header-h));
   }
-  /* As tall as the largest the window gets, so a phone's address bar coming and going never resizes it. */
+  /* As tall as the largest the window gets, so a phone's address bar coming and going never resizes it. It leaves with the
+     last world's words. */
   .reel__view {
-    position: fixed;
-    inset: 0 0 auto;
+    position: sticky;
+    top: 0;
     z-index: 0;
     height: 100lvh;
+    margin-bottom: -100lvh;
     pointer-events: none;
     visibility: hidden;
   }
@@ -46,6 +38,9 @@
     width: 100%;
     height: 100%;
     max-width: none;
+  }
+  .reel > :global(.world:last-child > .world__in) {
+    min-height: 100lvh;
   }
   /* Whatever follows on the page comes up over the last world. */
   .reel ~ :global(*) {

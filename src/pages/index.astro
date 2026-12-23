@@ -1,17 +1,19 @@
 ---
 /**
- * Home ("Film", 23 Dec 2026, docs/48-film.md): six worlds, one after another. Mann's logo; a client's airliner over the
+ * Home ("Film", 23 Dec 2026, docs/48-film.md): six worlds, one after another. Mann beside the logo; a client's airliner over the
  * clouds; Mann's own cleaning business in a soap bubble; a salon's river of hair; the prices; and Mann.
  *
  * The page is ordinary: headings, words and links in order, native scrolling, a picture in every section. Where the device
  * can, src/film draws the same worlds live behind the same words, and scrolling flies from each into the next.
  */
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Reel from '../components/film/Reel.astro';
 import World from '../components/film/World.astro';
 import Still from '../components/film/Still.astro';
 import PriceList from '../components/film/PriceList.astro';
-import { cta } from '../data/site';
+import mann from '../assets/film/mann.webp';
+import { cta, profile } from '../data/site';
 import { jobs } from '../data/jobs';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
@@ -64,24 +66,27 @@ const mail = emailHref();
     <World world="name" id="hero" tone="ink" own aria-labelledby="hero-title">
       <div class="hero">
         <div class="hero__seat" data-seat>
-          <Still file="name" first sizes="88vw" />
+          <Still file="name" first high={false} sizes="(min-width: 56em) 60vw, 92vw" />
           <span class="hero__yours" data-yours-flat aria-hidden="true"></span>
         </div>
         <div class="hero__say">
           <h1 id="hero-title">I build websites.</h1>
           <p>Web designer in Scarborough, Toronto.</p>
+          <form class="ask" data-ask>
+            <label class="ask__l" for="y-name">Your business name</label>
+            <input class="ask__i" id="y-name" type="text" maxlength="24" autocomplete="organization" spellcheck="false" enterkeyhint="go" data-yours />
+            <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
+          </form>
         </div>
-        <form class="ask" data-ask>
-          <label class="ask__l" for="y-name">Your business name</label>
-          <input class="ask__i" id="y-name" type="text" maxlength="24" autocomplete="organization" spellcheck="false" enterkeyhint="go" data-yours />
-          <a class="btn" href={cta.checkHref} data-hero-cta>{cta.check}</a>
-        </form>
+        <figure class="hero__me">
+          <Picture src={mann} alt={profile.portrait?.alt ?? 'Mann Patel'} formats={['avif']} fallbackFormat="webp" widths={[360, 540, 820]} sizes="(min-width: 56em) 46vw, 60vw" data-src-w={mann.width} loading="eager" fetchpriority="high" decoding="async" />
+        </figure>
       </div>
     </World>
 
     {
       jobs.map((j, i) => (
-        <World world={j.world} id={i ? j.id : 'work'} tone={j.tone} long={2.4} aria-labelledby={`${j.id}-h`}>
+        <World world={j.world} id={i ? j.id : 'work'} tone={j.tone} aria-labelledby={`${j.id}-h`}>
           <article class="beside job">
             <h2 id={`${j.id}-h`}>{j.name}</h2>
             <p>{j.line}</p>
@@ -141,20 +146,35 @@ const mail = emailHref();
 </BaseLayout>
 
 <style>
-  /* ── The logo, the first words, and the field that changes the logo ── */
+  /* ── The logo, the first words, the field that changes the logo; and Mann ── */
   .hero {
     display: grid;
-    /* (The field gives way first, so the headline keeps to one line on a laptop.) */
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(19rem, 28vw, 26rem);
-    align-items: end;
-    gap: var(--s-5) var(--s-7);
-    padding-block: var(--s-4) clamp(var(--s-5), 5svh, var(--s-8));
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(18rem, 35%, 34rem);
+    gap: var(--s-5) clamp(var(--s-5), 4vw, var(--s-8));
+    padding-top: var(--s-4);
   }
   .hero__seat {
     position: relative;
-    grid-column: 1 / -1;
-    align-self: stretch;
-    min-height: 13rem;
+    min-height: 11rem;
+  }
+  /* The still has the reflection in it, which the live letters let fall out of their box: the same size and place in both. */
+  .hero__seat :global(.still) {
+    bottom: -17%;
+  }
+  /* The logo starts where the words do, and leaves room for its reflection. */
+  @media (min-width: 56em), (max-height: 30em) and (min-width: 36em) {
+    .hero__seat {
+      justify-self: start;
+      max-width: 100%;
+      margin-bottom: var(--s-5);
+      aspect-ratio: 1.86;
+    }
+    .hero__seat :global(.still img) {
+      object-position: 0 50%;
+    }
+  }
+  .hero__say {
+    padding-bottom: clamp(var(--s-5), 5svh, var(--s-8));
   }
   .hero h1 {
     font-size: var(--fs-display);
@@ -165,6 +185,24 @@ const mail = emailHref();
     margin-top: var(--s-3);
     font-size: var(--fs-lead);
     line-height: 1.3;
+  }
+  /* Mann's own photo, cut out of its background and otherwise as it was taken, in front of a block of cream (the action
+     beside it is the only lime thing here). Only the head stands out of the block. */
+  .hero__me {
+    position: relative;
+    grid-area: 1 / 2 / 3 / 3;
+    margin-top: clamp(var(--s-6), 11svh, var(--s-9));
+    background: var(--cream);
+    clip-path: inset(-9rem 0 0);
+  }
+  .hero__me :global(img) {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: calc(100% + clamp(var(--s-5), 7svh, var(--s-7)));
+    transform: translateX(-50%);
   }
   /* Without the live letters, the visitor's name is set in type. */
   .hero__yours {
@@ -189,10 +227,13 @@ const mail = emailHref();
   }
   .ask {
     display: grid;
-    gap: var(--s-3);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-3);
+    max-width: 42rem;
+    margin-top: var(--s-5);
   }
   .ask__l {
-    margin-bottom: calc(-1 * var(--s-1));
+    grid-column: 1 / -1;
     font-weight: var(--w-head);
   }
   .ask__i {
@@ -218,47 +259,71 @@ const mail = emailHref();
     display: none;
   }
   /* Until the visit-counting question has an answer, the button ends above its bar (at most 4.5rem high). */
-  :global(.asking) .hero {
+  :global(.asking) .hero__say {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
+  /* A phone: the logo, Mann, the words and one button. (The field would bring up the keyboard over the letters it changes.) */
   @media (max-width: 55.99em) {
     .hero {
-      grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
-    }
-    :global(.asking) .hero__seat {
-      min-height: 11.5rem;
-    }
-  }
-  /* The smallest phones: the button is on the first screen too. */
-  @media (max-width: 55.99em) and (max-height: 41em) {
-    .hero {
+      grid-template: minmax(6.5rem, 0.62fr) minmax(8rem, 1fr) auto / minmax(0, 1fr);
       gap: var(--s-4);
-      padding-block: var(--s-2) var(--s-4);
+      padding-top: var(--s-2);
     }
-    .hero .hero__seat {
-      min-height: 7rem;
+    .hero__seat {
+      min-height: 0;
+    }
+    .hero__me {
+      grid-area: auto;
+      order: 1;
+      margin-top: var(--s-5);
+    }
+    .hero__say {
+      order: 2;
+      padding-bottom: var(--s-5);
+    }
+    .hero__me :global(img) {
+      height: calc(100% + var(--s-6));
     }
     .hero__say p {
       margin-top: var(--s-2);
-      font-size: var(--fs-ui);
     }
     .ask {
-      gap: var(--s-2);
+      grid-template-columns: minmax(0, 1fr);
+      max-width: none;
+      margin-top: var(--s-4);
     }
-    .ask :is(.ask__i, .btn) {
+    .ask :is(.ask__l, .ask__i) {
+      display: none;
+    }
+  }
+  @media (max-width: 55.99em) and (max-height: 41em) {
+    .hero {
+      gap: var(--s-3);
+    }
+    .hero__say p {
+      font-size: var(--fs-ui);
+    }
+    .ask .btn {
       min-height: 3rem;
     }
   }
-  /* A phone on its side: the logo on the left, the words beside it. */
+  /* A phone on its side: the words on the left under the logo, Mann beside them. */
   @media (max-height: 30em) and (min-width: 36em) {
     .hero {
-      grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
-      align-items: start;
+      grid-template: minmax(4rem, 1fr) auto / minmax(0, 1fr) 34%;
       gap: var(--s-2) var(--s-6);
-      padding-block: 0 var(--s-4);
+      padding-top: 0;
     }
     .hero__seat {
-      grid-area: 1 / 1 / 3 / 2;
+      min-height: 0;
+      margin-bottom: 0;
+    }
+    .hero__me {
+      grid-area: 1 / 2 / 3 / 3;
+      margin-top: var(--s-6);
+    }
+    .hero__say {
+      padding-bottom: var(--s-4);
     }
     .hero__say p {
       margin-top: var(--s-1);
@@ -266,8 +331,12 @@ const mail = emailHref();
     }
     .ask {
       gap: var(--s-2);
+      margin-top: var(--s-3);
     }
-    .ask :is(.ask__i, .btn) {
+    .ask :is(.ask__l, .ask__i) {
+      display: none;
+    }
+    .ask .btn {
       min-height: var(--tap);
     }
   }

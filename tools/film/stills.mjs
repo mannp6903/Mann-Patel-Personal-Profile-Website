@@ -28,9 +28,10 @@ fs.writeFileSync(path.join(tmp, 'b.ts'), `
     const R = new Reel(c, [q.world], 3, null); R.resize(w, h, 1);
     const seat = q.seat ?? null, price = R.world('prices'); if (price && q.price) price.first = { text: q.price, sub: q.sub ?? '' };
     if (q.plain) R.world('name')!.plain();
+    if (q.top) R.world('hi')!.top = q.top;
     await R.load(0, seat);
     for (let i = 0; i < 40; i++) { R.worlds[0].update({ p: q.p ?? 0, come: 1, go: 0, t: (q.t ?? 9) - (40 - i) / 30, dt: 1 / 30, x: 0, y: 0, on: 0, w, h, dpr: 1, tall: w <= h, seat }); }
-    R.draw({ i: 0, p: q.p ?? 0, q: 0, s: 0, t: q.t ?? 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat] });
+    R.draw({ i: 0, p: q.p ?? 0, q: 0, s: 0, t: q.t ?? 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat], lift: 0, next: 0, drift: 0 });
     return c.toDataURL('image/png');
   };
   // A box: \`by\` is the room it is given (wide to tall), \`BX\` and \`BY\` what Box.astro adds on each side for shadows and turning
@@ -44,7 +45,7 @@ fs.writeFileSync(path.join(tmp, 'b.ts'), `
     const fit = (s ?? p)!.fit, W = 1500, w = Math.round(W * (1 + 2 * BX)), h = Math.round((W / fit) * (1 + 2 * BY)), seat = { x: 0.5, y: 0.5, w: 1 / (1 + 2 * BX), h: 1 / (1 + 2 * BY) };
     R.resize(w, h, 1);
     for (let i = 0; i < 90; i++) R.worlds[0].update({ p: 0, come: 1, go: 0, t: 9 - (90 - i) / 30, dt: 1 / 30, x: 0, y: 0, on: 0, w, h, dpr: 1, tall: w <= h, seat });
-    R.draw({ i: 0, p: 0, q: 0, s: 0, t: 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat] });
+    R.draw({ i: 0, p: 0, q: 0, s: 0, t: 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat], lift: 0, next: 0, drift: 0 });
     return [c.toDataURL('image/png'), fit];
   };`);
 await esbuild.build({
@@ -74,6 +75,7 @@ const one = async () => {
     const at = (s) => sharp(png).resize({ width: s, withoutEnlargement: false });
     const files = [...widths[k].map((s) => at(s).avif({ quality: k === 'tall' ? 46 : 50, effort: 5 }).toFile(`${out}/${f}-${k}-${s}.avif`)), at(plain[k]).webp({ quality: 74 }).toFile(`${out}/${f}-${k}.webp`)];
     const sizes = (await Promise.all(files)).map((i) => i.size);
+    if (sizes.at(-1) < 6000) throw new Error(`${f} ${k} came out empty (${sizes.at(-1)} bytes)`);
     bytes += sizes.reduce((a, c) => a + c);
     console.log(f, k, sizes.map((n) => `${Math.round(n / 1024)} KB`).join(' '));
   }

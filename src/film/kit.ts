@@ -168,6 +168,7 @@ export interface Now {
   /** Real pixels to a page pixel. */ dpr: number;
   /** The box the page's layout keeps free for the subject ([data-seat]): its middle and size, as parts of the window. */
   seat: { x: number; y: number; w: number; h: number } | null;
+  /** How far the words beside it have been scrolled up, in windows. */ lift?: number;
 }
 export abstract class World {
   readonly scene = new Scene();
@@ -193,7 +194,7 @@ export abstract class World {
     const c = this.cam;
     c.fov = fov;
     c.aspect = n.w / n.h;
-    c.setViewOffset(n.w, n.h, (0.5 - x) * n.w, (0.5 - y) * n.h, n.w, n.h);
+    c.setViewOffset(n.w, n.h, (0.5 - x) * n.w, (0.5 - y + (n.lift ?? 0)) * n.h, n.w, n.h);
   }
 }
 export function each(o: Object3D, f: (m: Mesh) => void): void {

@@ -43,6 +43,10 @@ const { label, items, id } = Astro.props;
     gap: 0 var(--s-5);
     padding: 0;
   }
+  /* A link on two lines keeps clear of the next one. */
+  .lks a {
+    padding-block: 0.125rem;
+  }
   @media (min-width: 48em) {
     .lks {
       grid-template-columns: 9rem minmax(0, 1fr);

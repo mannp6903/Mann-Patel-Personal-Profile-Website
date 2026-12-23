@@ -159,7 +159,7 @@ export class SkyWorld extends World {
 
     // 1. It comes in over the camera from behind; 2. stands on the right, banking; 3. moves ahead with the site behind it
     const a = come, b = ramp(0.36, 0.72, p), X = tall ? 0 : 4.5 * wide + 0.3, Y = tall ? 0.5 : 1.65, sink = this.low(n) * 8;
-    const P = new Vector3(mix(mix(-7, X, a), tall ? 1.6 : 6.4, b), mix(mix(6.5, Y, a), tall ? 2.7 : 4.55, b) - sink + Math.sin(t * 0.9) * 0.1, mix(mix(20, tall ? -7.5 : -2.2, a), tall ? -11 : -6.5, b));
+    const P = new Vector3(mix(mix(-7, X, a), tall ? 1.6 : 6.4, b), mix(mix(6.5, Y, a), tall ? 2.55 : 3.95, b) - sink + Math.sin(t * 0.9) * 0.1, mix(mix(20, tall ? -7.5 : -2.2, a), tall ? -11 : -7.5, b));
     this.rig.position.copy(P);
     this.rig.rotation.order = 'YXZ';
     this.rig.rotation.set(mix(-0.55, mix(-0.34, -0.12, b), a) + Math.sin(t * 0.7) * 0.03 + n.y * 0.06, mix(1.35, mix(0.62, 0.16, b), a) + n.x * 0.1, mix(-0.12, mix(0.14, 0.05, b), a) + Math.sin(t * 0.55) * 0.02);

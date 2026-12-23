@@ -1,5 +1,5 @@
 /** Soap: the film of a bubble (its colours, its window of light) and foam. Shared by the bubble world and its transition. */
-import { FrontSide, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Vector3, type Side } from 'three';
+import { FrontSide, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type Side } from 'three';
 import { dice } from './kit';
 
 export const SOAP = `
@@ -41,9 +41,10 @@ export class Bubbles extends InstancedMesh<PlaneGeometry, ShaderMaterial> {
   private m = new Matrix4();
   constructor(n: number, readonly box: { x: number; y0: number; y1: number; z0: number; z1: number }) {
     super(new PlaneGeometry(2, 2), new ShaderMaterial({
-      ...soapy, uniforms: { t: { value: 0 }, a: { value: 1 } },
-      vertexShader: `attribute float pop; varying float vPop; ${BALL_V} void main(){ vPop = pop; ball(modelViewMatrix * instanceMatrix, 1.0 + pop * 0.35); }`,
-      fragmentShader: `varying float vPop; ${BALL_F} ${FILM} void main(){ vec3 n, v; float e = ball(n, v); if (e <= 0.0 || (vPop > 0.001 && h3(floor(n * 9.0)) < vPop * 1.3)) discard; vec4 c = skin(n, v, n, vS); gl_FragColor = vec4(c.rgb, c.a * a * e * (1.0 - smoothstep(0.0, 0.8, vPop))); }`,
+      ...soapy, uniforms: { t: { value: 0 }, a: { value: 1 }, top: { value: new Vector2(2, 3) } },
+      // `top`: they are gone by this height of the window, −1 to 1
+      vertexShader: `attribute float pop; uniform vec2 top; varying float vPop, vGone; ${BALL_V} void main(){ vPop = pop; mat4 mv = modelViewMatrix * instanceMatrix; vec4 c = projectionMatrix * mv[3]; vGone = 1.0 - smoothstep(top.x, top.y, c.y / c.w + length(mv[0].xyz) * projectionMatrix[1][1] / c.w); ball(mv, 1.0 + pop * 0.35); }`,
+      fragmentShader: `varying float vPop, vGone; ${BALL_F} ${FILM} void main(){ vec3 n, v; float e = ball(n, v); if (e <= 0.0 || (vPop > 0.001 && h3(floor(n * 9.0)) < vPop * 1.3)) discard; vec4 c = skin(n, v, n, vS); gl_FragColor = vec4(c.rgb, c.a * a * vGone * e * (1.0 - smoothstep(0.0, 0.8, vPop))); }`,
     }), n);
     this.pops = new InstancedBufferAttribute(new Float32Array(n), 1);
     this.geometry.setAttribute('pop', this.pops);
