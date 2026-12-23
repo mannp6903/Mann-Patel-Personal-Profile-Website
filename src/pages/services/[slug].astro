@@ -1,6 +1,6 @@
 ---
 /**
- * One service ("Sharp", 22 Dec 2026, docs/47-sharp.md): what it is, its price in bricks, what you get and how to ask. How it
+ * One service (docs/48-film.md): what it is, its price in 3D, what you get and how to ask. How it
  * works, an example, the fine print and the questions open below. Content: src/data/service-pages.ts; prices:
  * src/data/packages.ts.
  */
@@ -20,7 +20,7 @@ import { profile } from '../../data/site';
 import { servicePages, moreServicePages, pilotServicePages, type ServicePage } from '../../data/service-pages';
 import { says } from '../../data/says';
 import { offerBySlug, enquiryHref, offerPrice } from '../../data/offer';
-import { packageById, priceBricks, priceLabel, type Package } from '../../data/packages';
+import { packageById, bigPrice, priceLabel, type Package } from '../../data/packages';
 import { absoluteUrl } from '../../lib/mode';
 import { breadcrumbJsonLd, businessRef, packageOffer, videoJsonLd } from '../../lib/seo';
 import { videos, videoLength } from '../../data/videos';
@@ -52,9 +52,9 @@ const action = offer
     ? { label: 'Ask for a quote', href: `/contact/?package=${main.id}#brief` }
     : { label: 'Ask for a quote', href: '/contact/#brief' };
 const priceLine = offer ? offerPrice(offer).text : main ? priceLabel(main).text : 'Quoted by scope';
-// The price in bricks where the page has one fixed price; a word where it is quoted.
-const priced = main && !(offer && offerPrice(offer).quoted) ? priceBricks(main) : null;
-const brick = priced ?? (page.pilot ? 'HELLO' : 'AI');
+// The price in 3D where the page has one; a word where it is quoted.
+const priced = main && !(offer && offerPrice(offer).quoted) && bigPrice(main) ? main : undefined;
+const sign = priced ? undefined : page.pilot ? 'HELLO' : 'AI';
 // Phase 4 pages carry no "Service by service" details (those live on the main page for their area, so they are
 // never repeated) and, as new pages, end with the free check.
 const isMain = servicePages.some((p) => p.slug === page.slug);
@@ -123,7 +123,7 @@ const fmtDate = (iso: string) =>
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[...(page.pilot ? [] : [serviceLd]), faqLd, ...videoLd, ...(crumbs ? [crumbs] : [])]}>
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[path]} brick={brick}>
+  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[path]} sign={sign} price={priced}>
     <div class="go-row">
       <Button href={action.href} data-head-cta data-offer={offer?.id}>{action.label}</Button>
       <span data-price>{priceLine}</span>

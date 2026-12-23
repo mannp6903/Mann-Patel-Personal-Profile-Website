@@ -1,7 +1,7 @@
 ---
 /**
- * Contact ("Sharp", 22 Dec 2026, docs/47-sharp.md): the number, the address and the form, all on the first screen. The
- * bricks greet the visitor by the name they typed on Home, if they typed one.
+ * Contact (docs/48-film.md): the number, the address and the form, all on the first screen. The
+ * 3D letters greet the visitor by the name they typed on Home, if they typed one.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormRoom from '../../components/FormRoom.astro';
@@ -31,7 +31,7 @@ const description = contact.phone
   jsonLd={[businessJsonLd(), ...(crumbs ? [crumbs] : [])]}
   footerCta={false}
 >
-  <FormRoom title="Tell me about your business" brick="HI" asks="hello" label="Write to me">
+  <FormRoom title="Tell me about your business" sign="HI" asks="hello" label="Write to me">
     <div slot="say" class="reach" id="reach">
       {contact.phone && <a class="reach__big num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
       {contact.email && <a class="reach__big" href={mail} data-contact="email" data-alt-email>{contact.email}</a>}

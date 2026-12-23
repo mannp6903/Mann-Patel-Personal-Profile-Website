@@ -1,14 +1,14 @@
 ---
 /** Home's prices (docs/48-film.md): one line each. Point at a row, tap it or tab to it and its price turns up in 3D beside
  *  the list. Every number comes from src/data/packages.ts; what is in each is on /pricing/. */
-import { homePrices, priceLabel } from '../../data/packages';
+import { listedPrices, priceLabel } from '../../data/packages';
 
 const nameOf = (s: string) => s.replace(' + ', ' and ');
 ---
 
 <div class="list" id="list">
   {
-    homePrices.map((p, i) => (
+    listedPrices.map((p, i) => (
       <details class="pr" name="prices" data-package={p.id} data-price={p.big.text} data-unit={p.big.unit} open={i === 0}>
         <summary>
           <h3>{nameOf(p.name)}</h3>

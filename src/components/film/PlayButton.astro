@@ -1,0 +1,41 @@
+---
+/** Plays and pauses the film (src/film/play.ts). Shown only where it is live, or where it could be started. */
+---
+
+<button class="play" type="button" data-film-button data-state="play" aria-label="Play the 3D animation"><span aria-hidden="true"></span></button>
+
+<style>
+  .play {
+    display: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  :global(:is(.film-live, .can-play)) .play {
+    display: grid;
+  }
+  .play span {
+    position: relative;
+    grid-area: 1 / 1;
+    width: 0;
+    height: 0.625rem;
+    margin-left: 0.125rem;
+    border: solid transparent;
+    border-left-color: currentColor;
+    border-width: 0.3125rem 0 0.3125rem 0.5625rem;
+  }
+  .play[data-state='pause'] span {
+    width: 0.5625rem;
+    margin-left: 0;
+    border-color: currentColor;
+    border-width: 0 0.1875rem;
+  }
+  .play[data-busy] {
+    opacity: 0.5;
+  }
+</style>

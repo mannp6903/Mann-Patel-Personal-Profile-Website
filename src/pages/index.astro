@@ -12,9 +12,10 @@ import World from '../components/film/World.astro';
 import Still from '../components/film/Still.astro';
 import PriceList from '../components/film/PriceList.astro';
 import { cta } from '../data/site';
+import { jobs } from '../data/jobs';
 import { groups } from '../data/services';
 import { servicePageForGroup } from '../data/service-pages';
-import { homePrices, packageById, priceLabel, pricesPublished } from '../data/packages';
+import { listedPrices, packageById, priceLabel, pricesPublished } from '../data/packages';
 import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import { contact, emailHref } from '../lib/contact';
 
@@ -49,11 +50,6 @@ for (const g of groups) {
 }
 
 const mail = emailHref();
-const jobs = [
-  { world: 'sky', id: 'work', tone: 'ink', name: 'Krish Consultancy', line: 'My client. Live now.', href: '/work/krish-consultancy/' },
-  { world: 'bubble', id: 'nest', tone: 'paper', name: 'Nest & Rest Cleaning', line: 'My own business. Opens summer 2027.', href: '/work/nest-and-rest-cleaning/' },
-  { world: 'hair', id: 'samp', tone: 'paper', name: 'Samp Hair & Spa', line: 'A design preview.', href: '/work/samp-hair-spa/' },
-] as const;
 ---
 
 <BaseLayout
@@ -84,15 +80,15 @@ const jobs = [
     </World>
 
     {
-      jobs.map((j) => (
-        <World world={j.world} id={j.id} tone={j.tone} long={2.4} aria-labelledby={`${j.id}-h`}>
-          <article class="job">
+      jobs.map((j, i) => (
+        <World world={j.world} id={i ? j.id : 'work'} tone={j.tone} long={2.4} aria-labelledby={`${j.id}-h`}>
+          <article class="beside job">
             <h2 id={`${j.id}-h`}>{j.name}</h2>
             <p>{j.line}</p>
             <a class="btn" href={j.href}>
               See the project<span class="visually-hidden">: {j.name}</span>
             </a>
-            <div class="job__seat" data-seat />
+            <div data-seat />
           </article>
         </World>
       ))
@@ -100,7 +96,7 @@ const jobs = [
 
     {
       pricesPublished && (
-        <World world="prices" id="prices" tone="paper" stills={homePrices.map((p) => ({ for: p.big.text, file: p.big.still }))} aria-labelledby="prices-h">
+        <World world="prices" id="prices" tone="paper" stills={listedPrices.map((p) => ({ for: p.big.text, file: p.big.still }))} aria-labelledby="prices-h">
           <div class="prices">
             <div class="prices__say">
               <h2 id="prices-h">Prices</h2>
@@ -114,7 +110,7 @@ const jobs = [
     }
 
     <World world="hi" id="me" tone="lime" alt="Mann Patel, smiling" aria-labelledby="me-h">
-      <div class="me">
+      <div class="beside me">
         <h2 id="me-h">I’m Mann.</h2>
         <p>You deal with me directly, and the site is yours. <a class="link" href="/about/">About me</a></p>
         <div class="me__reach">
@@ -122,7 +118,7 @@ const jobs = [
           {mail && <a class="me__big" href={mail} data-contact="email">{contact.email}</a>}
         </div>
         <a class="btn" href={cta.checkHref}>{cta.check}</a>
-        <div class="me__seat" data-seat></div>
+        <div data-seat></div>
       </div>
     </World>
   </Reel>
@@ -275,36 +271,10 @@ const jobs = [
     }
   }
 
-  /* ── A project: its name, one line, one way in. Beside its world on a wide window, above it on a tall one ── */
-  .job,
-  .me {
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: var(--s-5);
-    width: min(39%, 36rem);
-    padding-bottom: 8svh;
-  }
+  /* ── A project: its name, one line, one way in (the rest is World.astro's `.beside`) ── */
   .job {
     align-content: start;
     padding-top: min(17svh, 10rem);
-  }
-  .job h2,
-  .me h2 {
-    font-size: var(--fs-display);
-    line-height: 0.95;
-    letter-spacing: var(--track-display);
-    text-wrap: balance;
-  }
-  /* On a tall window the room under the words is the subject's. */
-  .job__seat,
-  .me__seat {
-    display: none;
-  }
-  .job p,
-  .me p {
-    font-size: var(--fs-lead);
-    line-height: 1.4;
   }
 
   /* ── Prices: the list, and room beside it for the number ── */
@@ -351,39 +321,17 @@ const jobs = [
     text-decoration-color: currentColor;
   }
 
-  /* A phone on its side */
   @media (max-height: 30em) and (min-aspect-ratio: 1/1) {
-    .job,
-    .me {
-      gap: var(--s-3);
-      padding-block: var(--s-2) var(--s-4);
-    }
-    .job h2,
-    .me h2 {
-      font-size: var(--fs-h2);
+    .job {
+      padding-top: var(--s-2);
     }
   }
   @media (max-aspect-ratio: 1/1) {
-    .job,
-    .me {
-      align-content: stretch;
-      gap: var(--s-4);
-      width: 100%;
-      padding-block: clamp(var(--s-4), 4svh, var(--s-7)) 0;
+    .job {
+      padding-top: clamp(var(--s-4), 4svh, var(--s-7));
     }
     .me {
       gap: var(--s-3);
-    }
-    .job {
-      grid-template-rows: auto auto auto minmax(0, 1fr);
-    }
-    .me {
-      grid-template-rows: auto auto auto auto minmax(16rem, 1fr);
-    }
-    .job__seat,
-    .me__seat {
-      display: block;
-      width: 100%;
     }
     .prices {
       grid-template: auto minmax(8rem, 1fr) auto / minmax(0, 1fr);

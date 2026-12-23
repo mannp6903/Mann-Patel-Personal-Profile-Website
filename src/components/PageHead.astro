@@ -1,45 +1,44 @@
 ---
 /**
- * The opening of an inner page ("Sharp", 22 Dec 2026, docs/47-sharp.md): its H1, at most one short line and the action,
- * in the page's own room (src/pieces/places.ts). With `brick`, one thing stands beside them, built by the bricks.
+ * The opening of an inner page (docs/48-film.md): its H1, at most one short line and the action, in the page's own colour
+ * (src/lib/rooms.ts). With `sign` or `price`, one thing in 3D stands beside them.
  */
-import Film from './pieces/Film.astro';
-import Spot from './pieces/Spot.astro';
-import { isPicture } from '../pieces/scenes';
-import { roomFor, toneOf } from '../pieces/places';
+import Box from './film/Box.astro';
+import { bigPrice, type Package } from '../data/packages';
+import { roomFor } from '../lib/rooms';
 
 interface Props {
   title: string;
   lead?: string;
   class?: string;
-  /** What the bricks build beside the words: a few letters, a price, or a picture's name. */
-  brick?: string;
+  /** A few letters. */
+  sign?: string;
+  /** A package's price, on its disc. */
+  price?: Package;
   /** A long word: it runs the width of the page under the words instead of beside them. */
   long?: boolean;
-  /** Describes the picture, only where it says something the words don't. */
-  alt?: string;
   /** The page's place in the site. Only the page above it is shown, as a way back. */
   crumbs?: { label: string; href?: string }[];
 }
-const { title, lead, class: cls, brick, long = false, alt, crumbs = [] } = Astro.props;
+const { title, lead, class: cls, sign, price, long = false, crumbs = [] } = Astro.props;
 const up = crumbs.length > 2 ? crumbs[crumbs.length - 2] : undefined;
 const room = roomFor(Astro.url.pathname);
-const Wrap = brick ? Film : 'div';
+/** A word with a hyphen in it stays on one line. */
+const whole = title.includes('<') ? title : title.replace(/[\p{L}]+-[\p{L}]+/gu, '<span style="white-space:nowrap">$&</span>');
+const say = price ? [bigPrice(price)!] : sign;
 ---
 
-<Wrap>
-  <section class:list={['room', room, 'ph', brick && (long ? 'ph--long' : 'ph--brick'), cls]} data-room>
-    <div class="container room__in ph__in">
-      <div class="ph__say">
-        {up?.href && <nav aria-label="Breadcrumb"><a class="link link--tap" href={up.href}>{up.label}</a></nav>}
-        <h1 set:html={title} />
-        {lead && <p class="ph__lead">{lead}</p>}
-        <slot />
-      </div>
-      {brick && <Spot scene={brick} tone={toneOf[room]} class:list={['ph__spot', isPicture(brick) && 'ph__spot--pic']} first alt={alt} wide={long ? '92vw' : '44vw'} high={long ? '34vh' : undefined} tall="90vw" />}
+<section class:list={['room', room, 'ph', say && (long ? 'ph--long' : 'ph--box'), cls]} data-room>
+  <div class="container room__in ph__in">
+    <div class="ph__say">
+      {up?.href && <nav aria-label="Breadcrumb"><a class="link link--tap" href={up.href}>{up.label}</a></nav>}
+      <h1 set:html={whole} />
+      {lead && <p class="ph__lead">{lead}</p>}
+      <slot />
     </div>
-  </section>
-</Wrap>
+    {say && <Box say={say} tone={room} class="ph__box" wide={long ? '100vw' : '52vw'} tall="110vw" />}
+  </div>
+</section>
 
 <style>
   .ph__in {
@@ -68,36 +67,26 @@ const Wrap = brick ? Film : 'div';
     font-size: var(--fs-lead);
     line-height: 1.4;
   }
-  .ph__spot {
+  .ph {
+    overflow: clip;
+  }
+  .ph__box {
     width: 100%;
     aspect-ratio: var(--r);
     max-height: 34svh;
   }
-  .ph__spot--pic {
-    max-height: none;
-    aspect-ratio: 3 / 4;
-  }
-  @media (min-aspect-ratio: 1/1) {
-    .ph__spot--pic {
-      aspect-ratio: 1440 / 893;
-    }
-  }
   @media (min-width: 56em) {
-    .ph--brick .ph__in {
+    .ph--box .ph__in {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: center;
     }
-    .ph--brick .ph__spot {
+    .ph--box .ph__box {
       height: min(27rem, 58svh);
       max-height: none;
       aspect-ratio: auto;
     }
     .ph--long h1 {
       max-width: 24ch;
-    }
-    .ph--brick .ph__spot--pic {
-      height: auto;
-      aspect-ratio: 1440 / 893;
     }
   }
 </style>

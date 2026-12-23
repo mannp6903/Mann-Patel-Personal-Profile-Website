@@ -2,6 +2,9 @@
 /**
  * One world of the film (docs/48-film.md): a section with a few words over a picture of its world. src/film/film.ts puts the
  * live world behind the same words. `long` sections keep their words in place while the camera moves through them.
+ *
+ * Words inside a `.beside` stand on the left of a wide window and above the subject on a tall one; an empty `data-seat`
+ * element last among them keeps the room it needs there.
  */
 import Still from './Still.astro';
 
@@ -26,7 +29,7 @@ interface Props {
 const { world, id, tone, long, first = false, alt = '', stills, own = false, class: cls, ...rest } = Astro.props;
 ---
 
-<section class:list={['world', `world--${world}`, tone, cls]} id={id} data-world={world} data-room style={long ? `--long:${long}` : undefined} {...rest}>
+<section class:list={['world', `world--${world}`, tone, cls]} id={id} data-world={world} data-room data-long={long ? '' : undefined} style={long ? `--long:${long}` : undefined} {...rest}>
   <div class="world__in">
     {stills ? stills.map((q, i) => <Still file={q.file} shows={q.for} hidden={i > 0} first={first} />) : !own && <Still file={world} first={first} alt={alt} />}
     <div class="container world__say" data-say><slot /></div>
@@ -70,6 +73,53 @@ const { world, id, tone, long, first = false, alt = '', stills, own = false, cla
     position: relative;
     z-index: 1;
     grid-area: 1 / 1;
+  }
+  .world :global(.beside) {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--s-5);
+    width: min(39%, 36rem);
+    padding-bottom: 8svh;
+  }
+  .world :global(.beside > :is(h1, h2)) {
+    font-size: var(--fs-display);
+    line-height: 0.95;
+    letter-spacing: var(--track-display);
+    text-wrap: balance;
+  }
+  .world :global(.beside > p) {
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+  }
+  .world :global(.beside > [data-seat]) {
+    display: none;
+  }
+  /* A phone on its side */
+  @media (max-height: 30em) and (min-aspect-ratio: 1/1) {
+    .world :global(.beside) {
+      gap: var(--s-3);
+      padding-block: var(--s-2) var(--s-4);
+    }
+    .world :global(.beside > :is(h1, h2)) {
+      font-size: var(--fs-h2);
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .world :global(.beside) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-4);
+      width: 100%;
+      padding-block: clamp(var(--s-4), 4svh, var(--s-7)) 0;
+    }
+    /* The words keep their own height; the room under them is the subject's. */
+    .world :global(.beside > [data-seat]) {
+      display: block;
+      flex: 1 0 max(16rem, 40svh);
+      align-self: stretch;
+    }
   }
   /* The live world is behind: the flat colour steps aside, as the picture does. */
   :global(.film-live) .world:global(.is-ready) {

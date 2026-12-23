@@ -8,8 +8,9 @@ import { BubbleWorld } from './bubble';
 import { HairWorld } from './hair';
 import { PricesWorld } from './prices';
 import { HiWorld } from './hi';
+import { SignWorld } from './sign';
 
-export const MAKE = { name: NameWorld, sky: SkyWorld, bubble: BubbleWorld, hair: HairWorld, prices: PricesWorld, hi: HiWorld } as const;
+export const MAKE = { name: NameWorld, sky: SkyWorld, bubble: BubbleWorld, hair: HairWorld, prices: PricesWorld, hi: HiWorld, sign: SignWorld } as const;
 export type Id = keyof typeof MAKE;
 /** How each world is left. The name's own doorway needs no cover. */
 const LEAVE: Partial<Record<Id, Kind>> = { sky: 'clouds', bubble: 'pop', hair: 'sweep', prices: 'flood' };
@@ -17,7 +18,7 @@ const LEAVE: Partial<Record<Id, Kind>> = { sky: 'clouds', bubble: 'pop', hair: '
 const PIXELS = [0.8e6, 1.5e6, 2.6e6, 4.4e6], SHARP = [1, 1.35, 2, 2];
 
 export type At = Pick<Now, 't' | 'dt' | 'x' | 'y' | 'on'> & {
-  /** Which world, how far through it, and how far into the next. */ i: number; p: number; s: number; seats: Now['seat'][] };
+  /** Which world, how far through it, how far into the next, and how far through that one is on arrival. */ i: number; p: number; s: number; q: number; seats: Now['seat'][] };
 
 export class Reel {
   readonly r: WebGLRenderer;
@@ -48,7 +49,7 @@ export class Reel {
     if (this.ready[i]) return;
     w.fine = this.tier > 0;
     await w.load(this.r);
-    w.update(this.now({ i, p: 0.9, s: 0, t: 0, dt: 0, x: 0, y: 0, on: 0, seats: [] }, 0.9, 1, 0, seat));
+    w.update(this.now({ i, p: 0.9, q: 0, s: 0, t: 0, dt: 0, x: 0, y: 0, on: 0, seats: [] }, 0.9, 1, 0, seat));
     await this.r.compileAsync(w.scene, w.cam);
     const k = this.kind(i);
     if (k) this.cover.ready(this.r, k);
@@ -84,7 +85,7 @@ export class Reel {
   /** Which world is in front at this moment, and which one the header's colours should suit: the clouds are light long
    *  before what is behind them is there. */
   front(a: At, header = false): number {
-    const at = header ? { name: 0.72, sky: 0.3, bubble: 0.62, hair: 0.5, prices: 0.44, hi: 1 } : { name: 0.62, sky: 0.5, bubble: 0.62, hair: 0.5, prices: 0.5, hi: 1 };
+    const at = header ? { name: 0.72, sky: 0.3, bubble: 0.62, hair: 0.5, prices: 0.44, hi: 1, sign: 1 } : { name: 0.62, sky: 0.5, bubble: 0.62, hair: 0.5, prices: 0.5, hi: 1, sign: 1 };
     return a.s >= at[this.ids[a.i]] && this.ready[a.i + 1] ? a.i + 1 : a.i;
   }
   draw(a: At): void {
@@ -97,7 +98,7 @@ export class Reel {
     } else {
       const behind = () => {
         this.back ??= this.target(this.canvas.width, this.canvas.height);
-        B!.update(this.now(a, 0, s, 0, a.seats[i + 1]));
+        B!.update(this.now(a, a.q, s, 0, a.seats[i + 1]));
         r.setRenderTarget(this.back);
         r.render(B!.scene, B!.cam);
         r.setRenderTarget(null);
@@ -106,19 +107,19 @@ export class Reel {
       const one = (n: Now, w: World) => (w.update(n), r.render(w.scene, w.cam));
       if (!k) {
         // The doorway: the next world is seen through the Λ until the camera is through
-        if (s > 0.985) one(this.now(a, 0, s, 0, a.seats[i + 1]), B!);
+        if (s > 0.985) one(this.now(a, a.q, s, 0, a.seats[i + 1]), B!);
         else {
           const u = (A as NameWorld).door.material.uniforms;
           u.map.value = behind();
           u.size.value.set(this.canvas.width, this.canvas.height);
-          one(this.now(a, 1, 1, s, a.seats[i]), A);
+          one(this.now(a, a.p, 1, s, a.seats[i]), A);
         }
       } else if (both(k) ? s < 0.82 : s < 0.5) {
         const map = both(k) && s > 0.28 ? behind() : null;
-        one(this.now(a, 1, 1, s, a.seats[i]), A);
+        one(this.now(a, a.p, 1, s, a.seats[i]), A);
         this.cover.draw(r, k, s, a.t, this.w / this.h, (A as BubbleWorld).heart?.() ?? [0.5, 0.5], map);
       } else {
-        one(this.now(a, 0, s, 0, a.seats[i + 1]), B!);
+        one(this.now(a, a.q, s, 0, a.seats[i + 1]), B!);
         if (!both(k)) this.cover.draw(r, k, s, a.t, this.w / this.h, [0.5, 0.5], null);
       }
     }

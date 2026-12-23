@@ -1,5 +1,5 @@
 /** The fifth world: the price of the chosen package, as large numbers on a turning lime disc. */
-import { CylinderGeometry, DirectionalLight, Group, HemisphereLight, LatheGeometry, Mesh, PCFShadowMap, PlaneGeometry, ShadowMaterial, Vector2, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
+import { Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight, LatheGeometry, Mesh, PCFShadowMap, PlaneGeometry, ShadowMaterial, Vector2, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import { CREAM, INK, LIME, World, backdrop, clamp, darkroom, flat, gloss, mix, model, outCubic, ramp, studio, type Model, type Now } from './kit';
 import { Words } from './letters';
 import typeUrl from '../assets/film/type.bin?url';
@@ -70,6 +70,17 @@ export class PricesWorld extends World {
     this.sub.put(q.sub ? [q.sub] : ['']);
     for (const l of [...this.big.letters, ...this.sub.letters]) (l.mesh.castShadow = l.mesh.receiveShadow = true), swing && (l.turn = Math.PI * 0.5);
   }
+  /** The shape of the room it needs, wide to tall. */
+  fit = 7.5 / 4.5;
+  private mid = 1.05;
+  private boxed = false;
+  /** On nothing but the page's own paper: it stands in a box among the words. */
+  plain(): void {
+    this.bg.visible = false;
+    this.fit = 7.9 / 5.5;
+    this.boxed = true;
+    this.scene.background = new Color(CREAM);
+  }
   /** Turns the numbers over to another price. */
   show(text: string, sub = ''): void {
     if (!this.set) return void (this.first = { text, sub });
@@ -98,15 +109,17 @@ export class PricesWorld extends World {
     this.big.group.position.set(0, top + (1 - come) * 7, has ? -0.15 : 0);
     this.sub.group.scale.setScalar(h);
     this.sub.group.position.set(0, (1 - come) * 9, 0.25);
+    // In a box it stands in the very middle: a price with a second line is taller
+    if (this.boxed) this.mid += ((top + H - 1.5) / 2 - this.mid) * (this.said && this.mid !== 1.05 ? 1 - Math.exp(-dt * 6) : 1);
     this.table.rotation.y = t * 0.18 + n.p * 1.6;
     this.stand.rotation.y = -0.3 + n.x * 0.22 + Math.sin(t * 0.4) * 0.05 + (1 - come) * 1.2;
     this.stand.position.y = (1 - come) * -5;
     // The camera ends by falling onto the disc, until there is nothing but lime
     const q = n.seat ?? { x: tall ? 0.5 : mix(0.5, 0.71, wide), y: tall ? 0.34 : 0.52, w: tall ? 1 : 0.5, h: 0.6 };
     this.frame(n, 30, mix(q.x, 0.5, dive), mix(q.y, 0.5, dive));
-    const far = Math.max(7.5 / (0.536 * (n.w / n.h) * q.w), 4.5 / (0.536 * q.h)), up = mix(0.24 - n.y * 0.05, 1.35, dive), z = mix(far, 0.8, d);
-    this.cam.position.set(0, mix(1.05, 0.0, d) + Math.sin(up) * z, Math.cos(up) * z + d * 1.7);
-    this.cam.lookAt(0, mix(1.05, 0, d), d * 1.7);
+    const { mid } = this, far = Math.max(7.5 / (0.536 * (n.w / n.h) * q.w), 7.5 / this.fit / (0.536 * q.h)), up = mix(0.24 - n.y * 0.05, 1.35, dive), z = mix(far, 0.8, d);
+    this.cam.position.set(0, mix(mid, 0.0, d) + Math.sin(up) * z, Math.cos(up) * z + d * 1.7);
+    this.cam.lookAt(0, mix(mid, 0, d), d * 1.7);
     this.cam.updateProjectionMatrix();
     this.cam.updateMatrixWorld();
   }

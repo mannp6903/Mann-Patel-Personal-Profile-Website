@@ -3,12 +3,12 @@
  * Industry page template (SEO audit Phase 3, 14 Nov 2026): /websites-for-cleaning-companies/ and
  * /websites-for-salons-and-spas/. Content: src/data/industry-pages.ts.
  *
- * "Sharp" (22 Dec 2026, docs/47-sharp.md): the project this trade can see, built by the bricks beside the title, with its
+ * "Film" (23 Dec 2026, docs/48-film.md): the page opens in the world of the project this trade can see; then that project with its
  * honest labels from src/content/work/; then what such a site must answer, the price and the questions. Prices come from src/data/packages.ts.
  */
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHead from './PageHead.astro';
+import Opening from './film/Opening.astro';
 import Button from './ui/Button.astro';
 import { says } from '../data/says';
 import Ix from './plain/Ix.astro';
@@ -36,7 +36,8 @@ const work = await getEntry('work', page.caseStudy);
 if (!work) throw new Error(`${path}: case study "${page.caseStudy}" not found in src/content/work/`);
 const w = work.data;
 const site = projectSite(w);
-const picture = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' }[w.scene];
+/** The same world as the project it shows. */
+const world = ({ krish: 'sky', 'nest-and-rest': 'bubble', samp: 'hair' } as const)[w.scene];
 const services = page.services.map((slug) => servicePageBySlug(slug)).filter(Boolean) as ServicePage[];
 const others = industryPages.filter((p) => p.slug !== page.slug);
 // Guides for this trade (SEO audit, 1 Dec 2026), only while published.
@@ -76,12 +77,12 @@ const crumbs = breadcrumbJsonLd([
 ---
 
 <BaseLayout title={page.title} description={page.description} jsonLd={[serviceLd, faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <PageHead crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: page.short }]} title={page.h1} lead={says[`/${page.slug}/`]} brick={picture}>
+  <Opening world={world} title={page.h1} up={{ label: 'Services', href: '/services/' }} lead={says[`/${page.slug}/`]}>
     <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       <a class="link link--tap" href={`/contact/?package=${main.id}#brief`}>Ask for a quote</a>
     </div>
-  </PageHead>
+  </Opening>
 
   <section class="side" id="case" aria-labelledby="case-h">
     <div class="container">

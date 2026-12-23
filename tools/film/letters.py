@@ -42,4 +42,4 @@ def build(name, chars):
     pack(name, dict(glyphs=meta))
 
 
-build('type', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$,.&\'-!+')
+build('type', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$,.&\'-!+?')

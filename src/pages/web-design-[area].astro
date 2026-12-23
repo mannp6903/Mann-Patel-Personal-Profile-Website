@@ -6,7 +6,7 @@
  * A page is a draft until Mann lists the neighbourhoods he serves (`neighbourhoods: null`): built in previews
  * and `astro dev` with a "To confirm" note, never in production (src/lib/published.ts). It carries the full
  * business node (city-level address only), real local proof and the Google Business Profile link.
- * "Sharp" (22 Dec 2026, docs/47-sharp.md): the place's name in bricks, one local sentence, then three things to open.
+ * "Film" (23 Dec 2026, docs/48-film.md): the place's name in 3D, one local sentence, then three things to open.
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -71,7 +71,7 @@ const crumbs = breadcrumbJsonLd([
 ---
 
 <BaseLayout title={area.title} description={area.description} jsonLd={[businessJsonLd(), faqLd, ...(crumbs ? [crumbs] : [])]}>
-  <PageHead title={area.h1} lead={says[path] ?? areaSay} brick={area.name.toUpperCase()} long>
+  <PageHead title={area.h1} lead={says[path] ?? areaSay} sign={area.name.toUpperCase()} long>
     <div class="go-row">
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       {/* Mann's booking page (src/data/site.ts → bookingUrl). */}

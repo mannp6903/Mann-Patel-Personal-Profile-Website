@@ -1,7 +1,8 @@
 /**
  * Takes the still picture of every world from the live engine itself (src/film), so a still is always what the 3D shows.
  * They are the first paint, and the whole picture for reduced motion, older devices and no JavaScript.
- *   node tools/film/stills.mjs [name sky …]      needs Chromium (Playwright's, or CHROMIUM=path); a few seconds each
+ * `shots` are whole worlds (World.astro); `boxes` are the letters and prices that stand among the words (Box.astro).
+ *   node tools/film/stills.mjs [name sky 404 …]      needs Chromium (Playwright's, or CHROMIUM=path); a few seconds each
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -11,13 +12,15 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { boxFile } from '../../src/film/files.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const { shots } = JSON.parse(fs.readFileSync(`${root}tools/film/stills.json`, 'utf8'));
-const only = process.argv.slice(2), out = `${root}src/assets/film/stills`;
+const { shots, boxes } = JSON.parse(fs.readFileSync(`${root}tools/film/stills.json`, 'utf8'));
+const only = process.argv.slice(2), out = `${root}src/assets/film/stills`, boxed = `${root}src/assets/film/box`, cuts = `${root}src/assets/film/box.json`;
 const esbuild = createRequire(createRequire(root + 'x.js').resolve('vite'))('esbuild');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'film-'));
 fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(boxed, { recursive: true });
 fs.writeFileSync(path.join(tmp, 'b.ts'), `
   import { Reel } from '${root}src/film/reel';
   (window as any).shoot = async (q: any, w: number, h: number) => {
@@ -27,8 +30,22 @@ fs.writeFileSync(path.join(tmp, 'b.ts'), `
     if (q.plain) R.world('name')!.plain();
     await R.load(0, seat);
     for (let i = 0; i < 40; i++) { R.worlds[0].update({ p: q.p ?? 0, come: 1, go: 0, t: (q.t ?? 9) - (40 - i) / 30, dt: 1 / 30, x: 0, y: 0, on: 0, w, h, dpr: 1, tall: w <= h, seat }); }
-    R.draw({ i: 0, p: q.p ?? 0, s: 0, t: q.t ?? 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat] });
+    R.draw({ i: 0, p: q.p ?? 0, q: 0, s: 0, t: q.t ?? 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat] });
     return c.toDataURL('image/png');
+  };
+  // A box: \`by\` is the room it is given (wide to tall), \`BX\` and \`BY\` what Box.astro adds on each side for shadows and turning
+  (window as any).box = async (q: any, by: number, BX: number, BY: number) => {
+    const c = document.createElement('canvas'); document.body.replaceChildren(c);
+    const R = new Reel(c, [q.price ? 'prices' : 'sign'], 3, null), s = R.world('sign'), p = R.world('prices');
+    if (s) (s.tone = q.tone), s.say(q.say, by);
+    if (p) p.plain(), p.show(q.price, q.sub);
+    R.resize(64, 64, 1);
+    await R.load(0, null);
+    const fit = (s ?? p)!.fit, W = 1500, w = Math.round(W * (1 + 2 * BX)), h = Math.round((W / fit) * (1 + 2 * BY)), seat = { x: 0.5, y: 0.5, w: 1 / (1 + 2 * BX), h: 1 / (1 + 2 * BY) };
+    R.resize(w, h, 1);
+    for (let i = 0; i < 90; i++) R.worlds[0].update({ p: 0, come: 1, go: 0, t: 9 - (90 - i) / 30, dt: 1 / 30, x: 0, y: 0, on: 0, w, h, dpr: 1, tall: w <= h, seat });
+    R.draw({ i: 0, p: 0, q: 0, s: 0, t: 9, dt: 1 / 60, x: 0, y: 0, on: 0, seats: [seat] });
+    return [c.toDataURL('image/png'), fit];
   };`);
 await esbuild.build({
   entryPoints: [path.join(tmp, 'b.ts')], bundle: true, outdir: tmp, format: 'esm', target: 'es2022', logLevel: 'error', alias: { three: `${root}node_modules/three` },
@@ -61,7 +78,29 @@ const one = async () => {
     console.log(f, k, sizes.map((n) => `${Math.round(n / 1024)} KB`).join(' '));
   }
 };
-await Promise.all([one(), one(), one()]);
+const file = (q) => boxFile(q.say ?? q.price, q.tone);
+const sizes = {};
+const more = boxes.filter((q) => !only.length || only.includes(q.say) || only.includes(q.price)).flatMap((q) => ['wide', 'tall'].map((k) => [q, k]));
+const two = async () => {
+  for (let next = more.shift(); next; next = more.shift()) {
+    const [q, k] = next, f = file(q), p = await b.newPage();
+    p.on('pageerror', (e) => console.log(f, k, e.message));
+    await p.goto(`http://127.0.0.1:${server.address().port}/`);
+    await p.waitForFunction('window.box');
+    // On a phone a long name breaks into lines
+    const [url, fit] = await p.evaluate(([q, r, x, y]) => window.box(q, r, x, y), [q, q.price ? 5 / 3 : k === 'wide' ? 6 : 1.7, 0.14, 0.18]), png = Buffer.from(url.split(',')[1], 'base64');
+    await p.close();
+    (sizes[f] ??= {})[k] = Math.round(fit * 1000) / 1000;
+    const files = await Promise.all([...[480, 900, 1500].map((s) => sharp(png).resize({ width: s }).avif({ quality: 52, effort: 5 }).toFile(`${boxed}/${f}-${k}-${s}.avif`)), sharp(png).resize({ width: 900 }).webp({ quality: 76 }).toFile(`${boxed}/${f}-${k}.webp`)]);
+    bytes += files.reduce((a, c) => a + c.size, 0);
+    console.log(f, k, files.map((n) => `${Math.round(n.size / 1024)} KB`).join(' '));
+  }
+};
+await Promise.all([one().then(two), one().then(two), one().then(two)]);
+// Read again just before writing: another run may have added its own
+const had = fs.existsSync(cuts) ? JSON.parse(fs.readFileSync(cuts, 'utf8')) : {};
+Object.assign(sizes, { ...had, ...sizes });
+fs.writeFileSync(cuts, `${JSON.stringify(Object.fromEntries(Object.keys(sizes).sort().map((k) => [k, sizes[k]])), null, 2)}\n`);
 await b.close();
 server.close();
 fs.rmSync(tmp, { recursive: true });

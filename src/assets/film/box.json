@@ -1,0 +1,86 @@
+{
+  "404-ink": {
+    "tall": 1.89,
+    "wide": 1.89
+  },
+  "ai-paper": {
+    "wide": 1.042,
+    "tall": 1.042
+  },
+  "ajax-lime": {
+    "wide": 2.707,
+    "tall": 2.707
+  },
+  "booked-lime": {
+    "wide": 3.666,
+    "tall": 3.666
+  },
+  "east-york-lime": {
+    "wide": 5.254,
+    "tall": 1.454
+  },
+  "fit-lime": {
+    "wide": 1.979,
+    "tall": 1.979
+  },
+  "free-lime": {
+    "tall": 2.151,
+    "wide": 2.151
+  },
+  "hello-paper": {
+    "wide": 2.731,
+    "tall": 2.731
+  },
+  "hi-lime": {
+    "wide": 0.987,
+    "tall": 0.987
+  },
+  "markham-lime": {
+    "wide": 4.944,
+    "tall": 4.944
+  },
+  "north-york-lime": {
+    "tall": 1.774,
+    "wide": 6.057
+  },
+  "pickering-lime": {
+    "wide": 4.82,
+    "tall": 4.82
+  },
+  "price-149": {
+    "wide": 1.436,
+    "tall": 1.436
+  },
+  "price-1950": {
+    "wide": 1.436,
+    "tall": 1.436
+  },
+  "price-3350": {
+    "wide": 1.436,
+    "tall": 1.436
+  },
+  "price-450": {
+    "wide": 1.436,
+    "tall": 1.436
+  },
+  "price-650": {
+    "wide": 1.436,
+    "tall": 1.436
+  },
+  "scarborough-lime": {
+    "tall": 6.872,
+    "wide": 6.872
+  },
+  "site-lime": {
+    "wide": 2.023,
+    "tall": 2.023
+  },
+  "thanks-lime": {
+    "wide": 3.861,
+    "tall": 3.861
+  },
+  "yes-lime": {
+    "wide": 1.905,
+    "tall": 1.905
+  }
+}

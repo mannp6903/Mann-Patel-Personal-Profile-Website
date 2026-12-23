@@ -1,7 +1,7 @@
 ---
 /**
- * Prices ("Sharp", 22 Dec 2026, docs/47-sharp.md): one list. Each price opens to what is in it, what isn't, and when it is
- * paid, while the bricks build the number (Prices.astro). Under it, three things to open: which one fits, the sum for more
+ * Prices (docs/48-film.md): one list. Each price opens to what is in it, what isn't, and when it is
+ * paid, beside its number in 3D (Prices.astro). Under it, three things to open: which one fits, the sum for more
  * than one, and the questions. Every number and boundary comes from src/data/packages.ts.
  * If every price is set back to null (`pricesPublished` false), this page leaves search and the menus.
  */
@@ -111,7 +111,7 @@ const faqLd = {
   noindex={!pricesPublished}
   jsonLd={[faqLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <Prices full />
+  <Prices />
 
   <ReviewsStrip />
 

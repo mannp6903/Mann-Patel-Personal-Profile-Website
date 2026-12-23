@@ -1,11 +1,12 @@
 ---
 /**
- * Work ("Sharp", 22 Dec 2026, docs/47-sharp.md): the three projects, as large as the page allows. Each says what it is
- * (a client's site, my own business, a design preview) and links to its case study.
+ * Work (docs/48-film.md): the three projects, each in its own world, one window tall. Each says what it is (a client's
+ * site, my own business, a design preview) and links to its case study.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Film from '../../components/pieces/Film.astro';
-import Jobs from '../../components/work/Jobs.astro';
+import Reel from '../../components/film/Reel.astro';
+import World from '../../components/film/World.astro';
+import { jobs } from '../../data/jobs';
 import { breadcrumbJsonLd } from '../../lib/seo';
 
 const crumbs = breadcrumbJsonLd([
@@ -19,23 +20,45 @@ const crumbs = breadcrumbJsonLd([
   description="See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks."
   jsonLd={crumbs ?? undefined}
 >
-  <Film>
-    <section class="room ink wk" data-room>
-      <div class="container room__in">
-        <h1>Websites I’ve built</h1>
-      </div>
-      <Jobs as="h2" first />
-    </section>
-  </Film>
+  <Reel>
+    {
+      jobs.map((j, i) => (
+        <World world={j.world} id={j.id} tone={j.tone} first={!i} aria-labelledby={i ? `${j.id}-h` : undefined}>
+          <article class="beside wk">
+            {!i && <h1>Websites I’ve built</h1>}
+            <h2 id={`${j.id}-h`}>{j.name}</h2>
+            <p>{j.line}</p>
+            <a class="btn" href={j.href}>
+              See the project<span class="visually-hidden">: {j.name}</span>
+            </a>
+            <div data-seat />
+          </article>
+        </World>
+      ))
+    }
+  </Reel>
 </BaseLayout>
 
 <style>
-  .wk h1 {
-    padding-top: clamp(var(--s-5), 5svh, var(--s-8));
-    font-size: var(--fs-h1);
-    line-height: 1;
+  .wk {
+    align-content: start;
+    padding-top: min(17svh, 10rem);
   }
-  .wk :global(.jobs) {
-    padding-top: clamp(var(--s-5), 5svh, var(--s-8));
+  /* The page's own title is the large one; under it, the first project. */
+  .world .wk > h1 + h2 {
+    margin-bottom: calc(-1 * var(--s-4));
+    font-size: var(--fs-row);
+    line-height: 1.1;
+    letter-spacing: var(--track-head);
+  }
+  @media (max-height: 30em) and (min-aspect-ratio: 1/1) {
+    .wk {
+      padding-top: var(--s-2);
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .wk {
+      padding-top: clamp(var(--s-4), 4svh, var(--s-7));
+    }
   }
 </style>

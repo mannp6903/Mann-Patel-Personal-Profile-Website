@@ -1,40 +1,40 @@
 ---
 /**
- * A page whose whole job is one form ("Sharp", docs/47-sharp.md): what it is for on the left, with something the bricks
- * build, and the form itself beside it on paper. On phones the form follows the words. Used by /contact/, /free-check/
+ * A page whose whole job is one form (docs/48-film.md): what it is for on the left, with a few 3D letters, and the
+ * form itself beside it on paper. On phones the form follows the words. Used by /contact/, /free-check/
  * and /start/.
  */
-import Film from './pieces/Film.astro';
-import Spot from './pieces/Spot.astro';
+import Box from './film/Box.astro';
 
 interface Props {
   title: string;
-  /** What the bricks build. */
-  brick: string;
+  /** The letters. */
+  sign: string;
   /** What changes them: 'hello' greets the name typed in the form. Either way they say so once it is sent. */
   asks?: 'hello' | 'sent';
   /** Names the form's side for screen readers. */
   label: string;
 }
-const { title, brick, asks = 'sent', label } = Astro.props;
+const { title, sign, asks = 'sent', label } = Astro.props;
 ---
 
-<Film>
-  <section class="room lime fr" data-room>
-    <div class="container room__in fr__in">
-      <div class="fr__say" data-sticks>
-        <h1>{title}</h1>
-        <Spot scene={brick} tone="lime" asks={asks} first class="fr__spot" wide="34vw" tall="64vw" />
-        <slot name="say" />
-      </div>
-      <div class="paper fr__form" role="group" aria-label={label}>
-        <slot />
-      </div>
+<section class="room lime fr" data-room>
+  <div class="container room__in fr__in">
+    <div class="fr__say" data-sticks>
+      <h1>{title}</h1>
+      <Box say={sign} tone="lime" asks={asks} class="fr__box" wide="44vw" tall="82vw" />
+      <slot name="say" />
     </div>
-  </section>
-</Film>
+    <div class="paper fr__form" role="group" aria-label={label}>
+      <slot />
+    </div>
+  </div>
+</section>
 
 <style>
+  .fr {
+    overflow-x: clip;
+  }
   .fr__in {
     display: grid;
     gap: var(--s-6);
@@ -53,7 +53,7 @@ const { title, brick, asks = 'sent', label } = Astro.props;
     line-height: 1;
     text-wrap: balance;
   }
-  .fr__spot {
+  .fr__box {
     width: 100%;
     height: min(34vw, 22svh);
   }
@@ -73,7 +73,7 @@ const { title, brick, asks = 'sent', label } = Astro.props;
       top: calc(var(--header-h) + var(--s-5));
       align-self: start;
     }
-    .fr__spot {
+    .fr__box {
       height: min(22rem, 38svh);
     }
     .fr__form {

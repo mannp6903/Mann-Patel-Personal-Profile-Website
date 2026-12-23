@@ -1,6 +1,6 @@
 /**
  * Per-page sharing images (Nov 2026 audit fixes). Every page gets its own 1200 × 630 Open Graph image, made at build
- * time from its title and what its bricks build, by scripts/og-images.mjs (astro.config.mjs → `og-images`), instead of one
+ * time from its title and its own 3D world, by scripts/og-images.mjs (astro.config.mjs → `og-images`), instead of one
  * /og/default.png for all.
  *
  * Pure functions only: BaseLayout uses them for the meta tags, the build step uses them to draw the same image.

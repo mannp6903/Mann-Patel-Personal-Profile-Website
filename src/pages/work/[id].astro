@@ -1,7 +1,6 @@
 ---
 /**
- * One project ("Sharp", 22 Dec 2026, docs/47-sharp.md): its screen, built by the bricks as large as the window allows; what
- * it is; the one decision that shaped it; and the part you can try. The story, the screens and the tests open below.
+ * One project (docs/48-film.md): it opens in its own world, the one it has on Home; then what it is; the one decision that shaped it; and the part you can try. The story, the screens and the tests open below.
  */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -22,8 +21,7 @@ import { absoluteUrl } from '../../lib/mode';
 import { projectSite } from '../../lib/work';
 import { industryPageForWork } from '../../data/industry-pages';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
-import Film from '../../components/pieces/Film.astro';
-import Spot from '../../components/pieces/Spot.astro';
+import Opening from '../../components/film/Opening.astro';
 import Links from '../../components/plain/Links.astro';
 import Ix from '../../components/plain/Ix.astro';
 
@@ -42,8 +40,8 @@ const d = entry.data;
 const c = captures[d.scene];
 // The one decision that shaped it, in a sentence (src/data/captures.ts).
 const proof = proofs[d.scene];
-/** Its website, on a wall of bricks. */
-const wall = { krish: 'krish', 'nest-and-rest': 'nest', samp: 'samp' }[d.scene];
+/** Its own world. */
+const world = ({ krish: 'sky', 'nest-and-rest': 'bubble', samp: 'hair' } as const)[d.scene];
 const services = d.serviceIds.map((id) => serviceById(id)).filter((s) => s !== undefined);
 const crumbs = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
@@ -96,28 +94,18 @@ const workLd = {
   ogAlt={`Case study: ${d.title}. ${[d.relationship, site.websiteStatus, d.businessStatus].filter(Boolean).join(', ')}.`}
 >
   <article>
-    <Film>
-      <section class="room ink" data-room>
-        <div class="container room__in cs">
-          <div class="cs__say">
-            <nav aria-label="Breadcrumb"><a class="link link--tap" href="/work/">Work</a></nav>
-            <h1>{d.title.replace(/ & /g, '\u00a0&\u00a0')}</h1>
-          </div>
-          <div class="cs__go">
-            <p>
-              {site.websiteStatus}.{d.businessStatus && ` ${d.businessStatus}.`}
-            </p>
-            {d.statusConfirm && <Confirm note={d.statusConfirm} />}
-            {site.links.map((l) => (
-              <Button href={l.url} rel="noopener" data-head-cta>
-                {l.label}
-              </Button>
-            ))}
-          </div>
-          <Spot scene={wall} first class="cs__spot" wide="88vw" tall="92vw" />
+    <Opening world={world} title={d.title} up={{ label: 'Work', href: '/work/' }} lead={`${site.websiteStatus}.${d.businessStatus ? ` ${d.businessStatus}.` : ''}`} big>
+      {d.statusConfirm && <Confirm note={d.statusConfirm} />}
+      {site.links.length > 0 && (
+        <div class="go-row">
+          {site.links.map((l) => (
+            <Button href={l.url} rel="noopener" data-head-cta>
+              {l.label}
+            </Button>
+          ))}
         </div>
-      </section>
-    </Film>
+      )}
+    </Opening>
 
     <section class="side" id="glance" aria-labelledby="glance-h">
       <div class="container">
@@ -314,34 +302,6 @@ const workLd = {
 </BaseLayout>
 
 <style>
-  .cs {
-    display: grid;
-    gap: var(--s-5) var(--gap);
-    padding-block: clamp(var(--s-4), 3svh, var(--s-7)) var(--section-tight);
-  }
-  .cs__say h1 {
-    font-size: var(--fs-h1);
-    line-height: 1;
-    text-wrap: balance;
-  }
-  .cs__go {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-3) var(--s-5);
-  }
-  @media (min-width: 56em) {
-    .cs {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-    }
-    /* The whole screen fits under the title in one window. */
-    .cs :global(.cs__spot) {
-      grid-column: 1 / -1;
-      justify-self: center;
-      width: min(100%, (100svh - var(--header-h) - 13rem) * 1.6125);
-    }
-  }
   #try {
     padding-top: 0;
   }

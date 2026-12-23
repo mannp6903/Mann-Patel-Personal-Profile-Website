@@ -1,6 +1,6 @@
 ---
 /**
- * About ("Sharp", 22 Dec 2026, docs/47-sharp.md): Mann, built from the same bricks, one sentence on who they are, and what
+ * About (docs/48-film.md): Mann between the letters of a large HI, one sentence on who they are, and what
  * the client owns. The story, the steps and the plans open below. Old anchors: #story, #process, #handover, #vision and
  * #elsewhere are here; #rules, #glance, #businesses and #why forward to the section that answers the same question now.
  */
@@ -9,7 +9,7 @@ import Button from '../components/ui/Button.astro';
 import Ix from '../components/plain/Ix.astro';
 import Links from '../components/plain/Links.astro';
 import Steps from '../components/plain/Steps.astro';
-import PageHead from '../components/PageHead.astro';
+import Opening from '../components/film/Opening.astro';
 import MediaFrame from '../components/work/MediaFrame.astro';
 import { businesses, gbp, social, cta, profile } from '../data/site';
 import { proofs, detailStrip } from '../data/captures';
@@ -80,8 +80,8 @@ const crumbs = breadcrumbJsonLd([
   description="Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here."
   jsonLd={[jsonLd, ...(crumbs ? [crumbs] : [])]}
 >
-  <PageHead
-    brick="face"
+  <Opening
+    world="hi"
     alt={profile.portrait?.alt}
     title="I’m Mann. I build websites in Scarborough."
     lead={`I studied computer programming at Seneca College. I’m also opening ${nest.name}, my own home-cleaning business, in summer 2027.`}
@@ -90,7 +90,7 @@ const crumbs = breadcrumbJsonLd([
       <Button href={cta.checkHref} data-head-cta>{cta.check}</Button>
       <a class="link link--tap" href="/work/">My work</a>
     </div>
-  </PageHead>
+  </Opening>
 
   <section class="side" id="handover" aria-labelledby="handover-h">
     <div class="container">

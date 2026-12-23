@@ -5,7 +5,7 @@ import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outC
 import { Screen } from './screen';
 import { Bubbles, bubble, foam } from './suds';
 import houseUrl from '../assets/film/house.bin?url';
-import siteUrl from '../assets/pieces/pics/nest-wide.webp?url';
+import siteUrl from '../assets/film/sites/nest.webp?url';
 
 const R = 4.15;
 export class BubbleWorld extends World {

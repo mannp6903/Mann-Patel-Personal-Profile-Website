@@ -1,0 +1,57 @@
+---
+/**
+ * The opening of a page that has a world of its own (docs/48-film.md): a project, a trade it belongs to, or Mann. Its H1, at
+ * most one short line and the action, over that world. PageHead.astro opens the other pages.
+ */
+import Reel from './Reel.astro';
+import World from './World.astro';
+
+interface Props {
+  world: 'sky' | 'bubble' | 'hair' | 'hi';
+  title: string;
+  lead?: string;
+  /** The way back to the page above. */
+  up?: { label: string; href: string };
+  /** A title of a word or two is set as large as Home's. */
+  big?: boolean;
+  /** Says what the picture shows, only where the words don't. */
+  alt?: string;
+}
+const { world, title, lead, up, big = false, alt } = Astro.props;
+const tone = ({ sky: 'ink', bubble: 'paper', hair: 'paper', hi: 'lime' } as const)[world];
+---
+
+<Reel>
+  <World world={world} id="top" tone={tone} first alt={alt}>
+    <div class:list={['beside', 'op', big && 'op--big']}>
+      {up && <nav aria-label="Breadcrumb"><a class="link link--tap" href={up.href}>{up.label}</a></nav>}
+      <h1>{title}</h1>
+      {lead && <p>{lead}</p>}
+      <div class="op__more"><slot /></div>
+      <div data-seat></div>
+    </div>
+  </World>
+</Reel>
+
+<style>
+  .op nav {
+    margin-bottom: calc(-1 * var(--s-4));
+  }
+  .world .op:not(.op--big) > h1 {
+    font-size: var(--fs-h1);
+    line-height: 1;
+  }
+  .op > p {
+    max-width: 38ch;
+  }
+  .op__more {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .op nav {
+      margin-bottom: calc(-1 * var(--s-3));
+    }
+  }
+</style>

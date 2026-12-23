@@ -1,11 +1,8 @@
 /** Should this visitor get live 3D, and what can their machine draw? Shared by everything that moves (docs/48-film.md). */
 type Conn = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
 
-/** `?film=live` and `?film=still` choose by hand (`?pieces=` is the older name). */
-export const asked = () => {
-  const q = new URLSearchParams(location.search);
-  return q.get('film') ?? q.get('pieces');
-};
+/** `?film=live` and `?film=still` choose by hand. */
+export const asked = () => new URLSearchParams(location.search).get('film');
 export const possible = () => 'WebGL2RenderingContext' in window && asked() !== 'still';
 /** Would this visitor want it moving without being asked? These answers cost nothing. */
 export function wantsLive(): boolean {

@@ -387,9 +387,9 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
       pkgSelect.value = pkg;
       root.querySelector<HTMLElement>('[data-package-field]')!.hidden = false;
     }
-    // "Pieces": the name a visitor built in bricks on Home comes along (this tab only, never in the address).
+    // The name a visitor typed over the logo on Home comes along (this tab only, never in the address).
     try {
-      const sign = sessionStorage.getItem('pieces:name');
+      const sign = sessionStorage.getItem('film:name');
       const business = form.elements.namedItem('business') as HTMLInputElement;
       if (sign && !business.value) business.value = sign;
     } catch {
@@ -575,8 +575,8 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
       if (outcome.kind === 'accepted') {
         const firstName = String(data.name).split(' ')[0];
         successLive.replaceChildren(successTpl.content.cloneNode(true));
-        // The bricks beside the form answer too (src/pieces/film.ts)
-        document.dispatchEvent(new CustomEvent('pieces:say', { detail: 'SENT' }));
+        // The letters beside the form answer too (src/film/box.ts)
+        document.dispatchEvent(new CustomEvent('film:say', { detail: 'SENT' }));
         const success = successLive.querySelector<HTMLElement>('[data-success]')!;
         root.querySelector('[data-success-name]')!.textContent = firstName;
         root.querySelector('[data-success-id]')!.textContent = body.id;

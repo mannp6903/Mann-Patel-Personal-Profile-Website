@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CREAM, GREY, INK, LIME } from '../../src/pieces/kit';
 import { lin } from '../../src/pieces/gl';
-import { barColour } from '../../src/pieces/places';
+import { barColour } from '../../src/lib/rooms';
 
 /**
  * "Sharp" (22 Dec 2026, docs/47-sharp.md): WebGL can't read CSS custom properties, so the 3D engine holds its own copy

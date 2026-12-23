@@ -256,14 +256,16 @@ export function priceLabel(p: Package): { text: string; approved: boolean } {
   return { text: p.price.unit === 'month' ? `${amount} a month` : amount, approved: true };
 }
 
-/** The price as the bricks spell it ("$1,950"): a scene of its own (src/pieces/scenes.ts, sceneBy). */
-export const priceBricks = (p: Package): string | null => (p.price.amount === null ? null : `$${p.price.amount.toLocaleString('en-CA')}`);
+const dollars = (n: number) => `$${n.toLocaleString('en-CA')}`;
+/** The price as the 3D numbers say it (src/film/prices.ts): "$450" and, smaller, "TO $850". */
+export const bigPrice = (p: Package): { text: string; unit: string } | null =>
+  p.price.amount === null ? null : { text: dollars(p.price.amount), unit: p.price.unit === 'month' ? 'A MONTH' : p.price.max ? `TO ${dollars(p.price.max)}` : '' };
 
-/** Home's list, best known first, with each price as the film's 3D numbers say it (src/film/prices.ts). */
-export const homePrices = (['website-launch', 'website-enquiry', 'local-visibility', 'website-fix', 'care'] as const)
+/** The list on Home and /pricing/, best known first. */
+export const listedPrices = (['website-launch', 'website-enquiry', 'local-visibility', 'website-fix', 'care'] as const)
   .map((id) => packageById(id)!)
   .filter((p) => p.price.amount !== null)
-  .map((p) => ({ ...p, big: { text: priceBricks(p)!, unit: p.price.unit === 'month' ? 'A MONTH' : p.price.max ? `TO $${p.price.max.toLocaleString('en-CA')}` : '', still: `price-${p.price.amount}` } }));
+  .map((p) => ({ ...p, big: { ...bigPrice(p)!, still: `price-${p.price.amount}` } }));
 
 /**
  * "The extra $1,400 over the Website package buys one booking integration plus one workflow." (SEO report follow-up,

@@ -8,7 +8,7 @@ import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outC
 import { Screen } from './screen';
 import planeUrl from '../assets/film/plane.bin?url';
 import cloudUrl from '../assets/film/clouds.webp?url';
-import siteUrl from '../assets/pieces/pics/krish-wide.webp?url';
+import siteUrl from '../assets/film/sites/krish.webp?url';
 
 /** Where the low sun stands. */
 const SUN = new Vector3(0.62, 0.1, -0.78).normalize();

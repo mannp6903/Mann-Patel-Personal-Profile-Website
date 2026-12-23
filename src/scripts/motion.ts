@@ -1,6 +1,6 @@
 /**
  * Small site-wide functions, loaded once by BaseLayout ("Sharp", docs/47-sharp.md): in-page links that glide, the toast the
- * forms use, and the dots under a swipe rail on phones. The bricks are src/pieces.
+ * forms use, and the dots under a swipe rail on phones. The 3D is src/film.
  */
 /** Work that reads the layout waits for an idle moment, after the first frames (gate M7). */
 const whenIdle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 1));

@@ -1,10 +1,10 @@
 /** The fourth world, for Samp Hair & Spa: a river of glossy hair, a hair dryer riding it, and the salon's real website blown
  *  in like silk. */
-import { DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector3, type WebGLRenderer } from 'three';
+import { DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type WebGLRenderer } from 'three';
 import { World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outCubic, picture, ramp, shaded, studio, type Now } from './kit';
 import { Screen } from './screen';
 import dryerUrl from '../assets/film/dryer.bin?url';
-import siteUrl from '../assets/pieces/pics/samp-wide.webp?url';
+import siteUrl from '../assets/film/sites/samp.webp?url';
 
 export class HairWorld extends World {
   private bg = backdrop('c = mix(low, mid, smoothstep(0.0, 0.7, p.y)); float d = length((p - vec2(0.12, 0.95)) * vec2(asp * 0.7, 1.0)); c = mix(c, pink, 0.85 * exp(-d * 1.9)); d = length((p - vec2(0.95, 0.15)) * vec2(asp * 0.7, 1.0)); c = mix(c, rose, 0.55 * exp(-d * 2.2));', {
@@ -48,12 +48,12 @@ export class HairWorld extends World {
     g.instanceCount = n;
     const m = new Mesh(g, new ShaderMaterial({
       side: DoubleSide, toneMapped: false,
-      uniforms: { t: { value: 0 }, lift: { value: 0 }, thick: { value: 1 }, blow: { value: new Vector3(3, 0, 0) }, sweep: { value: 0 }, tall: { value: 0 }, grow: { value: 1 } },
-      vertexShader: `attribute vec4 of; uniform float t, lift, thick, sweep, tall, grow; uniform vec3 blow; varying vec3 vT, vV; varying float vR, vS, vD, vSide;
+      uniforms: { t: { value: 0 }, lift: { value: 0 }, thick: { value: 1 }, blow: { value: new Vector3(3, 0, 0) }, sweep: { value: 0 }, tall: { value: 0 }, drop: { value: new Vector2(1.6, 0.2) } },
+      vertexShader: `attribute vec4 of; uniform float t, lift, thick, sweep, tall; uniform vec2 drop; uniform vec3 blow; varying vec3 vT, vV; varying float vR, vS, vD, vSide;
         vec3 path(float s){ float x = mix(15.0, -15.0, s), w = mix(1.0, 0.62, tall); vec2 v = of.xy; float a = s * 4.4 + t * 0.10 + 0.6; float ca = cos(a), sa = sin(a); v = mat2(ca, -sa, sa, ca) * v;
           float open = 1.0 + 0.55 * sin(s * 5.0 + 1.2 + t * 0.21) * sin(s * 2.3 - 0.4); float near = exp(-pow((x - blow.x + 2.2) * 0.26, 2.0));
           vec3 p = vec3(x, 0.0, -2.6);
-          p.y = sin(s * 5.3 - t * 0.42 + 0.5) * 1.15 * w + sin(s * 9.6 - t * 0.75 + of.y * 1.2) * 0.34 + lift - (1.0 - tall) * 0.2 * pow(max(0.0, 1.6 - x), 2.0) + near * (0.9 + 0.35 * sin(t * 2.3 + of.x * 3.0));
+          p.y = sin(s * 5.3 - t * 0.42 + 0.5) * 1.15 * w + sin(s * 9.6 - t * 0.75 + of.y * 1.2) * 0.34 + lift - (1.0 - tall) * drop.y * pow(max(0.0, drop.x - x), 2.0) + near * (0.9 + 0.35 * sin(t * 2.3 + of.x * 3.0));
           p.z += cos(s * 4.2 - t * 0.35) * 1.3;
           p.yz += v * vec2(1.2, 1.1) * thick * open * w * (1.0 + near * 0.5 + sweep * 1.4);
           // Loose ends and small waves that belong to the strand itself
@@ -101,14 +101,15 @@ export class HairWorld extends World {
     const b = ramp(0.42, 0.78, p);
     // The dryer rides at the right, nose up to the left, then swings away up to the corner still blowing at the site
     const X = tall ? 0.75 : 4.5 * wide + 0.6, Y = tall ? -2.6 : -0.55;
-    this.rig.position.set(mix(X + (1 - come) * 7, tall ? 1.9 : 7.4, b), mix(Y - (1 - come) * 3, tall ? -4.3 : 3.75, b) + Math.sin(t * 0.9) * 0.12, mix(1.2, tall ? 1.6 : 1.5, b));
+    this.rig.position.set(mix(X + (1 - come) * 7, tall ? 1.6 : 7.7, b), mix(Y - (1 - come) * 3, tall ? -3.7 : 2.55, b) + Math.sin(t * 0.9) * 0.12, mix(1.2, tall ? 1.6 : 1.5, b));
     this.rig.rotation.set(0.16 + n.y * 0.08, Math.PI + mix(0.42, 0.62, b) + n.x * 0.16 + Math.sin(t * 0.6) * 0.03, mix(-0.24, tall ? -0.75 : 0.42, b) + (1 - come) * 0.9 + Math.sin(t * 0.75) * 0.025);
     this.rig.scale.setScalar(mix(tall ? 0.52 : 0.8, tall ? 0.42 : 0.66, b));
     // Close to, a breath of air pushes it back a little
     const V = this.hair.material.uniforms;
     V.t.value = t * 1.15 + p * 2.2 + go * 4;
-    V.lift.value = mix(tall ? -0.75 : 1.5, tall ? -0.15 : 1.9, b) - ramp(0.1, 0.8, go) * 2.6 + (1 - come) * 3;
+    V.lift.value = mix(tall ? -0.75 : 1.5, tall ? -4.1 : 1.15, b) - ramp(0.1, 0.8, go) * 2.6 + (1 - come) * 3;
     V.tall.value = tall ? 1 : 0;
+    V.drop.value.set(mix(1.6, 2.7, b), mix(0.2, 0.34, b));
     V.thick.value = mix(1.12, 0.95, b);
     V.sweep.value = ramp(0, 0.6, go);
     V.blow.value.set(this.rig.position.x - 1, 0, 0);

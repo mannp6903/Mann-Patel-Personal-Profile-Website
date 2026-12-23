@@ -4,15 +4,15 @@
  * Menu button, on one screen, with the phone number and the free check, and Call is beside it.
  * - The menu is a <details> disclosure, so it opens without JavaScript. With JavaScript it closes on Escape (focus returns
  *   to its button), on a link, or on the space around it, and the page behind it is inert while it is open.
- * - The bricks' play and pause button is here too, so it never lies over anything on the page.
+ * - The film's play and pause button is here too, so it never lies over anything on the page.
  * - The bar stays with you and takes the colour of the room under it ([data-room]).
  */
 import { cta, profile } from '../data/site';
 import { contact } from '../lib/contact';
 import { pricesPublished } from '../data/packages';
 import Wordmark from './ui/Wordmark.astro';
-import PlayButton from './pieces/PlayButton.astro';
-import { roomFor } from '../pieces/places';
+import PlayButton from './film/PlayButton.astro';
+import { roomFor } from '../lib/rooms';
 
 interface Props {
   home?: boolean;
@@ -61,7 +61,7 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 </header>
 
 <script>
-  import { barColour } from '../pieces/places';
+  import { barColour } from '../lib/rooms';
 
   const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
   if (menu) {
@@ -101,7 +101,6 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
   let now = own, due = false;
   const dress = () => {
     due = false;
-    bar.toggleAttribute('data-top', scrollY < 2);
     const y = bar.offsetHeight / 2;
     // Where the film runs live, the world in front of the camera decides, and the bar has no ground of its own
     const world = rooms.find((r) => r.hasAttribute('data-on'));
@@ -133,8 +132,7 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     top: 0;
     z-index: 30;
   }
-  /* At the top of a page the live bricks may reach up behind it; there is nothing else there to hide. */
-  :global(.pieces-live) .hdr[data-top]:not(:has(.menu[open])),
+  /* Over a live world it has no ground of its own. */
   :global(.film-live) .hdr[data-clear]:not(:has(.menu[open])) {
     background: none;
   }
