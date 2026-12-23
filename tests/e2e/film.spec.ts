@@ -506,6 +506,15 @@ test.describe('Film: every page opens on something', () => {
     await expect(page.locator('.prices__box')).toBeInViewport({ ratio: 0.95 });
   });
 
+  test('settling for the pictures never pulls back a scroll that has begun', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    // Scrolling when the page decides (it has no 3D here): a little way out of the opening, and on its way to the next section
+    await page.evaluate(() => scrollTo({ top: 120, behavior: 'instant' }));
+    await expect(page.locator('html')).not.toHaveClass(/film-on/);
+    expect(await page.evaluate(() => scrollY)).toBe(120);
+  });
+
   test('About describes Mann’s portrait in words; the other pictures are decoration', async ({ page }) => {
     await page.goto('/about/');
     await expect(page.locator('#top .still img')).toHaveAttribute('alt', /Mann Patel/);

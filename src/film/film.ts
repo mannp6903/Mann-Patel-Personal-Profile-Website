@@ -58,11 +58,12 @@ function dress(): void {
 }
 /** Keeps the visitor where they are while sections change height. */
 function holding(change: () => void): void {
-  const y = scrollY, q = parts.find((o) => o.el.getBoundingClientRect().bottom > 1), top = q?.el.getBoundingClientRect().top ?? 0;
+  const y = scrollY, q = parts.find((o) => o.el.getBoundingClientRect().bottom > 1), top = q?.el.getBoundingClientRect().top ?? 0, was = q?.el.offsetHeight ?? 0;
   change();
   if (y <= 2 || !q) return;
-  // Only if something above moved it: setting the place would cut short a scroll that is on its way
-  const to = q.el.getBoundingClientRect().top + scrollY - Math.max(top, -(q.el.offsetHeight - innerHeight));
+  // Someone deep in a section that got shorter goes to its end. Otherwise only if something above moved it: setting the
+  // place would cut short a scroll that is on its way
+  const is = q.el.offsetHeight, to = q.el.getBoundingClientRect().top + scrollY - (is < was ? Math.max(top, Math.min(0, innerHeight - is)) : top);
   if (Math.abs(to - scrollY) > 1) scrollTo({ top: to, behavior: 'instant' });
 }
 
