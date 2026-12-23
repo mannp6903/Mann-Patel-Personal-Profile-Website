@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { test as base, expect, openFolds, type Page } from './open';
+import { test as base, expect, expect as always, openFolds, type Page } from './open';
 
 // "Film" (docs/48-film.md): Home, Work, the projects, the trades and About are worlds the page scrolls through; the other
 // pages have a few letters or a price in 3D among their words. These check what must hold whatever the device can draw: the
@@ -390,6 +390,9 @@ test.describe('Film: the visitor’s own name', () => {
 });
 
 test.describe('Film: live', () => {
+  // Everything here waits for frames the 3D has drawn. Without a graphics chip one frame can take over five seconds (GitHub,
+  // 23 Dec 2026: the words came two frames after their world, as always, and the usual five seconds were up before the second).
+  const expect = always.configure(SLOW);
   test('every world loads and is drawn as you reach it, and every word stays in the page', async ({ page }) => {
     test.setTimeout(120_000);
     const errors: string[] = [];
