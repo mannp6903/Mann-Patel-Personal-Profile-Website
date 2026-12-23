@@ -2,7 +2,7 @@
  *  tows the client's real website across the sky. */
 import {
   AdditiveBlending, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedBufferAttribute, InstancedBufferGeometry, Line, LineBasicMaterial, BufferGeometry, BufferAttribute, Mesh,
-  MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector3, type WebGLRenderer,
+  MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector3, Vector4, type WebGLRenderer,
 } from 'three';
 import { TAU, World, backdrop, clamp, dice, dress, flat, gloss, mix, model, outCubic, picture, ramp, shaded, studio, type Now } from './kit';
 import { Screen } from './screen';
@@ -19,7 +19,8 @@ export class SkyWorld extends World {
   private bg = backdrop(
     `float y = p.y + lift; c = mix(low, gold, smoothstep(0.04, 0.20, y)); c = mix(c, rose, smoothstep(0.17, 0.33, y)); c = mix(c, blue, smoothstep(0.27, 0.50, y)); c = mix(c, navy, smoothstep(0.42, 0.95, y));
      vec2 s = (p - sun.xy) * vec2(asp, 1.0); float d = length(s); c += vec3(1.0, 0.72, 0.36) * (0.50 * exp(-d * 4.2) + 0.26 * exp(-d * 1.5)); c = mix(c, vec3(1.0, 0.97, 0.86), smoothstep(0.052, 0.046, d));
-     vec2 g = floor(p * vec2(asp, 1.0) * 110.0); float r = hash(g); vec2 f = fract(p * vec2(asp, 1.0) * 110.0) - 0.5; c += step(0.985, r) * smoothstep(0.34, 0.0, length(f)) * smoothstep(0.62, 0.95, y) * (0.35 + 0.4 * sin(t * 1.4 + r * 900.0)) ;`,
+     vec2 g = floor(p * vec2(asp, 1.0) * 110.0); float r = hash(g); vec2 f = fract(p * vec2(asp, 1.0) * 110.0) - 0.5; c += step(0.985, r) * smoothstep(0.34, 0.0, length(f)) * smoothstep(0.62, 0.95, y) * smoothstep(0.93, 0.90, p.y) * step(1.0, asp) * (0.35 + 0.4 * sin(t * 1.4 + r * 900.0)) ; // no specks among the header's words, nor a phone's
+     `,
     { lift: { value: 0 }, sun: { value: new Vector3(0.8, 0.4, 0) }, low: { value: flat('#c97c4a') }, gold: { value: flat('#f3b562') }, rose: { value: flat('#c08a86') }, blue: { value: flat('#34568a') }, navy: { value: flat('#0a1f42') } },
   );
   private plane!: Group;
@@ -118,13 +119,14 @@ export class SkyWorld extends World {
     g.instanceCount = N;
     const m = new Mesh(g, new ShaderMaterial({
       transparent: true, depthWrite: false, toneMapped: false,
-      uniforms: { map: { value: sheet }, move: { value: 0 }, sun: { value: SUN }, warm: { value: new Color('#ffc588').convertLinearToSRGB() }, dive: { value: 0 }, far: { value: flat('#d99c74') } },
-      vertexShader: `attribute vec4 at, of; uniform float move, dive; uniform vec3 sun; varying vec2 vUv; varying vec3 vL, vW; varying float vFar, vNear, vFlip; varying vec2 vCell;
+      uniforms: { map: { value: sheet }, move: { value: 0 }, sun: { value: SUN }, warm: { value: new Color('#ffc588').convertLinearToSRGB() }, dive: { value: 0 }, words: { value: new Vector4() }, far: { value: flat('#d99c74') } },
+      vertexShader: `attribute vec4 at, of; uniform float move, dive; uniform vec3 sun; varying vec2 vUv; varying vec3 vL, vW; varying float vFar, vNear, vFlip; varying vec2 vCell; varying vec3 vAt;
         void main(){ vec3 c = at.xyz; c.z = mod(c.z + move, ${RUN}.0) - ${RUN - 12}.0; c.y += dive * 1.0; vec4 m = viewMatrix * vec4(c, 1.0); vec2 q = position.xy * at.w; q.y *= of.z; m.xy += q;
-          vCell = vec2(mod(of.x, 2.0), floor(of.x / 2.0)); vUv = uv; vFlip = of.y; vL = (viewMatrix * vec4(sun, 0.0)).xyz; vFar = smoothstep(26.0, ${RUN - 20}.0, -m.z); vNear = smoothstep(1.5, 9.0, -m.z) * smoothstep(${RUN}.0 - 14.0, ${RUN}.0 - 44.0, -m.z); vW = c; gl_Position = projectionMatrix * m; }`,
-      fragmentShader: `uniform sampler2D map; uniform vec3 far; varying vec2 vUv, vCell; varying vec3 vL, vW; varying float vFar, vNear, vFlip;
+          vCell = vec2(mod(of.x, 2.0), floor(of.x / 2.0)); vUv = uv; vFlip = of.y; vL = (viewMatrix * vec4(sun, 0.0)).xyz; vFar = smoothstep(26.0, ${RUN - 20}.0, -m.z); vNear = smoothstep(1.5, 9.0, -m.z) * smoothstep(${RUN}.0 - 14.0, ${RUN}.0 - 44.0, -m.z); vW = c; gl_Position = projectionMatrix * m; vAt = vec3(gl_Position.xy / gl_Position.w * 0.5 + 0.5, step(-7.0, at.y)); }`,
+      // `words`: left of x to y, and above z to w, the drifting ones clear out of the way of what is written there
+      fragmentShader: `uniform sampler2D map; uniform vec3 far; uniform vec4 words; varying vec3 vAt; varying vec2 vUv, vCell; varying vec3 vL, vW; varying float vFar, vNear, vFlip;
         vec3 sheet(vec2 u, float s){ return texture2D(map, vec2((vCell.x + u.x) / 2.0, 1.0 - (s * 4.0 + vCell.y + 1.0 - u.y) / 12.0)).rgb; }
-        void main(){ vec2 u = clamp(vUv, 0.006, 0.994); if (vFlip < 0.0) u.x = 1.0 - u.x; float a = sheet(u, 2.0).r * vNear; if (a < 0.004) discard;
+        void main(){ vec2 u = clamp(vUv, 0.006, 0.994); if (vFlip < 0.0) u.x = 1.0 - u.x; float a = sheet(u, 2.0).r * vNear * (1.0 - vAt.z * (1.0 - smoothstep(words.x, words.y, vAt.x)) * smoothstep(words.z, words.w, vAt.y)); if (a < 0.004) discard;
           vec3 A = sheet(u, 0.0), B = sheet(u, 1.0), l = normalize(vL); float left = vFlip < 0.0 ? A.g : A.r, right = vFlip < 0.0 ? A.r : A.g;
           float s = max(-l.x, 0.0) * left + max(l.x, 0.0) * right + max(l.y, 0.0) * A.b + max(-l.y, 0.0) * B.r + max(l.z, 0.0) * B.g + max(-l.z, 0.0) * B.b;
           vec3 c = vec3(0.13, 0.17, 0.30) * (0.35 + B.g * 0.8 + A.b * 0.6) + vec3(1.30, 0.78, 0.40) * pow(s, 1.5) * 1.35 + vec3(0.36, 0.20, 0.18) * A.b * 0.55; c = c / (0.44 + c * 0.72);
@@ -151,6 +153,8 @@ export class SkyWorld extends World {
     this.cam.updateMatrixWorld();
     s.project(this.cam);
     U.sun.value.set(mix(tall ? 0.86 : 0.93, s.x * 0.5 + 0.5, 0.25), s.y * 0.5 + 0.44, 0);
+    if (tall) this.clouds.material.uniforms.words.value.set(1.2, 1.3, 0.6 + dive, 0.72 + dive);
+    else this.clouds.material.uniforms.words.value.set(0.42, 0.56, 0.26 + dive, 0.36 + dive);
     this.clouds.material.uniforms.move.value = t * 3.4 + p * 34 + n.come * 26 + dive * 20;
 
     // 1. It comes in over the camera from behind; 2. stands on the right, banking; 3. moves ahead with the site behind it

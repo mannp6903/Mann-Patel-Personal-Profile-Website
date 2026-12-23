@@ -24,7 +24,7 @@
 
 > **"Pieces" (22 Dec 2026; `docs/46-pieces.md`). Overrides every round below where they differ.**
 > - **One idea**: the site is built from thousands of small 3D bricks in ink, cream and lime. They build a scene, and fly into
->   the next one. A new page gets a scene from `src/pieces/scenes.ts`, never an effect of its own.
+>   the next one. (Gone with "Film".)
 > - **Few words**: an opening is a headline, one short line and one action. A scene is a headline of about four words. Every
 >   answer a customer may want is still there, folded under the question they would ask (`plain/Ix.astro`). Only guides and the
 >   legal pages show long text, on cream. A page shows about 60 to 160 words before anything is opened (forms aside).
@@ -713,9 +713,11 @@ glows on live marks (gate G3).
 
 ## Imagery and icons
 
-- **Scenes** ("Pieces"): every scene is drawn by `src/pieces` and kept as stills in `src/assets/pieces/stills/`
-  (`node tools/pieces/stills.mjs`). Change a scene, then render its stills again, or the picture will jump when it comes alive.
-- The only photo is Mann's real portrait: in bricks on Home and About, and as it is inside About's story. Never generated or stock. The signal-line drawing now lives only on the 404 page.
+- **Worlds and letters** ("Film"): every world, and every price or word in 3D, is drawn by `src/film` and kept as stills in
+  `src/assets/film/` (`node tools/film/stills.mjs`). Change one, then render its stills again, or the picture will jump when it
+  comes alive.
+- The only photo of a person is Mann's real portrait, as it is, cut out from its background: on Home and About. Never
+  generated or stock, never altered.
 - **Project images** are real captures of real sites, captioned with dates, in **one frame system**
   (`components/work/MediaFrame.astro`, design upgrade Phase 5):
   - **Kinds:** `browser` (a desktop capture under a browser bar with the site's address), `phone` (a phone capture in a

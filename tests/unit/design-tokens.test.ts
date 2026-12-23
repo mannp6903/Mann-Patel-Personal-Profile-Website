@@ -130,7 +130,7 @@ describe('design tokens (DESIGN_UPGRADE_PLAN.md §5)', () => {
     const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
     // "Cut" (21 Dec 2026, docs/44-cut.md): 120–200ms feedback on links and buttons, and 280–420ms for a transition that
     // shows something change. "Sharp" (22 Dec 2026, docs/47-sharp.md) kept only the ones the site uses: the motion is the
-    // bricks, which run on their own clock (src/pieces) and not in CSS.
+    // 3D, which runs on its own clock (src/film) and not in CSS.
     const want: Record<string, string> = {
       '--ease-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
       '--dur-1': '140ms',
