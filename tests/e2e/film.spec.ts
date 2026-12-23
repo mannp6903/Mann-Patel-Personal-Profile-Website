@@ -342,6 +342,23 @@ test.describe('Film: live', () => {
     expect(errors).toEqual([]);
   });
 
+  // 23 Dec 2026: they were hidden until the next frame was drawn, which on a slow device can take a second or more
+  test('the opening’s words never leave the page when the 3D takes over from the picture', async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver((_, o) => {
+        if (!document.documentElement.classList.contains('film-live')) return;
+        o.disconnect();
+        const e = document.querySelector('[data-world]')!;
+        (window as unknown as { there: boolean }).there = e.hasAttribute('data-said') || !e.classList.contains('is-ready');
+      }).observe(document, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    });
+    for (const path of ['/', '/about/']) {
+      await page.goto(`${path}?film=live`);
+      await expect(page.locator('html'), path).toHaveClass(/film-live/, { timeout: 30_000 });
+      expect(await page.evaluate(() => (window as unknown as { there: boolean }).there), path).toBe(true);
+    }
+  });
+
   // 23 Dec 2026, from Mann: "it has a lots and lots of errors". The change from one world to the next followed the scroll, so
   // wherever a visitor stopped in between there was half a picture: blank cloud, words half faded, two things on top of
   // each other. The change is played to its end now, and every place to stop is one world with its words.

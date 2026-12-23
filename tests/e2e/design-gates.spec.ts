@@ -1059,6 +1059,8 @@ test.describe('design gates: responsiveness (Phase 6)', () => {
     expect(problems).toEqual([]);
   });
 
+  // 23 Dec 2026: where a wide window puts the H1 beside its picture instead of above it, the H1 has a narrower column, so the
+  // count starts again there. Within each arrangement it never gets smaller.
   test('R2: on every page the H1 never gets smaller as the screen widens (320 to 1920)', async ({ page }) => {
     test.setTimeout(300_000);
     const widths = [320, 360, 375, 390, 414, 480, 600, 768, 900, 1024, 1280, 1440, 1680, 1920];
@@ -1066,10 +1068,14 @@ test.describe('design gates: responsiveness (Phase 6)', () => {
     for (const path of builtPages()) {
       await page.setViewportSize({ width: widths[0], height: 900 });
       await page.goto(path);
-      let last = 0;
+      let last = 0, was = '';
       for (const width of widths) {
         await page.setViewportSize({ width, height: 900 });
-        const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('h1')!).fontSize));
+        const [size, set] = await page.evaluate(() => {
+          const h1 = document.querySelector('h1')!, beside = h1.closest('.world .beside');
+          return [parseFloat(getComputedStyle(h1).fontSize), beside ? getComputedStyle(beside).display : ''] as const;
+        });
+        if (set !== was) (was = set), (last = 0);
         if (size < last - 0.01) problems.push(`${path}: ${last}px → ${size}px at ${width}px`);
         last = size;
       }

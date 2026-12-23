@@ -102,6 +102,8 @@ export class Player {
       if (this.reel !== r) return;
       root.classList.add('film-live');
       show.ready(at.i);
+      // Its words are marked as showing before the first paint, not with the next frame
+      show.drawn?.();
       this.set('live');
       this.touched = performance.now();
       r.world('name')?.wave();
