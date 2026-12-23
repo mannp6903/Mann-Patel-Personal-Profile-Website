@@ -144,7 +144,8 @@ const mail = emailHref();
   /* ── The logo, the first words, and the field that changes the logo ── */
   .hero {
     display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 26rem);
+    /* (The field gives way first, so the headline keeps to one line on a laptop.) */
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(19rem, 28vw, 26rem);
     align-items: end;
     gap: var(--s-5) var(--s-7);
     padding-block: var(--s-4) clamp(var(--s-5), 5svh, var(--s-8));
