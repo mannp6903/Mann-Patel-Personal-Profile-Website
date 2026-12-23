@@ -291,6 +291,26 @@ test.describe('Film: the visitor’s own name', () => {
     await expect(page.locator('#hero [data-yours-flat]')).toHaveText('ROSA’S BAKERY', { ignoreCase: true });
   });
 
+  // 23 Dec 2026: the name kept from earlier dropped into the field under the visitor's cursor, and what they typed went after it
+  test('a name kept from earlier never lands in a field the visitor is already in', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('film:name', 'WWWWWWWWWWWWWWWWWWWWWWWW'));
+    let release = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(/\/_astro\/(film|Film)[\w.-]*\.js/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/?film=still', { waitUntil: 'commit' });
+    const field = page.getByLabel('Your business name');
+    await field.click();
+    release();
+    // The script has run once it has put the first price up
+    await expect(page.locator('details[data-shape]').first()).toHaveClass(/is-up/);
+    await page.keyboard.type('Rosa');
+    await expect(field).toHaveValue('Rosa');
+    await expect(page.locator('#hero [data-yours-flat]')).toHaveText('ROSA', { ignoreCase: true });
+  });
+
   test('on the contact page the letters greet whoever is filling in the form', async ({ page }) => {
     await page.goto('/contact/?film=still');
     await expect(async () => {

@@ -140,6 +140,7 @@ input?.form?.addEventListener('submit', (e) => {
 rows(priced, (r) => ((held = r), tell()));
 priced[0]?.classList.add('is-up');
 if (input) {
-  if (!input.value) input.value = kept();
+  // Not under the cursor of someone who is already in the field
+  if (!input.value && document.activeElement !== input) input.value = kept();
   put(clean(input.value));
 }
