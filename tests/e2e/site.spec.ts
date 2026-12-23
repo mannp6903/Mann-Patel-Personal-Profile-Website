@@ -2804,7 +2804,7 @@ test.describe('Website Playbook, accessibility and brand (16 Nov 2026)', () => {
       ['/services/', 'footer nav[aria-label="Footer"] a', LIME, '2px'],
       ['/services/', '#faq summary', INK, '2px'],
       ['/guides/how-to-get-more-google-reviews/', 'main .paper a:not(.btn)', INK, '2px'],
-      ['/work/krish-consultancy/', '.room.ink a.btn', LIME, '4px'],
+      ['/work/krish-consultancy/', '.world.ink a.btn', LIME, '4px'],
     ] as const) {
       await page.goto(path);
       await page.keyboard.press('Tab'); // keyboard mode, so focus() below shows :focus-visible

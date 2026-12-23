@@ -564,6 +564,10 @@ a.row:focus-visible {
   --btn-fg: var(--bg);
   --btn-line: var(--text);
 }
+.btn--plain:focus-visible {
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+}
 @media (hover: hover) and (pointer: fine) {
   .btn--plain:hover {
     --btn-bg: transparent;

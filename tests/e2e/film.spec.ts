@@ -456,6 +456,8 @@ test.describe('Film: live', () => {
   });
 });
 
+const innerWidthOf = (page: Page) => page.viewportSize()!.width;
+
 test.describe('Film: every page opens on something', () => {
   for (const [path, thing] of [
     ['/work/', 'sky'], ['/work/krish-consultancy/', 'sky'], ['/work/nest-and-rest-cleaning/', 'bubble'], ['/work/samp-hair-spa/', 'hair'], ['/about/', 'hi'], ['/websites-for-cleaning-companies/', 'bubble'], ['/websites-for-salons-and-spas/', 'hair'],
@@ -466,7 +468,10 @@ test.describe('Film: every page opens on something', () => {
       await page.goto(path);
       const first = page.locator('main :is([data-world], [data-box])').first();
       expect(await first.evaluate((e: HTMLElement) => e.dataset.world ?? e.dataset.say)).toBe(thing);
-      expect(await first.locator('picture img').first().evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(400);
+      // It is there, and the browser counts it as at least the width it is shown at (a srcset picture's own width is its `sizes`)
+      const [own, shown] = await first.locator('picture img').first().evaluate((i: HTMLImageElement) => i.decode().then(() => [i.naturalWidth, i.getBoundingClientRect().width]));
+      expect(own).toBeGreaterThan(200);
+      expect(own).toBeGreaterThan(Math.min(shown, innerWidthOf(page)) * 0.95);
       await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
     });
 
