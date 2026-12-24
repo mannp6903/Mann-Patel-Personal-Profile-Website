@@ -111,7 +111,7 @@ test.describe('Film: Home’s words', () => {
     const count = (t: string) => t.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
     for (const [path, max] of [
       ['/services/web-design/', 160], ['/services/website-redesign/', 160], ['/services/enquiry-follow-up/', 160], ['/services/local-visibility/', 160], ['/services/ai-search-optimization/', 160], ['/services/website-care/', 160],
-      ['/services/', 125], ['/pricing/', 125], ['/work/', 45], ['/about/', 160], ['/vision/', 160], ['/contact/', 100], ['/guides/', 160], ['/websites-for-cleaning-companies/', 160], ['/websites-for-salons-and-spas/', 160], ['/web-design-scarborough/', 160],
+      ['/services/', 125], ['/pricing/', 125], ['/work/', 55], ['/about/', 160], ['/vision/', 160], ['/contact/', 100], ['/guides/', 160], ['/websites-for-cleaning-companies/', 160], ['/websites-for-salons-and-spas/', 160], ['/web-design-scarborough/', 160],
       ['/work/krish-consultancy/', 235], ['/work/nest-and-rest-cleaning/', 185], ['/work/samp-hair-spa/', 185],
     ] as const) {
       await page.goto(path);
@@ -124,9 +124,9 @@ test.describe('Film: Home’s words', () => {
     for (const path of ['/', '/work/']) {
       await page.goto(path);
       expect(await page.locator('main article.beside').evaluateAll((els) => els.map((e) => [e.querySelector('a')!.getAttribute('href'), e.querySelector('p')!.textContent!.trim()]))).toEqual([
-        ['/work/krish-consultancy/', 'My client. Live now.'],
-        ['/work/nest-and-rest-cleaning/', 'My own business. Opens summer 2027.'],
-        ['/work/samp-hair-spa/', 'A design preview.'],
+        ['/work/krish-consultancy/', 'My client, a travel and visa firm. Live now.'],
+        ['/work/nest-and-rest-cleaning/', 'My own business, home cleaning. Opens summer 2027.'],
+        ['/work/samp-hair-spa/', 'A design preview for a Scarborough salon.'],
       ]);
     }
   });
