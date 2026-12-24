@@ -9,7 +9,7 @@ import Ix from '../../components/plain/Ix.astro';
 import ContactForm from '../../components/ContactForm.astro';
 import CheckForm from '../../components/CheckForm.astro';
 import { contact, emailHref } from '../../lib/contact';
-import { bookingUrl, cta, profile } from '../../data/site';
+import { bookingUrl, cta, gbp, profile } from '../../data/site';
 import { breadcrumbJsonLd, businessJsonLd } from '../../lib/seo';
 
 const mail = emailHref();
@@ -71,6 +71,9 @@ const description = contact.phone
       <li>Nothing starts, and you pay nothing, until you say yes.</li>
     </ol>
     <p>I’m based in {profile.location}, work across {profile.serviceArea}, and speak English, Gujarati and Hindi.</p>
+    <p data-gbp>
+      {gbp.hours && <>Hours: {gbp.hours.say}. </>}See <a class="link" href={gbp.url} rel="noopener">my Google Business Profile</a>{gbp.reviewUrl && <> or <a class="link" href={gbp.reviewUrl} rel="noopener">leave a Google review</a> if we’ve worked together</>}.
+    </p>
     {/* "Cut" (21 Dec 2026): if the booking page won't load, or no time suits, the same call by email. */}
     {bookingUrl && mail && (
       <p data-schedule-fallback>

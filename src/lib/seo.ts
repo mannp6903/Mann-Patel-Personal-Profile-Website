@@ -141,6 +141,17 @@ export function businessJsonLd({ withServices = false, withPrices = true }: { wi
     address: { '@type': 'PostalAddress', addressLocality: 'Scarborough', addressRegion: 'ON', addressCountry: 'CA' },
     // SEO audit, 13 Dec 2026: the Google Business Profile on Google Maps, while its full Maps address is set.
     ...(gbp.mapsUrl ? { hasMap: gbp.mapsUrl } : {}),
+    // SEO audit, 24 Dec 2026: the profile's own hours, which /contact/ also shows.
+    ...(gbp.hours
+      ? {
+          openingHoursSpecification: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: gbp.hours.opens,
+            closes: gbp.hours.closes,
+          },
+        }
+      : {}),
     areaServed: areasServed(),
     ...(range ? { priceRange: range } : {}),
     founder: personRef(),
