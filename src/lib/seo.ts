@@ -178,8 +178,8 @@ export function personJsonLd() {
     ...(url ? { url } : {}),
     // His own business, the one that sells the work (SEO audit, 20 Dec 2026).
     worksFor: businessRef(),
-    // Worded as /about/ words it ("studied computer programming at Seneca College").
-    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Seneca College' },
+    // Worded as /about/ words it ("studied computer programming at Seneca Polytechnic").
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Seneca Polytechnic' },
     // The real portrait (square crop, public/brand/), not the social share card.
     ...(profile.portrait && url ? { image: new URL('/brand/mann-patel-portrait.jpg', url).toString() } : {}),
     ...(profile.contact.email ? { email: `mailto:${profile.contact.email}` } : {}),

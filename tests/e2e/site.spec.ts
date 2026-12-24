@@ -285,9 +285,9 @@ test.describe('pages', () => {
     // The Google Business Profile: the full Maps URL once Mann adds it to src/data/site.ts (gbp.mapsUrl), else the share link.
     expect(biz.sameAs.some((u: string) => /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps)/.test(u))).toBe(true);
     // SEO audit, 20 Dec 2026: the Person works for this business (it was "no worksFor"; never Nest & Rest), studied at
-    // Seneca College (as /about/ words it) and is told apart from other Mann Patels by place and businesses.
+    // Seneca Polytechnic (as /about/ words it) and is told apart from other Mann Patels by place and businesses.
     expect(person.worksFor['@id']).toBe(biz['@id']);
-    expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca College' });
+    expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca Polytechnic' });
     expect(person.disambiguatingDescription).toMatch(/Scarborough, Toronto, Ontario.*mannpatel\.me.*Nest & Rest Cleaning/);
     expect(JSON.stringify(biz.areaServed)).toContain('Greater Toronto Area');
     expect(home.text).not.toMatch(/streetAddress|postalCode|AggregateRating|"Review"/);
