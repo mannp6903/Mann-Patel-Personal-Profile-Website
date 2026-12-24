@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CREAM, INK, LIME } from '../../src/film/kit';
@@ -33,6 +33,17 @@ describe('film: a picture for everything it can show', () => {
       expect(p.big.text).toMatch(/^\$[\d,]+$/);
       expect(shots.shots.find((s) => s.price === p.big.text)?.file, p.name).toBe(p.big.still);
       expect(cuts, p.name).toHaveProperty(boxFile(p.big.text, 'paper'));
+    }
+  });
+
+  it('an ordinary phone’s first picture is light enough for the 1.8 s budget', () => {
+    // Lighthouse's phone, 412px wide at 1.75×. Still.astro draws a world 124vw wide there, and Mann 160vw. At 48 KB the
+    // bubble took one more round trip in some runs, and CI failed by chance (24 Dec 2026).
+    const dir = 'src/assets/film/stills';
+    for (const [world, vw] of [['sky', 1.24], ['bubble', 1.24], ['hair', 1.24], ['hi', 1.6]] as const) {
+      const widths = readdirSync(dir).flatMap((f) => f.match(new RegExp(`^${world}-tall-(\\d+)\\.avif$`))?.[1] ?? []).map(Number).sort((a, b) => a - b);
+      const w = widths.find((n) => n >= 412 * vw * 1.75);
+      expect(statSync(join(dir, `${world}-tall-${w}.avif`)).size, `${world} at ${w}px`).toBeLessThanOrEqual(36 * 1024);
     }
   });
 

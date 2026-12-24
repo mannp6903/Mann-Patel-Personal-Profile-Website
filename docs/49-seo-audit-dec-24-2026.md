@@ -62,6 +62,11 @@ The audit's own count was 179 → 197 on Home and 102 → 305 on Guides. The cou
 - **CI now runs `check:seo`** on the production build it already makes (`.github/workflows/ci.yml`), added at Mann's request
   after the brief. An error fails the run; warnings don't. The Cloudflare build doesn't call it, so merge only when CI is
   green.
+- **The bubble picture has a middle size for phones** (`bubble-tall-900.avif`, 32 KB; ordinary phones fetched the 1200px one,
+  48 KB). CI's first full run failed on it: the Nest & Rest case study's main content came at 1,807 ms, over the 1,800 ms
+  limit. The live version had the same fault: on both, 3 of 8 runs here took one more round trip (about 1,810 ms instead of
+  1,660). With the new size, 0 of 16 did. Same picture, from the same tool (`tools/film/stills.mjs`); the limit is unchanged,
+  and `film.test.ts` now checks the weight of each world's picture on an ordinary phone.
 - **Seen, not changed:** in the reviews strip (already on other pages) there is a space before each comma in the line under a
   quote. It shows only once there is a review, and it wasn't in this brief.
 
@@ -71,7 +76,7 @@ The audit's own count was 179 → 197 on Home and 102 → 305 on Guides. The cou
 | --- | --- |
 | Baseline, commit `9c05b95`: `npm run check`, `npm test` | 0 errors, 0 warnings (5 hints); 24 files, 216 tests passed. |
 | `npm run check` | 0 errors, 0 warnings (5 hints). |
-| `npm test` | 24 files, 216 tests passed. |
+| `npm test` | 24 files, 217 tests passed (one is new: the weight of a phone's first picture). |
 | Production build + `npm run check:seo` | 0 errors, 15 warnings (empty alt text on decorative pictures; the same 15 as on `9c05b95`). |
 | The two new checks, run on a production build of `9c05b95` | They fail four times, as they should: Scarborough linked from 9 pages (30 needed), North York from 1 (10 needed), and Home never says "local seo" or "small businesses". |
 | `npm run build:cloudflare` | Passed. Pre-launch check 0 errors, 2 warnings (`ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, Worker secrets a local build can't see). The IndexNow step couldn't read the live sitemap from this session. |
