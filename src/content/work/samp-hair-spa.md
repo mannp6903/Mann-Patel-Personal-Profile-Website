@@ -53,7 +53,7 @@ description: 'A work-in-progress website for Samp Hair & Spa in Scarborough: a c
 
 ## The situation
 
-Samp Hair & Spa is a salon and spa on Painted Post Drive in Scarborough, offering hair, threading, waxing, skin care, massage, men's grooming and bridal styling, with around 300 public reviews. The goal is a fast, mobile-first site that makes its services, starting prices and hours easy to find, and makes asking for an appointment simple.
+Samp Hair & Spa is a salon and spa on Painted Post Drive in [Scarborough](/web-design-scarborough/), offering hair, threading, waxing, skin care, massage, men's grooming and bridal styling, with around 300 public reviews. The goal is a fast, mobile-first site that makes its services, starting prices and hours easy to find, and makes asking for an appointment simple.
 
 ## The brief I wrote
 

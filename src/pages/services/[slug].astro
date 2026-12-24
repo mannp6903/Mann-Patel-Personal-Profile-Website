@@ -65,6 +65,7 @@ const industries = industryPages.filter((ip) => (ip.services as readonly string[
 // SEO audit, 1 Dec 2026: plus any guide the page lists in `moreGuides`.
 const guides = (await visibleGuides()).filter((g) => g.data.service === `/services/${page.slug}/` || page.moreGuides?.includes(g.id));
 const scarborough = areaHref('scarborough');
+const northYork = areaHref('north-york');
 const path = `/services/${page.slug}/`;
 const url = absoluteUrl(path);
 
@@ -300,7 +301,7 @@ const fmtDate = (iso: string) =>
     <p class="ix__note"><b>Not a fit:</b> {page.notFor}</p>
     {/* SEO audit Phase 2 (14 Nov 2026): where I'm based. */}
     <p class="ix__note" data-local>
-      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}. You work directly with me, and you own the site and every account.
+      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working in {northYork ? <a class="link" href={northYork}>North York</a> : 'North York'} and across {profile.serviceArea}. You work directly with me, and you own the site and every account.
     </p>
   </Ix>
 
