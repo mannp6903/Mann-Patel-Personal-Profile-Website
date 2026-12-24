@@ -14,6 +14,7 @@ import World from '../components/film/World.astro';
 import Seat from '../components/film/Seat.astro';
 import Still from '../components/film/Still.astro';
 import PriceList from '../components/film/PriceList.astro';
+import ReviewsStrip from '../components/ReviewsStrip.astro';
 import mann from '../assets/film/mann.webp';
 import { cta, profile } from '../data/site';
 import { jobs } from '../data/jobs';
@@ -131,6 +132,9 @@ const mail = emailHref();
       </div>
     </World>
   </Reel>
+
+  {/* Real client reviews only (src/data/reviews.ts); renders nothing until there are some. */}
+  <ReviewsStrip limit={2} />
 
   <script is:inline define:vars={{ forward }}>
     (function () {
