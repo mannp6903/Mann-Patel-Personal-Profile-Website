@@ -383,7 +383,7 @@ test.describe('layout', () => {
       await expect(h1).toBeInViewport();
       const hero = page.locator('#hero');
       const intro = hero.locator('p').first();
-      await expect(intro).toHaveText('Web designer in Scarborough, Toronto.');
+      await expect(intro).toHaveText('Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.');
       await expect(intro).toBeInViewport();
       await expect(page.locator('[data-header]').getByRole('link', { name: 'Mann Patel, home' })).toHaveAttribute('href', '/');
       const cta = hero.getByRole('link', { name: 'Get a free website check' });
@@ -2227,7 +2227,7 @@ test.describe('audit of 11 Nov 2026', () => {
     await page.goto('/');
     // "Pieces" (22 Dec 2026): the same facts in a tenth of the words.
     const said = (await page.locator('#hero h1, #hero p, #me h2, #me p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
-    expect(said).toEqual(['I build websites.', 'Web designer in Scarborough, Toronto.', 'I’m Mann.', 'You deal with me directly, and the site is yours. About me']);
+    expect(said).toEqual(['I build websites.', 'Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.', 'I’m Mann.', 'You deal with me directly, and the site is yours. About me']);
     await expect(page.locator('#summary, #where, #details, #faq')).toHaveCount(0);
     await expect(page.locator('#prices h2')).toHaveText('Prices');
     for (const name of ['Krish Consultancy', 'Samp Hair & Spa', 'Nest & Rest Cleaning']) await expect(page.locator('main').getByRole('heading', { level: 2, name, exact: true })).toHaveCount(1);

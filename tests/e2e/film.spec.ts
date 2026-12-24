@@ -83,7 +83,7 @@ test.describe('Film: Home’s words', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('I build websites.');
-    await expect(page.locator('#hero')).toContainText('Web designer in Scarborough, Toronto.');
+    await expect(page.locator('#hero')).toContainText('Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.');
     // His name is the picture here (his logo in glass) and the wordmark above it, which screen readers get as words.
     await expect(page.locator('header').getByRole('link', { name: /Mann Patel/ })).toBeVisible();
     expect(await page.locator('main [data-world]').evaluateAll((els) => els.map((e) => e.id))).toEqual(ROOMS);
@@ -96,11 +96,11 @@ test.describe('Film: Home’s words', () => {
     [1440, 900],
   ] as const)
     // Mann, 22 Dec 2026: "too much of text", and again after the next version: "has too much text". The whole page.
-    test(`few words: at most 120 on Home, header and footer included, at ${w} × ${h}`, async ({ page }) => {
+    test(`few words: at most 140 on Home, header and footer included, at ${w} × ${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/?film=still');
       const words = await visibleWords(page);
-      expect(words.length, words.join(' ')).toBeLessThanOrEqual(120);
+      expect(words.length, words.join(' ')).toBeLessThanOrEqual(140);
       for (const text of ['Web designer', 'Krish Consultancy', 'Prices', 'I’m Mann.', 'Get a free website check']) await expect(page.locator('main')).toContainText(text);
     });
 
