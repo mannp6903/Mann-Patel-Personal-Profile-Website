@@ -59,8 +59,9 @@ The audit's own count was 179 → 197 on Home and 102 → 305 on Guides. The cou
   (`structured-data.test.ts`, `site.spec.ts`).
 - **The DMARC value in `email-dns.md` is now the simpler starting one.** The table also asked for strict alignment
   (`adkim=s; aspf=s`), which can wait for clean reports. DNS itself was not touched.
-- **`check:seo` runs only when someone runs it.** Neither CI (`.github/workflows/ci.yml`) nor the Cloudflare build calls it,
-  so the two new checks can't stop a merge by themselves yet. Adding it to CI wasn't in this brief: Mann's call.
+- **CI now runs `check:seo`** on the production build it already makes (`.github/workflows/ci.yml`), added at Mann's request
+  after the brief. An error fails the run; warnings don't. The Cloudflare build doesn't call it, so merge only when CI is
+  green.
 - **Seen, not changed:** in the reviews strip (already on other pages) there is a space before each comma in the line under a
   quote. It shows only once there is a review, and it wasn't in this brief.
 
@@ -74,6 +75,7 @@ The audit's own count was 179 → 197 on Home and 102 → 305 on Guides. The cou
 | Production build + `npm run check:seo` | 0 errors, 15 warnings (empty alt text on decorative pictures; the same 15 as on `9c05b95`). |
 | The two new checks, run on a production build of `9c05b95` | They fail four times, as they should: Scarborough linked from 9 pages (30 needed), North York from 1 (10 needed), and Home never says "local seo" or "small businesses". |
 | `npm run build:cloudflare` | Passed. Pre-launch check 0 errors, 2 warnings (`ENQUIRY_TO_EMAIL` and `FORM_TOKEN_SECRET`, Worker secrets a local build can't see). The IndexNow step couldn't read the live sitemap from this session. |
+| `npm run check:seo` on the `build:cloudflare` output, as CI runs it | 0 errors, the same 15 warnings. With the North York links taken out of a copy of that build, it fails. |
 | Home's structured data (production build) | The five prices the page shows ($1,950, $3,350, $650, $450–$850, $149 a month) and the hours, 09:00 to 23:00 on all seven days. |
 | The reviews strip on Home | Looked at once with two temporary entries, at 390 and 1440 px, with still pictures and with 3D: in place, nothing cut off. The entries were never committed; with none, nothing renders. |
 | Screenshots of Home, Work, Guides and Contact at 320, 390 and 1440 px | Nothing cut off, overlapping or scrolling sideways. The free-check button is on Home's first screen, also at 360 × 640, 844 × 390, 1024 × 500 and 1366 × 650. |

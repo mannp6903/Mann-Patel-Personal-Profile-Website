@@ -1,5 +1,5 @@
 # Quality gates (Website Playbook, 16 Nov 2026): unit and end-to-end tests, the production build with its pre-launch
-# check, a link check of the built pages and Lighthouse budgets (lighthouserc.json). Nothing here deploys.
+# and SEO checks, a link check of the built pages and Lighthouse budgets (lighthouserc.json). Nothing here deploys.
 #
 # Action inputs checked against each action's action.yml and README at the pinned major version (16 Nov 2026).
 name: CI
@@ -55,6 +55,11 @@ jobs:
 
       - name: Production build for Cloudflare (with the pre-launch check)
         run: npm run build:cloudflare
+
+      # Reads the production build just made. Errors fail the run (a key page losing its links, Home losing its key
+      # words); warnings are only printed.
+      - name: SEO check of the production build
+        run: npm run check:seo
 
       - name: Check links in the built pages
         uses: lycheeverse/lychee-action@v2
