@@ -4,13 +4,21 @@ seoTitle: Salon & Cleaner Missed-Call Text-Back (Canada)
 description: 'How missed-call text-back works for salons and cleaning companies, what it costs to run, and what to set up so callers don’t move on.'
 draft: false
 published: 2026-11-14
-updated: 2026-12-20
+updated: 2026-12-24
 service: /services/enquiry-follow-up/
 related:
   - how-much-does-a-website-cost-in-toronto
 ---
 
 Missed-call text-back sends an automatic text from your business number to anyone whose call you couldn't answer, so they know you saw the call and what happens next. It suits salons and cleaning companies, where you're often with a client or on a job when the phone rings, and a caller who hears nothing may try the next business on the list. This guide covers how it works, what you need, what it costs and how to test it.
+
+## A sample text for a salon
+
+A sample for a fictional salon. Yours uses your name, your hours and your link:
+
+> Hi, this is [your salon]. Sorry we missed your call: this is an automatic text. We're with a client and will call you back today during opening hours. To book now: [your booking link]
+
+Short, plain and true. Don't promise a call-back time you can't keep.
 
 ## How it works
 
@@ -32,14 +40,6 @@ It only answers someone who just called you. It is not a robocall, not an AI cal
 - **A short, honest message:** who you are, that the text is automatic, and what happens next.
 - **One place to see missed calls and replies,** so nobody waits for a call back that never comes.
 - **Consent for anything beyond the reply.** Canada's anti-spam law (CASL) treats replies differently from marketing: the CRTC's guidance is that a message sent in response to a request, inquiry or complaint doesn't need consent. Keep the text-back a plain reply to the call. Anything promotional after that, such as an offer, needs the person's consent, and a record of it.
-
-## A sample message
-
-A sample for a fictional salon. Yours uses your name, your hours and your link:
-
-> Hi, this is [your salon]. Sorry we missed your call: this is an automatic text. We're with a client and will call you back today during opening hours. To book now: [your booking link]
-
-Short, plain and true. Don't promise a call-back time you can't keep.
 
 ## Missed-call text-back for cleaning companies
 
