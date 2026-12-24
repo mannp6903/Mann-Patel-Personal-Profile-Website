@@ -77,7 +77,7 @@ The audit's own count was 179 → 197 on Home and 102 → 305 on Guides. The cou
 | Home's structured data (production build) | The five prices the page shows ($1,950, $3,350, $650, $450–$850, $149 a month) and the hours, 09:00 to 23:00 on all seven days. |
 | The reviews strip on Home | Looked at once with two temporary entries, at 390 and 1440 px, with still pictures and with 3D: in place, nothing cut off. The entries were never committed; with none, nothing renders. |
 | Screenshots of Home, Work, Guides and Contact at 320, 390 and 1440 px | Nothing cut off, overlapping or scrolling sideways. The free-check button is on Home's first screen, also at 360 × 640, 844 × 390, 1024 × 500 and 1366 × 650. |
-| `npx playwright test --trace off` | Still running when this was committed. |
+| `npx playwright test --trace off` | 345 of 345 passed on the final code, run as three separate parts at the same time (film 66; design gates, round 16 and cut 73; site 206). An earlier run was stopped partway because the footer changed; until then it had one failure, M7 (no frame over 50 ms at 4× CPU slowdown), while builds ran on the same machine. M7 passed in the full run. The pinned Playwright expects a newer Chromium than this container has, so the run used a temporary config, not committed, that only sets `executablePath`. |
 | `src/film`, `package.json`, `package-lock.json` | Unchanged. |
 
 ## Going live, and undoing it
