@@ -2,6 +2,31 @@
 
 Everything below is tracked in code. Unverified **claims** are wrapped in `<Confirm>` (production builds fail until they're resolved). Missing **optional** items use `<PreviewNote>` (shown in previews only). Run `grep -rn "Confirm note\|confirm:\|Confirm:\|PreviewNote note" src` to list them.
 
+## From the SEO audit (24 Dec 2026)
+
+Record: [`49-seo-audit-dec-24-2026.md`](49-seo-audit-dec-24-2026.md). These settings were still blank, so nothing shows
+for them yet. Send any of them and it goes in one line:
+
+| Setting | Where it goes | What it turns on |
+| --- | --- | --- |
+| `REVIEW_LINK`: your Google "Ask for reviews" link | `gbp.reviewUrl` in `src/data/site.ts` | "or leave a Google review if we’ve worked together" on /contact/, under "What happens next?" |
+| `REPLY_TIME`, in your own words (for example "I reply within one business day") | `profile.contact.replyTime` in `src/data/site.ts` | That line on /contact/ |
+| `SAMP_MAPS_LINK`: Samp Hair & Spa's Google Maps link | `clientListingUrl` in `src/content/work/samp-hair-spa.md` | "Looking for the salon? Find it on Google Maps" on its case study |
+| `FACEBOOK_PAGE`: your business Page's URL | `social` → facebook in `src/data/site.ts` | A Facebook link on /about/ and /vision/, and the business `sameAs` |
+| `DIRECTORY_LINKS`: your Clutch, DesignRush, GoodFirms and Yelp profile URLs | `businessProfiles` in `src/data/site.ts` | Each joins the business `sameAs`. `https://`, no tracking parameters |
+
+Two settings have a value and can change later:
+
+- `MARKET_PRICES` is `no`: the cost guide keeps only your own prices. `yes` adds a small table of other companies'
+  published Toronto prices, each with its source.
+- `INSTAGRAM` is `mannpatel.frames`. Change it to `mannpatel.me` once that account has posts.
+
+**Please check your opening hours.** /contact/ and the structured data now say 9 AM to 11 PM, every day, as your Google
+profile did on 24 Dec 2026. If they change, change `gbp.hours` in `src/data/site.ts` and the profile together.
+
+**Only you can do these:** section 14 of [`seo/OFFSITE-CHECKLIST.md`](seo/OFFSITE-CHECKLIST.md), with the text to paste
+in [`seo/OFFSITE-COPY.md`](seo/OFFSITE-COPY.md).
+
 ## From the SEO audit (20 Dec 2026)
 
 Record: [`43-seo-audit-dec-20-2026.md`](43-seo-audit-dec-20-2026.md). The booking link was already set (19 Dec). Two
