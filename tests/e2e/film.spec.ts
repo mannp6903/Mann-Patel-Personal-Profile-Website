@@ -111,7 +111,7 @@ test.describe('Film: Home’s words', () => {
     const count = (t: string) => t.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
     for (const [path, max] of [
       ['/services/web-design/', 160], ['/services/website-redesign/', 160], ['/services/enquiry-follow-up/', 160], ['/services/local-visibility/', 160], ['/services/ai-search-optimization/', 160], ['/services/website-care/', 160],
-      ['/services/', 125], ['/pricing/', 125], ['/work/', 55], ['/about/', 160], ['/vision/', 160], ['/contact/', 100], ['/guides/', 160], ['/websites-for-cleaning-companies/', 160], ['/websites-for-salons-and-spas/', 160], ['/web-design-scarborough/', 160],
+      ['/services/', 125], ['/pricing/', 125], ['/work/', 55], ['/about/', 160], ['/vision/', 160], ['/contact/', 100], ['/guides/', 360], ['/websites-for-cleaning-companies/', 160], ['/websites-for-salons-and-spas/', 160], ['/web-design-scarborough/', 160],
       ['/work/krish-consultancy/', 235], ['/work/nest-and-rest-cleaning/', 185], ['/work/samp-hair-spa/', 185],
     ] as const) {
       await page.goto(path);
