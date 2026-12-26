@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { industryPages } from '../../src/data/industry-pages';
 import { areas, areaIsDraft } from '../../src/data/areas';
 import { packages } from '../../src/data/packages';
+import { profile } from '../../src/data/site';
 
 // SEO audit Phase 3 (docs/seo/PLAN.md): industry pages, the Scarborough page and the guides.
 const SUFFIX = ' | Mann Patel';
@@ -120,6 +121,13 @@ describe('area pages', () => {
       expect(a.localFindings.how, a.slug).toMatch(/20\d\d/);
     }
     expect(JSON.stringify(areas.map((a) => a.localFindings ?? null))).not.toMatch(NO_PROMISES);
+  });
+
+  // SEO report, 26 Dec 2026: the site said Scarborough while his story said North York. Drafts count too.
+  it('every page, drafts included, says he is based in the one place in site.ts', () => {
+    const said = [...JSON.stringify(areas).matchAll(/\b(?:based(?: next door)? in|my base in) ([A-Z][a-z]+(?: [A-Z][a-z]+)?)/g)].map((m) => m[1]);
+    expect(said.length).toBeGreaterThan(5);
+    expect([...new Set(said)]).toEqual([profile.location]);
   });
 });
 

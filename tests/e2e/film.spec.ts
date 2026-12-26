@@ -83,7 +83,7 @@ test.describe('Film: Home’s words', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('I build websites.');
-    await expect(page.locator('#hero')).toContainText('Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.');
+    await expect(page.locator('#hero')).toContainText('Web designer in North York, Toronto. Websites and local SEO for small businesses.');
     // His name is the picture here (his logo in glass) and the wordmark above it, which screen readers get as words.
     await expect(page.locator('header').getByRole('link', { name: /Mann Patel/ })).toBeVisible();
     expect(await page.locator('main [data-world]').evaluateAll((els) => els.map((e) => e.id))).toEqual(ROOMS);
