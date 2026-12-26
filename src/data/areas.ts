@@ -93,7 +93,8 @@ export const areas: Area[] = [
     lines: ['Web design in', 'Scarborough, Ontario'],
     placeName: 'Scarborough, Toronto',
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
-    // From About (#story) and the case studies (Samp Hair & Spa; Nest & Rest Cleaning). To be confirmed by Mann.
+    // From About (#story) and the case studies (Samp Hair & Spa; Nest & Rest Cleaning). Mann approved the first sentence on
+    // 26 Dec 2026; the others are to be confirmed by him.
     local: [
       'I’m based next door in North York, and I used to work here in Scarborough as a security guard at the Pan Am Sports Centre.',
       'The salon website I’m building now is for Samp Hair & Spa on Painted Post Drive.',
@@ -204,7 +205,8 @@ export const areas: Area[] = [
       href: '/work/nest-and-rest-cleaning/#try',
       link: 'Try the area check and the price',
     },
-    // From About (#story) and the Nest & Rest case study. To be confirmed by Mann.
+    // From About (#story) and the Nest & Rest case study. Mann approved the first sentence on 26 Dec 2026; the other is to
+    // be confirmed by him.
     local: [
       'I’m based in North York. While I studied, my first job was at a Subway here, and I moved back later.',
       'My own cleaning business, Nest & Rest, will serve homes in North York as well as Scarborough when it opens in summer 2027.',
