@@ -140,12 +140,11 @@ test.describe('Film: Home’s words', () => {
     for (const i of [2, 1]) {
       await rows.nth(i).locator('summary').click();
       await expect(rows.nth(i).locator('p')).toBeVisible();
-      await expect(rows.nth(i).locator('a')).toHaveAttribute('href', /^\/pricing\/#pkg-/);
+      await expect(rows.nth(i).locator('a')).toHaveAttribute('href', ['/services/web-design/', '/services/enquiry-follow-up/', '/services/local-visibility/'][i]);
       await expect(page.locator('#list > details[open]')).toHaveCount(1);
     }
     await rows.nth(1).locator('a').click();
-    await expect(page.locator('#pkg-website-enquiry')).toHaveAttribute('open', '');
-    await expect(page.locator('#pkg-website-enquiry > summary')).toBeInViewport();
+    await expect(page).toHaveURL(/\/services\/enquiry-follow-up\/$/);
   });
 
   for (const [w, h] of [

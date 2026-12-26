@@ -18,7 +18,7 @@ const nameOf = (s: string) => s.replace(' + ', ' and ');
         </summary>
         <p>
           {p.short}{' '}
-          <a class="link" href={`/pricing/#pkg-${p.id}`}>
+          <a class="link" href={p.id === 'website-fix' ? '/services/website-redesign/' : p.page}>
             What’s included<span class="visually-hidden"> in {p.name}</span>
           </a>
         </p>
