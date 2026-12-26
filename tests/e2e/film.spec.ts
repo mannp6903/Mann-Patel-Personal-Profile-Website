@@ -461,7 +461,7 @@ test.describe('Film: live', () => {
     const link = page.locator('#samp').getByRole('link', { name: /See the project/ });
     await link.focus();
     await expect(page.locator('#samp')).toHaveAttribute('data-said', '', { timeout: 20_000 });
-    await expect.poll(() => page.locator('#samp [data-say]').evaluate((e) => +getComputedStyle(e).opacity)).toBe(1);
+    await expect.poll(() => page.locator('#samp [data-say]').evaluate((e) => +getComputedStyle(e).opacity), SLOW).toBe(1);
     await expect(link).toBeInViewport({ ratio: 1 });
     await expect(link).toBeFocused();
   });
@@ -691,7 +691,7 @@ test.describe('Film: live', () => {
     await expect(page).toHaveURL(/\/work\/nest-and-rest-cleaning\//);
     await page.goBack();
     await expect(page.locator('#nest h2')).toBeInViewport();
-    await expect.poll(() => page.locator('#nest [data-in]').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThan(8);
+    await expect.poll(() => page.locator('#nest [data-in]').evaluate((e) => Math.abs(e.getBoundingClientRect().top)), SLOW).toBeLessThan(8);
   });
 
   test('an inner page opens live on its own thing, with its own pause button', async ({ page }) => {

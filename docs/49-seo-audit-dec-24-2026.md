@@ -57,6 +57,9 @@ The audit's own count was 179 → 197 on Home and 102 → 305 on Guides. The cou
 - **Tests changed: only those the brief names.** The line under the headline (`site.spec.ts` in two places, `film.spec.ts` in
   one), the three project lines, three word limits (Home 120 → 140, Work 45 → 55, Guides 160 → 360) and the school's name
   (`structured-data.test.ts`, `site.spec.ts`).
+- **Two waits made longer, with Mann's yes (26 Dec 2026):** in `film.spec.ts`, tabbing to another world and Back to the same place
+  wait up to 40 s, not 5, like their neighbours. GitHub's machines have no graphics chip and stall for seconds while the 3D
+  loads. What the two tests check is the same.
 - **The DMARC value in `email-dns.md` is now the simpler starting one.** The table also asked for strict alignment
   (`adkim=s; aspf=s`), which can wait for clean reports. DNS itself was not touched.
 - **CI now runs `check:seo`** on the production build it already makes (`.github/workflows/ci.yml`), added at Mann's request
