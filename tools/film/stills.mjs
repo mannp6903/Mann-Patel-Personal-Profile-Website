@@ -80,7 +80,7 @@ const one = async () => {
     // The name alone, cut close: it stands in a box of its own
     if (q.plain) png = await sharp(png).trim({ background: '#0b0b0a', threshold: 6 }).png().toBuffer();
     const at = (s) => sharp(png).resize({ width: s, withoutEnlargement: false });
-    const files = [...[...widths[k], ...(k === 'tall' && f === 'hi' ? [1600] : [])].map((s) => at(s).avif({ quality: k === 'tall' ? 46 : 50, effort: 5 }).toFile(`${out}/${f}-${k}-${s}.avif`)), at(plain[k]).webp({ quality: 74 }).toFile(`${out}/${f}-${k}.webp`)];
+    const files = [...[...widths[k], ...(k === 'tall' ? { hi: [1600], bubble: [900] }[f] ?? [] : [])].map((s) => at(s).avif({ quality: k === 'tall' ? 46 : 50, effort: 5 }).toFile(`${out}/${f}-${k}-${s}.avif`)), at(plain[k]).webp({ quality: 74 }).toFile(`${out}/${f}-${k}.webp`)];
     const sizes = (await Promise.all(files)).map((i) => i.size);
     if (sizes.at(-1) < 6000) throw new Error(`${f} ${k} came out empty (${sizes.at(-1)} bytes)`);
     bytes += sizes.reduce((a, c) => a + c);

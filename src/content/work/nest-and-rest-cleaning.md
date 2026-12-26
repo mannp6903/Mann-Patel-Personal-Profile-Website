@@ -63,7 +63,7 @@ A new cleaning business starts with no reviews, no name recognition and a crowde
 
 ## Who it's for
 
-Busy households in Scarborough and North York, in condos, townhouses and houses, plus Airbnb hosts who need same-day turnovers. Most arrive on a phone.
+Busy households in [Scarborough](/web-design-scarborough/) and [North York](/web-design-north-york/), in condos, townhouses and houses, plus Airbnb hosts who need same-day turnovers. Most arrive on a phone.
 
 ## Scope
 

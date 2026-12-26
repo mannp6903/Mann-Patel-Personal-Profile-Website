@@ -11,10 +11,16 @@ Values marked *check* depend on your dashboard; confirm them there rather than t
 | MX | `@` | Added by Email Routing (route1/2/3.mx.cloudflare.net). Don't edit. | Auto |
 | TXT (SPF) | `@` | `v=spf1 include:_spf.mx.cloudflare.net ~all` (*check*: Email Routing adds this itself; keep exactly one SPF record) | Auto |
 | TXT (DKIM) | *selector* `._domainkey` | Cloudflare Email Routing/Sending: Email → Email Sending shows the DKIM record to add when the domain is onboarded. If you later move to Google Workspace: Admin console → Apps → Google Workspace → Gmail → Authenticate email (selector usually `google`). | Auto |
-| TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:info@mannpatel.me; adkim=s; aspf=s` | Auto |
+| TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:info@mannpatel.me` | Auto |
 
 Only one SPF record may exist per domain. If you add a provider that sends mail (Google Workspace, Resend), merge its
 `include:` into the single record, e.g. `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all`.
+
+**24 Dec 2026: the DMARC record is missing.** The SEO audit found no record at `_dmarc.mannpatel.me`, so other people can
+more easily send email that looks like yours. This is about trust in your email, not search rankings. Mann adds it in
+Cloudflare, starting with the value in the table: `v=DMARC1; p=none; rua=mailto:info@mannpatel.me`. It only asks for
+reports; it blocks nothing. The strict settings this table used to list (`adkim=s; aspf=s`) can wait until the reports
+show that all your own mail passes.
 
 ## Tightening DMARC
 

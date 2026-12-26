@@ -134,9 +134,11 @@ export const gbp = {
   /**
    * The review link from the Business Profile ("Ask for reviews" / "Get more reviews" → copy the link), for the
    * footer's "Clients: leave a Google review" (16 Nov 2026).
-   * TODO(Mann): paste the link Google gives you. null = the footer link is hidden.
+   * TODO(Mann): paste the link Google gives you. null = nothing shows; once set, /contact/ offers it ("What happens next?").
    */
   reviewUrl: null as string | null,
+  /** The hours on the profile, read from Google Maps on `checked`. Change them here and on the profile together. */
+  hours: { opens: '09:00', closes: '23:00', say: '9 AM to 11 PM, every day', checked: '2026-12-24' } as null | { opens: string; closes: string; say: string; checked: string },
 };
 
 /**

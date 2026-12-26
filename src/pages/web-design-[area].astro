@@ -39,6 +39,7 @@ interface Props {
 const { area } = Astro.props;
 const draft = areaIsDraft(area);
 const path = areaPath(area);
+const nearby = visibleAreas().filter((a) => a.slug !== area.slug && !areaIsDraft(a));
 // Local proof: the projects in this area, with their honest labels.
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).filter((w) => w.data.location?.includes(area.name));
 // "What I found in <area>" (SEO report follow-up, 19 Nov 2026): shown only once Mann fills it in.
@@ -125,6 +126,10 @@ const crumbs = breadcrumbJsonLd([
           }
         </div>
         <p><a class="link link--tap" href={gbp.url} rel="noopener">{profile.name} on Google Maps</a></p>
+        {/* Each area page links the others that are published (SEO audit, 24 Dec 2026). */}
+        {nearby.map((n) => (
+          <p><a class="link link--tap" href={areaPath(n)}>Web design in {n.name}</a></p>
+        ))}
       </div>
     </div>
   </section>

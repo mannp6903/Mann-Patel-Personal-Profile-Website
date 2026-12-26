@@ -447,6 +447,26 @@ for (const [from, p] of pages) {
   }
 }
 for (const path of published) if (path !== '/' && !linkedFrom.get(path)?.size) err('no orphans', `${path} is not linked from any other page`);
+// SEO audit, 24 Dec 2026: the 22 Dec redesign cut these links from 37 pages to 1–15 without any check noticing.
+const MIN_LINKS = {
+  '/services/web-design/': 12,
+  '/services/enquiry-follow-up/': 12,
+  '/services/local-visibility/': 12,
+  '/web-design-scarborough/': 30,
+  '/web-design-north-york/': 10,
+  '/websites-for-salons-and-spas/': 8,
+  '/websites-for-cleaning-companies/': 8,
+};
+for (const [path, min] of Object.entries(MIN_LINKS)) {
+  const n = linkedFrom.get(path)?.size ?? 0;
+  if (n < min) err('key page links', `${path} is linked from ${n} pages, at least ${min} needed`);
+}
+// Home says what, for whom and where, in words a search can match.
+{
+  const main = (pages.get('/')?.html.match(/<main\b[\s\S]*<\/main>/) || [''])[0].replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, '');
+  const said = text(main).toLowerCase();
+  for (const w of ['web designer', 'local seo', 'small businesses', 'scarborough', 'toronto']) if (!said.includes(w)) err('home says', `Home never says "${w}"`);
+}
 // Drafts and their published counterparts, read from the sources (the same switches the build uses).
 const drafts = [...DRAFT_PATHS];
 const newPages = [...NEW_PAGES];
@@ -532,6 +552,8 @@ const checks = [
   'no TODO in published pages',
   'screenshot alt',
   'no orphans',
+  'key page links',
+  'home says',
   'new pages',
   'drafts',
   'keywords',

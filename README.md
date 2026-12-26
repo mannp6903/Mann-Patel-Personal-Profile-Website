@@ -110,6 +110,7 @@ Cloudflare Workers, connected to GitHub: build command `npm run build:cloudflare
 | [`docs/11-service-areas.md`](docs/11-service-areas.md) | Service areas rebuilt from research: A Get found and chosen, B Never miss an enquiry, C A website that books work |
 | [`DESIGN.md`](DESIGN.md) | Design system: round 19 "Black, white and lime", round 18 "Showcase and prices", round 17 "Colour" (its tones, cut to lime and mono), round 15 "Day and night" and round 14 "Live" over round 13 "Proof" and round 12 "Plain", on the round 5 "Signal" tokens (colour roles and contrast, type, spacing, components, imagery, motion) |
 | [`docs/43-seo-audit-dec-20-2026.md`](docs/43-seo-audit-dec-20-2026.md) | SEO audit fixes (20 Dec 2026): which Mann Patel, dated project facts, titles and headings, area pages in sentences, review management and online booking sections, the call link on Home, checks, going live and rollback |
+| [`docs/49-seo-audit-dec-24-2026.md`](docs/49-seo-audit-dec-24-2026.md) | SEO audit fixes (24 Dec 2026): the words and links the redesign removed, put back without changing the design; opening hours, two new SEO checks, off-site copy, going live and rollback |
 | [`docs/44-cut.md`](docs/44-cut.md) | The Cut redesign (Dec 2026), replaced by The street |
 | [`docs/45-the-street.md`](docs/45-the-street.md) | The street (Dec 2026): the 3D night street, and how to go back to it |
 | [`docs/47-sharp.md`](docs/47-sharp.md) | Sharp, the current design: four rooms on Home, four links, one brick picture per page |

@@ -226,3 +226,64 @@ the table at the top of this file, character for character, on every profile. No
       on nestnrestcleaning.com shows "Website by Mann Patel". **Merged 15 Dec 2026** and GitHub Pages published it;
       the live footer wasn't checked from the session that merged it. Date checked live: ______
 - [ ] **Monthly AI answer check:** log each month in [`ai-answer-log.md`](ai-answer-log.md). First check: ______
+
+## 14. From the SEO audit (added 24 Dec 2026)
+
+From the audit of 24 Dec 2026: the site is technically strong, but its Google profile shows no reviews or photos and few
+other sites link to it. What changed on the site: [`docs/49-seo-audit-dec-24-2026.md`](../49-seo-audit-dec-24-2026.md).
+Every text to paste is in [`OFFSITE-COPY.md`](OFFSITE-COPY.md).
+
+**This week**
+
+- [ ] **Finish the Business Profile:**
+  - [ ] 10 or more real photos: you, your desk, and screenshots of Krish Consultancy and Nest & Rest. Date: ______
+  - [ ] Service areas: Scarborough, North York, Toronto. Date: ______
+  - [ ] Five services, each with its price. Date: ______
+  - [ ] The description. Date: ______
+  - [ ] The hours are right: 9 AM to 11 PM, every day (the site now shows the same). Date: ______
+  - [ ] The first of the four posts, then one a week. Date: ______
+- [ ] **Send the review request to each real client**, with nothing offered in return. Krish Consultancy. Date: ______
+      Any other real client: ______ Date: ______
+- [ ] **Add the DMARC record** in Cloudflare ([`docs/email-dns.md`](../email-dns.md)). Date: ______
+- [ ] **Request indexing** once this version is live. Search Console → URL Inspection → paste each address → Request
+      indexing. Date: ______
+  - [ ] https://mannpatel.me/
+  - [ ] https://mannpatel.me/work/
+  - [ ] https://mannpatel.me/guides/
+  - [ ] https://mannpatel.me/web-design-scarborough/
+  - [ ] https://mannpatel.me/web-design-north-york/
+  - [ ] https://mannpatel.me/guides/missed-call-text-back-for-salons-and-cleaners/
+  - [ ] https://mannpatel.me/services/local-visibility/
+  - [ ] https://mannpatel.me/contact/
+  - [ ] https://mannpatel.me/about/
+
+**Weeks 2 and 3**
+
+- [ ] **Free directory profiles**, with the same name, phone and website as the table at the top of this file:
+  - [ ] Clutch. URL: ______ Date: ______
+  - [ ] DesignRush. URL: ______ Date: ______
+  - [ ] TechBehemoths. URL: ______ Date: ______
+  - [ ] Bark. URL: ______ Date: ______
+- [ ] **Bing Webmaster Tools → Import from Google Search Console.** Date: ______
+
+**After four weeks**
+
+- [ ] **Record the result** from Search Console, last 28 days. Date: ______
+  - [ ] Pages indexed: ______ of 30
+  - [ ] Clicks that aren't for your name: ______ (Performance → Query → "Queries not containing" → mann)
+  - [ ] Positions:
+
+| Search | Page that should win | Last known (9 to 29 Nov 2026) | Position now |
+| --- | --- | --- | --- |
+| web design scarborough | /web-design-scarborough/ | 76 to 91 (both area pages) | |
+| web designer north york | /web-design-north-york/ | 76 to 91 (both area pages) | |
+| salon missed call text back | /guides/missed-call-text-back-for-salons-and-cleaners/ | 9.6 | |
+| website design toronto prices | /pricing/ | 6.3 (page average) | |
+| chatgpt optimization toronto | /services/ai-search-optimization/ | 41.5 | |
+| salon website design | /websites-for-salons-and-spas/ | not recorded | |
+| google business profile setup cost | /services/local-visibility/ | not recorded | |
+
+**The after-hours calls**
+
+- [ ] Copy [`after-hours-call-log-template.csv`](after-hours-call-log-template.csv) to your own computer and fill in the
+      copy there. **Keep the filled copy out of this repository: it is public.** Date finished: ______

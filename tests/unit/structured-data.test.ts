@@ -124,13 +124,13 @@ describe('structured data: the Person', () => {
   });
 
   // SEO audit, 20 Dec 2026: the two entities point at each other, and the Person is told apart by place and businesses.
-  it('works for the business (never Nest & Rest), studied at Seneca College and says which Mann Patel this is', () => {
+  it('works for the business (never Nest & Rest), studied at Seneca Polytechnic and says which Mann Patel this is', () => {
     const person = personJsonLd() as Record<string, any>;
     const biz = businessJsonLd() as Record<string, any>;
     expect(person.worksFor['@id']).toBe(biz['@id']);
     expect(JSON.stringify(person.worksFor)).not.toMatch(/Nest/);
     expect(biz.founder['@id']).toBe(person['@id']);
-    expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca College' });
+    expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca Polytechnic' });
     expect(person.disambiguatingDescription).toContain('Scarborough, Toronto, Ontario');
     expect(person.disambiguatingDescription).toContain('mannpatel.me');
     expect(person.disambiguatingDescription).not.toMatch(/found(ed|er)/i);

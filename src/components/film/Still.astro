@@ -28,7 +28,8 @@ const get = (f: string) => {
 };
 // Mann's has more to spare at the sides, for his shoulders
 const me = file === 'hi';
-const widths = { wide: [960, 1600, 2400], tall: !seat ? [480, 900] : me ? [600, 1200, 1600] : [600, 1200] };
+// The bubble's file is the heaviest: a size between for ordinary phones, or it takes one more round trip (24 Dec 2026)
+const widths = { wide: [960, 1600, 2400], tall: !seat ? [480, 900] : me ? [600, 1200, 1600] : file === 'bubble' ? [600, 900, 1200] : [600, 1200] };
 const set = (k: 'wide' | 'tall') => widths[k].map((w) => `${get(`${file}-${k}-${w}.avif`).src} ${w}w`).join(', ');
 const plain = get(`${file}-wide.webp`);
 ---

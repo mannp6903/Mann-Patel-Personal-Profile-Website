@@ -48,6 +48,7 @@ const guides = (page.guides ?? []).flatMap((g) => {
   return entry ? [{ ...g, title: entry.data.seoTitle }] : [];
 });
 const scarborough = areaHref('scarborough');
+const northYork = areaHref('north-york');
 
 // Structured data matches the page: the service, sold by the business, at the prices shown.
 const serviceLd = {
@@ -137,7 +138,7 @@ const crumbs = breadcrumbJsonLd([
   <Ix q="Questions" id="ip-faq">
     <p>{page.lead}</p>
     <p>
-      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working across {profile.serviceArea}.
+      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working in {northYork ? <a class="link" href={northYork}>North York</a> : 'North York'} and across {profile.serviceArea}.
     </p>
     <Qs items={page.faqs} name="ip-faq" />
   </Ix>

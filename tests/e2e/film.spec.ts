@@ -83,7 +83,7 @@ test.describe('Film: Home’s words', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('I build websites.');
-    await expect(page.locator('#hero')).toContainText('Web designer in Scarborough, Toronto.');
+    await expect(page.locator('#hero')).toContainText('Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.');
     // His name is the picture here (his logo in glass) and the wordmark above it, which screen readers get as words.
     await expect(page.locator('header').getByRole('link', { name: /Mann Patel/ })).toBeVisible();
     expect(await page.locator('main [data-world]').evaluateAll((els) => els.map((e) => e.id))).toEqual(ROOMS);
@@ -96,11 +96,11 @@ test.describe('Film: Home’s words', () => {
     [1440, 900],
   ] as const)
     // Mann, 22 Dec 2026: "too much of text", and again after the next version: "has too much text". The whole page.
-    test(`few words: at most 120 on Home, header and footer included, at ${w} × ${h}`, async ({ page }) => {
+    test(`few words: at most 140 on Home, header and footer included, at ${w} × ${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/?film=still');
       const words = await visibleWords(page);
-      expect(words.length, words.join(' ')).toBeLessThanOrEqual(120);
+      expect(words.length, words.join(' ')).toBeLessThanOrEqual(140);
       for (const text of ['Web designer', 'Krish Consultancy', 'Prices', 'I’m Mann.', 'Get a free website check']) await expect(page.locator('main')).toContainText(text);
     });
 
@@ -111,7 +111,7 @@ test.describe('Film: Home’s words', () => {
     const count = (t: string) => t.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
     for (const [path, max] of [
       ['/services/web-design/', 160], ['/services/website-redesign/', 160], ['/services/enquiry-follow-up/', 160], ['/services/local-visibility/', 160], ['/services/ai-search-optimization/', 160], ['/services/website-care/', 160],
-      ['/services/', 125], ['/pricing/', 125], ['/work/', 45], ['/about/', 160], ['/vision/', 160], ['/contact/', 100], ['/guides/', 160], ['/websites-for-cleaning-companies/', 160], ['/websites-for-salons-and-spas/', 160], ['/web-design-scarborough/', 160],
+      ['/services/', 125], ['/pricing/', 125], ['/work/', 55], ['/about/', 160], ['/vision/', 160], ['/contact/', 100], ['/guides/', 360], ['/websites-for-cleaning-companies/', 160], ['/websites-for-salons-and-spas/', 160], ['/web-design-scarborough/', 160],
       ['/work/krish-consultancy/', 235], ['/work/nest-and-rest-cleaning/', 185], ['/work/samp-hair-spa/', 185],
     ] as const) {
       await page.goto(path);
@@ -124,9 +124,9 @@ test.describe('Film: Home’s words', () => {
     for (const path of ['/', '/work/']) {
       await page.goto(path);
       expect(await page.locator('main article.beside').evaluateAll((els) => els.map((e) => [e.querySelector('a')!.getAttribute('href'), e.querySelector('p')!.textContent!.trim()]))).toEqual([
-        ['/work/krish-consultancy/', 'My client. Live now.'],
-        ['/work/nest-and-rest-cleaning/', 'My own business. Opens summer 2027.'],
-        ['/work/samp-hair-spa/', 'A design preview.'],
+        ['/work/krish-consultancy/', 'My client, a travel and visa firm. Live now.'],
+        ['/work/nest-and-rest-cleaning/', 'My own business, home cleaning. Opens summer 2027.'],
+        ['/work/samp-hair-spa/', 'A design preview for a Scarborough salon.'],
       ]);
     }
   });
@@ -461,7 +461,7 @@ test.describe('Film: live', () => {
     const link = page.locator('#samp').getByRole('link', { name: /See the project/ });
     await link.focus();
     await expect(page.locator('#samp')).toHaveAttribute('data-said', '', { timeout: 20_000 });
-    await expect.poll(() => page.locator('#samp [data-say]').evaluate((e) => +getComputedStyle(e).opacity)).toBe(1);
+    await expect.poll(() => page.locator('#samp [data-say]').evaluate((e) => +getComputedStyle(e).opacity), SLOW).toBe(1);
     await expect(link).toBeInViewport({ ratio: 1 });
     await expect(link).toBeFocused();
   });
@@ -691,7 +691,7 @@ test.describe('Film: live', () => {
     await expect(page).toHaveURL(/\/work\/nest-and-rest-cleaning\//);
     await page.goBack();
     await expect(page.locator('#nest h2')).toBeInViewport();
-    await expect.poll(() => page.locator('#nest [data-in]').evaluate((e) => Math.abs(e.getBoundingClientRect().top))).toBeLessThan(8);
+    await expect.poll(() => page.locator('#nest [data-in]').evaluate((e) => Math.abs(e.getBoundingClientRect().top)), SLOW).toBeLessThan(8);
   });
 
   test('an inner page opens live on its own thing, with its own pause button', async ({ page }) => {

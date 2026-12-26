@@ -37,6 +37,7 @@ const crumbs = breadcrumbJsonLd([
             <li>
               <a class="gl__a" href={`/guides/${g.id}/`}>
                 <h2 class="gl__title">{g.data.title}</h2>
+                <p class="gl__desc">{g.data.description}</p>
                 <span class="gl__meta">{g.data.draft ? (g.data.outline ? 'Outline, not published' : 'Draft, not published') : fmt(g.data.published!)}</span>
               </a>
             </li>
@@ -77,6 +78,10 @@ const crumbs = breadcrumbJsonLd([
   .gl__a:hover .gl__title,
   .gl__a:focus-visible .gl__title {
     text-decoration-color: currentColor;
+  }
+  .gl__desc {
+    flex-basis: 100%;
+    max-width: 38em;
   }
   .gl__meta {
     color: var(--text-2);

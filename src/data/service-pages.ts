@@ -329,6 +329,11 @@ export const servicePages: ServicePage[] = [
     handover:
       'You own the profile. You get the before snapshot, a list of every change, the review routine on one page and a checklist for keeping details current.',
     faqs: [
+      // SEO audit, 24 Dec 2026: the price, in the words people search ("google business profile setup cost").
+      {
+        q: `How much does Google Business Profile setup cost?`,
+        a: `${price('local-visibility')} CAD plus tax, once. It covers one eligible profile, a short named list of other listings, a review routine and a before-and-after snapshot. Google doesn’t charge for the profile itself.`,
+      },
       {
         q: 'Can you guarantee I’ll show up in the top three?',
         a: 'No, and you should be wary of anyone who does. Google decides local rankings. This work fixes what you control: accurate details, real photos, and steady, genuine reviews with replies.',
