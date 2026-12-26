@@ -8,6 +8,7 @@ service: /services/local-visibility/
 related:
   - how-to-optimize-google-business-profile
   - why-isnt-my-business-on-google-maps
+  - missed-call-text-back-for-salons-and-cleaners
 ---
 
 To get more Google reviews, ask every customer, every time, with your own review link, soon after the job is done, and reply to the reviews you get. Google allows all of that. What it doesn't allow is paying or rewarding people for reviews, asking only the customers you expect to be happy, or reviews of your own business by you, your staff or your family. Everything below sticks to Google's own help pages, linked as you go.

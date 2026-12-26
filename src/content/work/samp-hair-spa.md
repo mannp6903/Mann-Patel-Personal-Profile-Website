@@ -43,7 +43,7 @@ limitations:
   - The appointment form prepares a request; it never confirms a booking. Its final step wasn’t submitted in testing, so nothing was sent to the salon.
   - The accessibility findings above are still open.
 outcomes: None yet. The site hasn’t launched.
-industry: Hair salon and spa (client)
+industry: Hair salon and spa (design preview)
 location: Scarborough, Toronto
 result: No results yet. The site hasn’t launched; the preview is online for review.
 fact: In progress. The “Open now” badge matched the posted hours in all 4 timed tests (8 Nov 2026).

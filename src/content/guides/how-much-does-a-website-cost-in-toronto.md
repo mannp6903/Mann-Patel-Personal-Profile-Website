@@ -9,6 +9,7 @@ service: /services/web-design/
 related:
   - google-business-profile-without-a-storefront
   - website-redesign-cost-toronto
+  - missed-call-text-back-for-salons-and-cleaners
 ---
 
 A five-page small business website costs $1,950 CAD with me, fixed scope. What any website costs depends on what it has to do, and on how clearly the quote says what is included. I publish my prices, so this guide uses them as a worked example. All prices are in Canadian dollars, before tax.

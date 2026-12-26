@@ -25,7 +25,7 @@ import { businessJsonLd, personJsonLd, websiteJsonLd } from '../lib/seo';
 import { contact, emailHref } from '../lib/contact';
 
 const launch = packageById('website-launch')!;
-const description = `Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from ${priceLabel(launch).text} CAD. You own the site. Free website check.`;
+const description = `Web designer in Toronto for small service businesses. Websites that make booking easy, from ${priceLabel(launch).text} CAD. You own the site. Free website check.`;
 
 // Links shared before this round point at Home's old sections; each goes to the place that answers the same question now.
 const forward: Record<string, string> = {
@@ -61,7 +61,7 @@ const mail = emailHref();
   home
   title="Home"
   theme="night"
-  fullTitle="Web Design & Local SEO in Scarborough, Toronto | Mann Patel"
+  fullTitle="Toronto Web Designer for Small Businesses | Mann Patel"
   description={description}
   jsonLd={[websiteJsonLd(), businessJsonLd({ withServices: true, withPrices: true }), { '@context': 'https://schema.org', ...personJsonLd() }]}
 >
@@ -76,7 +76,7 @@ const mail = emailHref();
         </div>
         <div class="hero__say">
           <h1 id="hero-title">I build websites.</h1>
-          <p>Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.</p>
+          <p>Web designer in North York, Toronto. Websites and local SEO for small businesses.</p>
           <form class="ask" data-ask>
             <label class="ask__l" for="y-name">Your business name</label>
             <input class="ask__i" id="y-name" type="text" maxlength="24" autocomplete="organization" spellcheck="false" enterkeyhint="go" data-yours />

@@ -33,11 +33,11 @@ const SITE = 'https://mannpatel.me';
 const EXACT = {
   '/': {
     // Competitor gap work (16 Nov 2026): keyword first.
-    title: 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel',
+    title: 'Toronto Web Designer for Small Businesses | Mann Patel',
     // "Cut" (21 Dec 2026, docs/44-cut.md): the brief sets Home's one H1 word for word, and the description follows it.
     // The title (and its keyword) is unchanged.
     description:
-      'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.',
+      'Web designer in Toronto for small service businesses. Websites that make booking easy, from $1,950 CAD. You own the site. Free website check.',
     // "Pieces" (22 Dec 2026, docs/46-pieces.md): the brief's headline, cut to three words; the line under it says what
     // and where.
     h1: 'I build websites.',
@@ -452,8 +452,8 @@ const MIN_LINKS = {
   '/services/web-design/': 12,
   '/services/enquiry-follow-up/': 12,
   '/services/local-visibility/': 12,
-  '/web-design-scarborough/': 30,
-  '/web-design-north-york/': 10,
+  '/web-design-scarborough/': 10,
+  '/web-design-north-york/': 30,
   '/websites-for-salons-and-spas/': 8,
   '/websites-for-cleaning-companies/': 8,
 };
@@ -465,7 +465,7 @@ for (const [path, min] of Object.entries(MIN_LINKS)) {
 {
   const main = (pages.get('/')?.html.match(/<main\b[\s\S]*<\/main>/) || [''])[0].replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, '');
   const said = text(main).toLowerCase();
-  for (const w of ['web designer', 'local seo', 'small businesses', 'scarborough', 'toronto']) if (!said.includes(w)) err('home says', `Home never says "${w}"`);
+  for (const w of ['web designer', 'local seo', 'small businesses', 'north york', 'toronto']) if (!said.includes(w)) err('home says', `Home never says "${w}"`);
 }
 // Drafts and their published counterparts, read from the sources (the same switches the build uses).
 const drafts = [...DRAFT_PATHS];

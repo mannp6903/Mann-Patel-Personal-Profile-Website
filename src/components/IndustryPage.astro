@@ -138,7 +138,7 @@ const crumbs = breadcrumbJsonLd([
   <Ix q="Questions" id="ip-faq">
     <p>{page.lead}</p>
     <p>
-      Based in {scarborough ? <a class="link" href={scarborough}>{profile.location}</a> : profile.location}, working in {northYork ? <a class="link" href={northYork}>North York</a> : 'North York'} and across {profile.serviceArea}.
+      Based in {northYork ? <a class="link" href={northYork}>{profile.location}</a> : profile.location}, working in {scarborough ? <a class="link" href={scarborough}>Scarborough</a> : 'Scarborough'} and across {profile.serviceArea}.
     </p>
     <Qs items={page.faqs} name="ip-faq" />
   </Ix>

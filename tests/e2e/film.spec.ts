@@ -83,7 +83,7 @@ test.describe('Film: Home’s words', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('I build websites.');
-    await expect(page.locator('#hero')).toContainText('Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.');
+    await expect(page.locator('#hero')).toContainText('Web designer in North York, Toronto. Websites and local SEO for small businesses.');
     // His name is the picture here (his logo in glass) and the wordmark above it, which screen readers get as words.
     await expect(page.locator('header').getByRole('link', { name: /Mann Patel/ })).toBeVisible();
     expect(await page.locator('main [data-world]').evaluateAll((els) => els.map((e) => e.id))).toEqual(ROOMS);
@@ -140,12 +140,11 @@ test.describe('Film: Home’s words', () => {
     for (const i of [2, 1]) {
       await rows.nth(i).locator('summary').click();
       await expect(rows.nth(i).locator('p')).toBeVisible();
-      await expect(rows.nth(i).locator('a')).toHaveAttribute('href', /^\/pricing\/#pkg-/);
+      await expect(rows.nth(i).locator('a')).toHaveAttribute('href', ['/services/web-design/', '/services/enquiry-follow-up/', '/services/local-visibility/'][i]);
       await expect(page.locator('#list > details[open]')).toHaveCount(1);
     }
     await rows.nth(1).locator('a').click();
-    await expect(page.locator('#pkg-website-enquiry')).toHaveAttribute('open', '');
-    await expect(page.locator('#pkg-website-enquiry > summary')).toBeInViewport();
+    await expect(page).toHaveURL(/\/services\/enquiry-follow-up\/$/);
   });
 
   for (const [w, h] of [
