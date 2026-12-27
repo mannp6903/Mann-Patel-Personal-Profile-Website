@@ -194,7 +194,7 @@ test.describe('pages', () => {
     // "Cut" (21 Dec 2026): the brief's Home headline; the title and description keep the service and the place.
     // "Pieces" (22 Dec 2026, docs/46-pieces.md): the brief's headline, cut to its first three words; the line under it says
     // what and where. The title and the description are unchanged (the description keeps "make booking easy").
-    ['/', 'Web Design & Local SEO in Scarborough, Toronto | Mann Patel', 'I build websites.', 'Web designer in Scarborough, Toronto. Websites that make booking easy for service businesses, from $1,950 CAD. You own the site. Free website check.'],
+    ['/', 'Toronto Web Designer for Small Businesses | Mann Patel', 'I build websites.', 'Web designer in Toronto for small service businesses. Websites that make booking easy, from $1,950 CAD. You own the site. Free website check.'],
     // "Cut": the five public services, in the brief's words.
     ['/services/', 'Website, Booking & Local SEO Services | Mann Patel', 'Websites, booking and Google search', 'Web design, websites that book appointments, AEO, GEO & SEO, Google Business Profiles and an AI receptionist pilot for Toronto service businesses.'],
     // SEO audit, 20 Dec 2026: the price in the web design title, and answer-first descriptions with prices from the
@@ -203,7 +203,7 @@ test.describe('pages', () => {
     ['/services/local-visibility/', 'Local SEO & Google Business Profile Toronto | Mann Patel', 'Local SEO and Google Business Profile setup in Toronto', 'Google Business Profile setup and local SEO in Toronto for $650 CAD: categories, service area, listings and a simple way to ask for honest reviews.'],
     ['/services/enquiry-follow-up/', 'Online Booking & Missed-Call Text-Back, Toronto | Mann Patel', 'Enquiry follow-up and online booking for Toronto businesses', 'Online booking, missed-call text-back and quick replies for Toronto small businesses. $3,350 CAD with a new website, or added to the site you have.'],
     // "Cut": About opens with the brief's line. "Pieces" (22 Dec 2026): in two halves, the second under the headline.
-    ['/about/', 'About Mann Patel, Web Designer in Scarborough, Toronto', 'I’m Mann. I build websites in Scarborough.', 'Mann Patel is a web designer in Scarborough, Toronto, who is opening a cleaning business, Nest & Rest. How I work, what I build and how I got here.'],
+    ['/about/', 'About Mann Patel, Web Designer in North York, Toronto', 'I’m Mann. I build websites in North York.', 'Mann Patel is a web designer in North York, Toronto. How I work, what I build for small businesses, who owns what, and how I got here.'],
     ['/work/', 'Toronto Small Business Website Projects | Mann Patel', 'Websites I’ve built', 'See website case studies for Krish Consultancy, Samp Hair & Spa and Nest & Rest Cleaning, with dated work, project status and documented checks.'],
     ['/pricing/', 'Web Design & Local SEO Pricing in Toronto | Mann Patel', 'Toronto website prices', 'Published prices in CAD: 5-page website $1,950, website + booking $3,350, fixes $450–$850, local SEO setup $650, care $149/month. Toronto and GTA.'],
     ['/vision/', 'Vision | Mann Patel, Web Designer in Toronto', 'Local businesses do the work. Software should run the rest.', 'What Mann Patel is building: local businesses that do the work while software and AI handle the rest. His ventures, what has shipped, and what comes next.'],
@@ -217,7 +217,7 @@ test.describe('pages', () => {
     // SEO audit, 1 Dec 2026: "ChatGPT" in the title and the H1; "Toronto" in the Scarborough title.
     // "Cut": AEO, GEO & SEO is quoted by scope after a search review (src/data/offer.ts).
     ['/services/ai-search-optimization/', 'ChatGPT & AI Search Optimization in Toronto | Mann Patel', 'ChatGPT and AI search optimization for Toronto businesses', 'See what ChatGPT, Gemini, Perplexity and Google say about your business, then fix what they draw on. Quoted by scope after a search review.'],
-    ['/web-design-scarborough/', 'Web Design in Scarborough, Toronto, Ontario | Mann Patel', 'Web design in Scarborough, Ontario', 'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.'],
+    ['/web-design-scarborough/', 'Web Design in Scarborough, Toronto, Ontario | Mann Patel', 'Web design in Scarborough, Ontario', 'Web designer for small businesses in Scarborough, Ontario: websites, Google Business Profile setup and online booking, with published prices.'],
   ];
   test('search copy: titles, H1s and descriptions name the service and the place', async ({ page }) => {
     for (const [path, title, h1, description] of COPY) {
@@ -279,7 +279,7 @@ test.describe('pages', () => {
     // The Business Profile on Google Maps (the full Maps address, also in sameAs).
     expect(biz.hasMap).toMatch(/^https:\/\/www\.google\.com\/maps\?cid=\d+$/);
     expect(biz.sameAs).toContain(biz.hasMap);
-    expect(biz.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'Scarborough', addressRegion: 'ON', addressCountry: 'CA' });
+    expect(biz.address).toEqual({ '@type': 'PostalAddress', addressLocality: 'North York', addressRegion: 'ON', addressCountry: 'CA' });
     expect(JSON.stringify(biz.areaServed)).toMatch(/Scarborough.*North York.*Toronto/);
     expect(biz.priceRange).toBe('$149–$3,350 CAD');
     // The Google Business Profile: the full Maps URL once Mann adds it to src/data/site.ts (gbp.mapsUrl), else the share link.
@@ -288,7 +288,7 @@ test.describe('pages', () => {
     // Seneca Polytechnic (as /about/ words it) and is told apart from other Mann Patels by place and businesses.
     expect(person.worksFor['@id']).toBe(biz['@id']);
     expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca Polytechnic' });
-    expect(person.disambiguatingDescription).toMatch(/Scarborough, Toronto, Ontario.*mannpatel\.me.*Nest & Rest Cleaning/);
+    expect(person.disambiguatingDescription).toMatch(/North York, Toronto, Ontario.*mannpatel\.me.*Nest & Rest Cleaning/);
     expect(JSON.stringify(biz.areaServed)).toContain('Greater Toronto Area');
     expect(home.text).not.toMatch(/streetAddress|postalCode|AggregateRating|"Review"/);
     const contactBiz = (await graph('/contact/')).blocks.find((b) => b['@type'] === 'ProfessionalService');
@@ -383,7 +383,7 @@ test.describe('layout', () => {
       await expect(h1).toBeInViewport();
       const hero = page.locator('#hero');
       const intro = hero.locator('p').first();
-      await expect(intro).toHaveText('Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.');
+      await expect(intro).toHaveText('Web designer in North York, Toronto. Websites and local SEO for small businesses.');
       await expect(intro).toBeInViewport();
       await expect(page.locator('[data-header]').getByRole('link', { name: 'Mann Patel, home' })).toHaveAttribute('href', '/');
       const cta = hero.getByRole('link', { name: 'Get a free website check' });
@@ -1003,11 +1003,11 @@ test.describe('new pages (SEO audit Phase 3)', () => {
     }
     await expect(page.locator('main a[href="https://maps.app.goo.gl/dYccTa9jQJczpeac6"]').first()).toBeAttached();
     await expect(page.locator('main')).toContainText('Samp Hair & Spa');
-    await expect(page.locator('main')).toContainText('web designer based in Scarborough, Ontario');
+    await expect(page.locator('main')).toContainText('web designer for small businesses in Scarborough, Ontario');
     // The full business node, city-level address only.
     const biz = (await ld(page)).find((b) => b['@type'] === 'ProfessionalService');
     expect(biz.telephone).toBe('+1-647-978-6903');
-    expect(biz.address.addressLocality).toBe('Scarborough');
+    expect(biz.address.addressLocality).toBe('North York');
     await expect(page.locator('main [data-head-cta]')).toHaveAttribute('href', '/contact/?package=check-up#check');
     // While the page is visible, the "Based in Scarborough" lines on service pages point to it, and /services/ lists it
     // with the other areas ("Sharp": the footer is one line now).
@@ -1530,7 +1530,7 @@ test.describe('direct contact', () => {
 
   // 14 Nov 2026 (SEO audit, Mann's decision): the full number is shown and listed in the business structured
   // data, so it matches Google Business Profile and directories. It replaces the masked number and "Show number".
-  test('the full number is shown as a tap-to-call link in the footer and on /contact/, with "Based in Scarborough"', async ({ page, request }) => {
+  test('the full number is shown as a tap-to-call link in the footer and on /contact/, with "Based in North York"', async ({ page, request }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/contact/');
     const reach = page.locator('#reach');
@@ -1543,7 +1543,7 @@ test.describe('direct contact', () => {
     await expect(number).toHaveText(shown);
     await expect(number).toHaveAttribute('href', `tel:+${digits}`);
     await expect(reach.getByRole('button', { name: 'Show number' })).toHaveCount(0);
-    await expect(page.locator('#next')).toContainText('I’m based in Scarborough, work across Toronto and the GTA');
+    await expect(page.locator('#next')).toContainText('I’m based in North York, work across Toronto and the GTA');
     await page.goto('/');
     await expect(page.locator('#me a[data-contact="phone"]')).toHaveText(shown);
     for (const path of ['/', '/services/']) {
@@ -1551,7 +1551,7 @@ test.describe('direct contact', () => {
       const footerCall = page.locator('footer a[data-contact="phone"]');
       await expect(footerCall).toHaveText(shown);
       await expect(footerCall).toHaveAttribute('href', `tel:+${digits}`);
-      await expect(page.locator('footer')).toContainText('Mann Patel, Scarborough, Toronto');
+      await expect(page.locator('footer')).toContainText('Mann Patel, North York, Toronto');
     }
     expect(await (await request.get('/')).text()).not.toContain('X-XXXX');
   });
@@ -2212,9 +2212,9 @@ test.describe('audit of 11 Nov 2026', () => {
     // "Pieces" (22 Dec 2026): three words, with the service and the place in the line under them. His name is the header's
     // home link, and the picture is his logo.
     await expect(page.locator('#hero-title')).toHaveText('I build websites.');
-    for (const words of ['Web designer', 'Scarborough, Toronto']) await expect(page.locator('#hero p').first()).toContainText(words);
+    for (const words of ['Web designer', 'North York, Toronto']) await expect(page.locator('#hero p').first()).toContainText(words);
     await expect(page.locator('header a.hdr__home')).toHaveAccessibleName('Mann Patel, home');
-    await expect(page).toHaveTitle(/Web Design.*Scarborough, Toronto/);
+    await expect(page).toHaveTitle(/Toronto Web Designer/);
   });
 
   // Round 12 "Plain" (10 Dec 2026): Home is the owner's questions, each answered in its first line, so any answer can be
@@ -2227,7 +2227,7 @@ test.describe('audit of 11 Nov 2026', () => {
     await page.goto('/');
     // "Pieces" (22 Dec 2026): the same facts in a tenth of the words.
     const said = (await page.locator('#hero h1, #hero p, #me h2, #me p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
-    expect(said).toEqual(['I build websites.', 'Web designer in Scarborough, Toronto. Websites and local SEO for small businesses.', 'I’m Mann.', 'You deal with me directly, and the site is yours. About me']);
+    expect(said).toEqual(['I build websites.', 'Web designer in North York, Toronto. Websites and local SEO for small businesses.', 'I’m Mann.', 'You deal with me directly, and the site is yours. About me']);
     await expect(page.locator('#summary, #where, #details, #faq')).toHaveCount(0);
     await expect(page.locator('#prices h2')).toHaveText('Prices');
     for (const name of ['Krish Consultancy', 'Samp Hair & Spa', 'Nest & Rest Cleaning']) await expect(page.locator('main').getByRole('heading', { level: 2, name, exact: true })).toHaveCount(1);

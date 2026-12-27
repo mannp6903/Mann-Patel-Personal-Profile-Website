@@ -8,7 +8,7 @@ the top of that file, character for character, on every profile.
 
 Google allows no links here and asks that it not focus on prices.
 
-> I'm Mann Patel, an independent web designer in Scarborough, Toronto. I build websites for small service businesses such as salons, spas and cleaning companies: clear pages, online booking and a quick reply to every enquiry. I also set up Google Business Profiles and do local SEO, so people nearby can find you on Google Search and Maps. You deal with me directly from the first call to launch, and the domain, website and accounts stay in your name. I work across Scarborough, North York and the GTA, in English, Gujarati and Hindi. Not sure what your business needs? Ask for a free check of your website and Google listing, and I'll send you a short list of what to fix first.
+> I'm Mann Patel, an independent web designer in North York, Toronto. I build websites for small service businesses such as salons, spas and cleaning companies: clear pages, online booking and a quick reply to every enquiry. I also set up Google Business Profiles and do local SEO, so people nearby can find you on Google Search and Maps. You deal with me directly from the first call to launch, and the domain, website and accounts stay in your name. I work across North York, Scarborough and the GTA, in English, Gujarati and Hindi. Not sure what your business needs? Ask for a free check of your website and Google listing, and I'll send you a short list of what to fix first.
 
 ## 2. Review request
 
@@ -60,10 +60,10 @@ Link: https://mannpatel.me/work/krish-consultancy/
 
 ## 5. LinkedIn headline
 
-> Mann Patel, web designer in Scarborough, Toronto. Websites and local SEO for small businesses
+> Mann Patel, web designer in North York, Toronto. Websites and local SEO for small businesses
 
 ## 6. Directory description (50 words)
 
 For Clutch, DesignRush, TechBehemoths, Bark and any other free listing.
 
-> Mann Patel is an independent web designer in Scarborough, Toronto. I build websites for small service businesses such as salons, spas and cleaning companies, set up Google Business Profiles and do local SEO. You deal with me directly, and the domain, website and accounts stay in your name. Published prices.
+> Mann Patel is an independent web designer in North York, Toronto. I build websites for small service businesses such as salons, spas and cleaning companies, set up Google Business Profiles and do local SEO. You deal with me directly, and the domain, website and accounts stay in your name. Published prices.

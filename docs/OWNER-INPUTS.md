@@ -2,6 +2,28 @@
 
 Everything below is tracked in code. Unverified **claims** are wrapped in `<Confirm>` (production builds fail until they're resolved). Missing **optional** items use `<PreviewNote>` (shown in previews only). Run `grep -rn "Confirm note\|confirm:\|Confirm:\|PreviewNote note" src` to list them.
 
+## From the SEO report (26 Dec 2026)
+
+Record: [`50-seo-report-dec-26-2026.md`](50-seo-report-dec-26-2026.md).
+
+**Where the business is based: answered.** Mann, 26 Dec 2026: **North York**. The whole site says so now, and Mann approved
+the two sentences about himself on the Scarborough and North York pages. The place is `profile.location` in `src/data/site.ts`;
+it is also written out in `src/lib/seo.ts`, `src/data/` (areas, faqs, says), `public/llms.txt` and on Home and About.
+
+**Do this the day it goes live:** change your Google Business Profile to North York (service area only, address hidden), and
+paste the new description from [`seo/OFFSITE-COPY.md`](seo/OFFSITE-COPY.md). Google may ask you to verify it again.
+
+**Still waiting for you:**
+
+| What | Turns on |
+| --- | --- |
+| Your Google review link, Facebook Page, reply time and directory profiles (the table below) | SEO-05 |
+| The first real reviews, each with permission to publish. Home is at its word limit, so tell me too if it may go past 140 words for them | SEO-06 |
+| Gondola Hair Design: the owner's written permission, then what was built, the dates, the address, what they had before and screenshots | SEO-07 |
+| Samp Hair & Spa: the preview's open accessibility items fixed, and the launch | SEO-08 |
+| A real North York project | SEO-09 |
+| The 30 after-hours calls | SEO-10 |
+
 ## From the SEO audit (24 Dec 2026)
 
 Record: [`49-seo-audit-dec-24-2026.md`](49-seo-audit-dec-24-2026.md). These settings were still blank, so nothing shows
@@ -41,12 +63,11 @@ inputs were blank, so the work that needs them waits:
 in the area in a few sentences, taken from About and the case studies. Each is marked "To be confirmed by Mann" in
 `src/data/areas.ts` (`local`). Tell me if any of these is wrong, or if you'd rather leave it out:
 
-1. Scarborough: "I used to work here as a security guard at the Pan Am Sports Centre."
+1. ~~Scarborough: "I used to work here as a security guard at the Pan Am Sports Centre."~~ **Approved in its new wording, 26 Dec 2026.**
 2. Scarborough: "The salon website I'm building now is for Samp Hair & Spa on Painted Post Drive."
-3. North York: "While I studied, my first job was at a Subway in North York, and I moved back here later."
+3. ~~North York: "While I studied, my first job was at a Subway in North York, and I moved back here later."~~ **Approved in its new wording, 26 Dec 2026.**
 
-**The home page title** is unchanged ("Web Design & Local SEO in Scarborough, Toronto"): the Scarborough question from 13
-Dec (below) still needs your Search Console answer.
+**The home page title:** ~~unchanged~~ changed on 26 Dec 2026 to "Toronto Web Designer for Small Businesses | Mann Patel".
 
 **Only you can do these:**
 
@@ -224,10 +245,10 @@ None is done yet. Send any of them and it goes in one line:
 | Reply time, in your own words (for example "I reply within one business day") | `profile.contact.replyTime` | The line on /contact/ and in the footer |
 | Clutch, DesignRush, GoodFirms and Yelp profile URLs | `businessProfiles` (`clutch`, `designrush`, `goodfirms`, `yelp`) | Each joins the business `sameAs`. Profile URLs only: `https://`, no tracking parameters |
 | Samp Hair & Spa's Google Maps link | `clientListingUrl` in `src/content/work/samp-hair-spa.md` | The "Looking for Samp Hair & Spa?" box on its case study |
-| Which page should win searches with "scarborough" in them: `home`, `scarborough`, `both` or `unknown` | Decides the home page's title | `scarborough` or `both`: the home title becomes "Toronto Web Designer for Small Businesses \| Mann Patel" (Scarborough's title, the home H1 and description stay). `home`: no change |
+| ~~Which page should win searches with "scarborough" in them: `home`, `scarborough`, `both` or `unknown`~~ **Settled 26 Dec 2026: `scarborough`** | Decides the home page's title | `scarborough` or `both`: the home title becomes "Toronto Web Designer for Small Businesses \| Mann Patel" (Scarborough's title, the home H1 and description stay). `home`: no change |
 | AI training: `allow` or `disallow` | `src/pages/robots.txt.ts` | A `Content-Signal` line in the production robots.txt (`ai-train=yes` or `ai-train=no`; search and AI answers stay allowed) |
 
-**The Scarborough question, for you to answer from Search Console.** The home page ("Web Design & Local SEO in
+**The Scarborough question: answered 26 Dec 2026** (Mann is based in North York; see the top of this file). It was: The home page ("Web Design & Local SEO in
 Scarborough, Toronto") and /web-design-scarborough/ ("Web Design in Scarborough, Toronto, Ontario") target the same
 search, and the Scarborough page ranked around 76 to 91. This session had no Search Console access, so nothing was
 changed. In Search Console → Performance → Search results, last 28 days: filter Query → contains "scarborough", then

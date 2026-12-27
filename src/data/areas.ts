@@ -1,6 +1,6 @@
 /**
  * Area pages (SEO audit Phase 3, 14 Nov 2026; docs/seo/PLAN.md B2): /web-design-<slug>/, rendered by
- * src/pages/web-design-[area].astro. Scarborough first: Mann is based there and Samp Hair & Spa is there.
+ * src/pages/web-design-[area].astro. Scarborough first: Samp Hair & Spa is there. Mann is based in North York (26 Dec 2026).
  * North York added in the Nov 2026 audit fixes, with every neighbourhood listed, and published 15 Nov 2026.
  * Markham, Pickering, East York and Ajax added 16 Nov 2026 (competitor gap work) as drafts, waiting for Mann's
  * neighbourhoods (docs/26-competitor-gap-hireadrian.md).
@@ -87,19 +87,20 @@ export const areas: Area[] = [
     // SEO audit, 1 Dec 2026: "Toronto" as well as "Ontario", since "Scarborough" alone also brings up the UK, Maine and Australia.
     title: 'Web Design in Scarborough, Toronto, Ontario',
     description:
-      'Web designer based in Scarborough, Ontario: websites, Google Business Profile setup and online booking for local small businesses, with published prices.',
-    eyebrow: 'Based in Scarborough',
+      'Web designer for small businesses in Scarborough, Ontario: websites, Google Business Profile setup and online booking, with published prices.',
+    eyebrow: 'Scarborough, Toronto',
     h1: 'Web design in Scarborough, Ontario',
     lines: ['Web design in', 'Scarborough, Ontario'],
     placeName: 'Scarborough, Toronto',
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
-    // From About (#story) and the case studies (Samp Hair & Spa; Nest & Rest Cleaning). To be confirmed by Mann.
+    // From About (#story) and the case studies (Samp Hair & Spa; Nest & Rest Cleaning). Mann approved the first sentence on
+    // 26 Dec 2026; the others are to be confirmed by him.
     local: [
-      'I’m based in Scarborough, in Toronto’s east end, and I used to work here as a security guard at the Pan Am Sports Centre.',
+      'I’m based next door in North York, and I used to work here in Scarborough as a security guard at the Pan Am Sports Centre.',
       'The salon website I’m building now is for Samp Hair & Spa on Painted Post Drive.',
       'My own cleaning business, Nest & Rest, will serve homes in Scarborough when it opens in summer 2027.',
     ],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking for small businesses here and across Toronto and the GTA, with my prices published. I work in English, Gujarati and Hindi.',
+    lead: 'I’m Mann Patel, a web designer for small businesses in Scarborough, Ontario. I build websites, set up Google Business Profiles and connect online booking here and across Toronto and the GTA, with my prices published. I work in English, Gujarati and Hindi.',
     // "Cut" (21 Dec 2026): the salon request, as the Samp Hair & Spa design preview's booking card works (its case study:
     // BookingPath and the demo). The service names are the salon's own; the times are the demo's sample list.
     example: {
@@ -158,11 +159,11 @@ export const areas: Area[] = [
     faqs: [
       {
         q: 'Are you in Scarborough, Ontario, or Scarborough in England?',
-        a: 'Scarborough, Ontario, in the east end of Toronto. I’m a web designer based here, and I work with small businesses across Toronto and the GTA.',
+        a: 'Scarborough, Ontario, in the east end of Toronto. I’m a web designer based next door in North York, and I work with small businesses across Toronto and the GTA.',
       },
       {
         q: 'Do you only work with businesses in Scarborough?',
-        a: 'No. I’m based in Scarborough and work with small businesses across Toronto and the GTA, with a focus on Scarborough and North York.',
+        a: 'No. I’m based in North York and work with small businesses across Toronto and the GTA, with a focus on North York and Scarborough.',
       },
       {
         q: 'Can you help my Scarborough business show up on Google Maps?',
@@ -176,19 +177,19 @@ export const areas: Area[] = [
   },
   {
     // Nov 2026 audit fixes: scaffolded with the Scarborough page's structure and its own copy. Every sentence below is
-    // already true elsewhere on the site (based in Scarborough; working across Toronto and the GTA with a focus on
+    // already true elsewhere on the site (based in North York; working across Toronto and the GTA with a focus on
     // Scarborough and North York; Nest & Rest Cleaning serves North York; the published prices and the free check).
     // It stays an unpublished draft (not built in production, not in the sitemap, not linked) until both TODOs are done.
     slug: 'north-york',
     name: 'North York',
     title: 'North York Web Designer for Small Businesses',
     description:
-      'Web designer for small businesses in North York, Toronto: websites, Google Business Profile setup and online booking, with published prices.',
+      'Web designer based in North York, Toronto: websites, Google Business Profile setup and online booking for small businesses, with published prices.',
     eyebrow: 'North York, Toronto',
     h1: 'A web designer for North York small businesses',
     lines: ['A web designer for', 'North York small businesses'],
     guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in North York and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses here and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
     // "Cut" (21 Dec 2026): a North York condo, priced the way my own business's website does it (the Nest & Rest case
     // study: the area check and the price builder, verified on the live site on 18 Dec 2026).
     example: {
@@ -204,9 +205,10 @@ export const areas: Area[] = [
       href: '/work/nest-and-rest-cleaning/#try',
       link: 'Try the area check and the price',
     },
-    // From About (#story) and the Nest & Rest case study. To be confirmed by Mann.
+    // From About (#story) and the Nest & Rest case study. Mann approved the first sentence on 26 Dec 2026; the other is to
+    // be confirmed by him.
     local: [
-      'I know North York from living and working here: while I studied, my first job was at a Subway in North York, and I moved back here later.',
+      'I’m based in North York. While I studied, my first job was at a Subway here, and I moved back later.',
       'My own cleaning business, Nest & Rest, will serve homes in North York as well as Scarborough when it opens in summer 2027.',
     ],
     // Mann serves every neighbourhood in North York (15 Nov 2026: "include all"). Names of the former City of North
@@ -274,7 +276,7 @@ export const areas: Area[] = [
     faqs: [
       {
         q: 'Do you work with businesses in North York?',
-        a: 'Yes. North York and Scarborough are the two areas I focus on. I’m based in Scarborough and also work with small businesses across the rest of Toronto and the GTA.',
+        a: 'Yes. I’m based in North York, and it’s one of the two areas I focus on, with Scarborough. I also work with small businesses across the rest of Toronto and the GTA.',
       },
       {
         q: 'How do you help a North York business get found on Google Maps?',
@@ -292,7 +294,7 @@ export const areas: Area[] = [
   },
   {
     // Competitor gap work (16 Nov 2026): the Scarborough page's structure with its own copy. Every sentence is already
-    // true elsewhere on the site (based in Scarborough, working across Toronto and the GTA, the published prices and the
+    // true elsewhere on the site (based in North York, working across Toronto and the GTA, the published prices and the
     // free check). Markham is in York Region, north of Scarborough.
     // A draft until Mann lists the neighbourhoods he serves here: not built in production, not in the sitemap, not linked.
     // TODO(Mann): the Markham neighbourhoods you serve, exactly as you would write them, and optionally one or two
@@ -305,12 +307,12 @@ export const areas: Area[] = [
     eyebrow: 'Markham, York Region',
     h1: 'Web design in Markham, Ontario',
     lines: ['Web design in', 'Markham, Ontario'],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in Markham and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses in Markham and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
     neighbourhoods: null,
     faqs: [
       {
         q: 'Do you work with businesses in Markham?',
-        a: 'Yes. I’m based in Scarborough and work with small businesses across Toronto and the GTA, Markham included. Every account I set up, from your domain to your Google Business Profile, stays in your name.',
+        a: 'Yes. I’m based in North York and work with small businesses across Toronto and the GTA, Markham included. Every account I set up, from your domain to your Google Business Profile, stays in your name.',
       },
       {
         q: 'How much does a website cost in Markham?',
@@ -328,7 +330,7 @@ export const areas: Area[] = [
   },
   {
     // Competitor gap work (16 Nov 2026): the Scarborough page's structure with its own copy. Every sentence is already
-    // true elsewhere on the site (based in Scarborough, working across Toronto and the GTA, the published prices and the
+    // true elsewhere on the site (based in North York, working across Toronto and the GTA, the published prices and the
     // free check). Pickering is in Durham Region, east of Scarborough.
     // A draft until Mann lists the neighbourhoods he serves here: not built in production, not in the sitemap, not linked.
     // TODO(Mann): the Pickering neighbourhoods you serve, exactly as you would write them, and optionally one or two
@@ -341,12 +343,12 @@ export const areas: Area[] = [
     eyebrow: 'Pickering, Durham Region',
     h1: 'Web design in Pickering, Ontario',
     lines: ['Web design in', 'Pickering, Ontario'],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in Pickering and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses in Pickering and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
     neighbourhoods: null,
     faqs: [
       {
         q: 'Do you work with businesses in Pickering?',
-        a: 'Yes. I’m based in Scarborough and work with small businesses across Toronto and the GTA, including Pickering. You deal with me directly, from the first brief to the handover.',
+        a: 'Yes. I’m based in North York and work with small businesses across Toronto and the GTA, including Pickering. You deal with me directly, from the first brief to the handover.',
       },
       {
         q: 'What does a website cost?',
@@ -364,7 +366,7 @@ export const areas: Area[] = [
   },
   {
     // Competitor gap work (16 Nov 2026): the Scarborough page's structure with its own copy. Every sentence is already
-    // true elsewhere on the site (based in Scarborough, working across Toronto and the GTA, the published prices and the
+    // true elsewhere on the site (based in North York, working across Toronto and the GTA, the published prices and the
     // free check). East York is a former borough of Toronto, west of Scarborough.
     // A draft until Mann lists the neighbourhoods he serves here: not built in production, not in the sitemap, not linked.
     // TODO(Mann): the East York neighbourhoods you serve, exactly as you would write them, and optionally one or two
@@ -377,12 +379,12 @@ export const areas: Area[] = [
     eyebrow: 'East York, Toronto',
     h1: 'Web design in East York, Toronto',
     lines: ['Web design in', 'East York, Toronto'],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in East York and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses in East York and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
     neighbourhoods: null,
     faqs: [
       {
         q: 'Do you work with businesses in East York?',
-        a: 'Yes. East York is part of Toronto, and I work with small businesses across Toronto and the GTA from my base in Scarborough.',
+        a: 'Yes. East York is part of Toronto, and I work with small businesses across Toronto and the GTA from my base in North York.',
       },
       {
         q: 'How much is a website for an East York business?',
@@ -400,7 +402,7 @@ export const areas: Area[] = [
   },
   {
     // Competitor gap work (16 Nov 2026): the Scarborough page's structure with its own copy. Every sentence is already
-    // true elsewhere on the site (based in Scarborough, working across Toronto and the GTA, the published prices and the
+    // true elsewhere on the site (based in North York, working across Toronto and the GTA, the published prices and the
     // free check). Ajax is in Durham Region, east of Pickering.
     // A draft until Mann lists the neighbourhoods he serves here: not built in production, not in the sitemap, not linked.
     // TODO(Mann): the Ajax neighbourhoods you serve, exactly as you would write them, and optionally one or two
@@ -413,12 +415,12 @@ export const areas: Area[] = [
     eyebrow: 'Ajax, Durham Region',
     h1: 'Web design in Ajax, Ontario',
     lines: ['Web design in', 'Ajax, Ontario'],
-    lead: 'I’m Mann Patel, a web designer based in Scarborough who works with small businesses in Ajax and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses in Ajax and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
     neighbourhoods: null,
     faqs: [
       {
         q: 'Do you work with businesses in Ajax?',
-        a: 'Yes. I’m based in Scarborough and work with small businesses across Toronto and the GTA, Ajax included. Everything I set up is in your name, and you get every login at handover.',
+        a: 'Yes. I’m based in North York and work with small businesses across Toronto and the GTA, Ajax included. Everything I set up is in your name, and you get every login at handover.',
       },
       {
         q: 'What does a website cost?',

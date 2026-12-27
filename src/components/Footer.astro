@@ -23,8 +23,8 @@ const links = [
 <footer class="ftr ink" data-room>
   <div class="container ftr__in">
     <address class="ftr__who">
-      {/* The place is a link: the Scarborough page is one tap from every page, with no extra words (SEO audit, 24 Dec 2026). */}
-      <p>{profile.name}, <a href="/web-design-scarborough/">{profile.location}, Toronto</a></p>
+      {/* The place is a link: the page for the place he’s based is one tap from every page, with no extra words (SEO audit, 24 Dec 2026). */}
+      <p>{profile.name}, <a href="/web-design-north-york/">{profile.location}, Toronto</a></p>
       {contact.phone && <a class="num" href={contact.phone.tel} data-contact="phone">{contact.phone.display}</a>}
       {mail && <a href={mail} data-contact="email">{contact.email}</a>}
     </address>

@@ -11,7 +11,7 @@ Use the same details everywhere (name, phone and website must match character fo
 | Phone | +1-647-978-6903 (the site shows it as 647-978-6903; same number, same digits everywhere) |
 | Website | https://mannpatel.me/ |
 | Email | info@mannpatel.me |
-| Area | Based in Scarborough, working across Toronto and the GTA (no street address anywhere) |
+| Area | Based in North York, Toronto, working across Toronto and the GTA (no street address anywhere) |
 | Google Business Profile | https://maps.app.goo.gl/dYccTa9jQJczpeac6 |
 
 ## 1. Google Search Console (check: already verified)
@@ -197,8 +197,8 @@ the table at the top of this file, character for character, on every profile. No
 - [ ] **Bing Webmaster Tools → Import from Google Search Console.** Date: ______
 - [ ] **Search Console → Indexing → Pages:** how many of the 30 sitemap URLs are indexed, and why any are not.
       Date: ______ Indexed: ______ of 30. Not indexed, and why: ______
-- [ ] **Scarborough searches** (for the home page's title): Search Console → Performance → last 28 days → Query
-      contains "scarborough" → which page each query lands on. Answer: home / scarborough / both / unknown: ______
+- [x] ~~**Scarborough searches** (for the home page's title)~~ **Settled 26 Dec 2026:** you're based in North York, so
+      Home's title is now "Toronto Web Designer for Small Businesses" and /web-design-scarborough/ has that search to itself.
 - [ ] **Profiles** (send me each URL; the last four join the business structured data):
   - [ ] Bing Places for Business. URL: ______ Date: ______
   - [ ] Apple Business Connect. URL: ______ Date: ______

@@ -12,7 +12,8 @@ export const says: Record<string, string> = {
   '/services/ai-receptionist/': 'It answers when you can’t.',
   '/websites-for-cleaning-companies/': 'I built one for my own.',
   '/websites-for-salons-and-spas/': 'Your menu, your hours, your bookings.',
-  '/web-design-scarborough/': 'I’m based here.',
+  '/web-design-scarborough/': 'I’m next door, in North York.',
+  '/web-design-north-york/': 'I’m based here.',
 };
 /** Every other area page: near, and honest about where. */
-export const areaSay = 'I’m based in Scarborough.';
+export const areaSay = 'I’m based in North York.';

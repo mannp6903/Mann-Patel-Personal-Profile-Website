@@ -138,7 +138,7 @@ export function businessJsonLd({ withServices = false, withPrices = true }: { wi
           },
         }
       : {}),
-    address: { '@type': 'PostalAddress', addressLocality: 'Scarborough', addressRegion: 'ON', addressCountry: 'CA' },
+    address: { '@type': 'PostalAddress', addressLocality: 'North York', addressRegion: 'ON', addressCountry: 'CA' },
     // SEO audit, 13 Dec 2026: the Google Business Profile on Google Maps, while its full Maps address is set.
     ...(gbp.mapsUrl ? { hasMap: gbp.mapsUrl } : {}),
     // SEO audit, 24 Dec 2026: the profile's own hours, which /contact/ also shows.
@@ -174,7 +174,7 @@ export function personJsonLd() {
     // SEO audit, 20 Dec 2026: adds Nest & Rest Cleaning, his other public business. "Is opening", not "founded":
     // no "Founder" title until the business is registered (Mann, 14 Nov 2026; src/data/site.ts → businesses).
     disambiguatingDescription:
-      'Web designer based in Scarborough, Toronto, Ontario, who runs mannpatel.me and is opening a cleaning business, Nest & Rest Cleaning',
+      'Web designer based in North York, Toronto, Ontario, who runs mannpatel.me and is opening a cleaning business, Nest & Rest Cleaning',
     ...(url ? { url } : {}),
     // His own business, the one that sells the work (SEO audit, 20 Dec 2026).
     worksFor: businessRef(),
@@ -195,7 +195,7 @@ export function personJsonLd() {
           },
         }
       : {}),
-    homeLocation: { '@type': 'Place', name: 'Scarborough, Toronto, Ontario, Canada' },
+    homeLocation: { '@type': 'Place', name: 'North York, Toronto, Ontario, Canada' },
     ...(sameAs.length ? { sameAs } : {}),
     knowsAbout: [
       'Web design',

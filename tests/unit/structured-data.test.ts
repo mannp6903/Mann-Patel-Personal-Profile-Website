@@ -131,7 +131,7 @@ describe('structured data: the Person', () => {
     expect(JSON.stringify(person.worksFor)).not.toMatch(/Nest/);
     expect(biz.founder['@id']).toBe(person['@id']);
     expect(person.alumniOf).toEqual({ '@type': 'CollegeOrUniversity', name: 'Seneca Polytechnic' });
-    expect(person.disambiguatingDescription).toContain('Scarborough, Toronto, Ontario');
+    expect(person.disambiguatingDescription).toContain('North York, Toronto, Ontario');
     expect(person.disambiguatingDescription).toContain('mannpatel.me');
     expect(person.disambiguatingDescription).not.toMatch(/found(ed|er)/i);
   });

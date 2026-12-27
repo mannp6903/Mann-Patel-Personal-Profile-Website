@@ -9,6 +9,7 @@ related:
   - google-business-profile-without-a-storefront
   - how-to-get-more-google-reviews
   - why-isnt-my-business-on-google-maps
+  - missed-call-text-back-for-salons-and-cleaners
 ---
 
 To optimize your Google Business Profile, get every detail exactly right and keep the profile active: your real business name, the most specific category, accurate hours and service area, your services with prices, real photos, a post every week or two, and genuine reviews that you reply to. Google says local results are based mainly on relevance, distance and prominence ([Google: how local results are ranked](https://support.google.com/business/answer/7091?hl=en)). You can't move closer to every customer, but you can make your profile more relevant and more prominent. Here is the checklist I use, in order.
