@@ -107,9 +107,9 @@ export const bookingUrl: string | null = 'https://cal.com/mannpate.me/intro-call
 export const social: { id: 'github' | 'instagram' | 'facebook' | 'linkedin' | 'youtube'; label: string; url: string | null }[] = [
   // LinkedIn supplied by Mann, 9 Nov 2026 (tracking parameters removed).
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/mannp6903/' },
-  // Instagram: mannpatel.frames, Mann's account (confirmed by Mann, 22 Nov 2026, for the 25 Nov 2026 launch). It shows
-  // as a button and joins the Person structured data (sameAs).
-  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/mannpatel.frames/' },
+  // Instagram: mannpatel.me, the web design account (audit, 29 Dec 2026; it has posts now, and its bio links here). It
+  // shows as a button and joins the Person and business structured data (sameAs). Until then: mannpatel.frames.
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/mannpatel.me/' },
   { id: 'github', label: 'GitHub', url: 'https://github.com/mannp6903' },
   // TODO(Mann): Facebook Page URL. It then appears as a button, in About's "Find me elsewhere" list and in the business
   // structured data (sameAs).
@@ -173,12 +173,12 @@ export const businessProfiles: {
 export const logo = { src: '/brand/mann-patel-logo.png', width: 512, height: 512 } as const;
 
 /**
- * The business's own profiles (business sameAs): Google Business Profile, plus the Facebook Page, YouTube, LinkedIn,
+ * The business's own profiles (business sameAs): Google Business Profile, plus Instagram, the Facebook Page, YouTube, LinkedIn,
  * Clutch, DesignRush, GoodFirms and Yelp once set.
  */
 export const businessSameAs = [
   gbp.mapsUrl ?? gbp.url,
-  ...social.flatMap((s) => (s.id === 'facebook' && s.url ? [s.url] : [])),
+  ...social.flatMap((s) => ((s.id === 'facebook' || s.id === 'instagram') && s.url ? [s.url] : [])),
   ...[
     businessProfiles.youtube,
     businessProfiles.linkedin,
