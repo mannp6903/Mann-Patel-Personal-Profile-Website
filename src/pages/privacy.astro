@@ -12,7 +12,7 @@ import { profile, bookingUrl } from '../data/site';
 import { followUpEmails } from '../data/inbound';
 import { PUBLIC_GA4_ID, PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 
-const updated = '21 December 2026';
+const updated = '29 December 2026';
 const contactEmail = profile.contact.email;
 // The inbound system (docs/42-inbound-system.md): the booking page is Cal.com's when bookingUrl points there.
 const calBooking = Boolean(bookingUrl && /(^|\.)cal\.com$/.test(new URL(bookingUrl).hostname));
@@ -127,6 +127,10 @@ const calBooking = Boolean(bookingUrl && /(^|\.)cal\.com$/.test(new URL(bookingU
       <p>
         Cloudflare, which hosts this site, counts page views with Cloudflare Web Analytics. It doesn’t use cookies or
         browser storage, doesn’t build a profile of you across websites, and never sees what you type into the form.
+      </p>
+      <p>
+        Cloudflare also runs a short check in your browser that helps it tell people from bots. It can set one security
+        cookie, <code>cf_clearance</code>, which records the result of that check.
       </p>
       {
         PUBLIC_GA4_ID ? (

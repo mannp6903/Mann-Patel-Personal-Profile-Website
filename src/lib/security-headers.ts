@@ -43,7 +43,7 @@ export const MAX_HEADER_LENGTH = 2000;
 export function contentSecurityPolicy(scriptHashes: string[]): string {
   return [
     "default-src 'self'",
-    ['script-src', "'self'", ...scriptHashes, 'https://challenges.cloudflare.com', 'https://*.googletagmanager.com', 'https://static.cloudflareinsights.com'].join(' '),
+    ['script-src', "'self'", ...scriptHashes, 'https://challenges.cloudflare.com', 'https://www.googletagmanager.com', 'https://static.cloudflareinsights.com'].join(' '),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
     "font-src 'self'",
@@ -86,5 +86,20 @@ export function buildHeadersFile(headersFile: string, pages: string[]): string {
 export function withSecurityHeaders(response: Response): Response {
   const out = new Response(response.body, response);
   for (const [k, v] of Object.entries(securityHeaders)) if (!out.headers.has(k)) out.headers.set(k, v);
+  return out;
+}
+
+/**
+ * A fresh nonce in an HTML page's script-src, for Cloudflare's own bot check (audit, 29 Dec 2026). With Bot Fight Mode on,
+ * Cloudflare adds an inline script to every page after the Worker has answered. It is different on every visit, so no
+ * hash can allow it; Cloudflare reads the nonce from this header and puts it on its script. The site's own inline scripts
+ * stay allowed by hash only. Docs: https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/
+ */
+export function withScriptNonce(response: Response): Response {
+  const csp = response.headers.get('Content-Security-Policy');
+  if (!csp?.includes("script-src 'self'") || !/^text\/html\b/i.test(response.headers.get('Content-Type') ?? '')) return response;
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const out = new Response(response.body, response);
+  out.headers.set('Content-Security-Policy', csp.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`));
   return out;
 }

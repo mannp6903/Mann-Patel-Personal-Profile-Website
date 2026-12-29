@@ -4,7 +4,7 @@
  */
 import { validateEnquiry, type FieldErrors } from './validate';
 import { honeypotTripped, tooManyLinks, verifyToken, verifyTurnstile, sha256Hex } from './spam';
-import { RateLimiter, Dedupe } from './limits';
+import { RateLimiter, Dedupe, rateLimitAddress } from './limits';
 import { deliver, deliveryReady, type DeliveryConfig, type DeliveryDeps, type Lead } from './delivery';
 import { FIT_FORM, scoreFit, nextPath, type FitOutcome } from '../fit';
 
@@ -105,7 +105,7 @@ export async function handleEnquiry(
     lowTrust = typeof body.formToken !== 'string';
   }
 
-  const ipKey = await sha256Hex(`ip:${ctx.ip}`);
+  const ipKey = await sha256Hex(`ip:${rateLimitAddress(ctx.ip)}`);
   // Same person, same request: a free check has no required message, so what to check is part of the key.
   const contentKey = await sha256Hex(`c:${enquiry.email}:${enquiry.packageId}:${enquiry.website}:${enquiry.business}:${enquiry.message}`);
   const submissionKey = typeof body.submissionId === 'string' && SUBMISSION_ID.test(body.submissionId) ? `s:${body.submissionId}` : null;
