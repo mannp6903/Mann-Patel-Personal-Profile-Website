@@ -41,7 +41,8 @@ Two settings have a value and can change later:
 
 - `MARKET_PRICES` is `no`: the cost guide keeps only your own prices. `yes` adds a small table of other companies'
   published Toronto prices, each with its source.
-- `INSTAGRAM` is `mannpatel.frames`. Change it to `mannpatel.me` once that account has posts.
+- ~~`INSTAGRAM`~~ **Done (29 Dec 2026):** the site links to `mannpatel.me`, which now has posts. YouTube stays
+  `mannpatel.frames`.
 
 **Please check your opening hours.** /contact/ and the structured data now say 9 AM to 11 PM, every day, as your Google
 profile did on 24 Dec 2026. If they change, change `gbp.hours` in `src/data/site.ts` and the profile together.
