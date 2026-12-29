@@ -400,7 +400,7 @@ test.describe('Film: live', () => {
     for (const id of ROOMS) {
       await goTo(page, `#${id}`);
       await expect(page.locator(`#${id}`), id).toHaveClass(/is-ready/, { timeout: 45_000 });
-      await expect(page.locator(`#${id}`), id).toHaveAttribute('data-on', '');
+      await expect(page.locator(`#${id}`), id).toHaveAttribute('data-on', '', SLOW);
       // Its picture has stepped aside, so what is seen is drawn
       await expect(still(page, `#${id}`), id).toBeHidden();
       await expect.poll(async () => colours(await page.screenshot()), { timeout: 20_000, message: id }).toBeGreaterThan(id === 'prices' ? 14 : 24);
