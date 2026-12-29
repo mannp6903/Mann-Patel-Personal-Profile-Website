@@ -12,6 +12,8 @@ roles to separate. Enquiries are emailed to Mann and not stored. Full audit: doc
   Permissions-Policy, COOP, and an **enforced** hash-based Content Security Policy (no `unsafe-inline` scripts). The
   form endpoint's own responses carry `default-src 'none'`.
 - `http://` and `www` redirect to `https://mannpatel.me` (src/worker/entry.ts).
+- GitHub Pages is off and its `CNAME` file is gone (29 Dec 2026). Keep Pages off: Cloudflare serves the site, and Pages
+  would publish the repository's files at mannp6903.github.io.
 - CORS: no `Access-Control-Allow-Origin` anywhere, so other sites can't read the endpoint's answers; posts from
   another site's pages are refused (Sec-Fetch-Site / Origin check, src/lib/enquiry/request-guard.ts).
 - Enquiry form: honeypot, signed time token, optional Turnstile, server-side validation against allow-lists, link
@@ -40,8 +42,6 @@ roles to separate. Enquiries are emailed to Mann and not stored. Full audit: doc
 ## Still to do by hand
 - **GitHub → Settings → Advanced Security: turn on Dependabot alerts** (and, while there, secret scanning with push
   protection), so a vulnerable dependency or a pushed key is flagged by GitHub itself.
-- **GitHub → Settings → Pages: turn GitHub Pages off** (it is on, but Cloudflare serves the site). Only then delete
-  the root `CNAME` file; deleting it first would publish the repository's files at mannp6903.github.io.
 - Cloudflare: switch on Turnstile, site key first (build variable `PUBLIC_TURNSTILE_SITE_KEY`, redeploy, check the
   box shows on both forms), then the secret (`TURNSTILE_SECRET_KEY`). Steps: docs/infrastructure.md §3. Until
   13 Dec 2026 only the project brief had the box and the build refused a site key without the secret it can't see;
