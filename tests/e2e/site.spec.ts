@@ -2505,7 +2505,11 @@ test.describe('competitor gap work, new pages (16 Nov 2026)', () => {
     await expect(fit).toContainText('Website Fix, $450–$850');
     // Every price question is asked as a question, under a plain heading.
     await expect(page.locator('#pr-faq-q')).toHaveText('Questions about prices');
-    for (const q of await page.locator('#pr-faq .acc__q').allInnerTexts()) expect(q.trim()).toMatch(/\?$/);
+    // Text content, not inner text: that is empty until a fold just opened has been laid out (it failed on GitHub's machine
+    // on 29 Dec 2026). Counted first, so a page with no questions cannot pass.
+    const questions = await page.locator('#pr-faq .acc__q').allTextContents();
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) expect(q.trim()).toMatch(/\?$/);
   });
 
   // "Sharp" (22 Dec 2026; Mann: "side menu is very very long and useless"): the menu and the footer name only what most
