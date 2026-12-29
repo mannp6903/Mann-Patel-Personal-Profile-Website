@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Full history: each page's sitemap <lastmod> is the last commit to its own files (scripts/sitemap-lastmod.mjs).
           fetch-depth: 0
@@ -34,12 +34,17 @@ jobs:
           # nothing here pushes, and `git log` needs no token (security audit, 6 Dec 2026).
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - run: npm ci
+
+      # Weekly only, so a newly published advisory never blocks an unrelated pull request.
+      - name: Known vulnerabilities (high or critical)
+        if: github.event_name == 'schedule'
+        run: npm audit --audit-level=high
 
       - name: Unit tests
         run: npm test
@@ -62,7 +67,7 @@ jobs:
         run: npm run check:seo
 
       - name: Check links in the built pages
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           fail: true
           # Root-relative links (/services/) resolve inside dist/client. /api/ is the Worker's form endpoint, not a file.
@@ -90,7 +95,7 @@ jobs:
             'dist/**/*.html'
 
       - name: Lighthouse
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true

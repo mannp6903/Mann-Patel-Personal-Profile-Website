@@ -7,6 +7,22 @@
  * add stronger protection if spam becomes a problem.
  */
 
+/**
+ * The address the rate limits count. One home or phone connection normally gets a whole IPv6 /64 network, so counting
+ * single IPv6 addresses would let one sender use a new one for every message. IPv4 addresses are counted as they are.
+ */
+export function rateLimitAddress(ip: string): string {
+  const v = ip.trim().toLowerCase().split('%')[0];
+  const mapped = v.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) return mapped[1];
+  if (!v.includes(':')) return v;
+  const [head, tail] = v.split('::', 2);
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
 export interface Window {
   limit: number;
   seconds: number;

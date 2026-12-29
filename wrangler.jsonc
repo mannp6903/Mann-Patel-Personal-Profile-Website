@@ -19,6 +19,11 @@
   "assets": { "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
   "observability": { "enabled": true },
 
+  // Only mannpatel.me serves this site: no public *.workers.dev address and no public version addresses, which would
+  // carry a working copy of the form outside this domain's Cloudflare rules (audit, 29 Dec 2026).
+  "workers_dev": false,
+  "preview_urls": false,
+
   // Serve the site on mannpatel.me. Cloudflare creates the DNS records and HTTPS
   // certificates on deploy, as long as mannpatel.me is added to this Cloudflare account.
   "routes": [

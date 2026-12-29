@@ -10,7 +10,7 @@
  */
 import astro from '@astrojs/cloudflare/entrypoints/server';
 import { canonicalUrl } from '../lib/canonical-url';
-import { withSecurityHeaders } from '../lib/security-headers';
+import { withScriptNonce, withSecurityHeaders } from '../lib/security-headers';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -24,10 +24,10 @@ export default {
     const { pathname } = new URL(request.url);
     if ((request.method === 'GET' || request.method === 'HEAD') && !pathname.startsWith('/api/')) {
       const asset = await env.ASSETS.fetch(request);
-      if (asset.status !== 404) return asset;
+      if (asset.status !== 404) return withScriptNonce(asset);
     }
     // The 404 page and /api/ responses don't come from the static files, so they get the security headers here
     // (the static files get them from _headers).
-    return withSecurityHeaders(await (astro as unknown as Handler).fetch(request, env, ctx));
+    return withScriptNonce(withSecurityHeaders(await (astro as unknown as Handler).fetch(request, env, ctx)));
   },
 };
