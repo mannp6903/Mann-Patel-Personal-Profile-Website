@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CREAM, INK, LIME } from '../../src/film/kit';
+import { SHAPES } from '../../src/film/build';
 import { boxFile } from '../../src/film/files';
 import { listedPrices } from '../../src/data/packages';
 import { barColour } from '../../src/lib/rooms';
@@ -44,6 +45,17 @@ describe('film: a picture for everything it can show', () => {
       const widths = readdirSync(dir).flatMap((f) => f.match(new RegExp(`^${world}-tall-(\\d+)\\.avif$`))?.[1] ?? []).map(Number).sort((a, b) => a - b);
       const w = widths.find((n) => n >= 412 * vw * 1.75);
       expect(statSync(join(dir, `${world}-tall-${w}.avif`)).size, `${world} at ${w}px`).toBeLessThanOrEqual(36 * 1024);
+    }
+  });
+
+  it('the website being built is as the page thinks it is: its shape, and Mann and the sign on it', () => {
+    // src/assets/film/build.json is written with the pictures; a change to the scene without new ones would put his photo beside it
+    const at = JSON.parse(read('src/assets/film/build.json')) as Record<'wide' | 'tall', { r: number; me: { x: number; y: number; w: number; cut: number }; sign: { x: number; y: number; w: number; h: number } }>;
+    for (const k of ['wide', 'tall'] as const) {
+      const { r, me, sign } = at[k], high = me.w * r * (740 / 820);
+      expect(r, k).toBeCloseTo(SHAPES[k], 3);
+      for (const v of [me.x - me.w / 2, me.y - high, sign.x - sign.w / 2, sign.y - sign.h / 2]) expect(v, k).toBeGreaterThan(0);
+      for (const v of [me.x + me.w / 2, me.y, sign.x + sign.w / 2, sign.y + sign.h / 2]) expect(v, k).toBeLessThan(1);
     }
   });
 

@@ -16,9 +16,13 @@ build trust". Two things came of it:
   with half of each, and often no words at all. Now scrolling only chooses the world, and the change is played to its end in
   about a second. Wherever you stop there is one finished picture, with all its words in their place.
 
+**1 Jan 2027.** Mann: "I do not want that huge name of mine in the center, remove that and build something unique". The logo in
+3D went; the opening is the headline, built: see [`52-the-site-being-built.md`](52-the-site-being-built.md). The photo stays, on
+the website's own cream instead of a block beside it.
+
 | World | What you see | How it hands over to the next |
 | --- | --- | --- |
-| Name (`src/film/name.ts`) | Mann's photo, and the real logo in cream with its two lime Λs. Type a business name and it becomes that name | The camera flies through the logo, into the sky behind it |
+| The website being built (`src/film/build.ts`) | A crane sets a shop sign into a website, lifts it off, turns it and sets down the next. Mann's photo stands on the page. Type a business name and it is on the sign | The camera flies into the page, which has become the sky |
 | Krish (`sky.ts`) | An airliner over the clouds pulls the client's website in as a banner | The camera dives into the clouds |
 | Nest & Rest (`bubble.ts`, `suds.ts`) | A house inside a soap bubble; the bubble bursts and the website is there | Seen from inside, the bubble's skin tears open on the next world |
 | Samp (`hair.ts`) | A river of hair, a hair dryer, the website blown in like silk | A curtain of hair is blown across |
@@ -49,8 +53,8 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
 - The header has no ground of its own over a world, live or still, until words go under it, or on a wide window the picture
   itself: the plane's wing and the letters HI made the menu unreadable there (`Header.astro`).
 - A typed name without the live letters is set in type by `flat.ts`: broken only between words, as large as the room allows.
-- The logo's room is a size container, so its least height is the grid row's, never a `min-height` of its own: that way a short
-  window measured the logo from nothing, and there was none.
+- The opening's room is a size container (`Site.astro`), so it is measured from the grid's row, never from a `min-height` of its
+  own: that way a short window once measured it from nothing, and there was none.
 - `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
 - `play.ts` is the player: may this device (`able.ts`: reduced motion, data saver, 2G/3G, under 2 GB, software renderer → still
   pictures), start and stop, the clock (half the frames when nobody has moved for 9 s, none when out of sight), the play and
@@ -69,7 +73,7 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
 
 | What | Made by | Run |
 | --- | --- | --- |
-| Letters, logo, airliner, house, dryer | `tools/film/*.py` (Blender) | in a Blender Python environment; output in `src/assets/film` |
+| Letters, airliner, house, dryer | `tools/film/*.py` (Blender) | in a Blender Python environment; output in `src/assets/film` |
 | Stills of the worlds and of every sign and price | `tools/film/stills.json`, `stills.mjs` | with the site running: `CHROMIUM=… node tools/film/stills.mjs [names]` |
 | Sharing cards | `scripts/og-images.mjs`, from the same stills | part of the build |
 

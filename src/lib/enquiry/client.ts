@@ -11,6 +11,16 @@
 import { SERVICE_OPTIONS, PACKAGE_OPTIONS, BUDGET_OPTIONS, TIMEFRAME_OPTIONS, labelFor } from './options';
 import { FIT_FORM, FIT_TYPE_OPTIONS, FIT_OPENING_OPTIONS, FIT_DECISION_OPTIONS, needsLine } from '../fit';
 
+/** The form's "can't send" notice. Its words wait in a <template>, so the page doesn't say it until it is so (SEO audit,
+ *  1 Jan 2027: search engines and AI tools read what is hidden too). */
+export function notConnectedNotice(root: HTMLElement): (on: boolean) => void {
+  const box = root.querySelector<HTMLElement>('[data-not-connected]')!, words = root.querySelector<HTMLTemplateElement>('[data-not-connected-tpl]')!;
+  return (on) => {
+    box.hidden = !on;
+    if (on && !box.childElementCount) box.append(words.content.cloneNode(true));
+  };
+}
+
 export type SendOutcome =
   | { kind: 'accepted'; body: { ok: true; id: string; duplicate?: boolean; acknowledgement?: string; fit?: string; next?: string } }
   | { kind: 'rejected'; status: number; body: { ok: false; code?: string; message?: string; errors?: Record<string, string>; retryAfter?: number } }

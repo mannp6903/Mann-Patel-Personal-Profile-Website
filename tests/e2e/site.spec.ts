@@ -1622,6 +1622,16 @@ test.describe('enquiry form', () => {
     await expect(page.locator('input[name="services"][value="area-website"]')).not.toBeChecked();
   });
 
+  // SEO audit, 1 Jan 2027 (A-06): the notice was in the page all along, hidden. Google and AI tools read the HTML, and it said
+  // the form on a working site can't send.
+  test('nothing in the page says a form can’t send until that is so', async ({ request }) => {
+    for (const path of ['/contact/', '/free-check/', '/start/']) {
+      const html = await (await request.get(path)).text();
+      expect(html.includes('/api/enquiry/'), path).toBe(true);
+      expect(/can(’|&#8217;|')t send to my inbox/.test(html.replace(/<template[^]*?<\/template>/g, '')), path).toBe(false);
+    }
+  });
+
   test('a failed status check does not claim the form is disconnected', async ({ page }) => {
     await page.route('**/api/enquiry/', (route) =>
       route.request().method() === 'GET' ? route.fulfill({ status: 403, body: 'Forbidden' }) : route.continue(),
@@ -2237,8 +2247,8 @@ test.describe('audit of 11 Nov 2026', () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
     const page = await context.newPage();
     await page.goto('/');
-    // "Film" (23 Dec 2026): the opening is a render of the logo, 900px wide at most on a phone. At 3x that is most of the
-    // screen's own pixels, under 40 KB; the tall cut, never the wide one.
+    // The opening is a render of a website being built (docs/48-film.md), 900px wide at most on a phone. At 3x that is most of
+    // the screen's own pixels, under 40 KB; the tall one, never the wide one.
     const photo = page.locator('#hero .still img');
     await expect(photo).toBeVisible();
     await page.waitForFunction(() => (document.querySelector('#hero .still img') as HTMLImageElement).complete);
@@ -2246,10 +2256,10 @@ test.describe('audit of 11 Nov 2026', () => {
       const file = await createImageBitmap(await (await fetch(img.currentSrc)).blob());
       return { url: img.currentSrc, w: file.width, h: file.height, drawn: img.getBoundingClientRect().width * devicePixelRatio, bytes: performance.getEntriesByName(img.currentSrc).map((e) => (e as PerformanceResourceTiming).encodedBodySize)[0] };
     });
-    expect(got.url).toContain('name-tall');
+    expect(got.url).toContain('build-tall');
     expect(got.w, got.url).toBeGreaterThanOrEqual(Math.min(got.drawn, 900) - 1);
     expect(got.bytes, got.url).toBeLessThan(40_000);
-    // It is a picture: a tap in the middle of the logo reaches nothing.
+    // It is a picture: a tap in the middle of it reaches nothing.
     expect(await page.evaluate(() => document.elementFromPoint(195, 260)?.closest('a, button') ?? null)).toBeNull();
     await context.close();
   });
@@ -2279,7 +2289,7 @@ test.describe('desktop layout (14 Nov 2026)', () => {
   // "Film" (23 Dec 2026): a world has the colour of its own sky instead (tokens --dusk, --ice, --blush, --daylight).
   test('three rooms: every room is ink, cream, lime or its own world’s sky; what is there to read is on cream, the footer on ink', async ({ page }) => {
     const INK = 'rgb(11, 11, 10)', CREAM = 'rgb(242, 241, 236)', LIME = 'rgb(212, 248, 74)';
-    const SKY: Record<string, string> = { name: INK, sky: 'rgb(52, 86, 138)', bubble: 'rgb(169, 222, 242)', hair: 'rgb(248, 210, 210)', prices: 'rgb(244, 243, 238)', hi: LIME };
+    const SKY: Record<string, string> = { build: INK, sky: 'rgb(52, 86, 138)', bubble: 'rgb(169, 222, 242)', hair: 'rgb(248, 210, 210)', prices: 'rgb(244, 243, 238)', hi: LIME };
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const path of ['/', '/services/', '/pricing/', '/work/', '/about/', '/contact/', '/services/web-design/', '/work/krish-consultancy/', '/guides/how-to-get-more-google-reviews/', '/privacy/']) {
       await page.goto(`${path}?film=still`);
@@ -3025,7 +3035,7 @@ test.describe('upgrade report Phase 1 (22 Nov 2026)', () => {
     await expect(page.locator('#me img[alt*="Mann Patel"]')).toHaveCount(1);
   });
 
-  test('R6.2: the opening holds the name, Mann’s photo, the headline with one line, and the field with its button; nothing else', async ({ page }) => {
+  test('R6.2: the opening holds the website being built, Mann’s photo, the headline with one line, and the field with its button; nothing else', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.locator('#hero .hero__say > *')).toHaveCount(3);

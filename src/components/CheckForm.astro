@@ -17,7 +17,8 @@ const email = profile.contact.email;
 
 <div class="chk" data-check data-email={email ?? undefined}>
   <form class="chk__form" id="check-form" action="/api/enquiry/" method="post" data-check-form>
-    <div class="notice notice--warn" data-not-connected hidden role="status">
+    <div class="notice notice--warn" data-not-connected hidden role="status"></div>
+    <template data-not-connected-tpl>
       <p>
         <strong>This form can’t send to my inbox directly yet.</strong>
         {
@@ -31,7 +32,7 @@ const email = profile.contact.email;
           )
         }
       </p>
-    </div>
+    </template>
 
     <div class="chk__grid">
       <div class="field">
@@ -105,7 +106,7 @@ const email = profile.contact.email;
 
 <script>
   import { validateEnquiry, type FieldErrors } from '../lib/enquiry/validate';
-  import { briefMailto, briefText, sendEnquiry, failureText } from '../lib/enquiry/client';
+  import { briefMailto, briefText, sendEnquiry, failureText, notConnectedNotice } from '../lib/enquiry/client';
   import { track, trackOnce } from '../scripts/analytics';
   import { toast } from '../scripts/motion';
 
@@ -119,7 +120,7 @@ const email = profile.contact.email;
     const label = q('[data-submit-label]');
     const formError = q('[data-form-error]');
     const mailNote = q('[data-mail-note]');
-    const notConnected = q('[data-not-connected]');
+    const notConnected = notConnectedNotice(root);
     const copyWrap = q('[data-copy-wrap]');
     const tokenInput = q<HTMLInputElement>('[data-token]');
     const idInput = q<HTMLInputElement>('[data-submission-id]');
@@ -129,7 +130,7 @@ const email = profile.contact.email;
     const withEmail = (t: string) => (altEmail ? `${t} You can also email me at ${altEmail}.` : t);
     const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
     idInput.value = newId();
-    // The name a visitor typed over the logo on Home comes along (this tab only, never in the address).
+    // The name a visitor typed on the sign on Home comes along (this tab only, never in the address).
     try {
       const sign = sessionStorage.getItem('film:name');
       const business = form.elements.namedItem('business') as HTMLInputElement;
@@ -146,7 +147,7 @@ const email = profile.contact.email;
     const enableMailMode = () => {
       if (!altEmail) return;
       mailMode = true;
-      notConnected.hidden = false;
+      notConnected(true);
       copyWrap.hidden = false;
       setLabel('Email this request');
     };

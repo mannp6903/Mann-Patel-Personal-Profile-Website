@@ -1,15 +1,16 @@
 # DESIGN.md · "Film" (23 Dec 2026) over "Sharp" (22 Dec 2026), "Pieces" (22 Dec 2026), "Cut" (21 Dec 2026), "Live" (round 14), "Proof" (round 13), "Plain" (round 12) and the "Signal" tokens (round 5)
 
 > **"Film" (23 Dec 2026; `docs/48-film.md`). Overrides every round below where they differ.** Home is six worlds the page
-> scrolls through, each with its own sky and a few words over it: Mann's logo in cream and lime, a client's airliner over the
-> clouds, Mann's cleaning business in a soap bubble, a salon's river of hair, the prices, and Mann. Work, the three
+> scrolls through, each with its own sky and a few words over it: a crane building a website, with Mann on it (1 Jan 2027,
+> `docs/52-the-site-being-built.md`; it was Mann's name in 3D, which had to go), a client's airliner over the clouds, Mann's cleaning business in a soap bubble, a salon's river of hair, the prices, and Mann. Work, the three
 > projects, the trades and About open in one of the same worlds; every other page keeps its room (ink, cream or lime) and
 > carries one thing in 3D: a few glossy black letters, or its price on a lime disc. The bricks are gone. What did not change:
 > the logo, the three brand colours, the two typefaces, the type scale, the spacing, the forms, and how few words there are.
 > A world's words are cream on the dark worlds and black on the light ones; lime stays the main action.
 >
-> Mann opens Home: Mann's own photo is on the first screen at every size, on cream, beside the logo and the button (it is there
-> to build trust). It stands again at the end, between the letters HI, and nowhere between. Scrolling chooses a world; the
+> Mann opens Home: Mann's own photo is on the first screen at every size, standing on the website being built (it is there to
+> build trust). It stands again at the end, between the letters HI, and nowhere between. Mann's name is never set large: it is
+> the wordmark in the header. Scrolling chooses a world; the
 > change to it is then played to its end. No stop may show half a world, or one without its words.
 >
 > Nothing in a picture is ever over or behind a word, still or live, at any window: the subject takes the room the words leave.

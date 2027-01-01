@@ -1,4 +1,4 @@
-"""Letters for any words but Mann's name (that is the logo: logo.py): Anybody (SIL Open Font License), a heavy, narrow cut, with depth and rounded edges. One capital is 1 unit tall.
+"""Letters for any words: Anybody (SIL Open Font License), a heavy, narrow cut, with depth and rounded edges. One capital is 1 unit tall.
     python tools/film/letters.py <anybody-latin-standard-normal.woff2>"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from kit import *

@@ -7,8 +7,6 @@ import seats from '../../assets/film/seat.json';
 interface Props {
   file: string;
   first?: boolean;
-  /** Is it the one picture to fetch before all others? The first one is, unless something larger stands beside it. */
-  high?: boolean;
   alt?: string;
   /** For a world the visitor changes: what this picture shows. */
   shows?: string;
@@ -17,7 +15,7 @@ interface Props {
   /** It is a whole world's, in Seat.astro: on a tall window it goes where the live one would stand. */
   seat?: boolean;
 }
-const { file, first = false, high = first, alt = '', shows, hidden = false, sizes = '100vw', seat = false } = Astro.props;
+const { file, first = false, alt = '', shows, hidden = false, sizes = '100vw', seat = false } = Astro.props;
 const at = seat ? (seats as Record<string, { r: number; w: number; h: number; y: number }>)[file] : null;
 if (seat && !at) throw new Error(`${file} is not in seat.json: run tools/film/stills.mjs`);
 const all = import.meta.glob<ImageMetadata>('../../assets/film/stills/*.{avif,webp}', { eager: true, import: 'default' });
@@ -42,7 +40,7 @@ const plain = get(`${file}-wide.webp`);
   <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={set('tall')} sizes={me ? '160vw' : seat ? '124vw' : sizes} data-src-w={widths.tall.at(-1)} />
   <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset={get(`${file}-tall.webp`).src} />
   <source type="image/avif" srcset={set('wide')} sizes={me ? '130vw' : sizes} data-src-w={widths.wide.at(-1)} />
-  <img src={plain.src} width={plain.width} height={plain.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={high ? 'high' : 'auto'} />
+  <img src={plain.src} width={plain.width} height={plain.height} alt={alt} decoding="async" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} />
 </picture>
 
 <style>
@@ -60,8 +58,8 @@ const plain = get(`${file}-wide.webp`);
     object-fit: cover;
     object-position: 78% 50%;
   }
-  /* The name is on the page's own black: all of it always shows. */
-  .still--name img {
+  /* The website being built is on the page's own black, and its box has its shape (Site.astro): all of it always shows. */
+  .still--build img {
     object-fit: contain;
     object-position: 50% 50%;
   }
@@ -83,7 +81,7 @@ const plain = get(`${file}-wide.webp`);
   }
   /* An almost square window: a little is lost on the right, and nothing reaches the words. */
   @media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 5/4) {
-    .still:not(.still--name, .still--hi) img {
+    .still:not(.still--build, .still--hi) img {
       object-position: 60% 50%;
     }
   }

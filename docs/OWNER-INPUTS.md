@@ -111,12 +111,10 @@ Detail and a draft message: [`docs/29-upgrade-report-phase-1.md`](29-upgrade-rep
 
 ## The short set of questions (highest impact first)
 
-0. **Switch on direct enquiry delivery (the main blocker, 8 Nov 2026 audit).** The live form reports
-   `connected: false` because the Worker secret **`ENQUIRY_TO_EMAIL`** isn't set. Turn on Email Routing,
-   verify your inbox as a destination, add the secret, then send one real free check and one real brief
-   to yourself (`docs/14` §5, `docs/05` §1), or run `npm run check:enquiry -- https://mannpatel.me --send --reply-to <you>`
-   which sends both, marked “[Delivery test]” (round 10). Until then the forms say so honestly and offer the email app
-   or “Copy my brief”.
+0. **Send yourself one test enquiry.** The live form reported `connected: true` on 1 Jan 2027 (it was `false` in the
+   8 Nov 2026 audit, before the Worker secret `ENQUIRY_TO_EMAIL` was set). What nobody has checked is that an enquiry really
+   lands in your inbox: send one brief and one free check from https://mannpatel.me/contact/, or run
+   `npm run check:enquiry -- https://mannpatel.me --send --reply-to <you>`, which sends both, marked “[Delivery test]”.
 
 1. ~~Nest & Rest website is down~~ **Resolved:** the site was back online later on 31 Oct 2026. The case study now uses fresh captures of the live site. (Still recommended: add the domain as a *verified domain* in GitHub Pages settings.)
 2. ~~How was the Nest & Rest site built?~~ **Answered (31 Oct 2026): built from scratch by Mann.** Nest & Rest has no paying clients yet; bookings open in summer 2027, and the site now says so everywhere.

@@ -252,7 +252,8 @@ test.describe('design gates: hero (Phase 2)', () => {
   // "Cut" (21 Dec 2026, docs/44-cut.md): the opening's one lime surface is its action.
   // "Sharp" (22 Dec 2026): his name in 3D, the H1 (three words), the line that says what and where, the field that
   // changes the name and the action. "Film" (23 Dec 2026): on ink, so the action is lime again and the only lime there.
-  // 23 Dec 2026 (Mann: "I want my profile picture there to build trust"): and Mann's photo, on cream. A phone has no field.
+  // 23 Dec 2026 (Mann: "I want my profile picture there to build trust"): and Mann's photo. A phone has no field.
+  // 1 Jan 2027: Mann stands on the website being built, which is a picture: nothing behind him is a surface of the page.
   test('H2 and H3: the opening holds the H1, the line under it, one field, the action and Mann’s photo; the action is its only lime surface', async ({ page }) => {
     for (const [width, height] of [MATRIX[2], MATRIX[7]]) {
       await page.setViewportSize({ width, height });
@@ -266,8 +267,7 @@ test.describe('design gates: hero (Phase 2)', () => {
       const fills = await page.locator('#hero *').evaluateAll((els) =>
         els.filter((e) => e.checkVisibility() && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)).map((e) => (e.getAttribute('data-hero-cta') !== null ? 'cta' : e.tagName)),
       );
-      expect(fills, `${width}px`).toEqual(width < 896 ? ['cta', 'FIGURE'] : ['INPUT', 'cta', 'FIGURE']);
-      expect(await page.locator('#hero .hero__me').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(242, 241, 236)');
+      expect(fills, `${width}px`).toEqual(width < 896 ? ['cta'] : ['INPUT', 'cta']);
     }
   });
 
@@ -1601,7 +1601,7 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
           let bottom = top;
           for (const c of col.querySelectorAll('*')) if (c.getClientRects().length) bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
           // "Film" (23 Dec 2026): a list or picture placed under it in the same column of the grid fills that column as well.
-          // So does one placed over it (Home's 3D logo, above the H1 and beside Mann's photo).
+          // So does one placed over it (a picture above the words).
           for (const k of col.parentElement!.children) {
             const r = k.getBoundingClientRect(), me = col.getBoundingClientRect();
             if (k !== col && !side.includes(k) && getComputedStyle(k).position !== 'absolute' && r.height && Math.abs(r.left - me.left) < 2) {
@@ -1610,7 +1610,8 @@ test.describe('design gates: the re-audit (Phase 9)', () => {
             }
           }
           const beside = Math.max(...side.map((k) => k.getBoundingClientRect().height));
-          const empty = beside - (bottom - top);
+          // Words centred beside a picture (Home's opening, 1 Jan 2027) leave half of it above them and half below.
+          const empty = (beside - (bottom - top)) / (getComputedStyle(col).alignSelf === 'center' ? 2 : 1);
           if (empty > innerHeight * 0.35) out.push(`"${hd.textContent!.replace(/\s+/g, ' ').trim().slice(0, 40)}" leaves ${Math.round(empty)}px empty`);
         }
         return out;

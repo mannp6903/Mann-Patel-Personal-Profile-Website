@@ -44,26 +44,6 @@ export class Words {
     });
   }
 }
-/** Mann's logo: every letter exactly where the logo has it (tools/film/logo.py). */
-export class Logo {
-  readonly group = new Group();
-  letters: Letter[] = [];
-  w: number;
-  h: number;
-  constructor(set: Model, mat: (lime: boolean) => Material) {
-    const L = set.logo!;
-    [this.w, this.h] = [L.w, L.h];
-    let k = 0;
-    L.letters.forEach((l, i) => {
-      const id = `${i < 4 ? 0 : 1}${i < 4 ? i : i - 4}`, pivot = new Group(), mesh = new Mesh(set.parts[id] as BufferGeometry, mat(l.lime));
-      mesh.position.y = -0.5;
-      pivot.position.set(l.x, l.y + 0.5, 0);
-      pivot.add(mesh);
-      this.group.add(pivot);
-      this.letters.push({ ch: l.ch, pivot, mesh, x: l.x, y: l.y + 0.5, w: l.w, i: k++, turn: 0, spin: 0, vx: 0, ax: 0, ay: 0, door: l.door });
-    });
-  }
-}
 /** Breaks a name into the lines that fill a box best. */
 export function lines(s: string, set: Model, ratio: number): string[] {
   const words = s.split(' ').filter(Boolean), G = set.glyphs!, len = (t: string) => [...t].reduce((a, c) => a + (c === ' ' ? 0.42 : G[c][1] - G[c][0] + GAP), 0);

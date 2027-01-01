@@ -53,21 +53,24 @@ async function text(words, { color, font, fontfile, width, tight = 0 }) {
 /** One card as a JPEG buffer. `world`: the picture behind the whole card; `box`: the letters or price on it; `room`: ink, lime
  *  or paper. */
 export async function renderOgCard({ title, world = '', box = '', room = 'lime' }) {
-  const c = ROOMS[room] ?? ROOMS.lime, home = world === 'name';
+  const c = ROOMS[room] ?? ROOMS.lime, home = world === 'build';
   // (The clouds at the foot of the sky are light: ink there.)
   const site = await text('mannpatel.me', { color: world === 'sky' ? ROOMS.paper.text : c.text, font: 'Archivo Medium 26', fontfile: TEXT, width: 400 });
   // Over a world the words keep to the left, where every world leaves room for them
-  const width = world && !home ? 520 : W - PAD * 2, most = box ? 200 : H - PAD * 3 - site.height;
+  const width = home ? 450 : world ? 520 : W - PAD * 2, most = box ? 200 : H - PAD * 3 - site.height;
   let t;
-  for (const size of home ? [40] : SIZES) {
+  for (const size of SIZES) {
     t = await text(title, { color: c.text, font: `Anybody Ultra-Bold Semi-Expanded ${size}`, fontfile: HEAD, width, tight: -0.02 * size });
     if (t.height <= most && t.width <= width) break;
   }
   const layers = [];
   if (home) {
-    const h = H - PAD * 2 - t.height - 50;
-    const { data, info } = await sharp(join(FILM, 'stills/name-wide-1600.avif')).resize(W - PAD * 2, h, { fit: 'inside' }).png().toBuffer({ resolveWithObject: true });
-    layers.push({ input: data, left: Math.round((W - info.width) / 2), top: PAD + Math.round((h - info.height) / 2) });
+    // The website being built, and Mann on it: put together as the page does (components/film/Site.astro)
+    const h = H - PAD, { r, me } = JSON.parse(await readFile(join(FILM, 'build.json'), 'utf8')).wide, w = Math.round(h * r), left = W - PAD / 2 - w, top = PAD / 2;
+    const mw = Math.round(me.w * w), { data, info } = await sharp(join(FILM, 'mann.webp')).resize({ width: mw }).png().toBuffer({ resolveWithObject: true }), cut = Math.round(me.cut * info.height);
+    const foot = Buffer.from(`<svg width="${mw}" height="${info.height}"><polygon points="0,0 ${mw},0 ${mw},${info.height - cut} 0,${info.height}"/></svg>`);
+    layers.push({ input: await sharp(join(FILM, 'stills/build-wide-1600.avif')).resize(w, h).png().toBuffer(), left, top });
+    layers.push({ input: await sharp(data).composite([{ input: foot, blend: 'dest-in' }]).png().toBuffer(), left: left + Math.round(me.x * w - mw / 2), top: top + Math.round(me.y * h + cut / 2) - info.height });
   } else if (world) {
     layers.push({ input: await sharp(join(FILM, `stills/${world}-wide-1600.avif`)).resize(W, H, { fit: 'cover' }).png().toBuffer(), left: 0, top: 0 });
   } else if (box) {
@@ -79,8 +82,7 @@ export async function renderOgCard({ title, world = '', box = '', room = 'lime' 
     const input = await sharp(join(FILM, `box/${box}-wide-1500.avif`)).resize(w, h).extract({ left: x0, top: y0, width: Math.min(w - x0, W - left - x0), height: Math.min(h - y0, H - y - y0) }).png().toBuffer();
     layers.push({ input, left: left + x0, top: y + y0 });
   }
-  layers.push({ input: t.input, left: PAD, top: home ? H - PAD - t.height : PAD });
-  if (!home || t.width < width - site.width - PAD) layers.push({ input: site.input, left: home ? W - PAD - site.width : PAD, top: H - PAD - site.height });
+  layers.push({ input: t.input, left: PAD, top: PAD }, { input: site.input, left: PAD, top: H - PAD - site.height });
   return sharp({ create: { width: W, height: H, channels: 3, background: c.bg } }).composite(layers).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 

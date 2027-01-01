@@ -35,7 +35,6 @@ export interface Model {
   parts: Record<string, BufferGeometry>;
   /** For letters: where each begins and ends, and how far on the next one stands. */
   glyphs?: Record<string, [number, number, number]>;
-  logo?: { w: number; h: number; letters: { ch: string; x: number; y: number; w: number; lime: boolean; door?: [number, number, number, number] }[] };
 }
 export async function model(url: string): Promise<Model> {
   const r = await fetch(url);

@@ -51,6 +51,9 @@ The three things that matter most:
 | A-09 | `docs/seo/ai-answer-log.md`, `docs/OWNER-INPUTS.md` | Two notes are out of date. The monthly AI question is only about Scarborough, with no answers logged. The other file still calls a disconnected form "the main blocker" | Measured: both files, and the live form's own status reply (connected) | The base is now North York, and old notes lead to wrong work | Use the six questions in section 6, and close the form item after Mann's test | Low | Small | Claude, then Mann | Now |
 | A-10 | GitHub | Two old pull requests, #62 and #83, hold outdated SEO and Home changes | Measured: both conflict with the current site | Merging one by mistake could undo newer work | Close both | Low | Small | Claude, with a yes | Needs input |
 
+**Done on the working branch the same day (1 Jan 2027), not live until Mann says so:** A-06, and the writing half of A-09 (Mann's
+test enquiry is still to do). See [`52-the-site-being-built.md`](52-the-site-being-built.md).
+
 **Still open from document 50, not new:** Gondola case study (SEO-07), Samp launch (SEO-08), a North York project (SEO-09), the
 after-hours calls study (SEO-10) and merging the `New-site` fix (SEO-13, current state not checked).
 

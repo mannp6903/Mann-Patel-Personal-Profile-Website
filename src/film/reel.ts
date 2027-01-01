@@ -2,7 +2,7 @@
 import { NeutralToneMapping, PCFShadowMap, SRGBColorSpace, WebGLRenderTarget, WebGLRenderer } from 'three';
 import type { Now, World } from './kit';
 import { Cover, both, type Kind } from './cover';
-import { NameWorld } from './name';
+import { BuildWorld } from './build';
 import { SkyWorld } from './sky';
 import { BubbleWorld } from './bubble';
 import { HairWorld } from './hair';
@@ -10,9 +10,9 @@ import { PricesWorld } from './prices';
 import { HiWorld } from './hi';
 import { SignWorld } from './sign';
 
-export const MAKE = { name: NameWorld, sky: SkyWorld, bubble: BubbleWorld, hair: HairWorld, prices: PricesWorld, hi: HiWorld, sign: SignWorld } as const;
+export const MAKE = { build: BuildWorld, sky: SkyWorld, bubble: BubbleWorld, hair: HairWorld, prices: PricesWorld, hi: HiWorld, sign: SignWorld } as const;
 export type Id = keyof typeof MAKE;
-/** How each world is left. The name's own doorway needs no cover. */
+/** How each world is left. The website being built is a doorway itself and needs no cover. */
 const LEAVE: Partial<Record<Id, Kind>> = { sky: 'clouds', bubble: 'pop', hair: 'sweep', prices: 'flood' };
 /** The most pixels drawn at each sharpness. */
 const PIXELS = [0.8e6, 1.5e6, 2.6e6, 4.4e6], SHARP = [1, 1.35, 2, 2];
@@ -62,7 +62,7 @@ export class Reel {
     this.ready[i] = true;
   }
   private kind(i: number): Kind | null {
-    return i >= this.ids.length - 1 || this.ids[i] === 'name' ? null : (LEAVE[this.ids[i]] ?? 'fade');
+    return i >= this.ids.length - 1 || this.ids[i] === 'build' ? null : (LEAVE[this.ids[i]] ?? 'fade');
   }
   /** A picture of a world to use in another: written exactly as the screen would be (that is what the XR flag does). */
   private target(w: number, h: number): WebGLRenderTarget {
@@ -86,7 +86,7 @@ export class Reel {
   /** Which world is in front at this moment, and which one the header's colours should suit: the clouds are light long
    *  before what is behind them is there. */
   front(a: At, header = false): number {
-    const at = header ? { name: 0.72, sky: 0.3, bubble: 0.62, hair: 0.5, prices: 0.44, hi: 1, sign: 1 } : { name: 0.62, sky: 0.5, bubble: 0.62, hair: 0.5, prices: 0.5, hi: 1, sign: 1 };
+    const at = header ? { build: 0.72, sky: 0.3, bubble: 0.62, hair: 0.5, prices: 0.44, hi: 1, sign: 1 } : { build: 0.62, sky: 0.5, bubble: 0.62, hair: 0.5, prices: 0.5, hi: 1, sign: 1 };
     return a.s >= at[this.ids[a.i]] && this.ready[a.i + 1] ? a.i + 1 : a.i;
   }
   draw(a: At): void {
@@ -107,10 +107,10 @@ export class Reel {
       };
       const one = (n: Now, w: World) => (w.update(n), r.render(w.scene, w.cam));
       if (!k) {
-        // The doorway: the next world is seen through the Λ until the camera is through
+        // The doorway: the next world is seen through the page until the camera is through
         if (s > 0.985) one(this.now(a, a.q, s, 0, a.seats[i + 1]), B!);
         else {
-          const u = (A as NameWorld).door.material.uniforms;
+          const u = (A as BuildWorld).door.material.uniforms;
           u.map.value = behind();
           u.size.value.set(this.canvas.width, this.canvas.height);
           one(this.now(a, a.p, 1, s, a.seats[i]), A);

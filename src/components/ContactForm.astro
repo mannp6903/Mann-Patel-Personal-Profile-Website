@@ -46,12 +46,13 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
     </div>
 
     <!-- Form states are not headings and are not in the page until they are needed (SEO audit, 14 Nov 2026):
-         the summary title and the success message are copied from <template>s into live regions after submit. -->
+         the summary title, the "can't send" notice and the success message are copied from <template>s into live regions when they apply. -->
     <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden>
       <ul data-error-list></ul>
     </div>
     <template data-es-title-tpl><p class="es-title">Please check these fields</p></template>
-    <div class="notice notice--warn" data-not-connected hidden role="status">
+    <div class="notice notice--warn" data-not-connected hidden role="status"></div>
+    <template data-not-connected-tpl>
       <p>
         <strong>This form can’t send to my inbox directly yet.</strong>
         {
@@ -65,7 +66,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
           )
         }
       </p>
-    </div>
+    </template>
 
     <!-- ── Step 1 ── -->
     <fieldset class="step" data-step="0">
@@ -257,7 +258,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
 
 <script>
   import { validateEnquiry, LIMITS, type FieldErrors } from '../lib/enquiry/validate';
-  import { briefMailto, briefText, sendEnquiry, failureText } from '../lib/enquiry/client';
+  import { briefMailto, briefText, sendEnquiry, failureText, notConnectedNotice } from '../lib/enquiry/client';
   import { parseAnswers, recommend } from '../lib/guide';
   import { normalizePackageId } from '../data/packages';
   import { track, trackOnce } from '../scripts/analytics';
@@ -280,7 +281,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
     const successLive = root.querySelector<HTMLElement>('[data-success-live]')!;
     const successTpl = root.querySelector<HTMLTemplateElement>('[data-success-tpl]')!;
     const esTitleTpl = root.querySelector<HTMLTemplateElement>('[data-es-title-tpl]')!;
-    const notConnected = root.querySelector<HTMLElement>('[data-not-connected]')!;
+    const notConnected = notConnectedNotice(root);
     const altEmail = root.dataset.email || document.querySelector<HTMLElement>('[data-alt-email]')?.textContent?.trim() || '';
     const mailNote = root.querySelector<HTMLElement>('[data-mail-note]')!;
     const withEmail = (text: string) => (altEmail ? `${text} You can also email me at ${altEmail}.` : text);
@@ -338,7 +339,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
     const enableMailMode = () => {
       if (!altEmail) return;
       mailMode = true;
-      notConnected.hidden = false;
+      notConnected(true);
       copyWrap.hidden = false;
       setLabel('Email this brief');
     };
@@ -362,11 +363,11 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
         if (!res.ok) throw new Error(`status ${res.status}`);
         const data = (await res.json()) as { connected: boolean; token: string | null; reason?: string };
         tokenInput.value = data.token ?? '';
-        notConnected.hidden = data.connected;
+        notConnected(!data.connected);
         if (!data.connected && data.reason === 'not_configured') enableMailMode();
         tokenFetched = true;
       } catch {
-        notConnected.hidden = true;
+        notConnected(false);
       }
     }
     refreshToken();
@@ -387,7 +388,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
       pkgSelect.value = pkg;
       root.querySelector<HTMLElement>('[data-package-field]')!.hidden = false;
     }
-    // The name a visitor typed over the logo on Home comes along (this tab only, never in the address).
+    // The name a visitor typed on the sign on Home comes along (this tab only, never in the address).
     try {
       const sign = sessionStorage.getItem('film:name');
       const business = form.elements.namedItem('business') as HTMLInputElement;
@@ -613,7 +614,7 @@ const tick = '<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>';
           break;
         case 'not_connected':
           enableMailMode();
-          notConnected.hidden = false;
+          notConnected(true);
           showFormError(
             mailMode
               ? 'The form isn’t connected yet, so your brief wasn’t sent. Press “Email this brief” to send the same answers from your email app.'

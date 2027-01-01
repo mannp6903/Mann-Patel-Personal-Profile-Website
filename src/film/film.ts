@@ -17,7 +17,7 @@ const parts: Part[] = [...film.querySelectorAll<HTMLElement>('[data-world]')].ma
   el, id: el.dataset.world as Id, inn: el.querySelector<HTMLElement>('[data-in]')!, seat: el.querySelector<HTMLElement>('[data-seat]'), top: 0, box: null, here: 0,
 }));
 /** Seconds to leave each world for the next. */
-const TURN: Partial<Record<Id, number>> = { name: 1.1, sky: 0.95, bubble: 0.95, hair: 0.9, prices: 0.8 };
+const TURN: Partial<Record<Id, number>> = { build: 1.1, sky: 0.95, bubble: 0.95, hair: 0.9, prices: 0.8 };
 /** Where the website a world shows starts from, and where it has arrived; and the seconds that takes. */
 const REST: Partial<Record<Id, number>> = { sky: 0.94, bubble: 0.98, hair: 0.98 }, FROM = 0.36, ARRIVE = 1;
 let vw = 1, vh = 1, ch = 1;
@@ -68,9 +68,17 @@ function locate(): void {
   drift += (want - drift) * (1 - Math.exp(-dt * 7));
   Object.assign(at, { i, s: f * 0.6 + f * f * (3 - 2 * f) * 0.4, p: p(parts[i]), q: p(parts[i + 1]), lift: lift(parts[i]), next: lift(parts[i + 1]), drift });
 }
+/** Mann's photo stands on the website being built: where that leans or comes nearer, so does he. (Further in, he is out of
+ *  sight with the words.) */
+const stands = film.querySelector<HTMLElement>('[data-stands]');
+function stand(): void {
+  const m = play.reel?.world('build')?.stand;
+  if (stands && m && !play.at.i && play.at.s < 0.45) stands.style.transform = `matrix(${m.map((v, k) => (v * [1, 1, 1, 1, vw, ch][k]).toFixed(4)).join(',')})`;
+}
 let was = '';
 /** The words of a world are there when it is, and gone before it goes; the header takes the colour of the one in front. */
 function dress(): void {
+  stand();
   const reel = play.reel!, at = play.at, go = goal(), front = reel.ready[go] ? reel.front(at, true) : go;
   const says = !reel.ready[go] || Math.abs(shown - go) < 0.4 ? go : -1;
   // Behind the sweep of hair, whatever is in front is dark
@@ -87,8 +95,7 @@ const input = film.querySelector<HTMLInputElement>('[data-yours]');
 const priced = [...film.querySelectorAll<HTMLElement>('details[data-shape]')];
 let mine = '', held: HTMLElement | null = priced[0] ?? null;
 function tellWorlds(r: Reel): void {
-  const b = parts.find((q) => q.id === 'name')?.box;
-  void r.world('name')?.say(mine, b ? (b.w * vw) / (b.h * ch) : 2);
+  r.world('build')?.say(mine);
   if (held) r.world('prices')?.show(held.dataset.shape!, held.dataset.unit ?? '');
   play.due = true;
 }
@@ -115,6 +122,7 @@ const play = new Player({
     root.classList.remove('film-on');
     parts.forEach((q) => (q.el.classList.remove('is-ready'), ['data-on', 'data-dark', 'data-said', 'data-gone', 'data-met'].forEach((a) => q.el.removeAttribute(a))));
     (was = ''), (shown = -1);
+    stands?.style.removeProperty('transform');
     document.dispatchEvent(new Event('film:on'));
     tell();
     // It stays as pictures: the first scroll fetches all of them, so nobody flicks to an empty world

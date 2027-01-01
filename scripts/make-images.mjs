@@ -38,5 +38,5 @@ icoSizes.forEach((size, i) => {
 await writeFile(`${root}public/favicon.ico`, Buffer.concat([icoHeader, ...icoImages]));
 
 // The shared sharing image, used only if a page's own can't be drawn at build time: Home's.
-await writeFile(`${root}public/og/default.png`, await sharp(await renderOgCard({ title: 'I build websites.', world: 'name', room: 'ink' })).png({ palette: true }).toBuffer());
+await writeFile(`${root}public/og/default.png`, await sharp(await renderOgCard({ title: 'I build websites.', world: 'build', room: 'ink' })).png({ palette: true }).toBuffer());
 console.log('wrote favicon.ico, favicon-192.png, apple-touch-icon.png, brand/mann-patel-logo.png, og/default.png');

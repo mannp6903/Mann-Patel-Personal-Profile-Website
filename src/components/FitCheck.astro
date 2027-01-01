@@ -41,12 +41,13 @@ const questions = [
       <div class="fit__bar" aria-hidden="true"><span data-bar></span></div>
     </div>
 
-    <div class="notice notice--warn" data-not-connected hidden role="status">
+    <div class="notice notice--warn" data-not-connected hidden role="status"></div>
+    <template data-not-connected-tpl>
       <p>
         <strong>This form can’t send to my inbox directly yet.</strong>
         {email ? <> <b>Email my answers</b> opens your email app with everything filled in.</> : ' Please try again later.'}
       </p>
-    </div>
+    </template>
 
     {
       questions.map((item, i) => (
@@ -153,7 +154,7 @@ const questions = [
 
 <script>
   import { validateEnquiry, type FieldErrors } from '../lib/enquiry/validate';
-  import { briefMailto, sendEnquiry, failureText } from '../lib/enquiry/client';
+  import { briefMailto, sendEnquiry, failureText, notConnectedNotice } from '../lib/enquiry/client';
   import { scoreFit, nextPath } from '../lib/fit';
   import { track, trackOnce } from '../scripts/analytics';
 
@@ -171,7 +172,7 @@ const questions = [
     const label = q('[data-submit-label]');
     const formError = q('[data-form-error]');
     const mailNote = q('[data-mail-note]');
-    const notConnected = q('[data-not-connected]');
+    const notConnected = notConnectedNotice(root);
     const tokenInput = q<HTMLInputElement>('[data-token]');
     const idInput = q<HTMLInputElement>('[data-submission-id]');
     const altEmail = root.dataset.email ?? '';
@@ -254,7 +255,7 @@ const questions = [
     const enableMailMode = () => {
       if (!altEmail) return;
       mailMode = true;
-      notConnected.hidden = false;
+      notConnected(true);
       setLabel('Email my answers');
     };
     let tokenFetched = false;

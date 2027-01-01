@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
+import places from '../../src/assets/film/build.json' with { type: 'json' };
 import { test as base, expect, openFolds, type Page } from './open';
 
 // "Film" (docs/48-film.md): Home, Work, the projects, the trades and About are worlds the page scrolls through; the other
@@ -17,7 +18,7 @@ const test = base.extend<object, object>({
 });
 
 const ROOMS = ['hero', 'work', 'nest', 'samp', 'prices', 'me'];
-const WORLDS = ['name', 'sky', 'bubble', 'hair', 'prices', 'hi'];
+const WORLDS = ['build', 'sky', 'bubble', 'hair', 'prices', 'hi'];
 
 test.use({ folds: 'shut' });
 
@@ -84,7 +85,7 @@ test.describe('Film: Home’s words', () => {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('I build websites.');
     await expect(page.locator('#hero')).toContainText('Web designer in North York, Toronto. Websites and local SEO for small businesses.');
-    // His name is the picture here (his logo in glass) and the wordmark above it, which screen readers get as words.
+    // His name is the wordmark above it, and nowhere else in the opening (Mann, 1 Jan 2027: the huge name had to go).
     await expect(page.locator('header').getByRole('link', { name: /Mann Patel/ })).toBeVisible();
     expect(await page.locator('main [data-world]').evaluateAll((els) => els.map((e) => e.id))).toEqual(ROOMS);
     for (const id of ROOMS.slice(1)) await expect(page.locator(`#${id} h2`), id).toHaveCount(1);
@@ -155,7 +156,7 @@ test.describe('Film: Home’s words', () => {
     [844, 390],
     [1440, 900],
   ] as const)
-    test(`the logo, Mann’s photo, the headline and the free check are on the first screen at ${w} × ${h}`, async ({ page }) => {
+    test(`the website being built, Mann on it, the headline and the free check are on the first screen at ${w} × ${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       const bar = (await page.locator('[data-header]').boundingBox())!;
@@ -187,14 +188,14 @@ test.describe('Film: with still pictures', () => {
 
   // GitHub's Lighthouse run on 22 Dec 2026 put the main content at 1.8 to 2.2 s on a slow phone, over the 1.8 s budget:
   // later pictures were fetched alongside the opening.
-  test('a phone fetches the opening’s pictures first and alone (on Home Mann, then the logo); the 3D script comes after the page has loaded', async ({ browser }) => {
+  test('a phone fetches the opening’s pictures first and alone (on Home the website being built, and Mann on it); the 3D script comes after the page has loaded', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     const opening = () => page.evaluate(() => {
       const done = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
       return (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((e) => e.startTime < done.domContentLoadedEventEnd).map((e) => ({ url: new URL(e.name).pathname, bytes: e.encodedBodySize }));
     });
-    for (const [path, picture] of [['/', [/^mann$/, /^name-tall-\d+$/]], ['/contact/', [/^hi-lime-tall-\d+$/]], ['/work/krish-consultancy/', [/^sky-tall-\d+$/]]] as const) {
+    for (const [path, picture] of [['/', [/^build-tall-\d+$/, /^mann$/]], ['/contact/', [/^hi-lime-tall-\d+$/]], ['/work/krish-consultancy/', [/^sky-tall-\d+$/]]] as const) {
       await page.goto(path);
       const first = await opening(), pictures = first.filter((e) => /\.(avif|webp|png|jpe?g)$/.test(e.url));
       expect(pictures.map((e) => e.url.replace(/^.*\/|\.[\w-]+\.avif$/g, '')).sort(), path).toEqual(picture.map((q) => expect.stringMatching(q)));
@@ -237,13 +238,16 @@ test.describe('Film: with still pictures', () => {
       await page.goto('/?film=still');
       said.push(...(await page.evaluate(([w, h]) => {
         const out: string[] = [], at = `${w}×${h}`, box = (e: Element | null) => e!.getBoundingClientRect();
-        // The first screen: the logo ends above the first words, and the last of them is inside the window
-        const logo = document.querySelector('#hero .still img') as HTMLImageElement, l = box(logo), hero = document.querySelector('#hero')!;
-        const drawn = Math.min(l.height, l.width / (logo.naturalWidth / logo.naturalHeight)), foot = l.top + (l.height + drawn) / 2;
-        const first = Math.min(...[...hero.querySelectorAll('h1, .hero__me')].map((e) => box(e).top).filter((_, i) => w > h ? !i : true));
-        // It once had no size at all in a short window (23 Dec 2026)
-        if (drawn < 60) out.push(`${at}: the logo is ${Math.round(drawn)} px high`);
-        if (w > h && foot > first + 2) out.push(`${at}: the logo ends at ${Math.round(foot)}, the headline starts at ${Math.round(first)}`);
+        // The first screen: the website being built is beside the words, or above them on a tall window; all of it shows, in its
+        // own shape and large (the logo that was here once had no size at all in a short window, 23 Dec 2026)
+        const hero = document.querySelector('#hero')!, img = hero.querySelector<HTMLImageElement>('.still img')!, l = box(img), say = box(hero.querySelector('.hero__say')), head = box(document.querySelector('[data-header]')).bottom;
+        if (l.height < h * 0.45) out.push(`${at}: the website being built is ${Math.round(l.height)} px high`);
+        if (Math.abs(l.width / l.height - img.naturalWidth / img.naturalHeight) > 0.02) out.push(`${at}: its picture is not in its own shape`);
+        if (l.top < head - 1 || l.bottom > h || l.left < 0 || l.right > w) out.push(`${at}: it is cut off (${[l.left, l.top, l.right, l.bottom].map(Math.round)})`);
+        if (w > h ? say.right > l.left + 1 : say.top < l.bottom - 1) out.push(`${at}: it is over the words`);
+        // Mann stands on it, all of him
+        const me = box(hero.querySelector('.hero__me img'));
+        if (me.left < l.left || me.right > l.right || me.top < l.top || me.bottom > l.bottom) out.push(`${at}: Mann is not on it`);
         for (const e of hero.querySelectorAll('h1, p, input, a, button')) if (box(e).height && box(e).bottom > h - 4) out.push(`${at}: “${e.textContent!.trim().slice(0, 30)}” ends at ${Math.round(box(e).bottom)}`);
         for (const id of ['work', 'nest', 'samp', 'me']) {
           const room = document.getElementById(id)!, pic = room.querySelector<HTMLElement>('.still')!, p = box(pic), say = room.querySelector('[data-say]')!, top = box(room.querySelector('[data-in]') ?? room).top;
@@ -291,7 +295,7 @@ test.describe('Film: with still pictures', () => {
 });
 
 test.describe('Film: the visitor’s own name', () => {
-  test('a typed name takes the place of Mann’s, and is waiting in the free-check form; nothing is sent', async ({ page }) => {
+  test('a typed name goes on the sign of the website being built, and is waiting in the free-check form; nothing is sent', async ({ page }) => {
     const sent: string[] = [];
     page.on('request', (r) => r.method() !== 'GET' && sent.push(r.url()));
     await page.goto('/?film=still');
@@ -307,7 +311,7 @@ test.describe('Film: the visitor’s own name', () => {
     expect(sent).toEqual([]);
   });
 
-  test('Enter in the field goes where the button goes; clearing it brings Mann’s name back', async ({ page }) => {
+  test('Enter in the field goes where the button goes; clearing it brings the sign in the picture back', async ({ page }) => {
     await page.goto('/?film=still');
     const field = page.getByLabel('Your business name');
     await expect(async () => {
@@ -316,6 +320,7 @@ test.describe('Film: the visitor’s own name', () => {
     }).toPass();
     await field.fill('');
     await expect(page.locator('#hero [data-yours-flat]')).toHaveText('');
+    await expect(page.locator('#hero .sign')).toBeHidden();
     await expect(still(page, '#hero')).toBeVisible();
     await field.fill('Rosa');
     await field.press('Enter');
@@ -378,10 +383,12 @@ test.describe('Film: the visitor’s own name', () => {
           const e = document.querySelector('#hero [data-yours-flat]')!, r = document.createRange();
           r.selectNodeContents(e);
           const b = r.getBoundingClientRect();
-          return { down: b.bottom - document.querySelector('#hero h1')!.getBoundingClientRect().top, left: -b.left, lines: new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size - e.textContent!.split('\n').length, right: b.right - innerWidth, page: document.documentElement.scrollWidth - innerWidth };
+          // On the sign, and clear of its edges
+          const sign = document.querySelector('#hero .sign')!.getBoundingClientRect();
+          return { down: b.bottom - sign.bottom, up: sign.top - b.top, left: sign.left - b.left, lines: new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size - e.textContent!.split('\n').length, right: b.right - sign.right, page: document.documentElement.scrollWidth - innerWidth };
         });
         expect(over.lines, `${name} at ${w}: broken inside a word`).toBe(0);
-        for (const side of [over.right, over.left, over.down]) expect(side, `${name} at ${w}: ${JSON.stringify(over)}`).toBeLessThanOrEqual(1);
+        for (const side of [over.right, over.left, over.down, over.up]) expect(side, `${name} at ${w}: ${JSON.stringify(over)}`).toBeLessThanOrEqual(1);
         expect(over.page, `${name} at ${w}`).toBeLessThanOrEqual(0);
       }
     }
@@ -638,20 +645,52 @@ test.describe('Film: live', () => {
     expect(await page.locator('.reel__canvas').evaluate((c: HTMLCanvasElement) => !!c.getContext('bitmaprenderer'))).toBe(true);
   });
 
-  test('the logo turns into the visitor’s name as it is typed', async ({ page }) => {
+  test('the sign on the website being built takes the visitor’s name as it is typed', async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 900, height: 500 });
     await live(page);
     await page.waitForTimeout(1500);
     const seat = page.locator('#hero .hero__seat');
-    const mann = await seat.screenshot();
+    const before = await seat.screenshot();
     await page.getByLabel('Your business name').fill('Rosa');
     await page.waitForTimeout(4000);
     const rosa = await seat.screenshot();
-    expect(rosa.equals(mann)).toBe(false);
+    expect(rosa.equals(before)).toBe(false);
     expect(await colours(rosa)).toBeGreaterThan(12);
     // The typed letters are 3D: the same name in plain type stays out of sight
     await expect(page.locator('#hero [data-yours-flat]')).toBeHidden();
+  });
+
+  // Tapped, the sign is changed at once: the crane takes it off the page and sets down the next. (Once the crane never moved.)
+  test('the crane lifts the sign off the website and sets one down again', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 900, height: 500 });
+    await live(page);
+    const box = (await page.locator('#hero .hero__seat').boundingBox())!, { sign } = places.wide;
+    // The sign's left edge, beside its letters: lime with the sign on the page, the page's cream while it is away. Blue tells them apart.
+    const edge = { x: Math.round(box.x + (sign.x - sign.w * 0.46) * box.width), y: Math.round(box.y + sign.y * box.height), width: 2, height: 2 };
+    const blue = async () => (await sharp(await page.screenshot({ clip: edge })).removeAlpha().raw().toBuffer())[2];
+    await expect.poll(blue, SLOW).toBeLessThan(150);
+    await page.waitForTimeout(3000); // the sign in the still picture has come down
+    await page.mouse.click(box.x + sign.x * box.width, box.y + sign.y * box.height);
+    await expect.poll(blue, { ...SLOW, intervals: [150] }).toBeGreaterThan(190);
+    await expect.poll(blue, SLOW).toBeLessThan(150);
+  });
+
+  // He is an ordinary picture on the page, in front of the 3D: when the scene leans towards the hand, he leans with it, and on
+  // the plain page he stands exactly where the picture has room for him (src/film/build.ts, `stand`).
+  test('Mann stands on the website being built, and moves as it does', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 900, height: 500 });
+    await live(page);
+    const me = page.locator('.hero__me'), at = () => me.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform)).then((m) => [m.a, m.b, m.c, m.d, m.e, m.f]);
+    const rest = await at();
+    for (const [i, v] of [1, 0, 0, 1, 0, 0].entries()) expect(Math.abs(rest[i] - v), `${rest}`).toBeLessThan(i < 4 ? 0.01 : 1.5);
+    await page.mouse.move(890, 300);
+    // He leans a little (a hundredth counts as much as a pixel); he does not slide off or change size
+    await expect.poll(async () => (await at()).reduce((t, v, i) => t + Math.abs(v - [1, 0, 0, 1, 0, 0][i]) * (i < 4 ? 100 : 1), 0), SLOW).toBeGreaterThan(1);
+    const leaned = await at();
+    for (const [i, v] of [1, 0, 0, 1, 0, 0].entries()) expect(Math.abs(leaned[i] - v), `${leaned}`).toBeLessThan(i < 4 ? 0.1 : 20);
   });
 
   test('the pause button stops the drawing and starts it again (WCAG 2.2.2)', async ({ page }) => {

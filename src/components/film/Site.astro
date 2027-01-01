@@ -1,0 +1,122 @@
+---
+/** Home's opening: a website being built, and Mann on it. The crane, the page and its sign are the still picture, or the live
+ *  world behind it (src/film/build.ts). Mann is his own photo, cut out and otherwise as it was taken: an ordinary picture on
+ *  the page, in the place the scene keeps for it. src/assets/film/build.json says where that is, and where the sign hangs,
+ *  as parts of the box; tools/film/stills.mjs writes it with the pictures. */
+import { Picture } from 'astro:assets';
+import Still from './Still.astro';
+import mann from '../../assets/film/mann.webp';
+import at from '../../assets/film/build.json';
+
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+const high = mann.height / mann.width;
+// One set for a wide window and one for a tall one: the foot of his photo is cut along the beam he stands behind
+const style = Object.entries(at)
+  .flatMap(([k, { r, me, sign }]) => {
+    const h = me.w * r * high;
+    return Object.entries({ r, mx: me.x, mw: me.w, mb: 1 - me.y - (me.cut / 2) * h, mc: me.cut, sx: sign.x, sy: sign.y, sw: sign.w, sh: sign.h, st: sign.turn }).map(([n, v]) => `--${k[0]}-${n}:${Math.round(v * 1e4) / 1e4}`);
+  })
+  .join(';');
+---
+
+<div class="site">
+  <div class="hero__seat" data-seat style={style}>
+    <Still file="build" first sizes="(max-aspect-ratio: 1/1) min(100vw, 46svh), min(60vw, 100svh)" />
+    <span class="sign" aria-hidden="true"><span class="sign__in"><span class="sign__say" data-yours-flat></span></span></span>
+    <figure class="hero__me" data-stands>
+      <Picture src={mann} alt={alt} formats={['avif']} fallbackFormat="webp" widths={[360, 540, 820]} sizes="(max-aspect-ratio: 1/1) min(58vw, 27svh), min(25vw, 42svh)" data-src-w={mann.width} loading="eager" decoding="async" />
+    </figure>
+  </div>
+</div>
+
+<style>
+  .site {
+    position: relative;
+    container-type: size;
+  }
+  /* As large as its room allows. */
+  .hero__seat {
+    --r: var(--w-r);
+    --mx: var(--w-mx);
+    --mw: var(--w-mw);
+    --mb: var(--w-mb);
+    --mc: var(--w-mc);
+    --sx: var(--w-sx);
+    --sy: var(--w-sy);
+    --sw: var(--w-sw);
+    --sh: var(--w-sh);
+    --st: var(--w-st);
+    --h: min(100cqh, 100cqw / var(--r));
+    position: absolute;
+    top: calc(50% - var(--h) / 2);
+    left: calc(50% - var(--h) * var(--r) / 2);
+    width: calc(var(--h) * var(--r));
+    height: var(--h);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .hero__seat {
+      --r: var(--t-r);
+      --mx: var(--t-mx);
+      --mw: var(--t-mw);
+      --mb: var(--t-mb);
+      --mc: var(--t-mc);
+      --sx: var(--t-sx);
+      --sy: var(--t-sy);
+      --sw: var(--t-sw);
+      --sh: var(--t-sh);
+      --st: var(--t-st);
+    }
+  }
+  .hero__me {
+    position: absolute;
+    bottom: calc(var(--mb) * 100%);
+    left: calc((var(--mx) - var(--mw) / 2) * 100%);
+    width: calc(var(--mw) * 100%);
+    clip-path: polygon(0 0, 100% 0, 100% calc((1 - var(--mc)) * 100%), 0 100%);
+    /* Live, he moves with the page he stands on, about his feet (src/film/film.ts). */
+    transform-origin: 50% calc((1 - var(--mc) / 2) * 100%);
+  }
+  .hero__me :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Without the live sign, the visitor's name is set in type on one of its own, over the picture's. */
+  .sign {
+    position: absolute;
+    top: calc((var(--sy) - var(--sh) / 2) * 100%);
+    left: calc((var(--sx) - var(--sw) / 2) * 100%);
+    display: none;
+    width: calc(var(--sw) * 100%);
+    height: calc(var(--sh) * 100%);
+    padding: 1.5cqmin;
+    background: var(--lime);
+    color: var(--ink);
+    border-radius: 1.2cqmin;
+    transform: skewY(calc(var(--st) * 1deg));
+  }
+  .sign__in {
+    position: relative;
+    flex: 1;
+  }
+  .sign__say {
+    /* Its lines and its size: src/film/flat.ts */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    font-family: var(--font-display);
+    font-size: var(--fs-row);
+    line-height: 0.9;
+    letter-spacing: var(--track-display);
+    text-align: center;
+    text-transform: uppercase;
+    white-space: pre;
+  }
+  :global(html:not(.film-live) .is-yours) .sign {
+    display: flex;
+  }
+</style>

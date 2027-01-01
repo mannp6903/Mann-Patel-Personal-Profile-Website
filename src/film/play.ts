@@ -106,7 +106,7 @@ export class Player {
       show.drawn?.();
       this.set('live');
       this.touched = performance.now();
-      r.world('name')?.wave();
+      r.world('build')?.wave();
       r.world('sign')?.wave();
       this.wake();
       void this.rest(r);
