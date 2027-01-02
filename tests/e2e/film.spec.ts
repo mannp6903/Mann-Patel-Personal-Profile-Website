@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import places from '../../src/assets/film/build.json' with { type: 'json' };
 import { test as base, expect, openFolds, type Page } from './open';
+import type { Route } from '@playwright/test';
 
 // "Film" (docs/48-film.md): Home, Work, the projects, the trades and About are worlds the page scrolls through; the other
 // pages have a few letters or a price in 3D among their words. These check what must hold whatever the device can draw: the
@@ -412,7 +413,7 @@ test.describe('Film: live', () => {
       await expect(still(page, `#${id}`), id).toBeHidden();
       await expect.poll(async () => colours(await page.screenshot()), { timeout: 20_000, message: id }).toBeGreaterThan(id === 'prices' ? 14 : 24);
       await expect(page.locator(`#${id} :is(h1, h2)`).first(), id).toBeInViewport();
-      await expect.poll(() => page.locator(`#${id} [data-say]`).evaluate((e) => +getComputedStyle(e).opacity), { message: id }).toBe(1);
+      await expect.poll(() => page.locator(`#${id} [data-say]`).evaluate((e) => +getComputedStyle(e).opacity), { ...SLOW, message: id }).toBe(1);
     }
     expect(errors).toEqual([]);
   });
@@ -825,6 +826,41 @@ test.describe('Film: live', () => {
       expect(found, 'seconds until the next sign').toBeLessThan(6);
     });
 
+    test('nor while the next world comes to the front and its words come up, for whoever scrolls on early', async ({ page }) => {
+      test.setTimeout(120_000);
+      // The third world and the rest arrive just as the visitor scrolls to the second
+      const held: Route[] = [];
+      let free = false;
+      await page.route(/\/_astro\/(house|dryer)[^/]*\.bin/, (r) => (free ? r.continue() : void held.push(r)));
+      await clock(page);
+      await expect.poll(async () => (await pass(page, 0.2), ready(page)), { timeout: 60_000 }).toBe(2);
+      await goTo(page, '#work');
+      await pass(page, 0.2);
+      free = true;
+      await Promise.all(held.map((r) => r.continue()));
+      await page.waitForTimeout(3500);
+      expect(await ready(page), 'worlds ready while the second comes to the front').toBe(2);
+      await expect.poll(async () => (await pass(page, 0.2), ready(page)), { timeout: 60_000 }).toBe(6);
+    });
+
+    test('a phone is not given up on while the other worlds are still on their way, and that is work of its own', async ({ page }) => {
+      test.setTimeout(150_000);
+      const held: Route[] = [];
+      await page.route(/\/_astro\/(plane|house|dryer)[^/]*\.bin/, (r) => void held.push(r));
+      await clock(page);
+      // Ten pictures a second for two minutes and a half: far too slow, if it stayed like that
+      const live = await page.evaluate(async () => {
+        for (let n = 0; n < 1500; n++) {
+          (window as unknown as Told).tick(100);
+          if (!(n % 5)) await new Promise((r) => setTimeout(r));
+          if (!document.documentElement.classList.contains('film-live')) return n;
+        }
+        return 'live';
+      });
+      expect(live, 'still live, or the picture at which it was given up').toBe('live');
+      expect(held.length).toBeGreaterThan(0);
+    });
+
     test('a frame of it is light enough for a phone', async ({ page }) => {
       test.setTimeout(90_000);
       await clock(page);
@@ -878,7 +914,7 @@ test.describe('Film: live', () => {
   });
 
   test('the pause button stops the drawing and starts it again (WCAG 2.2.2)', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(100_000);
     await page.setViewportSize({ width: 600, height: 460 });
     await live(page);
     // One button that says what it does next: its name changes, so there is no pressed state to contradict it.
@@ -889,6 +925,7 @@ test.describe('Film: live', () => {
     await pause.focus();
     await page.keyboard.press('Enter');
     await expect(play).toBeFocused();
+    // Without a graphics card a picture of the page can take ten seconds while the other worlds are prepared (GitHub, 2 Jan 2027)
     let a = await page.screenshot();
     await expect
       .poll(async () => {
@@ -896,7 +933,7 @@ test.describe('Film: live', () => {
         await page.waitForTimeout(500);
         a = await page.screenshot();
         return a.equals(last);
-      }, { timeout: 20_000 })
+      }, { timeout: 60_000 })
       .toBe(true);
     await play.click();
     await expect(pause).toBeVisible();

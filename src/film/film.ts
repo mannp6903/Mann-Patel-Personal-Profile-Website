@@ -75,6 +75,11 @@ function stand(): void {
   const m = play.reel?.world('build')?.stand;
   if (stands && m && !play.at.i && play.at.s < 0.45) stands.style.transform = `matrix(${m.map((v, k) => (v * [1, 1, 1, 1, vw, ch][k]).toFixed(4)).join(',')})`;
 }
+/** The next world has to come to the front, its words with it, and the website it shows. */
+function turning(): 'soon' | 'now' | null {
+  const go = goal();
+  return !play.reel?.ready[go] ? 'now' : shown !== go || parts[go].here < 1 ? 'soon' : null;
+}
 let was = '';
 /** The words of a world are there when it is, and gone before it goes; the header takes the colour of the one in front. */
 function dress(): void {
@@ -113,7 +118,7 @@ function put(next: string): void {
 }
 
 const play = new Player({
-  ids: parts.map((q) => q.id), host, area: film, measure, locate, tell: tellWorlds, drawn: dress,
+  ids: parts.map((q) => q.id), host, area: film, measure, locate, turning, tell: tellWorlds, drawn: dress,
   seen: () => film.getBoundingClientRect().bottom > 0,
   spot: (x, y) => [(x / vw) * 2 - 1, 1 - (y / ch) * 2],
   begins: () => root.classList.add('film-on'),

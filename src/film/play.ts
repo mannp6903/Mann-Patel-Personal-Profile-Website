@@ -28,6 +28,9 @@ export interface Show {
   tell: (r: Reel) => void;
   begins?: () => void;
   ready: (i: number) => void;
+  /** On the way to another world: `soon` when it is there and only has to come to the front, `now` when it still has to be
+   *  prepared. */
+  turning?: () => 'soon' | 'now' | null;
   drawn?: () => void;
   ends: () => void;
 }
@@ -56,6 +59,8 @@ export class Player {
   private gaps: number[] = [];
   /** Worlds are still being prepared, and that takes longer than a frame. */
   private busy = false;
+  /** Some have not come yet. */
+  private coming = false;
   /** Pictures drawn so far. */
   private count = 0;
   private watching = false;
@@ -134,8 +139,8 @@ export class Player {
     return true;
   }
   /** The other worlds, one at a time. Fetching one costs nothing, but preparing it stops the page for a moment, so that waits
-   *  for a moment when nothing in front of the visitor moves: the crane works on, and they are prepared in its pauses. Whoever
-   *  scrolls on needs them now. */
+   *  for a moment when nothing in front of the visitor moves: the crane works on, and they are prepared in its pauses. The next
+   *  world comes to the front first too, with its words. Whoever scrolls to one that is not there needs it now. */
   private async rest(r: Reel): Promise<void> {
     const wait = (ms: number) => new Promise<void>((f) => setTimeout(f, ms));
     let late = 0;
@@ -149,12 +154,18 @@ export class Player {
     turn.come = async () => {
       // A picture first, however long one takes here: a change of sign that is due begins with it
       for (let n = 0, was = this.count; n < 40 && this.count === was && this.raf && !this.paused; n++) await wait(25);
-      for (let n = 0; n < 60 && r.worlds[this.at.i].moving && scrollY < 8 && !this.paused; n++) await wait(100);
+      for (let n = 0; n < 60 && !this.paused; n++) {
+        const to = this.show.turning?.();
+        if (to ? to === 'now' : !r.worlds[this.at.i].moving) break;
+        await wait(100);
+      }
       hold(true);
     };
+    this.coming = true;
     try {
       await this.fetch(r, () => hold(false));
     } finally {
+      this.coming = false;
       hold(false);
       turn.come = async () => {};
     }
@@ -230,8 +241,11 @@ export class Player {
 
   /* ── Keeping the frame rate up ── */
   private judge(ms: number): void {
-    const r = this.reel, want = r && this.pace.judge(ms, r.tier === 0);
-    if (want === 'less') r!.tier--, this.size();
+    const r = this.reel;
+    // Fetching and unpacking the others is work too: until that is done, nobody can say that the 3D itself is too much
+    if (!r || (r.tier === 0 && this.coming)) return;
+    const want = this.pace.judge(ms, r.tier === 0);
+    if (want === 'less') r.tier--, this.size();
     else if (want) this.end();
   }
   size = (): void => {

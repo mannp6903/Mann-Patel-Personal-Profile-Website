@@ -32,6 +32,17 @@ sign then came after 15 seconds, and whoever scrolled on before that had seen on
 
 The next sign now comes after 6 seconds here, on a quick connection and on one where the worlds take 8 seconds each.
 
+GitHub's own check of this morning's version failed twice on the same subject. Its machine has no graphics card and is about half
+as fast as this one: while the other worlds were prepared, a picture of the page took up to ten seconds, and two checks gave up
+after five and after twenty. The site was right (after a press on pause no picture differs from the one before), so those two have
+more time now. Looking into it showed two things that were not:
+
+- Whoever scrolled on early got the work of three more worlds just as the next words came up. They wait for that too now
+  (`turning()` in `film.ts`), unless the world scrolled to is not ready itself.
+- A phone could be given up on, and get the still pictures, while the other worlds were still coming. Now only after that.
+
+All 79 checks of the 3D were run once more with the processor slowed to GitHub's speed.
+
 ## What the walk through the site found
 
 All 44 pages at six sizes (320 to 1920 px wide): script errors, missing files, sideways scrolling, cut-off text, covered
