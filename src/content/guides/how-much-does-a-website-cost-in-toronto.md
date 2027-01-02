@@ -26,7 +26,7 @@ Each package has a written boundary, and anything outside it is quoted in writin
 
 ## What other Toronto designers publish
 
-For comparison, Shift8 Web, a Toronto agency, says a brochure site of one to five pages typically costs $3,000 to $7,500 in Toronto, in its [2026 pricing guide](https://shift8web.ca/pricing-web-design-in-toronto-2026-guide-for-business-owners/). Adrian Martinez, a Toronto web designer, lists a five-page website at $3,000 plus HST, with copywriting and the first year of hosting included, on his [pricing page](https://hireadrian.com/pricing/). I checked both pages on 2 January 2027. Each package includes different things, so compare what is covered, not only the price.
+For comparison, Shift8 Web, a Toronto agency, says in its 2026 pricing guide that a brochure site of one to five pages typically costs [$3,000 to $7,500 in Toronto](https://shift8web.ca/pricing-web-design-in-toronto-2026-guide-for-business-owners/). Adrian Martinez, a Toronto web designer, lists a five-page website at [$3,000 plus HST on his pricing page](https://hireadrian.com/pricing/), with copywriting and the first year of hosting included. I checked both pages on 2 January 2027. Each package includes different things, so compare what is covered, not only the price.
 
 ## What $1,950 covers
 
