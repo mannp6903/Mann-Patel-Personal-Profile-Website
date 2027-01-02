@@ -92,7 +92,7 @@ export const areas: Area[] = [
     h1: 'Web design in Scarborough, Ontario',
     lines: ['Web design in', 'Scarborough, Ontario'],
     placeName: 'Scarborough, Toronto',
-    guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
+    guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto' }],
     // From About (#story) and the case studies (Samp Hair & Spa; Nest & Rest Cleaning). Mann approved the first sentence on
     // 26 Dec 2026; the others are to be confirmed by him.
     local: [
@@ -188,8 +188,8 @@ export const areas: Area[] = [
     eyebrow: 'North York, Toronto',
     h1: 'A web designer for North York small businesses',
     lines: ['A web designer for', 'North York small businesses'],
-    guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto (2026)' }],
-    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses here and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published.',
+    guides: [{ id: 'how-much-does-a-website-cost-in-toronto', label: 'What a website costs in Toronto' }],
+    lead: 'I’m Mann Patel, a web designer based in North York who works with small businesses here and across Toronto and the GTA. I build websites, set up Google Business Profiles and connect online booking, and my prices are published. I work with owners in English, Gujarati or Hindi.',
     // "Cut" (21 Dec 2026): a North York condo, priced the way my own business's website does it (the Nest & Rest case
     // study: the area check and the price builder, verified on the live site on 18 Dec 2026).
     example: {

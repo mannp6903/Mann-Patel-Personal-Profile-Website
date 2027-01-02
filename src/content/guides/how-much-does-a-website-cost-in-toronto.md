@@ -1,10 +1,10 @@
 ---
-title: How much does a website cost in Toronto in 2026?
-seoTitle: How Much Does a Website Cost in Toronto? (2026)
+title: How much does a website cost in Toronto?
+seoTitle: How Much Does a Website Cost in Toronto?
 description: 'What a small business website costs in Toronto, using my published prices: what each price covers, what you pay other providers, and what changes a quote.'
 draft: false
 published: 2026-11-14
-updated: 2026-12-21
+updated: 2027-01-02
 service: /services/web-design/
 related:
   - google-business-profile-without-a-storefront
@@ -23,6 +23,10 @@ A five-page small business website costs $1,950 CAD with me, fixed scope. What a
 - **Looking after the website each month: $149 a month.** A test enquiry through your form every month and up to 30 minutes of small edits. Stop any month.
 
 Each package has a written boundary, and anything outside it is quoted in writing before any work starts. You can [see every package side by side](/pricing/).
+
+## What other Toronto designers publish
+
+For comparison, Shift8 Web, a Toronto agency, says in its 2026 pricing guide that a brochure site of one to five pages typically costs [$3,000 to $7,500 in Toronto](https://shift8web.ca/pricing-web-design-in-toronto-2026-guide-for-business-owners/). Adrian Martinez, a Toronto web designer, lists a five-page website at [$3,000 plus HST on his pricing page](https://hireadrian.com/pricing/), with copywriting and the first year of hosting included. I checked both pages on 2 January 2027. Each package includes different things, so compare what is covered, not only the price.
 
 ## What $1,950 covers
 

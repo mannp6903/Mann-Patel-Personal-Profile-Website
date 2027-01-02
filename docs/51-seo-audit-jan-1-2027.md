@@ -54,6 +54,11 @@ The three things that matter most:
 **Done on the working branch the same day (1 Jan 2027), not live until Mann says so:** A-06, and the writing half of A-09 (Mann's
 test enquiry is still to do). See [`52-the-site-being-built.md`](52-the-site-being-built.md).
 
+**Done on a pull request on 2 January 2027, live only once Mann says so (he asked for the GEO work now):** A-04 (both prices
+opened and confirmed on 2 January: Shift8 Web $3,000 to $7,500 for one to five pages; Adrian Martinez $3,000 for five pages,
+with copywriting and a year of hosting), A-05 (the year taken out of the titles and links; `updated` moved only on the cost
+guide, which really changed), A-07 and A-08 (the ChatGPT guide added to "Read next" on the Maps and reviews guides).
+
 **Still open from document 50, not new:** Gondola case study (SEO-07), Samp launch (SEO-08), a North York project (SEO-09), the
 after-hours calls study (SEO-10) and merging the `New-site` fix (SEO-13, current state not checked).
 
