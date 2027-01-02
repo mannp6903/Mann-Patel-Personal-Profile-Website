@@ -130,7 +130,11 @@ const play = new Player({
       addEventListener('scroll', () => film.querySelectorAll<HTMLImageElement>('.still img').forEach((i) => (i.loading = 'eager')), { once: true, passive: true });
   },
 });
-new ResizeObserver(() => (play.reel ? (measure(), (play.due = true)) : tell())).observe(film);
+const fits = new ResizeObserver(() => (play.reel ? (measure(), (play.due = true)) : tell()));
+fits.observe(film);
+// The room for a world's subject can change while the page does not: the opening gives some to the question about counting
+// visits, and takes it back once that is answered.
+for (const { seat } of parts) for (const e of [seat, seat?.parentElement]) if (e) fits.observe(e);
 // Tabbing to something in another world goes to that world
 film.addEventListener('focusin', (e) => {
   const el = e.target as HTMLElement, q = parts.find((o) => o.el.contains(el));

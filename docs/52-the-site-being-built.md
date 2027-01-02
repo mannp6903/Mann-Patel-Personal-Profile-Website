@@ -27,6 +27,9 @@ those searches builds its own page with a crane. No layout, model, code or artwo
   beam, so he stands behind it. Live, `build.ts` works out how the page has moved and `film.ts` moves him with it.
 - **The still picture** is the sign about to land, and the live one starts from that very moment.
 - A typed name without the 3D is set in type on a lime sign over the one in the picture.
+- The opening's room can change while the page does not: the question about counting visits takes 60 px of it until it is
+  answered. So `film.ts` watches the room as well as the page. (For the first minutes live, on 1 Jan 2027, it did not, and Mann's
+  photo slid over the beam once the question was answered. The preview has no such question; the consent build on port 4323 has.)
 - Nothing of it hangs on the scroll position, so there is no half-built page to be left with; the pause button stops it.
 - After any change to `build.ts`: `CHROMIUM=… node tools/film/stills.mjs build`, then `node scripts/make-images.mjs` for
   `public/og/default.png`. Home's sharing card is drawn from the same pictures in the build.

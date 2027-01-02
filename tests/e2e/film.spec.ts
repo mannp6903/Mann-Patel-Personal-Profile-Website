@@ -677,6 +677,27 @@ test.describe('Film: live', () => {
     await expect.poll(blue, SLOW).toBeLessThan(150);
   });
 
+  // Going live on 1 Jan 2027: the question's bar goes, the opening has more room, and Mann's photo grew into it while the 3D
+  // behind it stayed as it was, so he stood in front of the beam until the window changed size.
+  for (const [w, h, shape] of [[1100, 620, 'wide'], [390, 700, 'tall']] as const)
+    test(`answering the question about counting visits leaves Mann and the 3D in step, ${w} × ${h}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('http://127.0.0.1:4323/?film=live');
+      await expect(page.locator('html')).toHaveClass(/film-live/, SLOW);
+      const seat = page.locator('#hero .hero__seat'), small = (await seat.boundingBox())!, { sign } = places[shape];
+      await page.waitForTimeout(3000);
+      await page.getByRole('button', { name: /^No/ }).click();
+      await expect.poll(async () => (await seat.boundingBox())!.height, SLOW).toBeGreaterThan(small.height + 20);
+      // The foot of the sign's left edge, where the page now has it: lime (far more green than blue) only if the 3D has moved there as well
+      const lime = async () => {
+        const b = (await seat.boundingBox())!, clip = { x: Math.round(b.x + (sign.x - sign.w * 0.46) * b.width), y: Math.round(b.y + (sign.y + sign.h * 0.42) * b.height), width: 2, height: 2 };
+        const [, green, blue] = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer();
+        return green - blue;
+      };
+      await expect.poll(lime, SLOW).toBeGreaterThan(80);
+    });
+
   // He is an ordinary picture on the page, in front of the 3D: when the scene leans towards the hand, he leans with it, and on
   // the plain page he stands exactly where the picture has room for him (src/film/build.ts, `stand`).
   test('Mann stands on the website being built, and moves as it does', async ({ page }) => {
