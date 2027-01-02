@@ -3,6 +3,7 @@
  *  words; box.ts plays one thing in a box among them. */
 import { able, asked, handed, meet, possible, settled, startTier, wantsLive } from './able';
 import { Pace } from './pace';
+import { turn } from './turn';
 import type { At, Id, Reel } from './reel';
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -55,6 +56,8 @@ export class Player {
   private gaps: number[] = [];
   /** Worlds are still being prepared, and that takes longer than a frame. */
   private busy = false;
+  /** Pictures drawn so far. */
+  private count = 0;
   private watching = false;
   private buttons = document.querySelectorAll<HTMLButtonElement>('[data-film-button]');
 
@@ -130,22 +133,33 @@ export class Player {
     this.watch();
     return true;
   }
-  /** The other worlds, one at a time. Each stops the page for a moment, so that is done while nothing in front of the visitor
-   *  moves: the crane puts its sign down first, and waits until they are ready. Whoever scrolls on needs them now. */
+  /** The other worlds, one at a time. Fetching one costs nothing, but preparing it stops the page for a moment, so that waits
+   *  for a moment when nothing in front of the visitor moves: the crane works on, and they are prepared in its pauses. Whoever
+   *  scrolls on needs them now. */
   private async rest(r: Reel): Promise<void> {
-    const hold = (on: boolean) => ((this.busy = on), r.worlds.forEach((w) => (w.hold = on))), wait = (ms: number) => new Promise((f) => setTimeout(f, ms));
-    // (Not for ever, where the network has gone)
-    const late = setTimeout(() => hold(false), 15_000);
-    hold(true);
-    try {
-      for (let n = 0; n < 40 && r.worlds[this.at.i].moving && scrollY < 8 && !this.paused; n++) await wait(100);
-      await this.fetch(r);
-    } finally {
+    const wait = (ms: number) => new Promise<void>((f) => setTimeout(f, ms));
+    let late = 0;
+    const hold = (on: boolean) => {
       clearTimeout(late);
+      this.busy = on;
+      r.worlds.forEach((w) => (w.hold = on));
+      // (Not for long, where the rest of it is still on its way)
+      if (on) late = window.setTimeout(() => hold(false), 4000);
+    };
+    turn.come = async () => {
+      // A picture first, however long one takes here: a change of sign that is due begins with it
+      for (let n = 0, was = this.count; n < 40 && this.count === was && this.raf && !this.paused; n++) await wait(25);
+      for (let n = 0; n < 60 && r.worlds[this.at.i].moving && scrollY < 8 && !this.paused; n++) await wait(100);
+      hold(true);
+    };
+    try {
+      await this.fetch(r, () => hold(false));
+    } finally {
       hold(false);
+      turn.come = async () => {};
     }
   }
-  private async fetch(r: Reel): Promise<void> {
+  private async fetch(r: Reel, done: () => void): Promise<void> {
     for (;;) {
       const i = this.at.i, near = r.ids.map((_, k) => k).filter((k) => !r.ready[k]).sort((a, b) => Math.abs(a - i - 0.6) - Math.abs(b - i - 0.6))[0];
       if (near === undefined || this.reel !== r) return;
@@ -158,6 +172,7 @@ export class Player {
         return;
       }
       if (this.reel !== r) return;
+      done();
       this.show.ready(near);
       this.due = true;
     }
@@ -203,10 +218,12 @@ export class Player {
     if (this.paused && still && lean < 0.002 && !this.due) return;
     this.due = false;
     this.gone = Math.min(ms, 400) / 1000;
-    if (!this.paused) this.time += dt;
+    // While nothing moves nothing can jump, so a rest is as long as it is for the visitor, whatever held the page up
+    if (!this.paused) this.time += quiet ? ms / 1000 : dt;
     Object.assign(at, { t: this.time, dt, x: at.x + (aim.x - at.x) * e, y: at.y + (aim.y - at.y) * e, on: at.on + (aim.on - at.on) * (1 - Math.exp(-dt * (aim.on ? 8 : 2.5))) });
     this.show.locate();
     reel!.draw(at);
+    this.count++;
     this.show.drawn?.();
     if (!quiet && !this.busy) this.judge(ms);
   };

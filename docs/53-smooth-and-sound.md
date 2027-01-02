@@ -10,15 +10,27 @@ Each was measured before anything was changed, and each has a check that failed 
 | What | Measured | Now |
 | --- | --- | --- |
 | Nine seconds after the last touch, only every second picture was drawn. That was a rule for slow clouds; the crane is there to be watched. | 82 of 164 | Every one while the crane works. Half only while it stands still. |
-| The five other worlds were prepared while the crane moved. Each stops the page for a moment. | 1.4 to 2.6 s each (processor slowed four times, no graphics card) | They wait until the sign is down, and the crane waits for them. They take about a fifth less work. |
-| The scene was heavy for what it shows. | 156,000 triangles in 109 steps, redrawn with its shadows every time | 35,000 in about 50 at rest, without drawing the shadows again |
+| The five other worlds were prepared while the crane moved. Each stops the page for a moment. | 1.4 to 2.6 s each (processor slowed four times, no graphics card) | They are prepared in the pauses between two signs. They take about a fifth less work. |
+| The scene was heavy for what it shows. | 156,000 triangles in 109 steps, redrawn with its shadows every time | 33,000 in about 55 at rest, without drawing the shadows again |
 | A phone that only managed 30 pictures a second was taken for one that saves its battery, and left alone. | In the code | The screen is asked how fast it is before the 3D starts (`pace.ts`). A slow phone is helped within about two seconds. |
 
-What was heavy and is gone: round corners with more facets than pixels, the far side of the sign, a page-high reflection of
+What was heavy and is gone: round corners with more facets than pixels, the far side of the sign, the backs of its letters, a page-high reflection of
 which the floor shows a hand's breadth, and shadows of things that lie flat. The pictures before and after were compared at 14
 moments: fewer than 2 pixels in 1,000 clearly differ, all on edges, so the still pictures were not taken again.
 
 This machine has no graphics card, so what is counted here is work, not Mann's phone's own speed.
+
+## The same day: "now it just show your salon"
+
+The first answer to the second row above was that the crane waited until all five worlds were ready. On this machine the next
+sign then came after 15 seconds, and whoever scrolled on before that had seen only one. Two causes, both gone (`play.ts`):
+
+- The crane was held for all five in a row. Now each world is fetched at any time but prepared in a pause, and the crane gets a
+  picture of its own before the next one is, so a change of sign that is due comes first (`turn.ts`).
+- The film's clock counts a slow picture as 60 ms at most, so that nothing jumps. So the clock stood still while the page was
+  held up, and the pause grew by as much. While nothing moves nothing can jump, and a pause now lasts as long as it says.
+
+The next sign now comes after 6 seconds here, on a quick connection and on one where the worlds take 8 seconds each.
 
 ## What the walk through the site found
 

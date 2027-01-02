@@ -5,10 +5,13 @@ something unique, you can take inspiration from the web". The name is in the hea
 visitor needs.
 
 **What it is.** The headline is "I build websites.", so that is what you see. A small crane in the brand's three colours stands
-over a website on a striped beam and sets a shop sign into it: YOUR SALON. It lifts it off, turns it round and sets down the
-next one (YOUR SPA, YOUR CLINIC, YOUR STUDIO, YOUR SHOP); the page's lines and button appear as it lands. Mann's own photo
+over a website on a striped beam and sets a shop sign into it: YOUR BUSINESS. It lifts it off, turns it round and sets down the
+next one (YOUR SALON, YOUR SPA, YOUR CLINIC, YOUR STUDIO, YOUR SHOP); the page's lines and button appear as it lands. Mann's own photo
 stands on that website, as it would on a real one. Type a business name and it goes on the sign. Scroll, and the page opens on
 the next world and the camera flies in.
+
+Until 2 Jan 2027 the first sign was YOUR SALON. Mann: "it should be your business, right?" It is the one on the still picture and
+on Home's sharing card, and many visitors see no other, so it has to be true for a plumber too.
 
 **Where the idea came from.** Two things seen in the lists of good 3D sites: one object that does one job
 ([Utsubo's 2026 list](https://www.utsubo.com/blog/best-threejs-websites-2026)) and small scenes seen a little from above

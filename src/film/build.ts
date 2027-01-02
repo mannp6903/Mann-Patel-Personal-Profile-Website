@@ -3,8 +3,8 @@
  *  the sign. Scrolling flies into the page, which has become the sky of the next world. (Mann stands in front of it: his
  *  photo is an ordinary picture on the page, pages/index.astro.) */
 import {
-  Box3, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, LatheGeometry, Matrix4, Mesh, PCFShadowMap, PlaneGeometry, Quaternion, Raycaster,
-  ShaderMaterial, Shape, SphereGeometry, Vector2, Vector3, type BufferGeometry, type Material, type MeshPhysicalMaterial, type Texture, type WebGLRenderer,
+  Box3, BufferGeometry, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, LatheGeometry, Matrix4, Mesh, PCFShadowMap, PlaneGeometry, Quaternion, Raycaster,
+  ShaderMaterial, Shape, SphereGeometry, Vector2, Vector3, type Material, type MeshPhysicalMaterial, type Texture, type WebGLRenderer,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CREAM, INK, LIME, World, backdrop, darkroom, each, flat, gloss, inCubic, mix, model, outCubic, ramp, spring, type Model, type Now } from './kit';
@@ -12,7 +12,7 @@ import { Words, lines } from './letters';
 import typeUrl from '../assets/film/type.bin?url';
 
 /** What the crane brings when nobody has typed a name. The first is on the still picture. */
-export const SIGNS = ['YOUR SALON', 'YOUR SPA', 'YOUR CLINIC', 'YOUR STUDIO', 'YOUR SHOP'];
+export const SIGNS = ['YOUR BUSINESS', 'YOUR SALON', 'YOUR SPA', 'YOUR CLINIC', 'YOUR STUDIO', 'YOUR SHOP'];
 /** Where everything stands: one plan for a wide window, one for a tall one, where the page is a phone's. The page's face is at
  *  z = 0 and its foot at FOOT. `whole` is all of it, which fills the box the page keeps for it; `me` is Mann's photo, cut out
  *  (pages/index.astro), its middle and its width; `swing` how far the crane turns to have room to turn a sign round. */
@@ -70,6 +70,20 @@ function jib(len: number, n: number, half: number, tall: number, r: number): Buf
 }
 
 /** One side of the sign. */
+/** A letter without the half of it that is pressed into the board: the same corners, and no triangle that lies behind them. */
+const fronts = new WeakMap<BufferGeometry, BufferGeometry>();
+function front(g: BufferGeometry): BufferGeometry {
+  const had = fronts.get(g);
+  if (had) return had;
+  const out = new BufferGeometry(), z = g.attributes.position, all = g.index!.array, keep: number[] = [];
+  for (let i = 0; i < all.length; i += 3) if (Math.max(z.getZ(all[i]), z.getZ(all[i + 1]), z.getZ(all[i + 2])) > 0) keep.push(all[i], all[i + 1], all[i + 2]);
+  for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a);
+  out.setIndex(keep);
+  out.boundingSphere = g.boundingSphere;
+  out.boundingBox = g.boundingBox;
+  fronts.set(g, out);
+  return out;
+}
 class Face {
   readonly group = new Group();
   text = '';
@@ -90,7 +104,7 @@ class Face {
     this.words.group.position.set(0, (-this.words.h * k) / 2, THICK / 2);
     // Letters already there stay; a new one is pressed on
     this.born = this.words.letters.map((l, i) => (old[i] === l.ch ? (was[i] ?? -9) : t));
-    for (const l of this.words.letters) l.mesh.castShadow = l.mesh.receiveShadow = true;
+    for (const { mesh } of this.words.letters) (mesh.geometry = front(mesh.geometry)), (mesh.castShadow = mesh.receiveShadow = true);
   }
   /** True while a letter is still being pressed on. */
   update(t: number): boolean {
@@ -202,7 +216,10 @@ export class BuildWorld extends World {
     const line = FOOT + page.h - page.bar, mid = line + page.bar / 2 - 0.02, left = -page.w / 2;
     const sheet = add(still, slab(page.w, page.h, DEEP, 0.3, 0.05), cream, 0, FOOT + page.h / 2, -DEEP / 2), bay = (tower.y - 0.3) / tower.bays;
     lay(still, slab(page.w - 0.34, 0.05, 0.06, 0.02, 0.01), paper, 0, line, 0);
-    for (let i = 0; i < 3; i++) add(still, new SphereGeometry(0.12, 20, 14).scale(1, 1, 0.45), i ? ink : lime, left + 0.42 + i * 0.36, mid, 0);
+    // (What is one colour and moves as one is one thing to draw)
+    const dot = (i: number) => new SphereGeometry(0.12, 20, 14).scale(1, 1, 0.45).translate(left + 0.42 + i * 0.36, mid, 0);
+    add(still, dot(0), lime);
+    add(still, mergeGeometries([dot(1), dot(2)]), ink);
     lay(still, slab(page.w * 0.43, 0.34, 0.1, 0.17, 0.02), paper, page.w * 0.04, mid, 0);
     lay(still, slab(sign.w + 0.14, sign.h + 0.14, 0.03, 0.2, 0.01), paper, sign.x, sign.y, 0);
     for (const [x, y, w] of plan.bars) this.bars.push(add(still, slab(w, 0.17, 0.12, 0.085, 0.02).translate(w / 2, 0, 0), ink, x, y, 0.03));
@@ -230,8 +247,7 @@ export class BuildWorld extends World {
     const reach = tower.x - sign.x, len = reach + plan.tip, k = plan.back, top = plan.peak;
     slew.position.set(tower.x, tower.y, REACHES);
     add(slew, new CylinderGeometry(0.36, 0.36, 0.14, 28), ink, 0, 0.02, 0);
-    add(slew, jib(len, Math.round(len / 0.68), 0.2, 0.42, 0.042), lime, 0, 0.16, 0);
-    add(slew, mergeGeometries([bar([0, 0.16, -0.2], [k, 0.16, -0.2], 0.042), bar([0, 0.16, 0.2], [k, 0.16, 0.2], 0.042), bar([-0.2, 0.16, 0], [0, top, 0], 0.045), bar([0.2, 0.16, 0], [0, top, 0], 0.045)]), lime);
+    add(slew, mergeGeometries([jib(len, Math.round(len / 0.68), 0.2, 0.42, 0.042).translate(0, 0.16, 0), bar([0, 0.16, -0.2], [k, 0.16, -0.2], 0.042), bar([0, 0.16, 0.2], [k, 0.16, 0.2], 0.042), bar([-0.2, 0.16, 0], [0, top, 0], 0.045), bar([0.2, 0.16, 0], [0, top, 0], 0.045)]), lime);
     add(slew, mergeGeometries([bar([0, top, 0], [-len * 0.62, 0.58, 0], 0.016), bar([0, top, 0], [k - 0.05, 0.2, 0], 0.016)]), steel);
     add(slew, slab(0.5, 0.72, 0.56, 0.05, 0.03), ink, k - 0.25, -0.14, 0);
     add(slew, slab(0.58, 0.66, 0.5, 0.08, 0.03), cream, -0.42, -0.22, 0.34);
@@ -244,7 +260,7 @@ export class BuildWorld extends World {
     add(hook, slab(0.34, 0.4, 0.2, 0.08, 0.03), ink, 0, 0.12, 0);
     add(hook, slab(0.36, 0.09, 0.22, 0.03, 0.02), lime, 0, 0.14, 0);
     add(board, slab(sign.w, sign.h, THICK, 0.16, 0.04), lime);
-    for (const x of [-1, 1]) add(board, new CylinderGeometry(0.07, 0.07, 0.14, 16), ink, x * (sign.w / 2 - 0.4), sign.h / 2 + 0.05, 0);
+    add(board, mergeGeometries([-1, 1].map((x) => new CylinderGeometry(0.07, 0.07, 0.14, 16).translate(x * (sign.w / 2 - 0.4), sign.h / 2 + 0.05, 0))), ink);
     this.faces = [new Face(this.set, ink, sign), new Face(this.set, ink, sign)];
     this.faces[1].group.rotation.y = Math.PI;
     this.faces.forEach((f) => board.add(f.group));

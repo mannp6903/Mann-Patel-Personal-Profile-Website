@@ -65,8 +65,9 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
   (`TURN`), in real seconds, so a slow device drops frames instead of being late. While paused it cuts. The changes take about a second, the next
   words come up a little before each ends, and the client's website is on its way in by then, so someone who scrolls a screen a
   second still sees both. `box.ts` plays one thing among the words. `reel.ts` draws: the world you are in, and while you
-  leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first, and the
-  others only while nothing in front is at work (`World.moving`) or once the visitor scrolls: each stops the page for a moment.
+  leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first. The
+  others are prepared only while nothing in front is at work (`World.moving`, `turn.ts`) or once the visitor scrolls: each stops
+  the page for a moment.
 - `?film=live` insists (also on a software renderer), `?film=still` refuses. The tests use both.
 - A name typed on Home stays in this browser tab (`sessionStorage`, `film:name`) and fills the contact form. It is never put
   in an address and never sent.

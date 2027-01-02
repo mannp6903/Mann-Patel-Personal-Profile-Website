@@ -577,7 +577,7 @@ test.describe('Film: live', () => {
     // (Playwright waits by the page's own frames unless told otherwise, and those are ours now)
     await page.goto('/?film=live');
     await page.waitForFunction(() => document.documentElement.classList.contains('film-live'), null, { timeout: 45_000, polling: 100 });
-    await page.waitForFunction(() => ((window as unknown as { tick: (ms: number) => void }).tick(1), document.querySelectorAll('.world.is-ready').length === 6), null, { timeout: 90_000, polling: 200 });
+    await page.waitForFunction(() => { for (let i = 0; i < 8; i++) (window as unknown as { tick: (ms: number) => void }).tick(50); return document.querySelectorAll('.world.is-ready').length === 6; }, null, { timeout: 90_000, polling: 200 });
     const seen = await page.evaluate(async () => {
       const w = window as unknown as { tick: (ms: number) => void }, out: string[] = [], h = innerHeight, n = Math.ceil((document.documentElement.scrollHeight - h) / (0.7 * h)) + 1, flicks = Array.from({ length: n }, (_, i) => 0.4 + i);
       for (let f = 0; f < 30 * (n + 1); f++) {
@@ -757,12 +757,13 @@ test.describe('Film: live', () => {
       await page.waitForFunction(() => document.documentElement.classList.contains('film-live'), null, { timeout: 45_000, polling: 100 });
     };
     type Told = { tick: (ms: number) => void; drawn: number; steps: number; triangles: number };
-    /** Lets `seconds` go by at thirty frames a second: for each frame, was a picture drawn? */
+    /** Lets `seconds` go by, at sixty frames a second: for each frame, was a picture drawn? While nothing moves, only every
+     *  second one is, so an unbroken run is the crane at work. */
     const pass = (page: Page, seconds: number) => page.evaluate(async (s) => {
       const w = window as unknown as Told, out: boolean[] = [];
-      for (let f = 0; f < s * 30; f++) {
+      for (let f = 0; f < s * 60; f++) {
         const was = w.drawn;
-        w.tick(1000 / 30);
+        w.tick(1000 / 60);
         out.push(w.drawn > was);
         if (!(f % 5)) await new Promise((r) => setTimeout(r));
       }
@@ -777,7 +778,7 @@ test.describe('Film: live', () => {
       await pass(page, 10);
       // One whole change of sign takes 7.2 s, and the crane is at work for more than half of it
       const runs = (await pass(page, 7.4)).map((d) => (d ? 'x' : ' ')).join('').split(' ').map((r) => r.length);
-      expect(Math.max(...runs) / 30, 'seconds without a frame missing').toBeGreaterThan(2.4);
+      expect(Math.max(...runs) / 60, 'seconds without a frame missing').toBeGreaterThan(2.4);
     });
 
     test('nothing heavy is prepared while it moves: the other worlds wait until the sign is down', async ({ page }) => {
@@ -788,6 +789,40 @@ test.describe('Film: live', () => {
       await page.waitForTimeout(2000);
       expect(await ready(page), 'worlds ready while the sign comes down').toBe(1);
       await expect.poll(async () => (await pass(page, 0.2), ready(page)), { timeout: 90_000 }).toBe(6);
+    });
+
+    // 2 Jan 2027, the same day: "now it just show your salon". The crane waited for all five other worlds, 15 s here
+    test('the sign changes within eight seconds, however slowly the other worlds come', async ({ page }) => {
+      test.setTimeout(120_000);
+      // Everything after the opening never arrives
+      let opened = false;
+      await page.route(/\/_astro\/[^/]+\.(bin|webp|avif)/, (r) => (opened && r.request().resourceType() === 'fetch' ? undefined : r.continue()));
+      await clock(page);
+      opened = true;
+      await pass(page, 1.8);
+      const runs = (await pass(page, 7)).map((d) => (d ? 'x' : ' ')).join('').split(' ').map((r) => r.length);
+      expect(Math.max(...runs) / 60, 'seconds the crane was at work').toBeGreaterThan(2);
+    });
+
+    test('on a slow phone it rests no longer than on a quick one', async ({ page }) => {
+      test.setTimeout(120_000);
+      await clock(page);
+      // Ten pictures a second. (Its moves take longer there, so that it never jumps.) The crane at work takes some forty drawing
+      // steps more than at rest, because the shadows are drawn again
+      const found = await page.evaluate(async () => {
+        const w = window as unknown as Told;
+        let rest = Infinity;
+        for (let t = 0.1; t < 20; t += 0.1) {
+          const was = w.steps;
+          w.tick(100);
+          const steps = w.steps - was;
+          if (steps > rest + 20) return t;
+          if (steps) rest = Math.min(rest, steps);
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        return 99;
+      });
+      expect(found, 'seconds until the next sign').toBeLessThan(6);
     });
 
     test('a frame of it is light enough for a phone', async ({ page }) => {

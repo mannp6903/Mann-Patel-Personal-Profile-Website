@@ -4,6 +4,7 @@ import {
   MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace,
   Texture, Vector2, Vector3, Vector4, type IUniform, type MeshPhysicalMaterialParameters, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer,
 } from 'three';
+import { turn } from './turn';
 
 export const INK = '#0b0b0a', CREAM = '#f2f1ec', LIME = '#d4f84a';
 export const TAU = Math.PI * 2;
@@ -40,6 +41,7 @@ export async function model(url: string): Promise<Model> {
   const r = await fetch(url);
   if (!r.ok || !r.body) throw new Error(`${r.status} ${url}`);
   const raw = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  await turn.come();
   const n = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, n))) as { parts: Part[] } & Omit<Model, 'parts'>;
   const at = 4 + n, parts: Model['parts'] = {};
   for (const p of head.parts) {
@@ -67,6 +69,7 @@ export async function picture(url: string, srgb = true): Promise<Texture> {
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   // From the file itself, not from an <img>: that one is unpacked while the page waits
   const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+  await turn.come();
   const t = new Texture(bmp);
   t.flipY = false;
   if (srgb) t.colorSpace = SRGBColorSpace;
