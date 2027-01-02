@@ -499,6 +499,36 @@ test.describe('Film: live', () => {
   });
 
   // The plane's wing, the hair dryer and the black letters HI slid up behind the menu, and made it unreadable (23 Dec 2026)
+  // 23 Dec 2026 to 2 Jan 2027: on a wide window the bar's script stopped with an error in the first room of every page but
+  // Home, so whoever scrolled down and came back up had the bar in the colour of a room further down.
+  test('on every kind of page the bar takes the colour of the room under it, going down and coming back', async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    for (const [w, h] of [[1280, 640], [844, 390], [390, 844]]) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const path of ['/pricing/', '/services/', '/work/', '/about/', '/contact/', '/free-check/', '/web-design-scarborough/', '/nothing-here/']) {
+        await page.goto(path);
+        await page.waitForTimeout(150);
+        const wrong = await page.evaluate(async () => {
+          const bar = document.querySelector<HTMLElement>('[data-header]')!, out: string[] = [], kind = (e: Element) => ['ink', 'lime', 'paper'].find((k) => e.classList.contains(k));
+          const at = async (y: number, way: string) => {
+            scrollTo({ top: y, behavior: 'instant' });
+            await new Promise((r) => setTimeout(r, 60));
+            const mid = bar.offsetHeight / 2, room = [...document.querySelectorAll('[data-room]')].filter((r) => { const b = (r.querySelector('[data-in]') ?? r).getBoundingClientRect(); return b.top <= mid && b.bottom > mid; }).at(-1);
+            if (room && kind(room) && kind(bar) !== kind(room)) out.push(`${way} ${Math.round(scrollY)}: ${kind(bar)} over ${kind(room)}`);
+          };
+          const end = document.documentElement.scrollHeight - innerHeight, stops = Array.from({ length: 9 }, (_, i) => (end * i) / 8).concat(70, 140).sort((a, b) => a - b);
+          for (const y of stops) await at(y, 'down');
+          for (const y of stops.reverse()) await at(y, 'up');
+          return out;
+        });
+        expect(wrong, `${path} at ${w} × ${h}`).toEqual([]);
+      }
+    }
+    expect([...new Set(errors)]).toEqual([]);
+  });
+
   test('on a wide window no picture slides up behind the menu', async ({ page }) => {
     test.setTimeout(90_000);
     const clear = () => page.locator('[data-header]').evaluate((e) => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)');
@@ -613,6 +643,28 @@ test.describe('Film: live', () => {
 
   // 22 Dec 2026, Chrome 158: whatever stands in front of a transparent 3D canvas was cut out of it, upside down, so the
   // name had a rectangular bite in it. The canvas takes finished pictures instead (src/film/able.ts, `handed`).
+  // 2 Jan 2027: a phone takes the graphics away from a page it has put aside. The frame after that asked for a picture that
+  // was no longer there, and the page's script stopped with an error.
+  test('when the phone takes the graphics away, the pictures come back without an error', async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      const get = OffscreenCanvas.prototype.getContext as (...a: unknown[]) => unknown;
+      (OffscreenCanvas.prototype as { getContext: unknown }).getContext = function (...a: unknown[]) {
+        const c = get.apply(this, a);
+        if (a[0] === 'webgl2') (window as unknown as { gl: unknown }).gl = c;
+        return c;
+      };
+    });
+    await page.setViewportSize({ width: 300, height: 460 });
+    await live(page);
+    await page.evaluate(() => (window as unknown as { gl: WebGL2RenderingContext }).gl.getExtension('WEBGL_lose_context')!.loseContext());
+    await expect(page.locator('html')).not.toHaveClass(/film-live/, SLOW);
+    await expect(still(page, '#hero')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test('nothing in front of the 3D cuts a hole in it', async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 700, height: 460 });
@@ -675,6 +727,82 @@ test.describe('Film: live', () => {
     await page.mouse.click(box.x + sign.x * box.width, box.y + sign.y * box.height);
     await expect.poll(blue, { ...SLOW, intervals: [150] }).toBeGreaterThan(190);
     await expect.poll(blue, SLOW).toBeLessThan(150);
+  });
+
+  // 2 Jan 2027, on Mann's phone: "it is not smooth, the speed is lagging". Three things made it so, and each has its check here
+  // (the fourth, a slow phone taken for one that saves its battery, is in tests/unit/pace.test.ts).
+  test.describe('the crane moves evenly', () => {
+    /** A clock that only moves when it is told to, and a count of the pictures drawn and what each was made of. */
+    const clock = async (page: Page) => {
+      await page.setViewportSize({ width: 260, height: 400 });
+      await page.addInitScript(() => {
+        let now = 1000, waiting: FrameRequestCallback[] = [];
+        performance.now = () => now;
+        window.requestAnimationFrame = (f) => waiting.push(f);
+        const w = window as unknown as { tick: (ms: number) => void; drawn: number; steps: number; triangles: number };
+        w.drawn = w.steps = w.triangles = 0;
+        w.tick = (ms) => {
+          now += ms;
+          const run = waiting;
+          waiting = [];
+          for (const f of run) f(now);
+        };
+        const onto = ImageBitmapRenderingContext.prototype, gl = WebGL2RenderingContext.prototype, put = onto.transferFromImageBitmap, a = gl.drawArrays, e = gl.drawElements;
+        onto.transferFromImageBitmap = function (b) { w.drawn++; return put.call(this, b); };
+        gl.drawArrays = function (m, f, n) { w.steps++; w.triangles += n / 3; return a.call(this, m, f, n); };
+        gl.drawElements = function (m, n, t, o) { w.steps++; w.triangles += n / 3; return e.call(this, m, n, t, o); };
+        const id = setInterval(() => (document.documentElement?.classList.contains('film-live') ? clearInterval(id) : w.tick(16)), 16);
+      });
+      await page.goto('/?film=live');
+      await page.waitForFunction(() => document.documentElement.classList.contains('film-live'), null, { timeout: 45_000, polling: 100 });
+    };
+    type Told = { tick: (ms: number) => void; drawn: number; steps: number; triangles: number };
+    /** Lets `seconds` go by at thirty frames a second: for each frame, was a picture drawn? */
+    const pass = (page: Page, seconds: number) => page.evaluate(async (s) => {
+      const w = window as unknown as Told, out: boolean[] = [];
+      for (let f = 0; f < s * 30; f++) {
+        const was = w.drawn;
+        w.tick(1000 / 30);
+        out.push(w.drawn > was);
+        if (!(f % 5)) await new Promise((r) => setTimeout(r));
+      }
+      return out;
+    }, seconds);
+    const ready = (page: Page) => page.locator('.world.is-ready').count();
+
+    test('however long somebody only watches it, every frame of its work is drawn', async ({ page }) => {
+      test.setTimeout(150_000);
+      await clock(page);
+      await expect.poll(async () => (await pass(page, 0.2), ready(page)), { timeout: 90_000 }).toBe(6);
+      await pass(page, 10);
+      // One whole change of sign takes 7.2 s, and the crane is at work for more than half of it
+      const runs = (await pass(page, 7.4)).map((d) => (d ? 'x' : ' ')).join('').split(' ').map((r) => r.length);
+      expect(Math.max(...runs) / 30, 'seconds without a frame missing').toBeGreaterThan(2.4);
+    });
+
+    test('nothing heavy is prepared while it moves: the other worlds wait until the sign is down', async ({ page }) => {
+      test.setTimeout(120_000);
+      await clock(page);
+      // The first sign lands 0.3 s in, and the page under it answers for about a second more
+      await pass(page, 0.5);
+      await page.waitForTimeout(2000);
+      expect(await ready(page), 'worlds ready while the sign comes down').toBe(1);
+      await expect.poll(async () => (await pass(page, 0.2), ready(page)), { timeout: 90_000 }).toBe(6);
+    });
+
+    test('a frame of it is light enough for a phone', async ({ page }) => {
+      test.setTimeout(90_000);
+      await clock(page);
+      const cost = async (s: number) => {
+        await page.evaluate(() => Object.assign(window, { drawn: 0, steps: 0, triangles: 0 }));
+        await pass(page, s);
+        return page.evaluate(() => { const w = window as unknown as Told; return [w.triangles / w.drawn, w.steps / w.drawn]; });
+      };
+      // While the sign comes down. (It was 156,000 triangles in 109 steps; the 3D name was 22,000 in 29.)
+      const [triangles, steps] = await cost(0.25);
+      expect(triangles, 'triangles').toBeLessThan(70_000);
+      expect(steps, 'drawing steps').toBeLessThan(95);
+    });
   });
 
   // Going live on 1 Jan 2027: the question's bar goes, the opening has more room, and Mann's photo grew into it while the 3D

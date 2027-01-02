@@ -57,14 +57,16 @@ picture in every world. The 3D is drawn on one canvas behind the same words. If 
   own: that way a short window once measured it from nothing, and there was none.
 - `begin.ts` loads the script after the page has loaded, or at the first scroll or tap.
 - `play.ts` is the player: may this device (`able.ts`: reduced motion, data saver, 2G/3G, under 2 GB, software renderer → still
-  pictures), start and stop, the clock (half the frames when nobody has moved for 9 s, none when out of sight), the play and
-  pause button, and the frame rate: it lowers the sharpness when frames run long, and at the lowest step gives the page back
-  its pictures.
+  pictures), start and stop, the clock (none when out of sight), and the play and pause button.
+- `pace.ts` says how often to draw, and when to draw less sharply (`docs/53-smooth-and-sound.md`): about sixty evenly spaced
+  pictures a second whatever the screen can show, and half of that only while nothing in front moves (`World.quiet`). Two slow
+  seconds lower the sharpness a step, and far too slow at the lowest step gives the page back its pictures.
 - `film.ts` plays a page of worlds: `goal()` is the world scrolled to, `shown` runs after it at that change's own pace
   (`TURN`), in real seconds, so a slow device drops frames instead of being late. While paused it cuts. The changes take about a second, the next
   words come up a little before each ends, and the client's website is on its way in by then, so someone who scrolls a screen a
   second still sees both. `box.ts` plays one thing among the words. `reel.ts` draws: the world you are in, and while you
-  leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first.
+  leave it the next one behind the hand-over. Worlds load one at a time, the one you are in first, and the
+  others only while nothing in front is at work (`World.moving`) or once the visitor scrolls: each stops the page for a moment.
 - `?film=live` insists (also on a software renderer), `?film=still` refuses. The tests use both.
 - A name typed on Home stays in this browser tab (`sessionStorage`, `film:name`) and fills the contact form. It is never put
   in an address and never sent.

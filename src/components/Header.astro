@@ -111,8 +111,8 @@ const here = (href: string) => (path.startsWith(href) ? 'page' : undefined);
       return b.top <= y && b.bottom > y;
     }).at(-1);
     // A world is behind the bar too: the bar has no ground of its own there until words go under it, or on a wide window the
-    // picture itself (on a tall one its subject is below the words)
-    const words = under?.querySelector('[data-say] > * > *'), view = under && (world ? document.querySelector('[data-reel-view]') : under.querySelector('[data-in]'));
+    // picture itself (on a tall one its subject is below the words). A room of an inner page is its own view
+    const words = under?.querySelector('[data-say] > * > *'), view = (world ? document.querySelector('[data-reel-view]') : under?.querySelector('[data-in]')) ?? under;
     const clear = !!words && !(wide.matches && view!.getBoundingClientRect().top < -12) && ((!!world && !world.hasAttribute('data-said')) || words.getBoundingClientRect().top >= bar.offsetHeight - 8);
     bar.toggleAttribute('data-clear', clear);
     // The first room starts below the bar; above it, and between rooms, the page's own colour

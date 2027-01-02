@@ -3,7 +3,7 @@
  *  the sign. Scrolling flies into the page, which has become the sky of the next world. (Mann stands in front of it: his
  *  photo is an ordinary picture on the page, pages/index.astro.) */
 import {
-  CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, LatheGeometry, Matrix4, Mesh, PCFShadowMap, PlaneGeometry, Quaternion, Raycaster,
+  Box3, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, LatheGeometry, Matrix4, Mesh, PCFShadowMap, PlaneGeometry, Quaternion, Raycaster,
   ShaderMaterial, Shape, SphereGeometry, Vector2, Vector3, type BufferGeometry, type Material, type MeshPhysicalMaterial, type Texture, type WebGLRenderer,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -16,7 +16,7 @@ export const SIGNS = ['YOUR SALON', 'YOUR SPA', 'YOUR CLINIC', 'YOUR STUDIO', 'Y
 /** Where everything stands: one plan for a wide window, one for a tall one, where the page is a phone's. The page's face is at
  *  z = 0 and its foot at FOOT. `whole` is all of it, which fills the box the page keeps for it; `me` is Mann's photo, cut out
  *  (pages/index.astro), its middle and its width; `swing` how far the crane turns to have room to turn a sign round. */
-const FOOT = 0.42, DEEP = 0.46, THICK = 0.2, ME = { high: 740 / 820, z: 0.1 }, REACHES = 0.14;
+const FOOT = 0.42, DEEP = 0.46, THICK = 0.2, MIRROR = 1.3, ME = { high: 740 / 820, z: 0.1 }, REACHES = 0.14;
 const PLANS = {
   wide: {
     whole: { w: 10.4, h: 9.7, x: 0.92, y: 3.9 }, page: { w: 7.6, h: 5.5, bar: 0.72 }, sign: { w: 4, h: 2.45, x: -1.6, y: 3.6 }, me: { x: 1.46, w: 4.5 },
@@ -38,7 +38,8 @@ function slab(w: number, h: number, d: number, r: number, e = 0.03): BufferGeome
   const s = new Shape(), x = w / 2 - e, y = h / 2 - e, q = Math.max(0.01, Math.min(r, x, y) - e);
   s.moveTo(-x + q, -y).lineTo(x - q, -y).absarc(x - q, -y + q, q, -Math.PI / 2, 0, false).lineTo(x, y - q).absarc(x - q, y - q, q, 0, Math.PI / 2, false)
     .lineTo(-x + q, y).absarc(-x + q, y - q, q, Math.PI / 2, Math.PI, false).lineTo(-x, -y + q).absarc(-x + q, -y + q, q, Math.PI, Math.PI * 1.5, false);
-  return new ExtrudeGeometry(s, { depth: d - e * 2, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 4, curveSegments: 14 }).translate(0, 0, -d / 2 + e);
+  // As many facets as can be seen: a corner of a tenth of a unit is four pixels on a phone
+  return new ExtrudeGeometry(s, { depth: d - e * 2, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: e < 0.04 ? 2 : 3, curveSegments: q < 0.12 ? 4 : 8 }).translate(0, 0, -d / 2 + e);
 }
 const UP = new Vector3(0, 1, 0);
 /** A round bar from one point to another. */
@@ -91,11 +92,13 @@ class Face {
     this.born = this.words.letters.map((l, i) => (old[i] === l.ch ? (was[i] ?? -9) : t));
     for (const l of this.words.letters) l.mesh.castShadow = l.mesh.receiveShadow = true;
   }
-  update(t: number): void {
+  /** True while a letter is still being pressed on. */
+  update(t: number): boolean {
     this.words.letters.forEach((l, i) => {
       const k = Math.max(0.001, spring((t - this.born[i]) / 0.7));
       l.pivot.scale.set(k, k, 1);
     });
+    return this.born.some((b) => t - b < 0.8);
   }
 }
 
@@ -130,6 +133,7 @@ export class BuildWorld extends World {
   private bars: Mesh[] = [];
   private button!: Group;
   private twins: [Mesh, Mesh][] = [];
+  private sun!: DirectionalLight;
   private ray = new Raycaster();
   /** Turns made, which sign comes next, when this change began (null: not moving yet), and the visitor's own name. */
   private turns = 0;
@@ -152,18 +156,18 @@ export class BuildWorld extends World {
       cream: gloss({ color: CREAM, roughness: 0.5, envMapIntensity: 0.62, clearcoat: 0.5, clearcoatRoughness: 0.2 }), lime: gloss({ color: LIME, roughness: 0.38, envMapIntensity: 0.8, clearcoatRoughness: 0.12, emissive: LIME, emissiveIntensity: 0.08 }),
       ink: gloss({ color: INK, roughness: 0.3, envMapIntensity: 0.9 }), paper: gloss({ color: '#dcdad1', roughness: 0.7, clearcoat: 0, envMapIntensity: 0.5 }), steel: gloss({ color: '#8d8c84', roughness: 0.35, metalness: 0.4 }), lamp: gloss({ color: LIME, emissive: LIME, emissiveIntensity: 1 }),
     };
-    const sun = new DirectionalLight('#fffaf0', 2.5), side = new DirectionalLight('#dfe8ff', 0.55), c = sun.shadow.camera;
+    const sun = (this.sun = new DirectionalLight('#fffaf0', 2.5)), side = new DirectionalLight('#dfe8ff', 0.55), c = sun.shadow.camera;
     r.shadowMap.enabled = true;
     r.shadowMap.type = PCFShadowMap;
     sun.castShadow = true;
-    sun.shadow.mapSize.setScalar(this.fine ? 2048 : 1024);
-    sun.shadow.radius = 5;
+    // Drawn again only when something has moved (update)
+    sun.shadow.autoUpdate = false;
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.02;
     sun.position.set(-5, 13, 11);
     sun.target.position.set(0.8, 4, 0);
     side.position.set(8, 3, 5);
-    [c.left, c.right, c.top, c.bottom, c.near, c.far] = [-7, 7, 7, -6.5, 1, 34];
+    [c.top, c.bottom, c.near, c.far] = [7, -6.5, 1, 34];
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.renderOrder = 1;
     this.door.renderOrder = 3;
@@ -177,6 +181,14 @@ export class BuildWorld extends World {
     this.plan = plan;
     this.bars = [];
     this.twins = [];
+    // The shadows are no finer than the screen shows them: a phone's plan is narrower, and half the size
+    const { shadow } = this.sun, fine = this.fine && plan === PLANS.wide, side = plan === PLANS.wide ? 7 : 5.2;
+    shadow.mapSize.setScalar(fine ? 2048 : 1024);
+    shadow.radius = fine ? 5 : 2.5;
+    shadow.map?.dispose();
+    shadow.map = null;
+    [shadow.camera.left, shadow.camera.right] = [-side, side];
+    shadow.camera.updateProjectionMatrix();
     const add = (to: Group, g: BufferGeometry, m: Material, x = 0, y = 0, z = 0) => {
       const q = new Mesh(g, m);
       q.position.set(x, y, z);
@@ -184,24 +196,26 @@ export class BuildWorld extends World {
       to.add(q);
       return q;
     };
+    /** The same for what lies flat on something: it has no shadow of its own to speak of. */
+    const lay = (...a: Parameters<typeof add>) => (add(...a).castShadow = false);
     // The page: a browser's bar with three dots and an address, then the room for the sign, two lines and a button
     const line = FOOT + page.h - page.bar, mid = line + page.bar / 2 - 0.02, left = -page.w / 2;
-    add(still, slab(page.w, page.h, DEEP, 0.3, 0.05), cream, 0, FOOT + page.h / 2, -DEEP / 2);
-    add(still, slab(page.w - 0.34, 0.05, 0.06, 0.02, 0.01), paper, 0, line, 0);
+    const sheet = add(still, slab(page.w, page.h, DEEP, 0.3, 0.05), cream, 0, FOOT + page.h / 2, -DEEP / 2), bay = (tower.y - 0.3) / tower.bays;
+    lay(still, slab(page.w - 0.34, 0.05, 0.06, 0.02, 0.01), paper, 0, line, 0);
     for (let i = 0; i < 3; i++) add(still, new SphereGeometry(0.12, 20, 14).scale(1, 1, 0.45), i ? ink : lime, left + 0.42 + i * 0.36, mid, 0);
-    add(still, slab(page.w * 0.43, 0.34, 0.1, 0.17, 0.02), paper, page.w * 0.04, mid, 0);
-    add(still, slab(sign.w + 0.14, sign.h + 0.14, 0.03, 0.2, 0.01), paper, sign.x, sign.y, 0);
+    lay(still, slab(page.w * 0.43, 0.34, 0.1, 0.17, 0.02), paper, page.w * 0.04, mid, 0);
+    lay(still, slab(sign.w + 0.14, sign.h + 0.14, 0.03, 0.2, 0.01), paper, sign.x, sign.y, 0);
     for (const [x, y, w] of plan.bars) this.bars.push(add(still, slab(w, 0.17, 0.12, 0.085, 0.02).translate(w / 2, 0, 0), ink, x, y, 0.03));
     const [bx, by, bw, bh] = plan.button;
     button.position.set(bx, by, 0.06);
     add(button, slab(bw, bh, 0.2, 0.06, 0.03), ink);
-    add(button, slab(bw / 2, 0.09, 0.05, 0.04, 0.01), cream, 0, 0, 0.1);
+    lay(button, slab(bw / 2, 0.09, 0.05, 0.04, 0.01), cream, 0, 0, 0.1);
     still.add(button);
     // The beam it stands on, striped as such beams are
     const stripes: BufferGeometry[] = [];
     add(still, slab(page.w + 0.5, FOOT, 0.9, 0.05, 0.02), lime, 0, FOOT / 2, -DEEP / 2);
     for (let x = left - 0.05; x < -left; x += 0.62) stripes.push(new ExtrudeGeometry(new Shape().moveTo(x, 0.025).lineTo(x + 0.3, 0.025).lineTo(x + 0.55, FOOT - 0.025).lineTo(x + 0.25, FOOT - 0.025), { depth: 0.006, bevelEnabled: false }));
-    add(still, mergeGeometries(stripes), ink, 0, 0, 0.45 - DEEP / 2);
+    lay(still, mergeGeometries(stripes), ink, 0, 0, 0.45 - DEEP / 2);
     const cone = new Group(), prof = (a: number[][]) => new LatheGeometry(a.map(([x, y]) => new Vector2(x, y)), 40);
     add(cone, slab(0.86, 0.86, 0.08, 0.1, 0.02).rotateX(-Math.PI / 2), ink, 0, 0.04, 0);
     add(cone, prof([[0.3, 0.08], [0.085, 0.98], [0.06, 1.01], [0, 1.01]]), lime);
@@ -211,7 +225,7 @@ export class BuildWorld extends World {
     still.add(cone);
     // The crane's tower
     add(still, slab(tower.foot, 1.3, 0.3, 0.06, 0.03).rotateX(-Math.PI / 2), ink, tower.x, 0.15, REACHES);
-    add(still, mast(tower.bays, (tower.y - 0.3) / tower.bays, 0.25, 0.05), lime, tower.x, 0.3, REACHES);
+    const tall = add(still, mast(tower.bays, bay, 0.25, 0.05), lime, tower.x, 0.3, REACHES);
     // What turns: the jib and its counterweight, the cab, the top and its ties
     const reach = tower.x - sign.x, len = reach + plan.tip, k = plan.back, top = plan.peak;
     slew.position.set(tower.x, tower.y, REACHES);
@@ -221,7 +235,7 @@ export class BuildWorld extends World {
     add(slew, mergeGeometries([bar([0, top, 0], [-len * 0.62, 0.58, 0], 0.016), bar([0, top, 0], [k - 0.05, 0.2, 0], 0.016)]), steel);
     add(slew, slab(0.5, 0.72, 0.56, 0.05, 0.03), ink, k - 0.25, -0.14, 0);
     add(slew, slab(0.58, 0.66, 0.5, 0.08, 0.03), cream, -0.42, -0.22, 0.34);
-    add(slew, slab(0.4, 0.34, 0.06, 0.04, 0.02), ink, -0.44, -0.14, 0.58);
+    lay(slew, slab(0.4, 0.34, 0.06, 0.04, 0.02), ink, -0.44, -0.14, 0.58);
     add(slew, new SphereGeometry(0.085, 20, 14), lamp, 0, top + 0.08, 0).castShadow = false;
     add(trolley, slab(0.46, 0.12, 0.5, 0.04, 0.02), ink, 0, 0.06, 0);
     slew.add(trolley);
@@ -238,10 +252,13 @@ export class BuildWorld extends World {
     this.was.set(sign.x, THICK / 2);
     // The polish: what is near the floor, upside down under it
     all.add(still, slew, board, hook);
+    all.updateMatrixWorld(true);
+    const box = new Box3();
     still.traverse((o) => {
       o.renderOrder = 2;
-      if (!(o instanceof Mesh)) return;
-      const t = new Mesh(o.geometry, o.material);
+      // The floor is clear for a hand's breadth under the beam, and black beyond it: what stands higher never shows in it
+      if (!(o instanceof Mesh) || box.setFromObject(o).min.y > MIRROR) return;
+      const t = new Mesh(o === sheet ? slab(page.w, MIRROR, DEEP, 0.3, 0.05).translate(0, (MIRROR - page.h) / 2, 0) : o === tall ? mast(2, bay, 0.25, 0.05) : o.geometry, o.material);
       t.matrixAutoUpdate = false;
       this.twins.push([o, t]);
       all.add(t);
@@ -272,6 +289,7 @@ export class BuildWorld extends World {
   /** The sign in the still picture comes down, and the crane goes on from there. */
   wave(): void {
     this.from = this.clock - HOLD;
+    this.moving = true;
   }
   private change(): void {
     this.from = this.clock;
@@ -319,7 +337,7 @@ export class BuildWorld extends World {
     this.clock = n.t;
     const plan = n.tall ? PLANS.tall : PLANS.wide, { go } = n;
     if (plan !== this.plan) this.make(plan);
-    if (this.from !== null && n.t - this.from > EVERY && !this.mine && !go) this.change();
+    if (this.from !== null && n.t - this.from > EVERY && !this.mine && !go && !this.hold) this.change();
     /* ── The crane ── */
     const { sign, tower } = plan, reach = tower.x - sign.x, u = this.from === null ? HOLD : n.t - this.from, first = !this.turns;
     const lift = 0.62 * ramp(0, 0.5, first ? 9 : u) * (1 - ramp(2.35, LAND, u)), slew = plan.swing * ramp(0.25, 1.25, first ? 9 : u) * (1 - ramp(1.5, 2.72, u));
@@ -349,7 +367,7 @@ export class BuildWorld extends World {
       q.scale.y = d.length();
       q.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), d.normalize());
     });
-    this.faces.forEach((f) => f.update(n.t));
+    const pressing = this.faces.map((f) => f.update(n.t)).some(Boolean);
     /* ── The page answers: with each sign, its lines are written again and its button pops up ── */
     if (!this.built && u > LAND) this.built = true;
     const since = u - LAND, off = first ? 0 : ramp(0.1, 0.45, u);
@@ -357,12 +375,20 @@ export class BuildWorld extends World {
     this.bars.forEach((b, i) => size(b, first ? 1 : since < 0 ? 1 - off : outCubic((since - i * 0.16) / 0.5)));
     size(this.button, first ? 1 : since < 0 ? 1 - off : spring((since - 0.42) / 0.8));
     this.mats.lamp.emissiveIntensity = 0.5 + 2.2 * Math.max(0, Math.sin(n.t * 2.4)) ** 6;
+    // Once its button is up, all of it stands still until the next change, and so do its shadows
+    const was = this.moving || pressing || !this.quiet;
+    this.moving = this.from !== null && u < LAND + 1.3;
+    this.quiet = !this.moving && !pressing && !go;
+    this.sun.shadow.needsUpdate ||= was || !this.quiet;
     /* ── The camera: first at rest, to know where the page has Mann's photo; then where it is ── */
     this.look(n, 0, 0, 0);
     const feet = this.feet(), rest = feet.map((p) => this.on(p)), wide = rest[1][0] - rest[0][0], tall = rest[2][1] - rest[0][1], asp = n.w / n.h;
     this.look(n, n.x, n.y, go);
     const now = feet.map((p) => this.on(p));
     this.stand = [(now[1][0] - now[0][0]) / wide, (now[1][1] - now[0][1]) / wide / asp, ((now[2][0] - now[0][0]) / tall) * asp, (now[2][1] - now[0][1]) / tall, now[0][0] - rest[0][0], now[0][1] - rest[0][1]];
+    // The side of the sign that is turned away, letters and all, need not be drawn
+    const away = this.cam.position.clone().sub(this.board.position).normalize(), side = new Vector3().setFromMatrixColumn(this.board.matrixWorld, 2).dot(away);
+    this.faces.forEach((f, i) => (f.group.visible = (i ? -side : side) > -0.4));
     this.bg.material.uniforms.asp.value = asp;
     this.floor.material.uniforms.size.value.set(n.w * n.dpr, n.h * n.dpr);
     this.door.material.uniforms.a.value = ramp(0.04, 0.34, go);

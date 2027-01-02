@@ -70,6 +70,18 @@ dd,
 figcaption {
   overflow-wrap: break-word;
 }
+/* Only where somebody has their letters much larger than usual (a phone is never this few letters wide otherwise): nothing
+   holds its width, so no word leaves the screen, where nobody could scroll to it. */
+@media (max-width: 17em) {
+  :is(main, footer) :is(*, *::before, *::after) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  :is(main, footer) :is(a, button, span, th, td, li, p) {
+    white-space: normal !important;
+  }
+}
 ul[role='list'],
 ol[role='list'] {
   list-style: none;

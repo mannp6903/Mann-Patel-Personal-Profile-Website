@@ -2,6 +2,7 @@
  *  clock, where the pointer is, keeping the frame rate up, and the play button. film.ts plays a page of worlds behind the
  *  words; box.ts plays one thing in a box among them. */
 import { able, asked, handed, meet, possible, settled, startTier, wantsLive } from './able';
+import { Pace } from './pace';
 import type { At, Id, Reel } from './reel';
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -50,7 +51,10 @@ export class Player {
   private time = 0;
   private touched = 0;
   private moved = -1;
-  private skip = false;
+  private pace = new Pace([]);
+  private gaps: number[] = [];
+  /** Worlds are still being prepared, and that takes longer than a frame. */
+  private busy = false;
   private watching = false;
   private buttons = document.querySelectorAll<HTMLButtonElement>('[data-film-button]');
 
@@ -59,12 +63,23 @@ export class Player {
       if (this.state === 'live') (this.paused = !this.paused), (this.due = true), this.label();
       else void this.start();
     });
-    void settled().then(meet).then(async () => {
+    void settled().then(() => (this.feel(), meet())).then(async () => {
       if (wantsLive() && (await this.start())) return;
       if (this.state === 'still') show.ends();
       if (possible() && able()) root.classList.add('can-play');
       this.label();
     });
+  }
+
+  /** How fast the screen is, from a few frames before there is any 3D. */
+  private feel(): void {
+    let last = 0;
+    const f = (t: number) => {
+      if (last) this.gaps.push(t - last);
+      last = t;
+      if (this.gaps.length < 24 && this.state !== 'live') requestAnimationFrame(f);
+    };
+    if (possible()) requestAnimationFrame(f);
   }
 
   /* ── Live or still ── */
@@ -104,6 +119,7 @@ export class Player {
       show.ready(at.i);
       // Its words are marked as showing before the first paint, not with the next frame
       show.drawn?.();
+      this.pace = new Pace(this.gaps);
       this.set('live');
       this.touched = performance.now();
       r.world('build')?.wave();
@@ -114,7 +130,22 @@ export class Player {
     this.watch();
     return true;
   }
+  /** The other worlds, one at a time. Each stops the page for a moment, so that is done while nothing in front of the visitor
+   *  moves: the crane puts its sign down first, and waits until they are ready. Whoever scrolls on needs them now. */
   private async rest(r: Reel): Promise<void> {
+    const hold = (on: boolean) => ((this.busy = on), r.worlds.forEach((w) => (w.hold = on))), wait = (ms: number) => new Promise((f) => setTimeout(f, ms));
+    // (Not for ever, where the network has gone)
+    const late = setTimeout(() => hold(false), 15_000);
+    hold(true);
+    try {
+      for (let n = 0; n < 40 && r.worlds[this.at.i].moving && scrollY < 8 && !this.paused; n++) await wait(100);
+      await this.fetch(r);
+    } finally {
+      clearTimeout(late);
+      hold(false);
+    }
+  }
+  private async fetch(r: Reel): Promise<void> {
     for (;;) {
       const i = this.at.i, near = r.ids.map((_, k) => k).filter((k) => !r.ready[k]).sort((a, b) => Math.abs(a - i - 0.6) - Math.abs(b - i - 0.6))[0];
       if (near === undefined || this.reel !== r) return;
@@ -162,12 +193,13 @@ export class Player {
   private loop = (now: number): void => {
     this.raf = requestAnimationFrame(this.loop);
     const { at, aim, reel } = this, ms = now - this.last, still = scrollY === this.moved;
-    // Nobody has moved for a while: half the frames are enough for clouds
-    if (still && now - this.touched > 9000 && (this.skip = !this.skip)) return;
+    const lean = Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) + Math.abs(aim.on - at.on);
+    // Half the frames are enough while nothing moves, and only then
+    const quiet = still && lean < 0.002 && !at.s && now - this.touched > 1000 && reel!.worlds[at.i].quiet;
+    if (!this.pace.time(ms, quiet)) return;
     this.last = now;
     if (!still) (this.moved = scrollY), (this.touched = now);
     const dt = Math.min(ms, 60) / 1000, e = 1 - Math.exp(-dt * 4.5);
-    const lean = Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) + Math.abs(aim.on - at.on);
     if (this.paused && still && lean < 0.002 && !this.due) return;
     this.due = false;
     this.gone = Math.min(ms, 400) / 1000;
@@ -176,32 +208,14 @@ export class Player {
     this.show.locate();
     reel!.draw(at);
     this.show.drawn?.();
-    if (now - this.touched < 9000) this.judge(ms);
+    if (!quiet && !this.busy) this.judge(ms);
   };
 
   /* ── Keeping the frame rate up ── */
-  private sum = 0;
-  private count = 0;
-  private slow = 0;
-  private before = 0;
-  private capped = false;
-  /** Takes a step down in sharpness when frames run long. A phone saving its battery shows 30 frames a second whatever it
-   *  is given, so if a step down changes nothing, it goes back up and stays. */
   private judge(ms: number): void {
-    const r = this.reel;
-    if (ms > 250 || !r) return;
-    this.sum += ms;
-    if (++this.count < 45) return;
-    const avg = this.sum / this.count, step = (n: number) => ((r.tier += n), this.size());
-    this.count = this.sum = 0;
-    if (this.before && !this.capped) {
-      if (avg > 30 && avg < 36 && Math.abs(avg - this.before) < 1.5) (this.capped = true), step(1);
-      this.before = 0;
-      return;
-    }
-    this.slow = avg > (this.capped ? 40 : 23) ? this.slow + 1 : 0;
-    if (this.slow >= 2 && r.tier > 0) (this.slow = 0), (this.before = avg), step(-1);
-    else if (this.slow >= 6 && r.tier === 0 && avg > 70) this.end();
+    const r = this.reel, want = r && this.pace.judge(ms, r.tier === 0);
+    if (want === 'less') r!.tier--, this.size();
+    else if (want) this.end();
   }
   size = (): void => {
     const { reel, show } = this;

@@ -367,6 +367,33 @@ test.describe('layout', () => {
     }
   });
 
+  // 2 Jan 2027: nothing scrolled sideways, because what did not fit was cut off: the end of the email address on Home, half a
+  // heading on the town pages. The browser's own text size is used here, as somebody who needs large letters sets it.
+  test('with letters set to one and a half or twice their size on a phone, no word leaves the screen', async ({ browser }) => {
+    test.setTimeout(90_000);
+    for (const standard of [24, 32]) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+      await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard, fixed: 20 } });
+      for (const path of ['/', '/work/', '/pricing/', '/contact/', '/services/web-design/', '/services/enquiry-follow-up/', '/web-design-scarborough/', '/web-design-ajax/', '/guides/how-scarborough-businesses-answer-after-hours/']) {
+        await page.goto(path);
+        const cut = await page.evaluate(async () => {
+          document.querySelectorAll<HTMLDetailsElement>('main details').forEach((d) => (d.open = true));
+          await new Promise((r) => setTimeout(r, 300));
+          const out: string[] = [], rolls = (e: Element | null): boolean => !!e && ((/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth) || rolls(e.parentElement));
+          for (const e of document.querySelectorAll('main *, footer *')) {
+            const text = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent!.trim());
+            if (!text.length || !e.checkVisibility() || e.closest('[aria-hidden=true], .visually-hidden, svg') || rolls(e.parentElement)) continue;
+            const right = Math.max(...text.flatMap((n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].map((c) => c.right); }));
+            if (right > innerWidth + 1) out.push(`${e.textContent!.trim().slice(0, 40)}: ${Math.round(right - innerWidth)}px`);
+          }
+          return out;
+        });
+        expect.soft(cut, `${path} at ${(standard / 16) * 100}%`).toEqual([]);
+      }
+      await page.close();
+    }
+  });
+
   for (const [w, h] of [
     [390, 844],
     [768, 1024],

@@ -1,6 +1,6 @@
 /** Draws the worlds and the change from each to the next (docs/48-film.md). The page (film.ts) says where the visitor is. */
 import { NeutralToneMapping, PCFShadowMap, SRGBColorSpace, WebGLRenderTarget, WebGLRenderer } from 'three';
-import type { Now, World } from './kit';
+import { packUp, type Now, type World } from './kit';
 import { Cover, both, type Kind } from './cover';
 import { BuildWorld } from './build';
 import { SkyWorld } from './sky';
@@ -37,6 +37,8 @@ export class Reel {
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = PCFShadowMap;
     this.r.info.autoReset = false;
+    // Asking after every shader makes the page wait for each of them
+    this.r.debug.checkShaderErrors = false;
     canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), this.lost()));
     this.worlds = ids.map((id) => new MAKE[id]());
     this.ready = ids.map(() => false);
@@ -60,6 +62,7 @@ export class Reel {
     this.r.setRenderTarget(null);
     tiny.dispose();
     this.ready[i] = true;
+    if (this.ready.every(Boolean)) packUp();
   }
   private kind(i: number): Kind | null {
     return i >= this.ids.length - 1 || this.ids[i] === 'build' ? null : (LEAVE[this.ids[i]] ?? 'fade');
@@ -91,7 +94,8 @@ export class Reel {
   }
   draw(a: At): void {
     const { r, worlds: W } = this, i = a.i, A = W[i], B = this.ready[i + 1] ? W[i + 1] : null, s = B ? a.s : 0, k = this.kind(i);
-    if (!this.ready[i]) return;
+    // Once the graphics are gone (a phone takes them from a page it puts away) there is nothing to hand over: `lost` is on its way
+    if (!this.ready[i] || r.getContext().isContextLost()) return;
     r.info.reset();
     if (s <= 0) {
       A.update(this.now(a, a.p, 1, 0, a.seats[i]));
@@ -131,6 +135,7 @@ export class Reel {
     return this.ready[i] && this.worlds[i].tap(x, y);
   }
   end(): void {
+    packUp();
     this.back?.dispose();
     this.r.dispose();
   }

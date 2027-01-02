@@ -63,10 +63,10 @@ export async function model(url: string): Promise<Model> {
   return { ...head, parts };
 }
 export async function picture(url: string, srgb = true): Promise<Texture> {
-  const im = new Image();
-  im.src = url;
-  await im.decode();
-  const bmp = await createImageBitmap(im, { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  // From the file itself, not from an <img>: that one is unpacked while the page waits
+  const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
   const t = new Texture(bmp);
   t.flipY = false;
   if (srgb) t.colorSpace = SRGBColorSpace;
@@ -105,9 +105,16 @@ export function shaded<T extends MeshStandardMaterial>(m: T, more?: (s: WebGLPro
 export const gloss = (p: MeshPhysicalMaterialParameters) => new MeshPhysicalMaterial({ roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, ...p });
 
 /* ── Light: a studio of glowing panels, photographed once into the reflections ── */
+/** What photographs the studios: one for all of them, as getting it ready takes longer than using it. */
+let camera: { of: WebGLRenderer; by: PMREMGenerator } | null = null;
+export function packUp(): void {
+  camera?.by.dispose();
+  camera = null;
+}
 export interface Panel { at: [number, number, number]; size: [number, number]; c: string; power: number; roll?: number }
 export function studio(r: WebGLRenderer, o: { top: string; mid: string; low: string; power?: number; panels: Panel[] }): Texture {
-  const s = new Scene(), pm = new PMREMGenerator(r), geo = new SphereGeometry(40, 48, 32), p = o.power ?? 1;
+  if (camera?.of !== r) packUp(), (camera = { of: r, by: new PMREMGenerator(r) });
+  const s = new Scene(), geo = new SphereGeometry(40, 48, 32), p = o.power ?? 1;
   s.add(new Mesh(geo, new ShaderMaterial({
     side: BackSide,
     uniforms: { a: { value: new Color(o.top) }, b: { value: new Color(o.mid) }, c: { value: new Color(o.low) }, k: { value: p } },
@@ -121,8 +128,7 @@ export function studio(r: WebGLRenderer, o: { top: string; mid: string; low: str
     m.rotateZ(q.roll ?? 0);
     s.add(m);
   }
-  const t = pm.fromScene(s, 0.012, 0.1, 100).texture;
-  pm.dispose();
+  const t = camera!.by.fromScene(s, 0.012, 0.1, 100).texture;
   s.traverse((x) => x instanceof Mesh && (x.geometry.dispose(), (x.material as ShaderMaterial).dispose()));
   return t;
 }
@@ -181,6 +187,11 @@ export abstract class World {
   readonly cam = new PerspectiveCamera(34, 1, 0.05, 220);
   /** Turned off on slower machines. */
   fine = true;
+  /** Something in it is at work that has to be seen moving evenly, or nothing in it moves at all. Most worlds just drift. */
+  moving = false;
+  quiet = false;
+  /** Begin nothing new: something heavy is being prepared (play.ts). */
+  hold = false;
   abstract load(r: WebGLRenderer): Promise<void>;
   abstract update(n: Now): void;
   /** Tapped or clicked, −1 to 1 across the window. True if something answered. */
