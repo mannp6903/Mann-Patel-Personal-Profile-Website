@@ -10,6 +10,7 @@ related:
   - google-business-profile-without-a-storefront
   - how-to-optimize-google-business-profile
   - how-to-get-more-google-reviews
+  - how-to-get-recommended-by-chatgpt
 ---
 
 If your business isn't on Google Maps, the profile is usually not verified yet, not eligible, suspended or treated as a duplicate. If it shows up only when you type its exact name, the profile is there, and the question is how well it matches searches for what you do. Work through this checklist in order: the most common problems are near the top.

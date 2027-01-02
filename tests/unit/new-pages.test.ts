@@ -99,6 +99,9 @@ describe('area pages', () => {
     expect(ny.lines.join(' ')).toBe(ny.h1);
     expect((ny.title + SUFFIX).length).toBeLessThanOrEqual(60);
     expect(ny.description.length).toBeLessThanOrEqual(155);
+    // GEO follow-up (2 Jan 2027, A-07): the base says which languages Mann works in, as Scarborough and Contact do.
+    expect(ny.lead).toMatch(/Gujarati/);
+    expect(ny.lead).toMatch(/Hindi/);
     // Its own copy: no sentence of its lead or answers repeats the Scarborough page word for word.
     const scarborough = areas.find((a) => a.slug === 'scarborough')!;
     const sentences = (a: typeof ny) => [a.lead, a.description, ...a.faqs.flatMap((f) => [f.q, f.a])].flatMap((t) => t.split(/(?<=[.?!])\s+/));
@@ -190,12 +193,32 @@ describe('guides', () => {
   });
 
   // "Cut" (21 Dec 2026): the agency range and its third-party source are gone; the guide uses only my own prices.
-  it('the cost guide opens with the fixed price, the published Website price, and no outside price range', async () => {
+  // GEO follow-up (2 Jan 2027, docs/51-seo-audit-jan-1-2027.md A-04): other designers' published prices come back in one
+  // section of their own, each with the page it came from and the day it was checked. Nowhere else, and never unsourced.
+  it('the cost guide opens with the fixed price; outside prices sit only in their sourced section', async () => {
     const { packageById, priceLabel } = await import('../../src/data/packages');
     const guide = bySlug('how-much-does-a-website-cost-in-toronto');
     const first = guide.body.trim().split('\n')[0];
     expect(first.startsWith(`A five-page small business website costs ${priceLabel(packageById('website-launch')!).text} CAD with me, fixed scope. `)).toBe(true);
-    expect(guide.src).not.toMatch(/\$3,000|\$10,000|trttech\.ca|agencies often quote/);
+    expect(guide.src).not.toMatch(/\$10,000|trttech\.ca|agencies often quote/);
+    const sections = guide.body.split(/\n(?=## )/);
+    const compare = sections.find((s) => s.startsWith('## What other Toronto designers publish'));
+    expect(compare).toBeDefined();
+    expect(compare).toContain('](https://shift8web.ca/');
+    expect(compare).toContain('](https://hireadrian.com/pricing/)');
+    expect(compare).toMatch(/I checked both pages on \d{1,2} \w+ 20\d\d\./);
+    for (const s of sections.filter((s) => s !== compare)) expect(s, s.slice(0, 40)).not.toMatch(/\$3,000|\$7,500/);
+  });
+
+  // GEO follow-up (2 Jan 2027, A-05): a year in a heading goes stale on 1 January. Guide titles and the area pages' guide
+  // links carry none; a year in a guide's search title must be the year it was last updated.
+  it('no guide title or area guide link is tied to a year', () => {
+    for (const g of all) {
+      expect(g.field('title') ?? '', g.slug).not.toMatch(/\b20\d\d\b/);
+      const seoYear = (g.field('seoTitle') ?? '').match(/\b20\d\d\b/)?.[0];
+      if (seoYear) expect(g.field('updated') ?? g.field('published'), g.slug).toContain(seoYear);
+    }
+    for (const a of areas) for (const l of a.guides ?? []) expect(l.label, a.slug).not.toMatch(/\b20\d\d\b/);
   });
 
   // 19 Nov 2026 (SEO report follow-up): the study publishes totals only, and its results table stays empty until the
